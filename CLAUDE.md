@@ -279,6 +279,14 @@ que el OCR es una pieza central y se hace antes de las herramientas de estudio.
 ### Fase 6 – Editar el texto original
 - Corregir o sustituir texto del documento, empezando por cambios puntuales.
 
+### Trabajo de oficina (decidido el 29/11/2026)
+El programa también es para quien lo usa en el trabajo (empresas, consignatarias,
+papeleo con la administración). Tareas O.1 a O.11 de `PLAN.md`: avisar de formularios
+XFA, cálculos de formularios, nombres neutros («Anotar», «Carpeta de documentos»),
+Mis datos de empresa con perfiles, sello de empresa con imagen y «Recibido» numerado,
+OCR en inglés, «Preparar para enviar», escanear, números de página y marca de agua
+elegida, rellenar en serie y adjuntos dentro del PDF.
+
 ### Ideas para más adelante
 - Versión para tableta o móvil (por eso la lógica PDF va separada de la interfaz).
 - Mac/Linux si sale fácil.
@@ -286,7 +294,9 @@ que el OCR es una pieza central y se hace antes de las herramientas de estudio.
 ### Descartado
 Inteligencia artificial, leer en voz alta, tarjetas de estudio/Anki, repaso espaciado,
 estadísticas y temporizador, descarga de leyes del BOE, mediciones y planos, funciones
-de empresa o colaboración en línea.
+de empresa o colaboración en línea. («Funciones de empresa» es gestión de empresa:
+despliegue en muchos ordenadores, licencias, cuentas; el papeleo de oficina sí entra,
+ver «Trabajo de oficina».)
 
 ## 7. Tecnología
 - **Windows** es el objetivo principal. Se elige tecnología que también funcione en
