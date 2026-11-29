@@ -5,7 +5,7 @@ Lector, editor y firmador de PDF **gratuito, sin anuncios y que funciona sin con
 Pensado para el día a día:
 
 - 📖 **Leer** PDFs con comodidad: pestañas, modo oscuro, modo lectura.
-- ✏️ **Estudiar y anotar**: subrayar, resaltar, notas y dibujo, guardado dentro del propio PDF.
+- ✏️ **Anotar y estudiar**: subrayar, resaltar, notas y dibujo, guardado dentro del propio PDF.
 - 📝 **Rellenar** formularios y escribir sobre cualquier documento.
 - ✍️ **Firmar** con firma manuscrita o con **certificado digital** (FNMT, DNIe) con validez legal.
 - 📑 **Organizar** páginas: unir, dividir, reordenar, rotar, comprimir, comparar.
@@ -19,10 +19,11 @@ Versión 1.0: **todo lo previsto para leer, estudiar, rellenar, firmar y organiz
 - **Leer**: pestañas que vuelven al abrir, buscador sin tildes ni mayúsculas (la ñ
   no es una n, encuentra palabras partidas con guion), índice, miniaturas, modo
   oscuro y papel sepia, imprimir y actualización con un clic.
-- **Estudiar**: subrayar, resaltar y tachar con cualquier color, notas, texto sobre
+- **Anotar**: subrayar, resaltar y tachar con cualquier color, notas, texto sobre
   la página, dibujo con presión del lápiz, formas, herramientas favoritas, márgenes
   para apuntes, hojas en blanco, marcadores, panel de anotaciones, resumen, modo
-  repaso, saltar a un artículo, dos documentos lado a lado, biblioteca del temario
+  repaso, saltar a un artículo, dos documentos lado a lado, carpeta de documentos
+  (buscar en todos a la vez)
   y enlaces entre documentos.
 - **Documentos escaneados**: reconocer el texto (OCR en español, sin internet).
 - **Rellenar y firmar**: formularios, «Mis datos», sellos, firma manuscrita y firma

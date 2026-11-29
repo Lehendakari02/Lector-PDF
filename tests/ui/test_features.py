@@ -52,3 +52,15 @@ def test_typing_a_mode_name_lists_its_functions():
 
 def test_nothing_found_gives_an_empty_list():
     assert search_features("xyzxyz") == []
+
+
+def test_old_names_still_find_the_new_ones():
+    """Task O.3: «Estudiar» is now «Anotar» and the library is «Carpeta de
+    documentos»; whoever types the old name still gets there."""
+    assert Mode.STUDY.value == "Anotar"
+    study = {feature.id for feature in FEATURES if feature.mode is Mode.STUDY}
+    assert set(ids("estudiar")) >= study
+    assert set(ids("anotar")) >= study
+    assert ids("biblioteca")[0] == "library"
+    assert ids("temario")[0] == "library"
+    assert ids("carpeta de documentos")[0] == "library"

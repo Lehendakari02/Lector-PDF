@@ -63,8 +63,9 @@ Hay dos niveles de edición:
 La interfaz no debe parecer la cabina de una nave espacial. Se organiza en **modos**,
 y cada modo muestra solo sus herramientas:
 - **Leer:** solo el documento y lo básico (buscar, zoom, índice). Por defecto.
-- **Estudiar:** subrayar, colores, notas, dibujo, márgenes, hojas en blanco,
-  marcadores, panel de anotaciones, modo repaso.
+- **Anotar** (antes «Estudiar»): subrayar, colores, notas, dibujo, márgenes,
+  hojas en blanco, marcadores, panel de anotaciones, modo repaso, carpeta de
+  documentos (antes «Biblioteca del temario»).
 - **Rellenar y firmar:** campos, texto, datos guardados, sellos, firma manuscrita,
   firma con certificado.
 - **Organizar:** páginas, unir, dividir, convertir, tapar datos, exportar.

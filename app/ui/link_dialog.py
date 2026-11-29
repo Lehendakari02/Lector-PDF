@@ -46,7 +46,7 @@ class LinkDialog(QDialog):
         self.documents.setAccessibleName(self.tr("Documentos"))
         for title, header in (
             (open_documents, self.tr("Abiertos")),
-            (topics, self.tr("De la biblioteca")),
+            (topics, self.tr("De la carpeta de documentos")),
         ):
             if not title:
                 continue

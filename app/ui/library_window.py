@@ -36,12 +36,12 @@ HIT_ROLE = Qt.ItemDataRole.UserRole + 1
 
 def _ask_folder(parent, start: str) -> str:
     return QFileDialog.getExistingDirectory(
-        parent, parent.tr("Elige la carpeta de tu temario"), start
+        parent, parent.tr("Elige la carpeta de tus documentos"), start
     )
 
 
 class LibraryWindow(QDialog):
-    """Opened from "Biblioteca del temario"; it stays open beside the documents."""
+    """Opened from "Carpeta de documentos"; it stays open beside the documents."""
 
     def __init__(self, window) -> None:
         super().__init__(window)
@@ -49,7 +49,7 @@ class LibraryWindow(QDialog):
         self.settings = window.settings
         self.history = window.history
         self.ask_folder = _ask_folder  # the tests answer without the dialog
-        self.setWindowTitle(self.tr("Biblioteca del temario"))
+        self.setWindowTitle(self.tr("Carpeta de documentos"))
         self.setWindowFlag(Qt.WindowType.WindowContextHelpButtonHint, False)
         self.resize(760, 560)
         self.topics: list[Path] = []
@@ -76,8 +76,8 @@ class LibraryWindow(QDialog):
 
         row = QHBoxLayout()
         self.search_box = QLineEdit()
-        self.search_box.setPlaceholderText(self.tr("Buscar en todos los temas…"))
-        self.search_box.setAccessibleName(self.tr("Buscar en todos los temas"))
+        self.search_box.setPlaceholderText(self.tr("Buscar en todos los documentos…"))
+        self.search_box.setAccessibleName(self.tr("Buscar en todos los documentos"))
         self.search_box.setClearButtonEnabled(True)
         self.search_box.returnPressed.connect(self.search)
         row.addWidget(self.search_box, 1)
@@ -98,7 +98,7 @@ class LibraryWindow(QDialog):
         self.topic_list.setRootIsDecorated(False)
         self.topic_list.setAlternatingRowColors(True)
         self.topic_list.setHeaderLabels(
-            [self.tr("Tema"), self.tr("Leído"), self.tr("Subrayados"), self.tr("Repasado")]
+            [self.tr("Documento"), self.tr("Leído"), self.tr("Subrayados"), self.tr("Repasado")]
         )
         self.topic_list.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         for column in (1, 2, 3):
@@ -107,20 +107,20 @@ class LibraryWindow(QDialog):
             )
         self.topic_list.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.topic_list.itemActivated.connect(self._topic_chosen)
-        self.topic_list.setAccessibleName(self.tr("Temas"))
+        self.topic_list.setAccessibleName(self.tr("Documentos"))
         self.stack.addWidget(self.topic_list)
 
         results = QWidget()
         results_layout = QVBoxLayout(results)
         results_layout.setContentsMargins(0, 0, 0, 0)
-        self.back_button = QPushButton(self.tr("← Volver a los temas"))
+        self.back_button = QPushButton(self.tr("← Volver a los documentos"))
         self.back_button.clicked.connect(self.show_topics)
         results_layout.addWidget(self.back_button, 0, Qt.AlignmentFlag.AlignLeft)
         self.hit_list = QListWidget()
         self.hit_list.setWordWrap(True)
         self.hit_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.hit_list.setTextElideMode(Qt.TextElideMode.ElideRight)
-        self.hit_list.setAccessibleName(self.tr("Resultados en todos los temas"))
+        self.hit_list.setAccessibleName(self.tr("Resultados en todos los documentos"))
         self.hit_list.itemActivated.connect(self._hit_chosen)
         results_layout.addWidget(self.hit_list, 1)
         self.stack.addWidget(results)
@@ -156,7 +156,7 @@ class LibraryWindow(QDialog):
         self.infos = {}
         if not folder:
             self.folder_label.setText(
-                self.tr("Elige la carpeta donde tienes los temas (en PDF) para verlos aquí.")
+                self.tr("Elige la carpeta donde tienes los documentos (en PDF) para verlos aquí.")
             )
         else:
             self.folder_label.setText(self.tr("Carpeta: {0}").format(folder))
@@ -164,7 +164,7 @@ class LibraryWindow(QDialog):
         self._fill_topics()
         if self.topics:
             self._start(LibraryWork(self.topics), searching=False)
-            self.status.setText(self.tr("Mirando los temas…"))
+            self.status.setText(self.tr("Mirando los documentos…"))
         elif folder:
             self.status.setText(self.tr("No hay ningún PDF en esta carpeta."))
         else:
@@ -230,7 +230,7 @@ class LibraryWindow(QDialog):
         self._query = query
         options = SearchOptions(whole_word=self.whole_word.isChecked())
         self._start(LibraryWork(self.topics, query, options), searching=True)
-        self.status.setText(self.tr("Buscando en {0} temas…").format(len(self.topics)))
+        self.status.setText(self.tr("Buscando en {0} documentos…").format(len(self.topics)))
         return True
 
     def _hit_chosen(self, item: QListWidgetItem) -> None:
@@ -271,7 +271,7 @@ class LibraryWindow(QDialog):
                 self._done = self._offset + message[1] + 1
                 if self._searching:
                     self.status.setText(
-                        self.tr("Buscando… {0} de {1} temas, {2} resultados").format(
+                        self.tr("Buscando… {0} de {1} documentos, {2} resultados").format(
                             self._done, len(self.topics), len(self.hits)
                         )
                     )
@@ -295,12 +295,12 @@ class LibraryWindow(QDialog):
             topics = len({hit.path for hit in self.hits})
             if self.hits:
                 self.status.setText(
-                    self.tr("{0} resultados en {1} temas.").format(len(self.hits), topics)
+                    self.tr("{0} resultados en {1} documentos.").format(len(self.hits), topics)
                 )
             else:
-                self.status.setText(self.tr("No se ha encontrado en ningún tema."))
+                self.status.setText(self.tr("No se ha encontrado en ningún documento."))
         else:
-            self.status.setText(self.tr("{0} temas.").format(len(self.topics)))
+            self.status.setText(self.tr("{0} documentos.").format(len(self.topics)))
 
     def _go_on_after_broken(self) -> bool:
         """The work ended before the end: a topic broke the program that reads

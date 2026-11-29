@@ -2043,7 +2043,7 @@ que añaden una dependencia se consultan antes de empezar.
 |---|-------|-------------------|--------|
 | O.1 | Avisar de los formularios XFA (Adobe LiveCycle) | Abro un formulario XFA y el programa dice claro que solo se rellena en Adobe Reader, en vez de verse vacío | ✅ |
 | O.2 | Cálculos de los formularios: sumas, medias, mínimo y máximo, y formato de importes y fechas, sin ejecutar programas del PDF | Relleno las líneas de una factura y el total se calcula solo | ✅ |
-| O.3 | Nombres para todos: el modo «Estudiar» pasa a «Anotar» y la «Biblioteca del temario» a «Carpeta de documentos» (lo que hacen no cambia; Ctrl+K encuentra también los nombres viejos) | Alguien que revisa un contrato encuentra las notas y el resaltado sin buscar | ⬜ |
+| O.3 | Nombres para todos: el modo «Estudiar» pasa a «Anotar» y la «Biblioteca del temario» a «Carpeta de documentos» (lo que hacen no cambia; Ctrl+K encuentra también los nombres viejos) | Alguien que revisa un contrato encuentra las notas y el resaltado sin buscar | ✅ |
 | O.4 | Mis datos con datos de empresa (razón social, CIF, domicilio fiscal, IBAN, representante) y varios perfiles (yo, mi empresa, otra que gestiono) | Relleno un formulario de empresa con un clic eligiendo el perfil | ⬜ |
 | O.5 | Sello de empresa como imagen (sello de tinta escaneado o logo, sin fondo, como la firma) y «Recibido» con fecha, hora y número de entrada | Pongo el sello de la empresa y un «Recibido» numerado en un documento | ⬜ |
 | O.6 | Reconocer texto (OCR) también en inglés: archivo del idioma `eng.traineddata` (unos 4 MB, Apache 2.0) | Reconozco un conocimiento de embarque en inglés y lo encuentro con el buscador | ⬜ |
@@ -2054,6 +2054,16 @@ que añaden una dependencia se consultan antes de empezar.
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ⬜ |
 
 Notas del trabajo de oficina:
+- **O.3 hecho (nombres para todos).** El modo «Estudiar» se llama «Anotar» y
+  el botón «Biblioteca» (ventana «Biblioteca del temario») se llama «Carpeta de
+  documentos»; su ventana habla de «documentos», no de «temas». Lo que hacen no
+  cambia. Por dentro sigue siendo `Mode.STUDY` y el ajuste `biblioteca/carpeta`:
+  el último modo de cada documento se guarda por su nombre interno (`STUDY`), así
+  que nadie pierde nada al actualizar. `features.FORMER_NAMES` guarda los nombres
+  viejos de los modos: Ctrl+K y la ayuda (F1) encuentran el modo Anotar
+  escribiendo «estudiar», y «biblioteca» o «temario» llevan a la Carpeta de
+  documentos. Las notas de tareas anteriores de este plan dicen «modo Estudiar»:
+  es el mismo modo.
 - **O.2 hecho (cálculos de los formularios).** `core/form_calc.py`. El
   programa **nunca ejecuta los programas (JavaScript) de un PDF**: reconoce los
   estándar que escribe Acrobat al crear el formulario y hace lo que dicen.

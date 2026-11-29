@@ -664,7 +664,7 @@ class MainWindow(QMainWindow):
             return action
 
         # The tools: their letters on the document, a combination everywhere.
-        tools = self.tr("Herramientas de Estudiar")
+        tools = self.tr("Herramientas de Anotar")
         for feature_id in TOOL_KEYS:
             name = translate(self._feature_named(feature_id).name)
             run = everywhere(name, lambda f=feature_id: self.use_tool_key(f))
@@ -772,7 +772,7 @@ class MainWindow(QMainWindow):
 
     def use_tool_key(self, feature_id: str) -> None:
         """The key of a tool was pressed on the page: the same as its button,
-        which is shown (the tools of Estudiar come to sight)."""
+        which is shown (the tools of Anotar come to sight)."""
         if self.documents and self._mode is not Mode.STUDY:
             self.set_mode(Mode.STUDY)
         self.feature_handlers[feature_id]()
@@ -1935,7 +1935,7 @@ class MainWindow(QMainWindow):
                 self.tr("Comparar"),
                 self.tr(
                     "«{0}» no tiene texto: sus páginas son imágenes. Reconoce el texto "
-                    "(modo Estudiar) y vuelve a comparar."
+                    "(modo Anotar) y vuelve a comparar."
                 ).format(Path(answer[1]).name),
             )
             return False
@@ -2165,7 +2165,7 @@ class MainWindow(QMainWindow):
     # ---- favourite tools ---------------------------------------------------
 
     def _build_favourites_bar(self) -> None:
-        """A second, thinner bar in the mode Estudiar, with the favourite tools.
+        """A second, thinner bar in the mode Anotar, with the favourite tools.
         It only takes room once there is one."""
         self.favourites = Favourites.from_setting(self.settings.get(FAVOURITES_SETTING))
         # For the tests: what the question for a name answers (None: cancelled).
@@ -2850,7 +2850,7 @@ class MainWindow(QMainWindow):
             (
                 ("Ctrl+K", self.tr("Buscar cualquier función por su nombre")),
                 ("Ctrl+F", self.tr("Buscar palabras dentro del documento")),
-                ("Ctrl+1 … 4", self.tr("Cambiar de modo: leer, estudiar, firmar, organizar")),
+                ("Ctrl+1 … 4", self.tr("Cambiar de modo: leer, anotar, firmar, organizar")),
                 ("F1", self.tr("Ayuda: qué sabe hacer el programa y cómo")),
             )
         ):
@@ -6474,7 +6474,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(
             self.tr(
                 "No te lo volveré a ofrecer en este documento. «Reconocer texto» sigue "
-                "en el modo Estudiar."
+                "en el modo Anotar."
             ),
             STATUS_MESSAGE_MS,
         )
@@ -6483,7 +6483,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(
             self.tr(
                 "Esta página es una imagen (un escaneado): no tiene texto que seleccionar. "
-                "Prueba «Reconocer texto» en el modo Estudiar."
+                "Prueba «Reconocer texto» en el modo Anotar."
             ),
             STATUS_MESSAGE_MS,
         )

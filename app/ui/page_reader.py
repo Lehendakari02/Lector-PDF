@@ -80,7 +80,7 @@ class PageReader(QPlainTextEdit):
                 reading = ReadingText(
                     self.tr(
                         "La página {0} no tiene texto: es una imagen (escaneada). "
-                        "«Reconocer texto», en el modo Estudiar, lee sus letras."
+                        "«Reconocer texto», en el modo Anotar, lee sus letras."
                     ).format(page + 1)
                 )
             self._fill(reading, at_end)
