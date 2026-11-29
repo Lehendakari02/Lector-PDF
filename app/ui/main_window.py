@@ -1378,6 +1378,15 @@ class MainWindow(QMainWindow):
         return target
 
     def _combine_failed(self, error: Exception, what: str) -> None:
+        if isinstance(error, combine.OverASource):
+            self._show_problem(
+                self.tr("No se ha podido terminar"),
+                self.tr(
+                    "El documento nuevo no puede ocupar el lugar de uno de los que se usan "
+                    "para hacerlo. Elige otro nombre. No se ha cambiado nada."
+                ),
+            )
+            return
         self.reporter.log.record(type(error), error, error.__traceback__, what)
         self._show_problem(
             self.tr("No se ha podido terminar"),

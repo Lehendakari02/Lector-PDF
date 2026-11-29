@@ -1974,6 +1974,7 @@ Notas de la Fase 5:
 | # | Tarea | Terminado cuando… | Estado |
 |---|-------|-------------------|--------|
 | 6.1 | Corregir texto puntual | Cambio una palabra del documento y se ve natural | 🔶 hecho; falta tu prueba (`docs/pruebas-pendientes.md`, «Corregir texto») |
+| 6.1b | Arreglos de la revisión del código de las Fases 5 y 6 | «Buscar y tapar» tapa todas las apariciones; una foto del móvil se inserta derecha | 🔶 hecho; falta tu prueba (`docs/pruebas-pendientes.md`, «Revisión de las Fases 5 y 6») |
 
 Notas de la Fase 6:
 - **6.1 Corregir texto puntual (24/11/2026)** (`core/text_edit.py`,
@@ -2013,6 +2014,23 @@ Notas de la Fase 6:
     y la ventana de corregir también lo dice).
   - Probado con el BOE y con los PDF de `tests/ejemplos` (más de 80 palabras
     al azar cambiadas sin fallos) y con fuentes recortadas como las de Word.
+
+- **6.1b: revisión del código de las Fases 5 y 6 (29/11/2026).** Informe completo
+  en los archivos del proyecto (`revision-codigo-fase-5-y-6.md`). Arreglado:
+  - **«Buscar y tapar» busca como el buscador** (`redaction.find_text`): sin
+    tildes ni mayúsculas, palabras partidas y frases que saltan de línea o de
+    página (la ñ sigue siendo ñ), y además con `search_for` de PyMuPDF; se tapa
+    todo lo que encuentre cualquiera de los dos. Antes «JOSÉ GARCÍA» solo tapaba
+    las mayúsculas y «jose garcia» nada.
+  - **Fotos del móvil derechas al insertarlas** (`page_orders._image_page`):
+    `insert_image` no lee la orientación EXIF; ahora la foto se abre como
+    documento, se pasa a PDF y se coloca con `show_pdf_page`.
+  - **Corregir texto conserva los enlaces** sobre las palabras cambiadas
+    (`apply_redactions` de MuPDF los borra; se devuelven a `/Annots`).
+  - **Dividir y extraer conservan los enlaces entre páginas** de la misma parte
+    (`combine._links_between`).
+  - Elegir como destino un documento de origen da un mensaje claro
+    (`combine.OverASource`).
 
 ## Ideas para más adelante
 Versión para tableta o móvil · Mac/Linux.

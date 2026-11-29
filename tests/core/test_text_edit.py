@@ -276,3 +276,18 @@ def test_font_names_of_documents_are_understood():
     assert text_edit._family("Calibri,Bold") == ("calibri", True, False)
     assert text_edit._family("Cambria Regular") == ("cambria", False, False)
     assert text_edit._family("Arimo-Regular") == ("arimo", False, False)
+
+
+def test_a_link_on_the_corrected_words_stays():
+    """Review of phases 5 and 6, B1: taking the old letters out took the
+    link over them away too."""
+    doc = new_doc(["El plazo es de diez días.", "Otra línea."])
+    page = doc[0]
+    page.insert_link(
+        {"kind": pymupdf.LINK_URI, "from": page.search_for("diez")[0], "uri": "https://x.es"}
+    )
+    del page
+    correct(doc, "diez", "quince")
+    links = doc[0].get_links()
+    assert [link["uri"] for link in links] == ["https://x.es"]
+    assert lines_of(doc)[0] == "El plazo es de quince días."

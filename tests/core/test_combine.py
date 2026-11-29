@@ -182,3 +182,25 @@ def test_the_boe_is_cut_by_its_titles(sample):
     assert len(parts) > 5
     assert parts[0][0] == "[Preámbulo]"
     assert any(title.startswith("TÍTULO I") for title, _pages in parts)
+
+
+def test_links_between_pages_of_a_part_stay(tmp_path):
+    """Review of phases 5 and 6, B2: copying the pages one by one lost the
+    links from one to another («ver el artículo 14»)."""
+    path = tmp_path / "ley.pdf"
+    make(path, "Ley", 5)
+    with pymupdf.open(path) as doc:
+        for source, target in ((1, 3), (3, 3), (1, 0)):
+            doc[source].insert_link(
+                {
+                    "kind": pymupdf.LINK_GOTO,
+                    "from": pymupdf.Rect(72, 100 + target * 20, 200, 115 + target * 20),
+                    "page": target,
+                    "to": pymupdf.Point(0, 0),
+                }
+            )
+        doc.saveIncr()
+    made = extract(Source(path), [1, 2, 3], tmp_path / "parte.pdf")
+    with pymupdf.open(made) as part:
+        assert [link["page"] for link in part[0].get_links()] == [2], "to page 4, now the third"
+        assert [link["page"] for link in part[2].get_links()] == [2], "to itself, once"
