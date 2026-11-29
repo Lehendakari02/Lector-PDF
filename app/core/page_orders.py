@@ -494,14 +494,20 @@ def is_image(path) -> bool:
 
 def _image_page(result, path) -> None:
     """A page the size of an A4 sheet (turned if the picture is wider than
-    tall) with the picture filling it, as a scanner would."""
+    tall) with the picture filling it, as a scanner would.
+
+    The picture is put as it is seen: a phone keeps an upright photo lying
+    on its side, with a note saying how to turn it (EXIF), and only opening
+    it as a document follows that note."""
     import pymupdf
 
     with pymupdf.open(path) as picture:
         rect = picture[0].rect
-    width, height = A4 if rect.height >= rect.width else (A4[1], A4[0])
-    page = result.new_page(width=width, height=height)
-    page.insert_image(page.rect, filename=str(path), keep_proportion=True)
+        seen = pymupdf.open("pdf", picture.convert_to_pdf())
+    with seen:
+        width, height = A4 if rect.height >= rect.width else (A4[1], A4[0])
+        page = result.new_page(width=width, height=height)
+        page.show_pdf_page(page.rect, seen, 0, keep_proportion=True)
 
 
 def insert_pages(at: int, sources) -> InsertPages:

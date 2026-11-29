@@ -1368,6 +1368,7 @@ def _carry_out(doc, plan: _Plan) -> None:
 
     page = doc[plan.page]
     if plan.points:
+        links = _link_xrefs(page)
         for x, y in plan.points:
             page.add_redact_annot(pymupdf.Rect(x - 0.1, y - 0.1, x + 0.1, y + 0.1), fill=False)
         page.apply_redactions(
@@ -1376,11 +1377,30 @@ def _carry_out(doc, plan: _Plan) -> None:
             text=pymupdf.PDF_REDACT_TEXT_REMOVE,
         )
         _check_nothing_else_went(page, plan)
+        # Taking letters out takes away the links over them too (the engine
+        # does it to cover data): a link on the corrected words stays.
+        _keep_links(doc, page, links)
+        page = doc[plan.page]
     if not plan.write:
         return
     names = _font_names(doc, page, plan)
     content = _content(page, plan, names)
     _put_content(doc, page, plan, content)
+
+
+def _link_xrefs(page) -> list[int]:
+    import pymupdf
+
+    return [xref for xref, kind, _id in page.annot_xrefs() if kind == pymupdf.PDF_ANNOT_LINK]
+
+
+def _keep_links(doc, page, links: list[int]) -> None:
+    """Put back on the page the links of ``links`` it has lost."""
+    gone = [xref for xref in links if xref not in set(_link_xrefs(page))]
+    if not gone:
+        return
+    now = [xref for xref, _kind, _id in page.annot_xrefs()]
+    doc.xref_set_key(page.xref, "Annots", "[" + " ".join(f"{x} 0 R" for x in now + gone) + "]")
 
 
 def _check_nothing_else_went(page, plan: _Plan) -> None:

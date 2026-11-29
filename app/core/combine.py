@@ -35,6 +35,10 @@ class NeedsPassword(CombineError):
         self.path = path
 
 
+class OverASource(CombineError):
+    """The new document would go over one of the documents it is made from."""
+
+
 @dataclass(frozen=True)
 class Source:
     path: Path
@@ -237,7 +241,24 @@ def _not_over(target: Path, sources: list[Source]) -> None:
         except OSError:
             same = False
         if same:
-            raise CombineError(f"{Path(target).name} is one of the documents used")
+            raise OverASource(f"{Path(target).name} is one of the documents used")
+
+
+def _links_between(doc, part, pages: list[int]) -> None:
+    """The links from one page of the part to another («ver artículo 14»):
+    copying the pages one by one leaves them out."""
+    import pymupdf
+
+    place = {page: index for index, page in enumerate(pages)}
+    for index, page in enumerate(pages):
+        for link in doc[page].get_links():
+            target = link.get("page")
+            if link.get("kind") != pymupdf.LINK_GOTO or target not in place or target == page:
+                continue  # one to its own page is copied with it
+            link = {key: value for key, value in link.items() if key not in ("xref", "id")}
+            link["page"] = place[link["page"]]
+            with suppress(Exception):  # a link that cannot be made is not worth failing
+                part[index].insert_link(link)
 
 
 def split(
@@ -264,6 +285,7 @@ def split(
             try:
                 for page in pages:
                     part.insert_pdf(doc, from_page=page, to_page=page)
+                _links_between(doc, part, pages)
                 with suppress(Exception):
                     part.set_toc(_clean_outline(_outline_of(doc, pages)))
                 target = folder / name if overwrite else free_name(folder / name)

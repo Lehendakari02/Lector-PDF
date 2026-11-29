@@ -172,15 +172,26 @@ def _unlist_annotation(doc, page, xref: int) -> None:
 
 
 def find_text(doc, query: str) -> list[tuple[int, Box]]:
-    """Every place where ``query`` is written, as seen on each page (capital
-    letters or not)."""
-    found = []
+    """Every place where ``query`` is written, as seen on each page.
+
+    Found with the same rules as «Buscar» (accents and capitals do not
+    matter, a word split at the end of a line or a phrase that goes on to
+    the next line or page is found too; "ñ" is still its own letter), and
+    also with the engine's own plain search: what is covered must never be
+    less than what the person would find."""
+    from app.core.search import search_document
+
+    found: list[tuple[int, Box]] = []
+    for number, hits in search_document(doc, query.strip()):
+        for hit in hits:
+            found += [(number, tuple(rect)) for rect in hit.rects]
+            found += [(number + 1, tuple(rect)) for rect in hit.next_rects]
     for number in range(doc.page_count):
         page = doc[number]
         for rect in page.search_for(query.strip()):  # on the page not turned
             seen = (rect * page.rotation_matrix).normalize()
             found.append((number, (seen.x0, seen.y0, seen.x1, seen.y1)))
-    return found
+    return list(dict.fromkeys(found))
 
 
 def cover_areas(areas) -> CoverData:

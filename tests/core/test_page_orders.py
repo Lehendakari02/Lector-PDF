@@ -346,3 +346,28 @@ def test_putting_pages_goes_through_the_journal(doc, tmp_path):
     assert isinstance(read, InsertPages)
     read.apply(doc)
     assert texts(doc)[0] == "X1"
+
+
+def test_a_phone_photo_is_put_upright(doc, tmp_path):
+    """Phones keep an upright photo lying on its side, with a note (EXIF)
+    saying how to turn it: the page shows it upright and filling the sheet
+    (review of phases 5 and 6, A2)."""
+    import struct
+
+    picture = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 200, 100), False)
+    picture.set_rect(pymupdf.IRect(0, 0, 100, 100), (255, 0, 0))  # red on the left
+    picture.set_rect(pymupdf.IRect(100, 0, 200, 100), (0, 0, 255))  # blue on the right
+    jpeg = picture.tobytes("jpg")
+    tiff = b"MM\x00\x2a\x00\x00\x00\x08" + struct.pack(">HHHII", 1, 0x0112, 3, 1, 6 << 16)
+    exif = b"Exif\x00\x00" + tiff + b"\x00\x00\x00\x00"  # turn a quarter to the right
+    path = tmp_path / "foto.jpg"
+    path.write_bytes(jpeg[:2] + b"\xff\xe1" + struct.pack(">H", len(exif) + 2) + exif + jpeg[2:])
+    order = insert_pages(0, [path])
+    with pymupdf.open("pdf", order.kept) as made:
+        page = made[0]
+        assert page.rect.height > page.rect.width
+        seen = page.get_pixmap()
+        top = seen.pixel(seen.width // 2, seen.height // 4)
+        bottom = seen.pixel(seen.width // 2, seen.height * 3 // 4)
+        assert top[0] > 200 and top[2] < 60, "red on top"
+        assert bottom[2] > 200 and bottom[0] < 60, "blue below"

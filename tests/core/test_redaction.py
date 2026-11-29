@@ -167,3 +167,31 @@ def test_a_signed_document_is_written_whole_after_covering(sample, tmp_path):
         assert word not in saved[0].get_text()
     assert word.encode("latin-1", "ignore") not in written.read_bytes()
     signed.close()
+
+
+def test_every_place_is_found_as_the_search_finds_it():
+    """Typed in capitals or without accents, the name is covered everywhere:
+    in capitals, in small letters and split between two lines (review of
+    phases 5 and 6, A1)."""
+    document = pymupdf.open()
+    page = document.new_page(width=300, height=300)
+    page.insert_text((20, 40), "Firmado: JOSÉ GARCÍA LÓPEZ.", fontname="tiro", fontsize=11)
+    page.insert_text((20, 60), "Pagado por José García ayer.", fontname="tiro", fontsize=11)
+    page.insert_text((20, 80), "Cuenta a nombre de José", fontname="tiro", fontsize=11)
+    page.insert_text((20, 95), "García, sin más.", fontname="tiro", fontsize=11)
+    page.set_rotation(90)
+    del page
+    for typed in ("JOSÉ GARCÍA", "jose garcia"):
+        copy = pymupdf.open("pdf", document.tobytes())
+        cover_text(typed).prepared(copy).apply(copy)
+        left = copy[0].get_text()
+        assert "José" not in left and "JOSÉ" not in left, typed
+        assert "García" not in left and "GARCÍA" not in left, typed
+        assert "LÓPEZ" in left and "ayer." in left and "sin más." in left
+
+
+def test_the_letter_n_with_tilde_is_still_its_own_letter():
+    document = pymupdf.open()
+    document.new_page().insert_text((50, 50), "Ibáñez y Ibanez", fontname="tiro")
+    cover_text("Ibáñez").prepared(document).apply(document)
+    assert "Ibanez" in document[0].get_text()

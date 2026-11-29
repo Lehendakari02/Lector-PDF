@@ -117,6 +117,22 @@ Con un PDF hecho con Word (un contrato, un tema tuyo) y con el BOE:
    guarda y abre el PDF en Edge → se ve igual y se puede buscar.
 8. **Escaneado:** en una página escaneada dice que es una foto y no la toca.
 
+## Revisión de las Fases 5 y 6 (tarea 6.1b)
+
+1. **Buscar y tapar:** en un PDF donde salga tu nombre varias veces (en
+   mayúsculas y en minúsculas), Organizar → flecha de «Tapar datos» → «Buscar y
+   tapar en todo el documento…» → escríbelo sin tildes → desaparece en todas
+   partes. Guarda con «Guardar como» y busca el nombre con Ctrl+F en Edge →
+   no lo encuentra.
+2. **Foto del móvil:** pasa al ordenador una foto vertical hecha con el móvil →
+   Organizar → «Insertar páginas» → elige la foto → la página sale derecha y
+   ocupando la hoja.
+3. **Corregir una palabra con enlace:** en un tema con un enlace a la ley sobre
+   una palabra, corrige esa palabra → el enlace sigue funcionando.
+4. **Extraer páginas con enlaces:** extrae unas páginas del BOE cuyo índice
+   tenga enlaces a artículos de esas mismas páginas → en el documento nuevo los
+   enlaces siguen llevando a su artículo.
+
 ## Formularios y firma a mano (con tus datos)
 
 1. **Rellenar** un formulario oficial: Tab y Mayús+Tab, casillas, opciones
