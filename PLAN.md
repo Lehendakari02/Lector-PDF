@@ -2079,10 +2079,11 @@ Notas de la Fase 7:
     igual que en Windows (que la descarga está completa y es la publicada).
     Puede que el Mac pida otra vez «Abrir igualmente» tras actualizar; se
     comprobará en la tarea 7.5 y, si pasa, se dirá en la ayuda.
-- **Quién prueba en Mac:** Julen no tiene Mac (a confirmar). GitHub tiene
-  ordenadores Mac para las pruebas automáticas y para crear el `.dmg`, pero la
-  prueba de verdad (abrir, firmar con FNMT) la tiene que hacer alguien con un
-  Mac. Hay que decidir quién antes de la tarea 7.3.
+- **Quién prueba en Mac:** amigos de Julen que tienen Mac (decidido el
+  29/11/2026). GitHub tiene ordenadores Mac para las pruebas automáticas y para
+  crear el `.dmg`; la prueba de verdad (abrir, firmar con FNMT) la hacen ellos.
+  Cada tarea de Mac trae unos pasos de prueba cortos y claros para que los
+  pueda seguir alguien que no conoce el proyecto.
 - **Lo que en Mac funciona distinto (a cuidar en cada tarea):**
   - Teclas: Cmd en lugar de Ctrl (Cmd+S, Cmd+K, Cmd+1…4); F1 suele no estar a
     mano, así que la ayuda también va en el menú «Ayuda» de Mac.
