@@ -466,7 +466,10 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Tab guarda lo escrito y pasa al siguiente; Mayús+Tab, al anterior.",
             "Las casillas se marcan con un clic; los desplegables enseñan sus opciones.",
         ),
-        ("Con «Mis datos» rellenas tu nombre, DNI, dirección… de una vez.",),
+        (
+            "Con «Mis datos» rellenas tu nombre, DNI, dirección… de una vez.",
+            "En facturas y formularios con sumas, los totales se calculan solos.",
+        ),
         "formulario campos casillas instancia solicitud",
     ),
     "type_text": (
@@ -736,6 +739,36 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
 
 # Pages with no button of their own.
 _EXTRA: list[Topic] = [
+    Topic(
+        "form_calculations",
+        Mode.FILL_SIGN.value,
+        "Totales e importes que se calculan solos",
+        "En facturas y formularios con sumas, los totales se calculan al rellenar.",
+        (
+            "Rellena las cantidades y los precios como siempre: al pasar al campo "
+            "siguiente, los importes, la base, el IVA y el total se calculan solos.",
+            "Escribe las cantidades como quieras: «1234,5», «1.234,50» o «1234,50 €». "
+            "El campo las enseña con su formato, por ejemplo «1.234,50 €».",
+            "En las fechas vale «1/2/26», «01-02-2026», «1 feb 2026» o «hoy»: se "
+            "escriben como pide el formulario, por ejemplo «01/02/2026».",
+            "En un porcentaje, escribe el signo: «21 %».",
+        ),
+        (
+            "Los campos que se calculan solos no se tiñen de azul y no se pueden "
+            "escribir: cambian cuando cambias los campos de los que salen.",
+            "Deshacer (Ctrl+Z) quita lo escrito y deja los totales como estaban.",
+            "Se hacen los cálculos que pone Adobe Acrobat al crear el formulario: "
+            "suma, producto, media, mínimo, máximo y operaciones como «precio × "
+            "cantidad». Por seguridad, el programa nunca ejecuta programas metidos "
+            "en el PDF; un cálculo hecho a medida no se hace, y ese campo se rellena "
+            "a mano.",
+            "Si escribes algo que no es una cantidad o una fecha, el campo se queda "
+            "como estaba y abajo se explica qué va en él.",
+        ),
+        "calcular cálculo suma total subtotal base imponible iva importe factura "
+        "presupuesto precio cantidad moneda euros fecha formato porcentaje media",
+        feature="fill_form",
+    ),
     Topic(
         "xfa_forms",
         Mode.FILL_SIGN.value,
@@ -1013,6 +1046,10 @@ TIPS: list[tuple[str, str]] = [
     ("Con el modo lectura el papel se vuelve sepia, más cómodo para leer horas.", "reading_mode"),
     ("Haz clic en un subrayado para cambiarle el color sin hacerlo otra vez.", "pick_and_move"),
     ("Puedes unir varios PDF en uno, o dividir uno en partes.", "merge"),
+    (
+        "En las facturas con campos, el total y el IVA se calculan solos al rellenar.",
+        "form_calculations",
+    ),
 ]
 
 TIPS_SETTING = "ayuda/trucos"  # show a tip when the program opens

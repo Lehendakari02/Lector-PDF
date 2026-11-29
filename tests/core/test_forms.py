@@ -119,7 +119,7 @@ def test_boxes_with_one_name_are_one_answer():
 
 
 def _list_with_codes(doc, page):
-    from app.core.forms import _field_object
+    from app.core.forms import field_object
 
     widget = pymupdf.Widget()
     widget.field_type = pymupdf.PDF_WIDGET_TYPE_COMBOBOX
@@ -127,7 +127,7 @@ def _list_with_codes(doc, page):
     widget.choice_values = ["x"]
     widget.rect = pymupdf.Rect(50, 50, 200, 70)
     page.add_widget(widget)
-    field = _field_object(doc, next(page.widgets()).xref)
+    field = field_object(doc, next(page.widgets()).xref)
     doc.xref_set_key(field, "Opt", "[[(28) (Madrid)] [(48) (Bizkaia)]]")
     doc.xref_set_key(field, "V", "(28)")
     return field
@@ -178,9 +178,9 @@ def test_password_fields_and_lists_with_several_taken_are_known():
     widget.field_flags = 1 << 21
     widget.rect = pymupdf.Rect(50, 100, 200, 160)
     page.add_widget(widget)
-    from app.core.forms import _field_object
+    from app.core.forms import field_object
 
-    days = _field_object(doc, next(w for w in page.widgets() if w.field_name == "dias").xref)
+    days = field_object(doc, next(w for w in page.widgets() if w.field_name == "dias").xref)
     doc.xref_set_key(days, "V", "[(lunes) (jueves)]")
     doc.reload_page(page)
     found = {field.name: field for field in page_fields(doc, 0)}
