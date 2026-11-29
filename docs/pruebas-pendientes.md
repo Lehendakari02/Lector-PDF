@@ -26,7 +26,7 @@ tiempo, varias a la vez, PDF protegido, anotar un PDF firmado).
 
 ## Con tus manos (ratón y teclado)
 
-1. **Resaltar con el rotulador en la mano:** Estudiar → Resaltar sin nada
+1. **Resaltar con el rotulador en la mano:** Anotar → Resaltar sin nada
    seleccionado → cada frase que selecciones queda resaltada; doble clic
    resalta una palabra; Esc suelta el rotulador.
 2. **Colores:** la flechita de Resaltar → otro color, «Más colores…» y
@@ -75,9 +75,9 @@ tiempo, varias a la vez, PDF protegido, anotar un PDF firmado).
     y guarda) → al guardar aquí avisa.
 19. **Adjunto de correo** abierto sin descargar → al guardar ofrece guardarlo
     en una carpeta tuya.
-20. **Biblioteca del temario:** elige la carpeta de tus temas → salen en orden
+20. **Carpeta de documentos:** elige la carpeta de tus documentos → salen en orden
     («Tema 2» antes que «Tema 10»), con leído, subrayados y repaso; «Buscar en
-    todos los temas» y doble clic en un resultado; se acuerda de la carpeta.
+    todos los documentos» y doble clic en un resultado; se acuerda de la carpeta.
 21. **Crear un enlace** desde un tema: selecciona «artículo 14», clic derecho
     → Enlazar a… → la ley → `art. 14` → «Enlazar aquí»; mueve la ley de
     carpeta y comprueba «Documento no encontrado» y «¿Dónde está ahora?…».
@@ -89,7 +89,7 @@ tiempo, varias a la vez, PDF protegido, anotar un PDF firmado).
     → vuelve maximizado. Con otro tamaño, vuelve con ese tamaño y en su sitio.
 24. **Imprimir de verdad:** una página, `1-3, 7`, por las dos caras, en blanco
     y negro y con una página apaisada; Cancelar a medias para.
-25. **Barra que se desliza:** estrecha la ventana en Estudiar → las
+25. **Barra que se desliza:** estrecha la ventana en Anotar → las
     herramientas siguen en una fila, con una flecha a cada lado; cada clic
     desliza, mantenerla pulsada sigue deslizando, la rueda del ratón también;
     con la ventana ancha no salen flechas.

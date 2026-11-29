@@ -40,7 +40,7 @@ def test_the_bar_only_takes_room_once_there_is_a_favourite(window):
     assert names(window) == ["Dibujar · azul · grueso"]
     assert "Guardada en favoritas" in window.statusBar().currentMessage()
     window.set_mode(Mode.READ)
-    assert not window.favourites_bar.isVisible(), "they are tools of the mode Estudiar"
+    assert not window.favourites_bar.isVisible(), "they are tools of the mode Anotar"
     window.set_mode(Mode.STUDY)
     window.remove_favourite(0)
     assert not window.favourites_bar.isVisible()

@@ -148,3 +148,9 @@ def test_the_tip_opens_its_page(window):
     window.tip_banner.how_button.click()
     assert not window.tip_banner.isVisible()
     assert window.help_window.current.id == help_topics.TIPS[0][1]
+
+
+def test_help_finds_the_annotate_mode_by_its_old_name():
+    found = ids("estudiar")
+    assert "highlight" in found and "library" in found
+    assert ids("biblioteca")[0] == "library"

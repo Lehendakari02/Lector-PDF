@@ -18,7 +18,7 @@ from PySide6.QtCore import QCoreApplication
 
 from app.core.settings import Settings
 from app.core.text import normalize_for_search
-from app.ui.features import FEATURES, MODES, Feature, Mode
+from app.ui.features import FEATURES, MODES, Feature, Mode, mode_words
 
 _CONTEXT = "Help"
 
@@ -90,7 +90,8 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Opciones: «Palabra completa», «Coincidencia exacta» y «Aproximada, para "
             "escaneados» (para los fallos típicos del texto reconocido: 1 y l, 0 y o, "
             "rn y m).",
-            "Para buscar en todos tus temas a la vez, usa la Biblioteca (modo Estudiar).",
+            "Para buscar en todos tus documentos a la vez, usa la «Carpeta de documentos» "
+            "(modo Anotar).",
         ),
         "lupa palabra frase tildes aproximada escaneado resultados",
     ),
@@ -105,7 +106,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Lo copiado sale como texto seguido: las líneas de un párrafo se unen y "
             "las palabras partidas con guion vuelven a estar enteras.",
             "En una página escaneada no hay texto que copiar: primero «Reconocer "
-            "texto» (modo Estudiar).",
+            "texto» (modo Anotar).",
         ),
         "seleccionar pegar portapapeles word apuntes",
     ),
@@ -225,7 +226,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         "atrás error equivocado",
     ),
     "redo": (("Pulsa «Rehacer» para volver a poner lo que deshiciste.",), (), ""),
-    # ---- Estudiar ----
+    # ---- Anotar ----
     "highlight": (
         (
             "Selecciona el texto y pulsa «Resaltar».",
@@ -358,7 +359,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     "ocr": (
         (
             "Si el documento está escaneado, arriba sale una franja con «Reconocer texto». "
-            "Púlsala (o el botón del modo Estudiar).",
+            "Púlsala (o el botón del modo Anotar).",
             "Se hace en segundo plano: puedes seguir leyendo. «Cancelar» lo para y "
             "conserva las páginas ya leídas.",
             "Después ya puedes buscar, subrayar y copiar. Guarda para que el texto quede "
@@ -413,7 +414,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     "link": (
         (
             "Selecciona unas palabras, botón derecho → «Enlazar a…».",
-            "Elige el documento (de los abiertos, de la Biblioteca u otro) y, si lo "
+            "Elige el documento (de los abiertos, de la Carpeta de documentos u otro) y, si lo "
             "sabes, el sitio («art. 14»).",
             "El otro documento se abre al lado: ajusta el sitio y pulsa «Enlazar aquí».",
         ),
@@ -427,12 +428,17 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     ),
     "library": (
         (
-            "Pulsa «Biblioteca» y elige la carpeta de tu temario (solo la primera vez).",
-            "Salen todos los temas con su progreso: leído, subrayados y repasado.",
-            "Doble clic abre un tema.",
+            "Pulsa «Carpeta de documentos» y elige la carpeta donde los tienes (solo la "
+            "primera vez).",
+            "Salen todos sus PDF con su progreso: leído, subrayados y repasado.",
+            "Doble clic abre un documento.",
         ),
-        ("«Buscar en todos los temas» busca a la vez en todos, con las reglas del buscador.",),
-        "temario carpeta temas progreso buscar en todos",
+        (
+            "«Buscar en todos los documentos» busca a la vez en todos, con las reglas "
+            "del buscador.",
+            "Sirve igual para un temario que para los contratos o las facturas de una carpeta.",
+        ),
+        "biblioteca temario temas carpeta progreso buscar en todos",
     ),
     "summary": (
         (
@@ -901,7 +907,7 @@ _EXTRA: list[Topic] = [
         (
             "Prepara una herramienta (color, grosor…) y, en la flecha de su botón, pulsa "
             "«Guardar en favoritas».",
-            "Sale en una barra fina debajo de las herramientas del modo Estudiar: un clic la coge.",
+            "Sale en una barra fina debajo de las herramientas del modo Anotar: un clic la coge.",
         ),
         (
             "Los números 1 a 9 cogen las favoritas en su orden.",
@@ -1031,7 +1037,7 @@ TIPS: list[tuple[str, str]] = [
     ("Puedes ver el tema y la ley a la vez, uno al lado del otro.", "beside"),
     ("Guarda tu firma una vez y firma contratos con un clic.", "sign_drawn"),
     ("Con «Mis datos» rellenas tu DNI y tu dirección en un formulario de una vez.", "my_data"),
-    ("La Biblioteca busca en todos los temas de tu temario a la vez.", "library"),
+    ("La «Carpeta de documentos» busca a la vez en todos los PDF de una carpeta.", "library"),
     ("Exporta un resumen con todo lo que has subrayado, en PDF o en Word.", "summary"),
     ("Puedes añadir margen a las páginas para escribir tus apuntes.", "margins"),
     ("Mete una hoja de rayas o cuadriculada entre páginas para hacer esquemas.", "insert_sheet"),
@@ -1090,6 +1096,9 @@ def _text_of(item: Topic) -> tuple[str, str, str]:
     rest = normalize_for_search(
         " ".join(translate(text) for text in (*item.steps, *item.tips, item.section))
     )
+    mode = next((mode for mode in MODES if mode.value == item.section), None)
+    if mode is not None:
+        rest = f"{rest} {mode_words(mode)}"  # also its former name («Estudiar»)
     return title, short, rest
 
 

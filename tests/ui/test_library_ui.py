@@ -63,7 +63,7 @@ def test_searching_every_topic_and_opening_a_result(window, sample, tmp_path, wa
     assert library.search()
     wait_until(lambda: not library.busy, seconds=60)
     assert library.hits and {hit.path.name for hit in library.hits} == {"Tema 2.pdf"}
-    assert "resultados en 1 temas" in library.status.text()
+    assert "resultados en 1 documentos" in library.status.text()
     hit = library.hits[-1]
     library.hit_list.itemActivated.emit(library.hit_list.item(len(library.hits) - 1))
     view = window.pdf_view
@@ -74,7 +74,7 @@ def test_searching_every_topic_and_opening_a_result(window, sample, tmp_path, wa
     library.search_box.setText("no aparece en ninguno zzz")
     library.search()
     wait_until(lambda: not library.busy, seconds=60)
-    assert library.status.text() == "No se ha encontrado en ningún tema."
+    assert library.status.text() == "No se ha encontrado en ningún documento."
 
 
 def test_whole_word_and_intro_do_not_ask_for_the_folder(window, sample, tmp_path, wait_until):

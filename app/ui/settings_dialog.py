@@ -160,7 +160,7 @@ class SettingsDialog(QDialog):
         self.ocr_offer_box.setToolTip(
             self.tr(
                 "Sale una franja encima del documento, sin interrumpir. "
-                "«Reconocer texto» sigue siempre en el modo Estudiar."
+                "«Reconocer texto» sigue siempre en el modo Anotar."
             )
         )
         self.ocr_offer_box.setChecked(ocr.offer_wanted(self.settings))

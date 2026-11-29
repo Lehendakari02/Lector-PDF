@@ -19,12 +19,21 @@ class Mode(Enum):
     """A work mode. The value is the visible Spanish name."""
 
     READ = QT_TRANSLATE_NOOP("Features", "Leer")
-    STUDY = QT_TRANSLATE_NOOP("Features", "Estudiar")
+    STUDY = QT_TRANSLATE_NOOP("Features", "Anotar")
     FILL_SIGN = QT_TRANSLATE_NOOP("Features", "Rellenar y firmar")
     ORGANIZE = QT_TRANSLATE_NOOP("Features", "Organizar")
 
 
 MODES = list(Mode)
+
+# Names a mode had before (task O.3: «Estudiar» became «Anotar»). The finder
+# (Ctrl+K) and the help still find a mode by them, for those used to them.
+FORMER_NAMES = {Mode.STUDY: ("Estudiar",)}
+
+
+def mode_words(mode: Mode) -> str:
+    """The name of a mode, and the names it had before, ready to match."""
+    return normalize_for_search(" ".join((translate(mode.value), *FORMER_NAMES.get(mode, ()))))
 
 
 @dataclass(frozen=True)
@@ -116,7 +125,7 @@ FEATURES: list[Feature] = [
         "grabar salvar copia nombre duplicar",
     ),
     _f("print", READ, "Imprimir", "Imprimir el documento o unas páginas", "impresora papel"),
-    # Estudiar
+    # Anotar
     _f("undo", STUDY, "Deshacer", "Quitar el último cambio (Ctrl+Z)", "atrás quitar volver error"),
     _f("redo", STUDY, "Rehacer", "Volver a poner el cambio deshecho (Ctrl+Y)", "adelante repetir"),
     _f("highlight", STUDY, "Resaltar", "Marcar texto con rotulador", "fosforito marcar color"),
@@ -200,9 +209,9 @@ FEATURES: list[Feature] = [
     _f(
         "library",
         STUDY,
-        "Biblioteca",
-        "Tu temario: todos los temas de una carpeta, buscar en todos a la vez y cuánto llevas",
-        "biblioteca temario temas carpeta buscar en todos progreso leído repasado",
+        "Carpeta de documentos",
+        "Todos los documentos de una carpeta: buscar en todos a la vez y cuánto llevas de cada uno",
+        "carpeta documentos biblioteca temario temas buscar en todos progreso leído repasado",
     ),
     _f(
         "summary",
@@ -413,7 +422,7 @@ def search_features(query: str, features: list[Feature] | None = None) -> list[F
     for position, feature in enumerate(candidates):
         name = normalize_for_search(translate(feature.name))
         details = normalize_for_search(f"{translate(feature.description)} {feature.keywords}")
-        mode = normalize_for_search(translate(feature.mode.value))
+        mode = mode_words(feature.mode)
         if not all(word in name or word in details or word in mode for word in words):
             continue
         if name.startswith(words[0]):

@@ -92,7 +92,7 @@ ICONS: dict[str, str] = {
         '<path d="M7 17H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1"/>'
         '<path d="M7 14h10v6H7z"/>'
     ),
-    # Estudiar
+    # Anotar
     "undo": '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/>',
     "redo": '<path d="M16 5l4 4-4 4"/><path d="M20 9H10a5 5 0 0 0 0 10h3"/>',
     "highlight": _MARKER_PEN,

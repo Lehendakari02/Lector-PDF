@@ -35,7 +35,7 @@ def test_starts_in_read_mode_with_only_its_tools(window):
 
 def test_there_are_four_mode_tabs_in_order(window):
     names = [window.mode_tabs.tabText(i) for i in range(window.mode_tabs.count())]
-    assert names == ["Leer", "Estudiar", "Rellenar y firmar", "Organizar"]
+    assert names == ["Leer", "Anotar", "Rellenar y firmar", "Organizar"]
 
 
 @pytest.mark.parametrize("mode", MODES)

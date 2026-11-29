@@ -2,7 +2,7 @@
 controls of a video game").
 
 Every function of the program can have up to two keys or key combinations.
-Most come with the usual ones (Ctrl+S, Ctrl+Z…), the tools of Estudiar with a
+Most come with the usual ones (Ctrl+S, Ctrl+Z…), the tools of Anotar with a
 single letter (see ``app.core.tool_keys``) and the rest with none, ready to be
 given one. What each person changes is kept in the settings; the rest follow
 the defaults, so a new version can bring new keys without losing theirs.
@@ -61,7 +61,7 @@ DEFAULTS: dict[str, tuple[str, ...]] = {
     "search": ("Ctrl+F",),
     "finder": ("Ctrl+K",),
     "help": ("F1",),
-    # The tools of Estudiar, one letter each, and the favourite tools, a digit.
+    # The tools of Anotar, one letter each, and the favourite tools, a digit.
     **{feature_id: (key,) for feature_id, key in TOOL_KEYS.items()},
     **{f"favourite_{index}": (key,) for index, key in enumerate(FAVOURITE_KEYS, start=1)},
 }
