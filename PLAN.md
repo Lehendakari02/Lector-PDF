@@ -2032,6 +2032,45 @@ Notas de la Fase 6:
   - Elegir como destino un documento de origen da un mensaje claro
     (`combine.OverASource`).
 
+## Trabajo de oficina (antes de la Fase 7)
+Revisión del 29/11/2026 pensando en quien usa el programa en el trabajo
+(empresas, consignatarias, papeleo con la administración), que rellena y firma
+más que estudia. Julen eligió hacer todo el bloque A (pulir lo que hay) y del
+bloque B las funciones 1 a 5. Cada tarea va en su hilo y su pull request; las
+que añaden una dependencia se consultan antes de empezar.
+
+| # | Tarea | Terminado cuando… | Estado |
+|---|-------|-------------------|--------|
+| O.1 | Avisar de los formularios XFA (Adobe LiveCycle) | Abro un formulario XFA y el programa dice claro que solo se rellena en Adobe Reader, en vez de verse vacío | ⬜ |
+| O.2 | Cálculos de los formularios: sumas, medias, mínimo y máximo, y formato de importes y fechas, sin ejecutar programas del PDF | Relleno las líneas de una factura y el total se calcula solo | ⬜ |
+| O.3 | Nombres para todos: el modo «Estudiar» pasa a «Anotar» y la «Biblioteca del temario» a «Carpeta de documentos» (lo que hacen no cambia; Ctrl+K encuentra también los nombres viejos) | Alguien que revisa un contrato encuentra las notas y el resaltado sin buscar | ⬜ |
+| O.4 | Mis datos con datos de empresa (razón social, CIF, domicilio fiscal, IBAN, representante) y varios perfiles (yo, mi empresa, otra que gestiono) | Relleno un formulario de empresa con un clic eligiendo el perfil | ⬜ |
+| O.5 | Sello de empresa como imagen (sello de tinta escaneado o logo, sin fondo, como la firma) y «Recibido» con fecha, hora y número de entrada | Pongo el sello de la empresa y un «Recibido» numerado en un documento | ⬜ |
+| O.6 | Reconocer texto (OCR) también en inglés: archivo del idioma `eng.traineddata` (unos 4 MB, Apache 2.0) | Reconozco un conocimiento de embarque en inglés y lo encuentro con el buscador | ⬜ |
+| O.7 | «Preparar para enviar» (sede electrónica, correo): aplanar el formulario, quitar datos ocultos (autor, versiones viejas dentro del archivo) y dejarlo por debajo de un tamaño máximo; PDF/A opcional. Avisa si el PDF está firmado (aplanar quita la validez de las firmas: se firma después) | Preparo un formulario relleno y la sede lo acepta a la primera | ⬜ |
+| O.8 | Escanear desde el escáner o la impresora multifunción (Windows WIA), varias hojas seguidas, con enderezado y OCR. Probable dependencia pequeña para hablar con Windows: se consulta antes | Escaneo 5 hojas y salen en un PDF que se puede buscar | ⬜ |
+| O.9 | Números de página, encabezado y pie, y marca de agua elegida («COPIA», «BORRADOR», «CONFIDENCIAL»…) | Numero un documento y le pongo «COPIA», y se ve igual en Adobe | ⬜ |
+| O.10 | Rellenar en serie: un formulario o una carta y una tabla (CSV; Excel con `openpyxl`, MIT, se consulta antes) → un PDF por fila | Con una tabla de 20 clientes salen 20 PDFs rellenos | ⬜ |
+| O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ⬜ |
+
+Notas del trabajo de oficina:
+- **Para todas las tareas O.x (petición de Julen, 29/11/2026):** cada función
+  nueva o cambiada lleva su página de ayuda (F1) y, si merece la pena que la
+  gente la descubra, su **consejo al abrir el programa** (`TIPS` en
+  `app/ui/help_topics.py`). Con calidad de programa de renombre: nada a medias,
+  probada en Windows y con Adobe antes de darla por terminada.
+- Lo que ya servía bien en oficina: rellenar formularios, Mis datos, firma
+  manuscrita y con certificado (también varios documentos de una vez y los
+  certificados de representante), unir, dividir, comprimir, contraseña y
+  tapar datos.
+- Propuesto y dejado para más adelante (no elegido el 29/11/2026): crear
+  formularios (añadir campos), «Enviar por correo» con el programa de correo
+  del ordenador, pasar Word o Excel a PDF con el Word instalado, dividir un
+  escaneo largo por hojas en blanco e imprimir varias páginas por hoja.
+- «Descartado: funciones de empresa» (CLAUDE.md) se refiere a gestión de
+  empresa y trabajo en equipo en línea, no al papeleo de oficina; aclarado en
+  CLAUDE.md.
+
 ## Fase 7 – Versión para Mac (y Linux)
 Decidido con Julen el 29/11/2026. **Orden:**
 1. Terminar lo de «Adaptar el lector al trabajo de oficina» (hilo propio).
