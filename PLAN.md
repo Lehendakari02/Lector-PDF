@@ -2042,7 +2042,7 @@ que añaden una dependencia se consultan antes de empezar.
 | # | Tarea | Terminado cuando… | Estado |
 |---|-------|-------------------|--------|
 | O.1 | Avisar de los formularios XFA (Adobe LiveCycle) | Abro un formulario XFA y el programa dice claro que solo se rellena en Adobe Reader, en vez de verse vacío | ✅ |
-| O.2 | Cálculos de los formularios: sumas, medias, mínimo y máximo, y formato de importes y fechas, sin ejecutar programas del PDF | Relleno las líneas de una factura y el total se calcula solo | ⬜ |
+| O.2 | Cálculos de los formularios: sumas, medias, mínimo y máximo, y formato de importes y fechas, sin ejecutar programas del PDF | Relleno las líneas de una factura y el total se calcula solo | ✅ |
 | O.3 | Nombres para todos: el modo «Estudiar» pasa a «Anotar» y la «Biblioteca del temario» a «Carpeta de documentos» (lo que hacen no cambia; Ctrl+K encuentra también los nombres viejos) | Alguien que revisa un contrato encuentra las notas y el resaltado sin buscar | ⬜ |
 | O.4 | Mis datos con datos de empresa (razón social, CIF, domicilio fiscal, IBAN, representante) y varios perfiles (yo, mi empresa, otra que gestiono) | Relleno un formulario de empresa con un clic eligiendo el perfil | ⬜ |
 | O.5 | Sello de empresa como imagen (sello de tinta escaneado o logo, sin fondo, como la firma) y «Recibido» con fecha, hora y número de entrada | Pongo el sello de la empresa y un «Recibido» numerado en un documento | ⬜ |
@@ -2054,6 +2054,27 @@ que añaden una dependencia se consultan antes de empezar.
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ⬜ |
 
 Notas del trabajo de oficina:
+- **O.2 hecho (cálculos de los formularios).** `core/form_calc.py`. El
+  programa **nunca ejecuta los programas (JavaScript) de un PDF**: reconoce los
+  estándar que escribe Acrobat al crear el formulario y hace lo que dicen.
+  Cálculos: `AFSimple_Calculate` (suma, producto, media, mínimo, máximo; un
+  nombre «padre» como `linea` suma todos sus campos) y la *notación
+  simplificada* de Acrobat (`/** BVCALC precio * cantidad EVCALC **/`, con
+  + − × ÷ y paréntesis). Se calculan en el orden de `/AcroForm/CO`, como
+  Acrobat, después de cada cambio de un campo (dentro de `FillField`, así que
+  deshacer, el diario y la recuperación devuelven también los totales). Un
+  cálculo hecho a medida no se hace: ese campo se rellena a mano. Formatos:
+  `AFNumber_Format` (miles, decimales, moneda, negativos), `AFPercent_Format`
+  y `AFDate_FormatEx`/`AFDate_Format`. Como en Acrobat, el valor se guarda
+  limpio (`1234.5`) y se dibuja con formato (`1.234,50 €`); una fecha se
+  guarda ya escrita como pide el campo. Lo escrito se entiende de muchas
+  formas («1.234,5», «1234,50 €», «1/2/26», «1 feb 2026», «hoy»); si no es
+  una cantidad o una fecha, el campo se queda como estaba y la barra de
+  abajo dice qué va. Los campos calculados no se tiñen, no se escriben, Tab
+  los salta y Mis datos no los toca. Detalles: los nombres de mes salen en
+  inglés («mmm») como en Acrobat; los negativos «en rojo» (negStyle 1 y 3)
+  llevan signo o paréntesis, sin color. Ayuda F1 `form_calculations` y
+  consejo al abrir. Ejemplo: `tests/ejemplos/factura.pdf`.
 - **O.1 hecho (formularios XFA).** `core/xfa.py` distingue dos tipos:
   *dinámico* (`/NeedsRendering` o sin campos normales: fuera de Adobe solo se ve
   «Please wait…») e *híbrido* (trae también campos normales: se rellena aquí,

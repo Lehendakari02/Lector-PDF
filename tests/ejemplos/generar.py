@@ -184,6 +184,102 @@ def make_form() -> Path:
     return save(doc, "formulario.pdf")
 
 
+def _notation(expression: str, names: list[str]) -> str:
+    """A calculation in Acrobat's simplified field notation, as Acrobat writes
+    it: the notation in a comment, then the JavaScript it stands for."""
+    script = expression
+    for name in names:
+        script = script.replace(name, f'AFMakeNumber(getField("{name}").value)')
+    return f"/** BVCALC {expression} EVCALC **/ event.value = {script};"
+
+
+def make_invoice() -> Path:
+    """An invoice form with the calculations and formats Acrobat writes:
+    each line is quantity × price, then the base, the VAT and the total."""
+    doc = new_document("Factura de prueba")
+    page = doc.new_page(width=A4.width, height=A4.height)
+    page.insert_text((MARGIN, MARGIN), "Factura de prueba", fontname="hebo", fontsize=16)
+    money = 'AFNumber_Format(2, 2, 0, 0, " €", false);'
+
+    def add(name, label, rect, calc=None, shape=None, value=None):
+        if label:
+            page.insert_text((rect[0], rect[1] - 4), label, fontname="helv", fontsize=9)
+        widget = pymupdf.Widget()
+        widget.field_type = pymupdf.PDF_WIDGET_TYPE_TEXT
+        widget.field_name = name
+        widget.field_label = label or name
+        widget.rect = pymupdf.Rect(rect)
+        widget.border_color = (0, 0, 0)
+        widget.border_width = 0.5
+        widget.text_fontsize = 10
+        if shape:
+            widget.script_format = shape
+        if calc:
+            widget.script_calc = calc
+        if value is not None:
+            widget.field_value = value
+        page.add_widget(widget)
+
+    add("fecha", "Fecha", (380, 110, 520, 128), shape='AFDate_FormatEx("dd/mm/yyyy");')
+    top = 170
+    for line in (1, 2, 3):
+        head = line == 1
+        add(f"concepto{line}", "Concepto" if head else "", (MARGIN, top, 270, top + 18))
+        add(
+            f"cantidad{line}",
+            "Cantidad" if head else "",
+            (280, top, 340, top + 18),
+            shape='AFNumber_Format(0, 2, 0, 0, "", false);',
+        )
+        add(f"precio{line}", "Precio" if head else "", (350, top, 430, top + 18), shape=money)
+        add(
+            f"importe{line}",
+            "Importe" if head else "",
+            (440, top, 520, top + 18),
+            calc=_notation(f"cantidad{line} * precio{line}", [f"cantidad{line}", f"precio{line}"]),
+            shape=money,
+        )
+        top += 26
+    top += 10
+    add(
+        "base",
+        "Base imponible",
+        (440, top, 520, top + 18),
+        calc='AFSimple_Calculate("SUM", new Array ("importe1", "importe2", "importe3"));',
+        shape=money,
+    )
+    add(
+        "tipo_iva",
+        "IVA (%)",
+        (350, top + 36, 430, top + 54),
+        shape="AFPercent_Format(0, 2);",
+        value="0.21",
+    )
+    add(
+        "iva",
+        "Cuota de IVA",
+        (440, top + 36, 520, top + 54),
+        calc=_notation("base * tipo_iva", ["base", "tipo_iva"]),
+        shape=money,
+    )
+    add(
+        "total",
+        "Total",
+        (440, top + 72, 520, top + 90),
+        calc='AFSimple_Calculate("SUM", ["base", "iva"]);',
+        shape=money,
+    )
+    # Drawn as Acrobat shows it: "21%", not "0.21".
+    for widget in page.widgets():
+        if widget.field_name == "tipo_iva":
+            widget.field_value = "21%"
+            widget.update()
+            kind, parent = doc.xref_get_key(widget.xref, "Parent")
+            owner = int(parent.split()[0]) if kind == "xref" else widget.xref
+            doc.xref_set_key(owner, "V", "(0.21)")
+    return save(doc, "factura.pdf")
+
+
 # What Adobe LiveCycle puts as the only ordinary page of a dynamic XFA form:
 # every viewer but Adobe Reader shows just this.
 XFA_PLACEHOLDER = [
@@ -466,6 +562,7 @@ def main() -> None:
         make_long_document(),
         make_hyphenated_text(),
         make_form(),
+        make_invoice(),
         make_xfa_dynamic(),
         make_xfa_hybrid(),
         make_password_protected(),

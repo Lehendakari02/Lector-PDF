@@ -11,12 +11,17 @@ A list may keep a code for each choice and show a name ("28" is shown as
 in the PDF, as the standard asks.
 
 Signature fields and push buttons are not filled here, nor hidden fields.
+
+Totals and other standard calculations of the form are worked out again after
+each change, and amounts and dates are shown with the field's format, without
+running the scripts of the PDF (see ``app.core.form_calc``).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+from app.core import form_calc
 from app.core.commands import CommandError, register_reader
 
 TEXT = "text"
@@ -58,6 +63,8 @@ class FormField:
     font_size: float = 0.0  # 0: it fits the box
     password: bool = False  # what is written is not shown
     several: bool = False  # a list with more than one choice taken
+    calculated: bool = False  # the form works it out from other fields (a total)
+    format: form_calc.Format | None = None  # an amount, a percentage or a date
 
     @property
     def checked(self) -> bool:
@@ -128,7 +135,7 @@ def _choices(widget) -> tuple[str, ...]:
 
 def _several(doc, widget) -> bool:
     """Whether a list has more than one choice taken (which PyMuPDF cannot write)."""
-    kind, value = doc.xref_get_key(_field_object(doc, widget.xref), "V")
+    kind, value = doc.xref_get_key(field_object(doc, widget.xref), "V")
     return kind == "array" and value.count("(") + value.count("<") > 1
 
 
@@ -145,6 +152,7 @@ def page_fields(doc, number: int) -> list[FormField]:
     (top to bottom, left to right)."""
     page = doc[number]
     found = []
+    worked_out = set(form_calc.calculated_fields(doc))
     for widget in page.widgets() or ():
         kind = _kind(widget)
         if kind is None:
@@ -173,6 +181,8 @@ def page_fields(doc, number: int) -> list[FormField]:
                     font_size=float(widget.text_fontsize or 0.0),
                     password=kind == TEXT and bool(flags & PASSWORD),
                     several=kind == LIST and _several(doc, widget),
+                    calculated=kind == TEXT and _calculated(doc, widget.xref, worked_out),
+                    format=form_calc.field_format(doc, widget.xref) if kind == TEXT else None,
                 )
             )
         except Exception:
@@ -181,7 +191,13 @@ def page_fields(doc, number: int) -> list[FormField]:
     return found
 
 
-def _field_object(doc, xref: int) -> int:
+def _calculated(doc, xref: int, worked_out: set[int]) -> bool:
+    """Whether the form works this field out itself (one this program knows how to)."""
+    owner = field_object(doc, xref)
+    return owner in worked_out and form_calc.field_calculation(doc, owner) is not None
+
+
+def field_object(doc, xref: int) -> int:
     """The object of the field a widget shows: the first one up with a name."""
     for _step in range(20):
         if doc.xref_get_key(xref, "T")[0] != "null":
@@ -198,7 +214,7 @@ def _set(doc, widget, kind: str, value: str) -> None:
 
     if kind in (TEXT, COMBO, LIST) and not value:
         # The engine leaves a value as it was when given an empty one.
-        doc.xref_set_key(_field_object(doc, widget.xref), "V", "()")
+        doc.xref_set_key(field_object(doc, widget.xref), "V", "()")
         widget.field_value = ""
         widget.update()
         return
@@ -213,6 +229,9 @@ def _set(doc, widget, kind: str, value: str) -> None:
             widget.field_value = on if chosen else False
         widget.update()
         return
+    if kind == TEXT:
+        form_calc.write_value(doc, widget, value)  # shown with its format, if any
+        return
     code = value
     if kind in (COMBO, LIST):
         # The name is shown (and drawn); the code of that choice is written.
@@ -220,7 +239,7 @@ def _set(doc, widget, kind: str, value: str) -> None:
     widget.field_value = value
     widget.update()
     if code != value:
-        doc.xref_set_key(_field_object(doc, widget.xref), "V", pymupdf.get_pdf_str(code))
+        doc.xref_set_key(field_object(doc, widget.xref), "V", pymupdf.get_pdf_str(code))
 
 
 def _set_state(doc, widgets, value: str) -> None:
@@ -232,7 +251,7 @@ def _set_state(doc, widgets, value: str) -> None:
             kind, state = doc.xref_get_key(widget.xref, "AS")
             break
     if kind == "name" and widgets:
-        doc.xref_set_key(_field_object(doc, widgets[0].xref), "V", state)
+        doc.xref_set_key(field_object(doc, widgets[0].xref), "V", state)
 
 
 @dataclass(frozen=True)
@@ -273,7 +292,8 @@ class FillField:
             raise CommandError(f"no field {self.name}")
         if boxes:
             _set_state(doc, every, value)
-        return changed
+        # Totals that depend on it follow (undoing gives the old ones back).
+        return sorted(set(changed) | set(form_calc.recalculate(doc)))
 
     def apply(self, doc) -> list[int]:
         return self._put(doc, self.after)

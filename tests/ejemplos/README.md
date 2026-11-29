@@ -10,6 +10,7 @@ PDFs que usan las pruebas automáticas. Todo el contenido es inventado, salvo
 | `texto-partido.pdf` | Palabras partidas con guion al final de línea, "año" y "ano" | Buscador |
 | `texto-dificil.pdf` | Letras unidas ("ﬁ", "ﬂ"), tildes y "ñ" escritas en dos piezas, una frase que sigue en la página siguiente, entre pie y cabecera, y comillas, apóstrofos y guiones tipográficos | Buscador |
 | `formulario.pdf` | Campos de texto, casillas y lista desplegable | Rellenar formularios |
+| `factura.pdf` | Factura con los cálculos y formatos que escribe Adobe Acrobat: cantidad × precio en cada línea (notación simplificada), base imponible y total (suma), IVA en %, importes en euros y fecha | Cálculos de los formularios |
 | `formulario-xfa-dinamico.pdf` | Formulario XFA dinámico (Adobe LiveCycle) inventado: fuera de Adobe solo dice «Please wait…» y no tiene campos normales | Avisar de los formularios que solo rellena Adobe Reader |
 | `formulario-xfa-hibrido.pdf` | Formulario XFA que trae también campos normales (nombre, DNI) | Avisar de los formularios híbridos |
 | `con-contrasena.pdf` | Pide contraseña al abrir. La contraseña es `lector` | PDFs protegidos |

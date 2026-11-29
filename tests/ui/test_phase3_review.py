@@ -219,7 +219,7 @@ def test_a_password_field_shows_dots(window, tmp_path, wait_until):
 
 
 def test_a_list_with_several_choices_is_not_changed(window, tmp_path, wait_until):
-    from app.core.forms import _field_object
+    from app.core.forms import field_object
 
     path = tmp_path / "dias.pdf"
     with pymupdf.open() as doc:
@@ -231,7 +231,7 @@ def test_a_list_with_several_choices_is_not_changed(window, tmp_path, wait_until
         widget.field_flags = 1 << 21
         widget.rect = pymupdf.Rect(100, 100, 300, 160)
         page.add_widget(widget)
-        field = _field_object(doc, next(page.widgets()).xref)
+        field = field_object(doc, next(page.widgets()).xref)
         doc.xref_set_key(field, "V", "[(lunes) (jueves)]")
         doc.save(path)
     window.show_problem_dialogs = False

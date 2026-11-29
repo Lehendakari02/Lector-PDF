@@ -58,6 +58,7 @@ from app.core import (
     bookmarks,
     doc_links,
     drawing,
+    form_calc,
     margins,
     notes,
     page_orders,
@@ -2610,7 +2611,10 @@ class PdfView(QAbstractScrollArea):
     def _field_value(self, field: FormField) -> str:
         """The value of the field now: for options, the one chosen of the group."""
         if field.kind != RADIO:
-            return field.value
+            known = next(
+                (k for k in self._fields.get(field.page, ()) if k.xref == field.xref), None
+            )
+            return field.value if known is None else known.value
         for fields in self._fields.values():
             for other in fields:
                 if other.name == field.name and other.checked:
@@ -2619,7 +2623,10 @@ class PdfView(QAbstractScrollArea):
 
     def fill(self, field: FormField, value: str) -> bool:
         """Give a field a value (a check box or an option: its "on" name, or "")."""
-        if self._document is None or field.read_only:
+        if self._document is None or field.read_only or field.calculated:
+            return False
+        value = self._typed(field, value, quiet=self._drafting is not None)
+        if value is None:
             return False
         before = self._field_value(field)
         if value == before:
@@ -2634,6 +2641,11 @@ class PdfView(QAbstractScrollArea):
     def fill_many(self, wanted: list[tuple[FormField, str]]) -> int:
         """Fill several fields as one change (undone at once). How many changed."""
         fills, seen = [], set()
+        wanted = [
+            (field, form_calc.typed_value(field.format, value) or value)
+            for field, value in wanted
+            if not field.calculated
+        ]
         for field, value in wanted:
             if field.read_only or field.name in seen or value == self._field_value(field):
                 continue
@@ -2647,6 +2659,26 @@ class PdfView(QAbstractScrollArea):
             if field.name in seen:
                 self._show_filled(field, value)
         return len(fills) if self._do(FillFields(tuple(fills))) else 0
+
+    def _typed(self, field: FormField, text: str, quiet: bool = False) -> str | None:
+        """The value to keep for what was written in a field with a format
+        (an amount, a date); None, saying why, when it is not one."""
+        if field.kind != TEXT or field.format is None:
+            return text
+        value = form_calc.typed_value(field.format, text)
+        if value is None and not quiet:
+            if isinstance(field.format, form_calc.DateFormat):
+                wanted = self.tr("una fecha, por ejemplo {example}")
+            elif field.format.percent:
+                wanted = self.tr("un porcentaje, por ejemplo {example}")
+            else:
+                wanted = self.tr("una cantidad, por ejemplo {example}")
+            self.field_refused.emit(
+                self.tr("En «{field}» va {wanted}. Se ha dejado como estaba.").format(
+                    field=field.title, wanted=wanted.format(example=field.format.example())
+                )
+            )
+        return value
 
     def _show_filled(self, field: FormField, value: str) -> None:
         """Seen at once, before the engine answers (a second click must know it)."""
@@ -2670,6 +2702,11 @@ class PdfView(QAbstractScrollArea):
         self.viewport().update()
         if field.read_only:
             self.field_refused.emit(self.tr("Este campo no se puede cambiar."))
+            return False
+        if field.calculated:
+            self.field_refused.emit(
+                self.tr("«{field}» se calcula solo con los demás campos.").format(field=field.title)
+            )
             return False
         if field.several:
             # The engine can only write one choice: changing it would lose the others.
@@ -2722,7 +2759,8 @@ class PdfView(QAbstractScrollArea):
 
     def _open_field_editor(self, field: FormField) -> FieldEditor:
         self._end_field_editing()
-        editor = FieldEditor(replace(field, value=self._field_value(field)), self.viewport())
+        shown = form_calc.editing_text(field.format, self._field_value(field))
+        editor = FieldEditor(replace(field, value=shown), self.viewport())
         self.field_editor = editor
         self._field_focus = field
         editor.finished.connect(lambda text, step: self._field_written(editor, text, step))
@@ -2774,7 +2812,11 @@ class PdfView(QAbstractScrollArea):
     def focus_field(self, step: int = 1) -> FormField | None:
         """Tab through a form: the keyboard goes to the next field (or the one
         before), which is shown; a box to write in opens at once."""
-        fields = [field for field in self._fields_in_order() if not field.read_only]
+        fields = [
+            field
+            for field in self._fields_in_order()
+            if not field.read_only and not field.calculated
+        ]
         if not fields:
             return None
         here = self._field_focus
@@ -2840,7 +2882,7 @@ class PdfView(QAbstractScrollArea):
                 (x1 - x0) * zoom,
                 (y1 - y0) * zoom,
             )
-            if self.highlight_fields and not field.read_only:
+            if self.highlight_fields and not field.read_only and not field.calculated:
                 painter.fillRect(box, FIELD_COLOR)
             if focus is not None and (focus.page, focus.xref) == (page, field.xref):
                 painter.setPen(QPen(FIELD_FOCUS_COLOR, max(1.0, 1.5 * self._scale())))
