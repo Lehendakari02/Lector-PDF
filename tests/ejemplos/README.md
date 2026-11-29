@@ -10,6 +10,8 @@ PDFs que usan las pruebas automáticas. Todo el contenido es inventado, salvo
 | `texto-partido.pdf` | Palabras partidas con guion al final de línea, "año" y "ano" | Buscador |
 | `texto-dificil.pdf` | Letras unidas ("ﬁ", "ﬂ"), tildes y "ñ" escritas en dos piezas, una frase que sigue en la página siguiente, entre pie y cabecera, y comillas, apóstrofos y guiones tipográficos | Buscador |
 | `formulario.pdf` | Campos de texto, casillas y lista desplegable | Rellenar formularios |
+| `formulario-xfa-dinamico.pdf` | Formulario XFA dinámico (Adobe LiveCycle) inventado: fuera de Adobe solo dice «Please wait…» y no tiene campos normales | Avisar de los formularios que solo rellena Adobe Reader |
+| `formulario-xfa-hibrido.pdf` | Formulario XFA que trae también campos normales (nombre, DNI) | Avisar de los formularios híbridos |
 | `con-contrasena.pdf` | Pide contraseña al abrir. La contraseña es `lector` | PDFs protegidos |
 | `restringido.pdf` | Se abre sin contraseña, pero no deja imprimir ni copiar (sí rellenar y firmar) | Firmar PDFs con permisos |
 | `no-se-firma.pdf` | Se abre sin contraseña y su autor no deja rellenarlo ni firmarlo | Respetar los permisos al firmar |

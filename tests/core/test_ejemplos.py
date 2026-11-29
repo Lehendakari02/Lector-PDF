@@ -53,6 +53,23 @@ def test_form_has_text_fields_check_boxes_and_a_list(sample):
     assert kinds["provincia"] == pymupdf.PDF_WIDGET_TYPE_COMBOBOX
 
 
+def test_dynamic_xfa_form_only_says_please_wait(sample):
+    with pymupdf.open(sample("formulario-xfa-dinamico.pdf")) as doc:
+        catalog = doc.pdf_catalog()
+        assert doc.xref_get_key(catalog, "AcroForm/XFA")[0] == "array"
+        assert doc.xref_get_key(catalog, "NeedsRendering") == ("bool", "true")
+        assert not list(doc[0].widgets())
+        assert "Please wait" in doc[0].get_text()
+
+
+def test_hybrid_xfa_form_has_ordinary_fields_too(sample):
+    with pymupdf.open(sample("formulario-xfa-hibrido.pdf")) as doc:
+        catalog = doc.pdf_catalog()
+        assert "(template)" in doc.xref_get_key(catalog, "AcroForm/XFA")[1]
+        assert doc.xref_get_key(catalog, "NeedsRendering")[0] == "null"
+        assert {widget.field_name for widget in doc[0].widgets()} == {"nombre", "dni"}
+
+
 def test_password_protected_document_opens_only_with_its_password(sample):
     path = sample("con-contrasena.pdf")
     assert read_document_info(path).needs_password is True

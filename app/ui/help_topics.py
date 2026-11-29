@@ -18,7 +18,7 @@ from PySide6.QtCore import QCoreApplication
 
 from app.core.settings import Settings
 from app.core.text import normalize_for_search
-from app.ui.features import FEATURES, MODES, Feature
+from app.ui.features import FEATURES, MODES, Feature, Mode
 
 _CONTEXT = "Help"
 
@@ -736,6 +736,30 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
 
 # Pages with no button of their own.
 _EXTRA: list[Topic] = [
+    Topic(
+        "xfa_forms",
+        Mode.FILL_SIGN.value,
+        "Formularios que solo rellena Adobe Reader",
+        "Algunos formularios están hechos para Adobe y fuera de él salen vacíos.",
+        (
+            "Si un formulario sale en blanco o solo dice «Please wait…», está hecho con "
+            "Adobe LiveCycle (se llaman formularios XFA). Te lo avisa una franja arriba.",
+            "Pulsa «Abrir en Adobe Reader» en la franja: se abre allí para rellenarlo.",
+            "Si no tienes Adobe Acrobat Reader, búscalo en la página de Adobe "
+            "(get.adobe.com/es/reader). Es gratuito.",
+            "Guárdalo y fírmalo en Adobe Reader, y envíalo como te pidan.",
+        ),
+        (
+            "Hay formularios XFA que también traen campos normales. Esos se pueden "
+            "rellenar aquí, pero en Adobe Reader, y para quien lo reciba, pueden salir "
+            "vacíos. Si lo vas a enviar a la administración o a un banco, rellénalo en "
+            "Adobe Reader.",
+            "Leer, buscar, subrayar o imprimir un formulario XFA con campos funciona igual.",
+            "Este programa no cambia estos formularios para que sigan sirviendo en Adobe.",
+        ),
+        "xfa livecycle adobe please wait espere formulario vacío en blanco no se ve "
+        "hacienda seguridad social sede electrónica no puedo rellenar",
+    ),
     Topic(
         "recover_crash",
         SAVING,

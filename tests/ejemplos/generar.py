@@ -184,6 +184,89 @@ def make_form() -> Path:
     return save(doc, "formulario.pdf")
 
 
+# What Adobe LiveCycle puts as the only ordinary page of a dynamic XFA form:
+# every viewer but Adobe Reader shows just this.
+XFA_PLACEHOLDER = [
+    "Please wait...",
+    "",
+    "If this message is not eventually replaced by the proper contents of the document,",
+    "your PDF viewer may not be able to display this type of document.",
+]
+
+
+def _xfa_packets(doc: pymupdf.Document, fields: list[str]) -> str:
+    """The XML of a small XFA form with these text ``fields``, as XFA streams."""
+    template = "".join(
+        f'<field name="{name}" w="80mm" h="9mm"><ui><textEdit/></ui></field>' for name in fields
+    )
+    packets = [
+        (
+            "preamble",
+            '<?xml version="1.0" encoding="UTF-8"?><xdp:xdp xmlns:xdp="http://ns.adobe.com/xdp/">',
+        ),
+        (
+            "config",
+            '<config xmlns="http://www.xfa.org/schema/xci/3.0/"><present><pdf>'
+            "<version>1.7</version></pdf></present></config>",
+        ),
+        (
+            "template",
+            '<template xmlns="http://www.xfa.org/schema/xfa-template/3.3/">'
+            f'<subform name="solicitud" layout="tb"><pageSet><pageArea name="hoja"/>'
+            f"</pageSet>{template}</subform></template>",
+        ),
+        (
+            "datasets",
+            '<xfa:datasets xmlns:xfa="http://www.xfa.org/schema/xfa-data/1.0/">'
+            "<xfa:data><solicitud/></xfa:data></xfa:datasets>",
+        ),
+        ("postamble", "</xdp:xdp>"),
+    ]
+    parts = []
+    for name, xml in packets:
+        xref = doc.get_new_xref()
+        doc.update_object(xref, "<<>>")
+        doc.update_stream(xref, xml.encode("utf-8"))
+        parts.append(f"({name}) {xref} 0 R")
+    return "[" + " ".join(parts) + "]"
+
+
+def make_xfa_dynamic() -> Path:
+    """A dynamic XFA form (Adobe LiveCycle): only Adobe Reader can show it."""
+    doc = new_document("Formulario XFA dinámico de prueba")
+    page = doc.new_page(width=A4.width, height=A4.height)
+    top = MARGIN
+    for line in XFA_PLACEHOLDER:
+        page.insert_text((MARGIN, top), line, fontname="helv", fontsize=11)
+        top += 16
+    catalog = doc.pdf_catalog()
+    doc.xref_set_key(catalog, "AcroForm", "<< /Fields [] >>")
+    doc.xref_set_key(catalog, "AcroForm/XFA", _xfa_packets(doc, ["nombre", "dni"]))
+    doc.xref_set_key(catalog, "NeedsRendering", "true")
+    return save(doc, "formulario-xfa-dinamico.pdf")
+
+
+def make_xfa_hybrid() -> Path:
+    """A static XFA form that also has ordinary fields (hybrid)."""
+    doc = new_document("Formulario XFA con campos de prueba")
+    page = doc.new_page(width=A4.width, height=A4.height)
+    page.insert_text((MARGIN, MARGIN), "Solicitud de prueba (XFA)", fontname="hebo", fontsize=16)
+    for top, (name, label) in zip(
+        (110, 145), (("nombre", "Nombre y apellidos"), ("dni", "DNI")), strict=True
+    ):
+        page.insert_text((MARGIN, top + 14), label, fontname="helv", fontsize=11)
+        widget = pymupdf.Widget()
+        widget.field_type = pymupdf.PDF_WIDGET_TYPE_TEXT
+        widget.field_name = name
+        widget.rect = pymupdf.Rect(220, top, 500, top + 20)
+        widget.border_color = (0, 0, 0)
+        widget.border_width = 0.5
+        widget.text_fontsize = 11
+        page.add_widget(widget)
+    doc.xref_set_key(doc.pdf_catalog(), "AcroForm/XFA", _xfa_packets(doc, ["nombre", "dni"]))
+    return save(doc, "formulario-xfa-hibrido.pdf")
+
+
 def make_password_protected() -> Path:
     """A PDF that asks for a password to open (the password is "lector")."""
     doc = new_document("Documento con contraseña")
@@ -383,6 +466,8 @@ def main() -> None:
         make_long_document(),
         make_hyphenated_text(),
         make_form(),
+        make_xfa_dynamic(),
+        make_xfa_hybrid(),
         make_password_protected(),
         make_scanned(),
         make_bad_ocr(),

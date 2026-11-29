@@ -5,6 +5,8 @@ from pathlib import Path
 
 import pymupdf
 
+from app.core.xfa import XfaKind, xfa_kind
+
 
 class PdfOpenError(Exception):
     """The file could not be opened as a PDF (missing, damaged or not a PDF)."""
@@ -66,6 +68,8 @@ class PdfDocument:
         self._sizes: list[PageSize] = []
         # The password that opened the file, kept only in memory while it is open.
         self.password: str | None = None
+        # An Adobe LiveCycle form (XFA), which only Adobe Reader fills well.
+        self.xfa: XfaKind | None = None
         try:
             with pymupdf.open(self.path, filetype="pdf") as doc:
                 self.needs_password = bool(doc.needs_pass)
@@ -74,6 +78,7 @@ class PdfDocument:
                     self.password = password
                 if not self.needs_password:  # a locked file does not show its pages
                     self._sizes = [PageSize(page.rect.width, page.rect.height) for page in doc]
+                    self.xfa = xfa_kind(doc)
         except Exception as exc:  # PyMuPDF raises several unrelated error types
             raise PdfOpenError(f"Cannot open {self.path.name}: {exc}") from exc
         if not self.needs_password and not self._sizes:

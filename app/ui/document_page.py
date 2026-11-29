@@ -15,6 +15,7 @@ from app.ui.ocr_banner import OcrBanner
 from app.ui.pdf_view import PdfView
 from app.ui.search_panel import SearchPanel
 from app.ui.side_panel import SidePanel
+from app.ui.xfa_banner import XfaBanner
 
 SIDE_PANEL_WIDTH = 320  # one column of thumbnails, the scroll bar and room for the three tabs
 SEARCH_PANEL_WIDTH = 320
@@ -64,10 +65,14 @@ class DocumentPage(QWidget):
         self.ocr_banner = OcrBanner()
         self.text_recognition = None  # reading the text of its scanned pages
         self.recognize_when_known = False  # asked before the pages were looked at
+        # Says it when the document is a form only Adobe Reader fills (XFA).
+        self.xfa_banner = XfaBanner()
+        self.xfa = None  # its kind of XFA form (app.core.xfa.XfaKind), if it is one
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
+        layout.addWidget(self.xfa_banner)
         layout.addWidget(self.ocr_banner)
         layout.addWidget(self.splitter, 1)
 
