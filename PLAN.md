@@ -2033,11 +2033,14 @@ Notas de la Fase 6:
     (`combine.OverASource`).
 
 ## Fase 7 – Versión para Mac (y Linux)
-Decidido con Julen el 29/11/2026. **Orden:** primero una versión de Windows
-sólida (terminar las pruebas pendientes de Windows y los arreglos que salgan);
-después Mac y Linux; el móvil, más adelante y como proyecto propio (ver «Ideas
-para más adelante»). No se empieza esta fase hasta que Julen diga que la de
-Windows está sólida.
+Decidido con Julen el 29/11/2026. **Orden:**
+1. Terminar lo de «Adaptar el lector al trabajo de oficina» (hilo propio).
+2. Una versión de Windows completa y pulida (pruebas pendientes de Windows y los
+   arreglos que salgan).
+3. Esta fase: Mac y Linux.
+4. Después, Android e iPhone, como proyecto propio (ver «Ideas para más adelante»).
+
+No se empieza esta fase hasta que Julen diga que la de Windows está terminada.
 
 Por qué sale razonable: PySide6 (Qt) y PyMuPDF funcionan igual en Mac y Linux, y
 la lógica PDF (`core/`) no depende de Windows. Lo que hay que adaptar son las

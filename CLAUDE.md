@@ -282,7 +282,8 @@ que el OCR es una pieza central y se hace antes de las herramientas de estudio.
 - Corregir o sustituir texto del documento, empezando por cambios puntuales.
 
 ### Fase 7 – Versión para Mac (y Linux)
-Decidido el 29/11/2026: primero una versión de Windows sólida; después Mac y Linux.
+Decidido el 29/11/2026. Orden: terminar lo de oficina y una versión de Windows
+completa y pulida; después Mac y Linux; después Android e iPhone.
 - Mismo programa (PySide6 y PyMuPDF funcionan igual); se adapta lo que habla con
   el sistema: certificados (Llavero de macOS, DNIe por PKCS#11), fuentes, carpeta
   de datos, instalador (`.dmg` en Mac, AppImage en Linux) y actualización con un clic.
