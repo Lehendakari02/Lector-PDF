@@ -1,6 +1,8 @@
 # Instrucciones del proyecto: Lector-PDF
 
-> Versión 0.7 (12/11/2026). Todas las decisiones principales están tomadas.
+> Versión 0.8 (29/11/2026). Todas las decisiones principales están tomadas.
+> Cambios de la 0.8: Fase 7 (Mac y Linux) tras una versión de Windows sólida;
+> el móvil, más adelante como proyecto propio.
 > Cambios de la 0.7: el PDF solo se guarda cuando el usuario quiere (pregunta al
 > cerrar); el guardado automático pasa a ser un ajuste; comodidad con ajustes.
 > Cambios de la 0.6: actualización con un clic ("Actualizar ahora" y se reinicia).
@@ -279,9 +281,21 @@ que el OCR es una pieza central y se hace antes de las herramientas de estudio.
 ### Fase 6 – Editar el texto original
 - Corregir o sustituir texto del documento, empezando por cambios puntuales.
 
+### Fase 7 – Versión para Mac (y Linux)
+Decidido el 29/11/2026. Orden: terminar lo de oficina y una versión de Windows
+completa y pulida; después Mac y Linux; después Android e iPhone.
+- Mismo programa (PySide6 y PyMuPDF funcionan igual); se adapta lo que habla con
+  el sistema: certificados (Llavero de macOS, DNIe por PKCS#11), fuentes, carpeta
+  de datos, instalador (`.dmg` en Mac, AppImage en Linux) y actualización con un clic.
+- Cuenta de desarrollador de Apple (99 €/año): **opcional, decisión abierta de
+  Julen**. Sin ella el programa funciona; la primera vez hay que permitirlo en
+  Ajustes del Sistema → Privacidad y seguridad → «Abrir igualmente».
+- Tareas y detalles en `PLAN.md` (Fase 7).
+
 ### Ideas para más adelante
-- Versión para tableta o móvil (por eso la lógica PDF va separada de la interfaz).
-- Mac/Linux si sale fácil.
+- Versión para móvil y tableta (Android e iPhone): proyecto propio, después de Mac
+  y Linux, reutilizando partes de `core/` (por eso la lógica PDF va separada de la
+  interfaz).
 
 ### Descartado
 Inteligencia artificial, leer en voz alta, tarjetas de estudio/Anki, repaso espaciado,
@@ -290,7 +304,8 @@ de empresa o colaboración en línea.
 
 ## 7. Tecnología
 - **Windows** es el objetivo principal. Se elige tecnología que también funcione en
-  Mac/Linux sin esfuerzo extra, pero solo se prueba y publica para Windows.
+  Mac/Linux sin esfuerzo extra. Hasta la Fase 7 solo se prueba y publica para
+  Windows; en la Fase 7 se añaden Mac y Linux.
 - **Python + PySide6 (Qt)**: interfaz de escritorio (con soporte de lápiz y táctil).
 - **PyMuPDF**: mostrar, buscar, anotar, rellenar, organizar, tapar datos, exportar.
   Se usa la versión 2. Trae consigo componentes de inteligencia artificial (análisis

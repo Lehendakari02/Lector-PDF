@@ -2032,8 +2032,85 @@ Notas de la Fase 6:
   - Elegir como destino un documento de origen da un mensaje claro
     (`combine.OverASource`).
 
+## Fase 7 – Versión para Mac (y Linux)
+Decidido con Julen el 29/11/2026. **Orden:**
+1. Terminar lo de «Adaptar el lector al trabajo de oficina» (hilo propio).
+2. Una versión de Windows completa y pulida (pruebas pendientes de Windows y los
+   arreglos que salgan).
+3. Esta fase: Mac y Linux.
+4. Después, Android e iPhone, como proyecto propio (ver «Ideas para más adelante»).
+
+No se empieza esta fase hasta que Julen diga que la de Windows está terminada.
+
+Por qué sale razonable: PySide6 (Qt) y PyMuPDF funcionan igual en Mac y Linux, y
+la lógica PDF (`core/`) no depende de Windows. Lo que hay que adaptar son las
+piezas que hablan con el sistema: el almacén de certificados, las fuentes del
+sistema, el instalador, la actualización con un clic, abrir con doble clic y
+«una sola ventana». Hoy esas piezas están en `core/windows_store.py`,
+`core/file_association.py`, `core/single_instance.py`, `core/updates.py`,
+`core/restart.py`, `core/paths.py`, `core/saving.py` y `core/text_edit.py`
+(fuentes de Windows).
+
+| # | Tarea | Terminado cuando… | Estado |
+|---|-------|-------------------|--------|
+| 7.1 | Pruebas automáticas también en Mac y Linux (GitHub Actions) | Las pruebas de `core/` pasan en los tres sistemas en cada pull request; lo que es solo de Windows se salta con su motivo | ⬜ |
+| 7.2 | Separar lo de Windows: cada pieza del sistema (carpeta de datos, fuentes, sustituir el archivo al guardar, una sola ventana, reiniciar) con su versión para Mac y Linux | El programa abre, lee, anota y guarda en Mac y Linux con las mismas pruebas que en Windows | ⬜ |
+| 7.3 | Programa de Mac: `.app` en un `.dmg` (Intel y Apple Silicon), con icono, menú de Mac (Cmd en lugar de Ctrl) y abrir PDFs con doble clic / «Abrir con» | Descargo el `.dmg`, arrastro el programa a Aplicaciones, lo abro y abre un PDF con doble clic | ⬜ |
+| 7.4 | Firma con certificado en Mac: certificado del Llavero (*Keychain*) de macOS, archivo `.p12` y DNIe o tarjeta (PKCS#11 con OpenSC) | Firmo con el certificado FNMT del Llavero y la firma vale en VALIDe y en Adobe | ⬜ |
+| 7.5 | Actualización con un clic en Mac (instalado en Aplicaciones) | Con una versión vieja, «Actualizar ahora» descarga, comprueba, sustituye el programa y vuelve con las mismas pestañas | ⬜ |
+| 7.6 | Linux: AppImage (un archivo que funciona sin instalar en casi cualquier Linux), firma con `.p12` y DNIe (PKCS#11), actualización con un clic | Abro el AppImage en Ubuntu, leo, anoto, guardo y firmo con `.p12` | ⬜ |
+| 7.7 | Publicar: los Releases llevan también el `.dmg` y el AppImage; ayuda (F1) y `README.md` con los pasos de Mac y Linux | En *Releases* están los archivos de los tres sistemas y la ayuda explica cómo abrirlo la primera vez en Mac | ⬜ |
+
+Notas de la Fase 7:
+- **Decisión abierta para Julen: ¿cuenta de desarrollador de Apple (99 €/año)?**
+  - **Sin la cuenta (gratis):** el programa se puede instalar y usar igual. La
+    primera vez, el Mac lo bloquea con un aviso («Apple no puede comprobar…»).
+    Se abre una vez así: Ajustes del Sistema → Privacidad y seguridad → «Abrir
+    igualmente» (*Open Anyway*), y desde entonces abre normal. Es parecido al
+    aviso azul de Windows («Windows protegió su PC» → «Ejecutar de todas
+    formas»), solo que con un paso más. La ayuda y la página de descarga lo
+    explicarán con capturas.
+  - **Con la cuenta:** el programa va firmado y «notarizado» por Apple y abre a
+    la primera sin avisos. Tiene sentido si se comparte con mucha gente que no
+    sepa hacer el paso de arriba.
+  - **Propuesta:** empezar sin la cuenta; decidir más adelante si hace falta.
+    Para Linux no hay nada parecido: es gratis y sin avisos.
+  - **Actualización sin la cuenta:** la actualización con un clic se comprueba
+    igual que en Windows (que la descarga está completa y es la publicada).
+    Puede que el Mac pida otra vez «Abrir igualmente» tras actualizar; se
+    comprobará en la tarea 7.5 y, si pasa, se dirá en la ayuda.
+- **Quién prueba en Mac:** amigos de Julen que tienen Mac (decidido el
+  29/11/2026). GitHub tiene ordenadores Mac para las pruebas automáticas y para
+  crear el `.dmg`; la prueba de verdad (abrir, firmar con FNMT) la hacen ellos.
+  Cada tarea de Mac trae unos pasos de prueba cortos y claros para que los
+  pueda seguir alguien que no conoce el proyecto.
+- **Lo que en Mac funciona distinto (a cuidar en cada tarea):**
+  - Teclas: Cmd en lugar de Ctrl (Cmd+S, Cmd+K, Cmd+1…4); F1 suele no estar a
+    mano, así que la ayuda también va en el menú «Ayuda» de Mac.
+  - El menú va arriba en la barra de Mac, no dentro de la ventana.
+  - Carpeta de datos: `~/Library/Application Support/Lector-PDF` (Mac) y
+    `~/.local/share/lector-pdf` (Linux). Versión portátil: solo en Windows
+    (en Mac no se usa).
+  - Imprimir: se usa el diálogo de impresión del sistema a través de Qt.
+  - Fuentes para «Corregir texto»: se buscan también en las carpetas de fuentes
+    de Mac y Linux (Arial y Times suelen estar en Mac; en Linux, sus gemelas
+    Liberation).
+  - El OCR (Tesseract dentro de PyMuPDF) y el proceso ayudante de dibujo
+    funcionan igual; el ayudante ya se arranca con *spawn*, que es lo que
+    usa Mac.
+  - Pantallas Retina: lo mismo que la escala 125 %/150 % de Windows, ya resuelto.
+- **No cambia nada de los principios:** todo en local, PDF estándar, sin IA.
+  Las dependencias nuevas (si alguna, p. ej. para el Llavero o PKCS#11) se
+  consultan antes, como siempre.
+
 ## Ideas para más adelante
-Versión para tableta o móvil · Mac/Linux.
+- **Móvil (Android e iPhone) y tableta: proyecto propio, después de Mac y
+  Linux** (decidido con Julen el 29/11/2026). No es «la misma aplicación en
+  pequeño»: la pantalla, el dedo, cómo se guardan los archivos y las tiendas
+  de aplicaciones (Google Play, App Store; en iPhone la cuenta de Apple es
+  obligatoria) cambian mucho. Se reutilizaría lo que se pueda de `core/`
+  (buscador, anotaciones, firmas, guardado seguro) y se haría una interfaz
+  nueva pensada para el móvil. Se planificará aparte cuando llegue el momento.
 
 - **Botón "Traducir" (idea de Julen, 16/11/2026).** Para PDFs en otros idiomas.
   Se piensa al final de todo el plan, no antes. Choca con dos principios: un
