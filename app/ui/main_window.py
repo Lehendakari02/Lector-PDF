@@ -8,7 +8,18 @@ import time
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 
-from PySide6.QtCore import QByteArray, QEvent, QEventLoop, QSize, Qt, QTimer, QUrl, Signal, qVersion
+from PySide6.QtCore import (
+    QByteArray,
+    QEvent,
+    QEventLoop,
+    QProcess,
+    QSize,
+    Qt,
+    QTimer,
+    QUrl,
+    Signal,
+    qVersion,
+)
 from PySide6.QtGui import (
     QAccessible,
     QAction,
@@ -75,6 +86,7 @@ from app.core import (
     symbols,
     tab_sleep,
     text_edit,
+    xfa,
 )
 from app.core.commands import HIGHLIGHT, MARKUP_KINDS, STRIKEOUT, UNDERLINE, CommandError
 from app.core.compare import Comparison
@@ -137,6 +149,7 @@ from app.core.updates import Release
 from app.core.versions import FOLDER_NAME as VERSIONS_FOLDER
 from app.core.versions import Version, VersionError, Versions
 from app.core.windows_store import CardBlocked, NoCard, SigningCancelled, StoreError, WrongPin
+from app.core.xfa import XfaKind
 from app.ui import color_naming, help_topics, icons
 from app.ui import theme as theme_module
 from app.ui.about_dialog import AboutDialog
@@ -4205,6 +4218,45 @@ class MainWindow(QMainWindow):
         elif palette.chosen is not None:
             self.go_to_feature(palette.chosen)
 
+    # ---- forms only Adobe Reader fills (XFA) ----
+
+    def adobe_reader(self) -> Path | None:
+        """Adobe Reader on this computer, if it is there (tests replace it)."""
+        return xfa.adobe_reader()
+
+    def start_program(self, program: Path, arguments: list[str]) -> bool:
+        """Start another program of the computer (tests replace it)."""
+        return QProcess.startDetached(str(program), arguments)[0]
+
+    def _say_only_adobe_fills(self) -> None:
+        page = self.current_document
+        page.xfa_banner.offer(page.xfa, self.adobe_reader() is not None)
+        self.statusBar().showMessage(
+            self.tr("Este formulario solo se rellena en Adobe Reader (formulario XFA)."),
+            STATUS_MESSAGE_MS,
+        )
+
+    def open_in_adobe(self, page: DocumentPage | None = None) -> bool:
+        """Open the document in Adobe Reader, which fills XFA forms."""
+        page = page or self.current_document
+        program = self.adobe_reader()
+        if page.path is None or program is None:
+            self.open_help("xfa_forms")
+            return False
+        if not self.start_program(program, [str(page.path)]):
+            self.statusBar().showMessage(
+                self.tr("No se ha podido abrir Adobe Reader."), STATUS_MESSAGE_MS
+            )
+            return False
+        if page.view.modified:
+            message = self.tr(
+                "Abierto en Adobe Reader tal como está guardado: lo que no has guardado aquí no va."
+            )
+        else:
+            message = self.tr("Abierto en Adobe Reader.")
+        self.statusBar().showMessage(message, STATUS_MESSAGE_MS)
+        return True
+
     # ---- help ----
 
     def open_help(self, topic_id: str | None = None, query: str | None = None) -> None:
@@ -4345,6 +4397,8 @@ class MainWindow(QMainWindow):
         page.ocr_banner.recognize_wanted.connect(lambda p=page: self._recognize_offered(p))
         page.ocr_banner.never_wanted.connect(lambda p=page: self._ocr_declined(p))
         page.ocr_banner.cancel_wanted.connect(lambda p=page: self.cancel_text_recognition(p))
+        page.xfa_banner.adobe_wanted.connect(lambda p=page: self.open_in_adobe(p))
+        page.xfa_banner.help_wanted.connect(lambda: self.open_help("xfa_forms"))
         view.modified_changed.connect(lambda _modified, p=page: self._modified_changed(p))
         view.saved.connect(lambda number, path, p=page: self._document_saved(p, number, path))
         view.save_failed.connect(
@@ -4450,6 +4504,9 @@ class MainWindow(QMainWindow):
         page.remembered = remember
         page.stamp = save_checks.stamp_of(page.path)
         page.accepted_warnings = set()
+        page.xfa = document.xfa
+        if page.xfa is not None:
+            page.xfa_banner.offer(page.xfa, self.adobe_reader() is not None)
         page.view.journal = self.journal.of(page.path)
         page.slowest_page = 0.0
         # Back to the page and the work mode where this document was left.
@@ -4942,6 +4999,9 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
             return False
         if view.focus_field(+1) is None:
+            if self.current_document.xfa is not None:
+                self._say_only_adobe_fills()
+                return False
             self.statusBar().showMessage(
                 self.tr("Este documento no tiene campos de formulario."),
                 STATUS_MESSAGE_MS,
@@ -4993,6 +5053,9 @@ class MainWindow(QMainWindow):
         view = self.pdf_view
         if view.page_count == 0:
             self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return None
+        if self.current_document.xfa is XfaKind.DYNAMIC:
+            self._say_only_adobe_fills()  # its pages are only "Please wait…"
             return None
         data = self.my_data
         if data.empty and not self.edit_my_data():

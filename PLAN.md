@@ -2041,7 +2041,7 @@ que añaden una dependencia se consultan antes de empezar.
 
 | # | Tarea | Terminado cuando… | Estado |
 |---|-------|-------------------|--------|
-| O.1 | Avisar de los formularios XFA (Adobe LiveCycle) | Abro un formulario XFA y el programa dice claro que solo se rellena en Adobe Reader, en vez de verse vacío | ⬜ |
+| O.1 | Avisar de los formularios XFA (Adobe LiveCycle) | Abro un formulario XFA y el programa dice claro que solo se rellena en Adobe Reader, en vez de verse vacío | ✅ |
 | O.2 | Cálculos de los formularios: sumas, medias, mínimo y máximo, y formato de importes y fechas, sin ejecutar programas del PDF | Relleno las líneas de una factura y el total se calcula solo | ⬜ |
 | O.3 | Nombres para todos: el modo «Estudiar» pasa a «Anotar» y la «Biblioteca del temario» a «Carpeta de documentos» (lo que hacen no cambia; Ctrl+K encuentra también los nombres viejos) | Alguien que revisa un contrato encuentra las notas y el resaltado sin buscar | ⬜ |
 | O.4 | Mis datos con datos de empresa (razón social, CIF, domicilio fiscal, IBAN, representante) y varios perfiles (yo, mi empresa, otra que gestiono) | Relleno un formulario de empresa con un clic eligiendo el perfil | ⬜ |
@@ -2054,6 +2054,19 @@ que añaden una dependencia se consultan antes de empezar.
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ⬜ |
 
 Notas del trabajo de oficina:
+- **O.1 hecho (formularios XFA).** `core/xfa.py` distingue dos tipos:
+  *dinámico* (`/NeedsRendering` o sin campos normales: fuera de Adobe solo se ve
+  «Please wait…») e *híbrido* (trae también campos normales: se rellena aquí,
+  pero Adobe enseña su propia copia XFA de los datos, así que lo escrito aquí
+  puede salir vacío en Adobe y para quien lo reciba). Al abrir, una franja lo
+  dice (`ui/xfa_banner.py`) con «Abrir en Adobe Reader» (si Windows dice dónde
+  está: registro *App Paths* `Acrobat.exe` / `AcroRd32.exe`), «Qué hago» (ayuda
+  F1 `xfa_forms`) y «Entendido». «Rellenar campos» y «Mis datos» en uno
+  dinámico explican por qué no. El programa **no toca el XFA** (ni lo rellena
+  ni lo quita): quitarlo haría que Adobe enseñase los campos normales, pero las
+  sedes que leen los datos XFA los recibirían vacíos; sería una decisión
+  aparte de Julen. Sin consejo al abrir: la franja sale sola cuando hace falta.
+  Ejemplos: `tests/ejemplos/formulario-xfa-dinamico.pdf` y `-hibrido.pdf`.
 - **Para todas las tareas O.x (petición de Julen, 29/11/2026):** cada función
   nueva o cambiada lleva su página de ayuda (F1) y, si merece la pena que la
   gente la descubra, su **consejo al abrir el programa** (`TIPS` en
