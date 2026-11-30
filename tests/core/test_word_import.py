@@ -369,5 +369,16 @@ def test_no_break_spaces_are_copied_as_spaces():
     )
     assert word_import._space_cmap(cmap) == (
         b"2 beginbfchar\n<0003> <0020>\n<00A0> <0041>\nendbfchar\n"
-        b"2 beginbfrange\n<0005> <0005> <0020>\n<0006> <0008> <00A0>\nendbfrange"
+        b"3 beginbfrange\n<0005> <0005> <0020>\n<0006> <0006> <0020>\n<0007> <0008> <00A1>"
+        b"\nendbfrange"
+    )
+
+
+def test_joined_letters_are_copied_as_letters():
+    """Fonts that join «fi» in one drawing said it was «ﬁ»: «oficio» was not
+    found by other readers, nor copied as typed."""
+    cmap = b"2 beginbfrange\n<006C> <006E> <FB00>\n<0070> <0071> <2020>\nendbfrange"
+    assert word_import._space_cmap(cmap) == (
+        b"4 beginbfrange\n<006C> <006C> <00660066>\n<006D> <006D> <00660069>\n"
+        b"<006E> <006E> <0066006C>\n<0070> <0071> <2020>\nendbfrange"
     )

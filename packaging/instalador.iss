@@ -56,6 +56,8 @@ Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe"; ValueType: st
 Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\shell\open\command"; ValueType: string; ValueData: """{app}\Lector-PDF.exe"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".pdf"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".docx"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".odt"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".rtf"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".epub"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".mobi"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".fb2"; ValueData: ""

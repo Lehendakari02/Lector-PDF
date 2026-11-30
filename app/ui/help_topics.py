@@ -71,7 +71,8 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "salen también en la pantalla de bienvenida.",
             "Al abrir el programa vuelven las pestañas de la última vez, cada una en su página.",
             "Si el PDF tiene contraseña, la pide. La contraseña nunca se guarda.",
-            "También abre documentos de Word (.docx), libros electrónicos (ePub, MOBI, "
+            "También abre documentos de Word (.docx), LibreOffice (.odt), RTF, libros "
+            "electrónicos (ePub, MOBI, "
             "FB2), XPS, texto (.txt) e imágenes: se convierten en un PDF al abrirlos, "
             "con su formato (negritas, listas, tablas, imágenes), y puedes subrayarlos y "
             "anotarlos como cualquier otro. El original no se toca.",

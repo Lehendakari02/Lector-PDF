@@ -23,6 +23,8 @@ import pymupdf
 
 PDF = "pdf"
 WORD = "word"  # .docx (Word 2007 and later)
+ODT = "odt"  # .odt (LibreOffice, OpenOffice)
+RTF = "rtf"  # .rtf (WordPad and many old programs)
 EBOOK = "ebook"  # .epub, .mobi, .fb2
 XPS = "xps"  # .xps, .oxps (Windows' own format for printing to a file)
 COMICS = "comics"  # .cbz: pictures in a zip, a page each
@@ -33,6 +35,8 @@ UNKNOWN = "unknown"
 # How each is called to the user, in a sentence such as «Abierto un {0}».
 NAMES = {
     WORD: "documento de Word",
+    ODT: "documento de LibreOffice",
+    RTF: "documento RTF",
     EBOOK: "libro electrónico",
     XPS: "documento XPS",
     COMICS: "cómic",
@@ -43,6 +47,8 @@ NAMES = {
 # The names the open window and dropping files accept (besides .pdf).
 SUFFIXES = {
     WORD: (".docx", ".docm", ".dotx", ".dotm"),
+    ODT: (".odt", ".ott"),
+    RTF: (".rtf",),
     EBOOK: (".epub", ".mobi", ".fb2"),
     XPS: (".xps", ".oxps"),
     COMICS: (".cbz",),
@@ -80,6 +86,8 @@ def kind_of(path: str | Path) -> str:
         return UNKNOWN
     if b"%PDF-" in head[:1024]:
         return PDF
+    if head.lstrip(b"\xef\xbb\xbf \t\r\n").startswith(b"{\\rtf"):
+        return RTF
     if head.startswith(b"PK\x03\x04"):
         return _kind_of_zip(path)
     if head[:4] in (b"\x89PNG", b"GIF8", b"II*\x00", b"MM\x00*") or head.startswith(
@@ -113,6 +121,11 @@ def _kind_of_zip(path: Path) -> str:
         return UNKNOWN
     if any(name.startswith("word/") for name in names):
         return WORD
+    if mimetype in (
+        b"application/vnd.oasis.opendocument.text",
+        b"application/vnd.oasis.opendocument.text-template",
+    ):
+        return ODT
     if mimetype == b"application/epub+zip":
         return EBOOK
     if any(name.lower().startswith(("documents/", "fixeddocseq.fdseq")) for name in names) or (
@@ -184,14 +197,16 @@ def convert(source: str | Path, target: str | Path, kind: str | None = None) -> 
     kind = kind or kind_of(source)
     temporary = target.with_name(f".{target.name}.tmp")
     try:
-        if kind == WORD:
-            from app.core.word_import import WordImportError
-            from app.core.word_import import convert as convert_word
+        if kind in (WORD, ODT, RTF):
+            from app.core import odt_import, rtf_import, word_import
 
+            how = {WORD: word_import, ODT: odt_import, RTF: rtf_import}[kind]
             try:
-                pages = convert_word(source, temporary)
-            except WordImportError as error:
+                pages = how.convert(source, temporary)
+            except word_import.WordImportError as error:
                 raise ConvertError(str(error)) from error
+            except Exception as error:  # a document made in a way never seen
+                raise ConvertError(f"{type(error).__name__}: {error}") from error
         elif kind in (EBOOK, XPS, COMICS, TEXT, PICTURE):
             pages = _convert_with_mupdf(source, temporary, kind)
         else:

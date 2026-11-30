@@ -4858,7 +4858,7 @@ class MainWindow(QMainWindow):
             self.tr("Abrir un documento"),
             start,
             self.tr(
-                "Documentos ({0});;PDF (*.pdf);;Word (*.docx);;"
+                "Documentos ({0});;PDF (*.pdf);;Word (*.docx);;LibreOffice (*.odt);;RTF (*.rtf);;"
                 "Libros electrónicos (*.epub *.mobi *.fb2);;Todos los archivos (*)"
             ).format(other_formats.open_filter()),
         )

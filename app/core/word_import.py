@@ -749,7 +749,9 @@ def _add_font(found: dict, name: str, value: str, folder: Path | None) -> None:
 
 
 @dataclass
-class _Section:
+class Section:
+    """A part of the document with its own page size, margins, headers and footers."""
+
     width: float = DEFAULT_PAGE[0]
     height: float = DEFAULT_PAGE[1]
     margins: tuple[float, float, float, float] = DEFAULT_MARGINS
@@ -761,8 +763,8 @@ class _Section:
     html: list[str] = field(default_factory=list)
 
 
-def _section(sect: ElementTree.Element | None, previous: _Section | None) -> _Section:
-    section = _Section()
+def _section(sect: ElementTree.Element | None, previous: Section | None) -> Section:
+    section = Section()
     if previous is not None:  # headers and footers carry on unless said again
         section.headers = dict(previous.headers)
         section.footers = dict(previous.footers)
@@ -1456,7 +1458,7 @@ def _convert(package: _Package, target: Path, fonts: Fonts) -> int:
                 writer.rels = {**note_writer_rels, **writer.rels}
 
     body = document.find(_w("body"))
-    sections: list[_Section] = []
+    sections: list[Section] = []
     current: list[ElementTree.Element] = []
     groups: list[tuple[list[ElementTree.Element], ElementTree.Element | None]] = []
     for element in body:
@@ -1492,15 +1494,46 @@ def _convert(package: _Package, target: Path, fonts: Fonts) -> int:
         with contextlib.suppress(OSError):
             archive.add(_without_ligatures(path.read_bytes()), name)
     css = BASE_CSS + face_css
-    return _write(sections, writer, archive, css, target)
+    return write_pages(sections, _header_reader(writer), archive, css, target)
 
 
-def _write(
-    sections: list[_Section], writer: _Writer, archive: pymupdf.Archive, css: str, target: Path
+def _header_reader(writer: _Writer) -> Callable[[str | None], str]:
+    """The HTML of a header or footer of Word, by its relation id."""
+    cache: dict[str, str] = {}
+
+    def content(rel: str | None) -> str:
+        if not rel or rel not in writer.rels:
+            return ""
+        part = writer.rels[rel][1]
+        if part not in cache:
+            root = writer.package.xml(part)
+            html_parts: list[str] = []
+            if root is not None:
+                child = writer.child(part)
+                child.blocks(root, html_parts, 400)
+            cache[part] = "".join(html_parts)
+        return cache[part]
+
+    return content
+
+
+def write_pages(
+    sections: list[Section],
+    header: Callable[[str | None], str],
+    archive: pymupdf.Archive,
+    css: str,
+    target: Path,
 ) -> int:
+    """Lay out the HTML of each section on its pages and write the PDF ``target``.
+
+    ``header`` gives the HTML of a header or footer from what a section
+    keeps in ``headers`` and ``footers``; «{PAGE}» in it is the page number.
+    Used for Word and for the other documents written as HTML (ODT, RTF).
+    Returns how many pages there are.
+    """
     result = pymupdf.open()
     toc: list[list] = []
-    section_of_page: list[_Section] = []
+    section_of_page: list[Section] = []
     for section in sections:
         if not section.html:
             continue
@@ -1541,8 +1574,8 @@ def _write(
         section_of_page.extend([section] * (result.page_count - first_page))
     if result.page_count == 0:
         result.new_page(width=DEFAULT_PAGE[0], height=DEFAULT_PAGE[1])
-        section_of_page.append(_Section())
-    _headers_and_footers(result, section_of_page, writer, archive, css)
+        section_of_page.append(Section())
+    _headers_and_footers(result, section_of_page, header, archive, css)
     if toc:
         _set_toc(result, toc)
     with contextlib.suppress(Exception):
@@ -1577,8 +1610,23 @@ def _without_ligatures(data: bytes) -> bytes:
     return bytes(changed)
 
 
-_NBSP_TARGET = re.compile(rb"^(\s*<[0-9A-Fa-f]+>\s+)<00[Aa]0>", re.MULTILINE)
-_NBSP_RANGE = re.compile(rb"^(\s*<([0-9A-Fa-f]+)>\s+<\2>\s+)<00[Aa]0>", re.MULTILINE)
+# What some codes of a font are said to be, and what they are better said to be:
+# the no-break space as a plain one (fonts such as Calibri draw both alike, and
+# copied text had odd spaces), and letters the font joins in one drawing (ﬁ, ﬂ…)
+# as the letters themselves, so that copied text and other readers' searches
+# find the word.
+_BETTER_TEXT = {
+    0x00A0: " ",
+    0xFB00: "ff",
+    0xFB01: "fi",
+    0xFB02: "fl",
+    0xFB03: "ffi",
+    0xFB04: "ffl",
+    0xFB06: "st",
+}
+_CMAP_BLOCK = re.compile(rb"(\d+)\s+begin(bfchar|bfrange)(.*?)end\2", re.DOTALL)
+_CMAP_CHAR = re.compile(rb"<([0-9A-Fa-f]+)>\s*()(<[0-9A-Fa-f]*>)")
+_CMAP_RANGE = re.compile(rb"<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(<[0-9A-Fa-f]*>|\[[^\]]*\])")
 
 
 def _plain_spaces(doc: pymupdf.Document) -> None:
@@ -1602,9 +1650,81 @@ def _plain_spaces(doc: pymupdf.Document) -> None:
 
 
 def _space_cmap(cmap: bytes) -> bytes:
-    """A ToUnicode map with U+00A0 changed to U+0020 where one code maps to it."""
-    cmap = _NBSP_RANGE.sub(rb"\1<0020>", cmap)
-    return _NBSP_TARGET.sub(rb"\1<0020>", cmap)
+    """A ToUnicode map where the codes said to be one of ``_BETTER_TEXT`` say
+    the better text. A range that covers one is split into single codes."""
+
+    def hex_text(text: str) -> bytes:
+        return b"<" + text.encode("utf-16-be").hex().upper().encode() + b">"
+
+    def better(value: int) -> str | None:
+        return _BETTER_TEXT.get(value)
+
+    def block(match: re.Match) -> bytes:
+        kind = match.group(2)
+        entries = []
+        changed = False
+        pattern = _CMAP_CHAR if kind == b"bfchar" else _CMAP_RANGE
+        found = list(pattern.finditer(match.group(3)))
+        if len(found) != int(match.group(1)):
+            return match.group(0)  # not a map this understands: left alone
+        for entry in found:
+            first, last, target = entry.groups()
+            if not target.startswith(b"<") or len(target) != 6:
+                entries.append(entry.group(0).strip())
+                continue
+            start = int(target[1:-1], 16)
+            if kind == b"bfchar":
+                text = better(start)
+                if text is not None:
+                    entries.append(b"<" + first + b"> " + hex_text(text))
+                    changed = True
+                else:
+                    entries.append(entry.group(0).strip())
+                continue
+            low, high = int(first, 16), int(last, 16)
+            if not any(better(start + i) for i in range(high - low + 1)):
+                entries.append(entry.group(0).strip())
+                continue
+            changed = True
+            width = len(first)
+            run_from = None
+            for code in range(low, high + 1):
+                text = better(start + code - low)
+                if text is None:
+                    if run_from is None:
+                        run_from = code
+                    continue
+                if run_from is not None:
+                    entries.append(
+                        b"<%s> <%s> <%04X>"
+                        % (
+                            f"{run_from:0{width}X}".encode(),
+                            f"{code - 1:0{width}X}".encode(),
+                            start + run_from - low,
+                        )
+                    )
+                    run_from = None
+                code_hex = f"{code:0{width}X}".encode()
+                entries.append(b"<" + code_hex + b"> <" + code_hex + b"> " + hex_text(text))
+            if run_from is not None:
+                entries.append(
+                    b"<%s> <%s> <%04X>"
+                    % (
+                        f"{run_from:0{width}X}".encode(),
+                        f"{high:0{width}X}".encode(),
+                        start + run_from - low,
+                    )
+                )
+        if not changed:
+            return match.group(0)
+        # A block holds at most 100 entries.
+        blocks = []
+        for index in range(0, len(entries), 100):
+            part = entries[index : index + 100]
+            blocks.append(b"%d begin%s\n%s\nend%s" % (len(part), kind, b"\n".join(part), kind))
+        return b"\n".join(blocks)
+
+    return _CMAP_BLOCK.sub(block, cmap)
 
 
 def _set_toc(doc: pymupdf.Document, toc: list[list]) -> None:
@@ -1628,27 +1748,11 @@ def _set_toc(doc: pymupdf.Document, toc: list[list]) -> None:
 
 def _headers_and_footers(
     doc: pymupdf.Document,
-    sections: list[_Section],
-    writer: _Writer,
+    sections: list[Section],
+    content: Callable[[str | None], str],
     archive: pymupdf.Archive,
     css: str,
 ) -> None:
-    cache: dict[str, str] = {}
-
-    def content(rel: str | None) -> str:
-        if not rel or rel not in writer.rels:
-            return ""
-        part = writer.rels[rel][1]
-        if part not in cache:
-            root = writer.package.xml(part)
-            html_parts: list[str] = []
-            if root is not None:
-                child = writer.child(part)
-                child.blocks(root, html_parts, 400)
-            text = "".join(html_parts)
-            cache[part] = text if re.sub(r"<[^>]+>|\u00a0|\s", "", text) else ""
-        return cache[part]
-
     section_start = 0
     for index, page in enumerate(doc):
         section = sections[index] if index < len(sections) else sections[-1]
@@ -1665,8 +1769,8 @@ def _headers_and_footers(
             if first and "first" not in store:
                 rel = None
             text = content(rel)
-            if not text:
-                continue
+            if not re.sub(r"<[^>]+>|\u00a0|\s", "", text):
+                continue  # nothing written in it
             text = text.replace("{PAGE}", str(index + 1))
             top, right, bottom, left = section.margins
             if at_top:
