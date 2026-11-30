@@ -67,7 +67,7 @@ def compress(
         protected = doc.xref_get_key(-1, "Encrypt")[0] != "null"
         try:
             if level == STRONG:
-                doc.rewrite_images(options=_picture_options())
+                doc.rewrite_images(options=picture_options())
                 if progress is not None:
                     progress()
             doc.save(
@@ -105,20 +105,23 @@ def compress(
         doc.close()
 
 
-def _picture_options():
+def picture_options(resolution: int = PICTURE_RESOLUTION, quality: int = PICTURE_QUALITY):
     """Colour and grey pictures sharper than the threshold are drawn again
-    at 150 points per inch (smoothly, at any ratio) and kept as JPEG, only
-    when that is smaller. Black-and-white scans are left as they are: they
+    at ``resolution`` points per inch (150 here; smoothly, at any ratio) and
+    kept as JPEG, only when that is smaller. Black-and-white scans are left as they are: they
     are already light, and lowering them blurs the letters."""
     from pymupdf import mupdf
 
+    # Pictures only a little sharper than wanted are left alone: redrawing
+    # them would blur them and hardly save anything.
+    threshold = round(resolution * PICTURE_THRESHOLD / PICTURE_RESOLUTION)
     options = mupdf.PdfImageRewriterOptions()
     for kind in ("color_lossless", "color_lossy", "gray_lossless", "gray_lossy"):
         setattr(options, f"{kind}_image_recompress_method", mupdf.FZ_RECOMPRESS_JPEG)
-        setattr(options, f"{kind}_image_recompress_quality", str(PICTURE_QUALITY))
+        setattr(options, f"{kind}_image_recompress_quality", str(quality))
         setattr(options, f"{kind}_image_subsample_method", mupdf.FZ_SUBSAMPLE_BICUBIC)
-        setattr(options, f"{kind}_image_subsample_threshold", PICTURE_THRESHOLD)
-        setattr(options, f"{kind}_image_subsample_to", PICTURE_RESOLUTION)
+        setattr(options, f"{kind}_image_subsample_threshold", threshold)
+        setattr(options, f"{kind}_image_subsample_to", resolution)
     options.recompress_when = mupdf.FZ_RECOMPRESS_WHEN_SMALLER
     return options
 

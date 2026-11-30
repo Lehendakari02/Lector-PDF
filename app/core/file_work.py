@@ -1,5 +1,5 @@
-"""Writing a whole copy of a document («Comprimir», «Contraseña») in a
-process of its own.
+"""Writing a whole copy of a document («Comprimir», «Contraseña», «Preparar
+para enviar») in a process of its own.
 
 PyMuPDF stops the rest of Python while it works, and making the pictures of
 a long scanned document lighter takes a while: in its own process the window
@@ -14,6 +14,8 @@ from pathlib import Path
 COMPRESS = "compress"
 PROTECT = "protect"
 UNPROTECT = "unprotect"
+# «Preparar para enviar»: `extra` is ``prepare_send.Options.as_text()``.
+PREPARE = "prepare"
 # «Comparar» reads two documents here too: `path` is the old version and
 # `target` the new one (nothing is written), `extra` the password of the new.
 COMPARE = "compare"
@@ -22,9 +24,11 @@ COMPARE = "compare"
 def run(what: str, path: str, password: str | None, target: str, extra: str | None):
     """Do the work here, in this process. Returns the message the window gets:
     ("done", target, before, after), ("not_smaller", before, after),
-    ("needs_password",) or ("failed", description)."""
+    ("prepared", Report), ("dynamic_xfa",), ("needs_password",) or
+    ("failed", description)."""
     from app.core.combine import CombineError, NeedsPassword, Source
     from app.core.compress import NotSmaller, compress
+    from app.core.prepare_send import DynamicXfa, Options, prepare
     from app.core.protection import protect, unprotect
 
     source = Source(Path(path), password)
@@ -32,6 +36,8 @@ def run(what: str, path: str, password: str | None, target: str, extra: str | No
         return _compare(source, Source(Path(target), extra))
     before = Path(path).stat().st_size if Path(path).exists() else 0
     try:
+        if what == PREPARE:
+            return ("prepared", prepare(source, Path(target), Options.from_text(extra)))
         if what == COMPRESS:
             result = compress(source, Path(target), extra or "normal")
             return ("done", str(result.target), result.before, result.after)
@@ -42,6 +48,8 @@ def run(what: str, path: str, password: str | None, target: str, extra: str | No
         else:
             return ("failed", f"unknown work {what}")
         return ("done", str(written), before, written.stat().st_size)
+    except DynamicXfa:
+        return ("dynamic_xfa",)
     except NotSmaller as small:
         return ("not_smaller", small.before, small.after)
     except NeedsPassword:

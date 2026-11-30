@@ -248,6 +248,7 @@ ICONS: dict[str, str] = {
         '<path d="M5 6h14M5 18.5h9"/>'
         '<rect x="4" y="9.5" width="16" height="5.5" rx="1" fill="{colour}"/>'
     ),
+    "prepare_send": '<path d="M21 3L10 14M21 3l-6.5 18-4.5-7-7-4.5z"/>',
     "compress": '<path d="M12 3v6M9 6.5l3 3 3-3M12 21v-6M9 17.5l3-3 3 3M4 12h16"/>',
     "password": (
         '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/>'

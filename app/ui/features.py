@@ -385,6 +385,14 @@ FEATURES: list[Feature] = [
         "ocultar censurar",
     ),
     _f(
+        "prepare_send",
+        ORGANIZE,
+        "Preparar para enviar",
+        "Una copia lista para una sede electrónica o el correo",
+        "enviar sede electrónica registro administración subir adjuntar correo aplanar "
+        "fijar formulario datos ocultos metadatos autor tamaño máximo limpiar",
+    ),
+    _f(
         "compress",
         ORGANIZE,
         "Comprimir",

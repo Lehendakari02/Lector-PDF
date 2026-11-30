@@ -2047,13 +2047,50 @@ que añaden una dependencia se consultan antes de empezar.
 | O.4 | Mis datos con datos de empresa (razón social, CIF, domicilio fiscal, IBAN, representante) y varios perfiles (yo, mi empresa, otra que gestiono) | Relleno un formulario de empresa con un clic eligiendo el perfil | ✅ |
 | O.5 | Sello de empresa como imagen (sello de tinta escaneado o logo, sin fondo, como la firma) y «Recibido» con fecha, hora y número de entrada | Pongo el sello de la empresa y un «Recibido» numerado en un documento | ✅ |
 | O.6 | Reconocer texto (OCR) también en inglés: archivo del idioma `eng.traineddata` (unos 4 MB, Apache 2.0) | Reconozco un conocimiento de embarque en inglés y lo encuentro con el buscador | ✅ |
-| O.7 | «Preparar para enviar» (sede electrónica, correo): aplanar el formulario, quitar datos ocultos (autor, versiones viejas dentro del archivo) y dejarlo por debajo de un tamaño máximo; PDF/A opcional. Avisa si el PDF está firmado (aplanar quita la validez de las firmas: se firma después) | Preparo un formulario relleno y la sede lo acepta a la primera | ⬜ |
+| O.7 | «Preparar para enviar» (sede electrónica, correo): aplanar el formulario, quitar datos ocultos (autor, versiones viejas dentro del archivo) y dejarlo por debajo de un tamaño máximo; PDF/A opcional. Avisa si el PDF está firmado (aplanar quita la validez de las firmas: se firma después) | Preparo un formulario relleno y la sede lo acepta a la primera | ✅ (sin PDF/A: ver notas) |
 | O.8 | Escanear desde el escáner o la impresora multifunción (Windows WIA), varias hojas seguidas, con enderezado y OCR. Probable dependencia pequeña para hablar con Windows: se consulta antes | Escaneo 5 hojas y salen en un PDF que se puede buscar | ⬜ |
 | O.9 | Números de página, encabezado y pie, y marca de agua elegida («COPIA», «BORRADOR», «CONFIDENCIAL»…) | Numero un documento y le pongo «COPIA», y se ve igual en Adobe | ⬜ |
 | O.10 | Rellenar en serie: un formulario o una carta y una tabla (CSV; Excel con `openpyxl`, MIT, se consulta antes) → un PDF por fila | Con una tabla de 20 clientes salen 20 PDFs rellenos | ⬜ |
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ⬜ |
 
 Notas del trabajo de oficina:
+- **O.7 hecho (preparar para enviar), salvo PDF/A.** `core/prepare_send.py`;
+  ventana `ui/prepare_dialog.py`; botón «Preparar para enviar» en «Organizar».
+  Trabaja sobre el archivo guardado (si hay cambios, ofrece guardarlos) y crea
+  una copia en un proceso aparte (`file_work.PREPARE`, cancelable); el
+  original no cambia. La ventana dice antes lo que encontró (`look`): campos,
+  notas, adjuntos y qué datos ocultos tiene, con el autor por su nombre.
+  Opciones (se recuerdan en `preparar_envio`, salvo fijar el formulario, que
+  siempre se propone): fijar lo rellenado (`doc.bake`; un campo sin aspecto se
+  dibuja antes y una firma invisible se quita, porque MuPDF no aplana un
+  recuadro vacío); fijar también notas, marcas, firmas y sellos (por defecto
+  sí; si se dejan, se les borra el nombre de quien las hizo); quitar datos
+  ocultos (por defecto sí: autor, programa, título, fechas, metadatos XML,
+  `PieceInfo`, JavaScript del documento y de las páginas, miniaturas y, al
+  reescribir entero con `garbage=4`, las versiones anteriores guardadas
+  dentro); quitar adjuntos (solo si se pide y si los hay: una factura
+  electrónica necesita su XML); «Que no ocupe más de N MB» (por defecto sí,
+  5 MB; 1 MB = 1.000.000 bytes, lo más estricto). Si pasa del límite, las
+  imágenes en color y gris se rebajan por pasos (150, 120, 100, 80 y 72 ppp)
+  hasta que quepa; si no cabe, deja la copia más pequeña y dice que se divida.
+  Sin límite no se tocan las imágenes. No usa `doc.scrub()`: borraría el texto
+  oculto del OCR (deja de poder buscarse) y falla con algunos PDF.
+  Un PDF con contraseña de apertura sale sin ella (las sedes no aceptan
+  protegidos); uno restringido conserva su protección, como en «Comprimir».
+  Un formulario XFA dinámico no se puede preparar (lo dice y manda a Adobe);
+  uno híbrido pierde su copia XFA, así que Adobe enseña lo que se ve aquí.
+  Firmado: avisa de que la copia pierde las firmas y que se firma después (la
+  copia se puede firmar con certificado; hay prueba). Nombre propuesto sin
+  tildes, eñes, espacios ni signos (`portal_name`): «Solicitud_de_beca_para_
+  enviar.pdf», con `_2`, `_3` si ya existe.
+  Fallo encontrado de paso: preguntar a PyMuPDF `needs_pass` sobre un
+  documento ya abierto con su contraseña prueba la vacía y estropea lo que se
+  lee y guarda después. `xfa.xfa_kind` usa ahora `is_encrypted`.
+  **PDF/A, pendiente de decidir (Julen).** No se ha hecho: MuPDF no crea
+  PDF/A, y hacerlo a mano exige incluir todas las fuentes (las de nuestros
+  cuadros de texto y sellos son Helvetica sin incluir), un perfil de color y
+  comprobarlo con un validador (veraPDF, en Java) que no tenemos. Pocas sedes
+  lo piden; hacerlo bien sería una tarea propia.
 - **O.6 hecho (reconocer texto en inglés).** `core/ocr.py` y
   `app/recursos/tessdata/eng.traineddata` (tessdata_fast 4.1.0, 3,9 MB,
   Apache 2.0; huella en el `LEEME.md` de esa carpeta, comprobada por una prueba).
