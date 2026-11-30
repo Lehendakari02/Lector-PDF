@@ -27,6 +27,16 @@ def test_another_picture_has_another_fingerprint():
     assert picture_key(10, 20, 300, b"a" * 200) != picture_key(20, 10, 300, b"a" * 200)
 
 
+def test_a_picture_read_in_another_language_is_read_again():
+    assert picture_key(10, 20, 300, b"a" * 200, "eng") != picture_key(10, 20, 300, b"a" * 200)
+
+
+def test_the_language_a_page_was_read_in_is_kept(tmp_path):
+    cache = OcrCache(tmp_path)
+    cache.put("barco", OcrPage(0, (OcrWord((1.0, 2.0, 3.0, 4.0), "vessel"),), language="eng"))
+    assert cache.get("barco", 0).language == "eng"
+
+
 def test_what_is_left_of_old_runs_goes_after_some_days(tmp_path):
     cache = OcrCache(tmp_path)
     read = OcrPage(0, ())

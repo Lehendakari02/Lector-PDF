@@ -60,6 +60,14 @@ def test_the_spanish_language_file_is_the_published_one():
     assert expected in (ocr.tessdata_dir() / "LEEME.md").read_text(encoding="utf-8")
 
 
+def test_the_english_language_file_is_the_published_one():
+    assert ocr.has_language(ocr.ENGLISH)
+    data = (ocr.tessdata_dir() / "eng.traineddata").read_bytes()
+    expected = "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    assert hashlib.sha256(data).hexdigest() == expected
+    assert expected in (ocr.tessdata_dir() / "LEEME.md").read_text(encoding="utf-8")
+
+
 def test_scanned_pages_are_told_apart_from_pages_with_text(sample):
     def scanned(name):
         with pymupdf.open(sample(name)) as doc:
@@ -72,6 +80,7 @@ def test_scanned_pages_are_told_apart_from_pages_with_text(sample):
 
 
 def test_spanish_text_is_read_with_accents_and_n_with_tilde(recognised):
+    assert recognised.language == ocr.SPANISH
     text = recognised.text
     for expected in ("Artículo 1", "solicitud", "año", "Administración pública", "jerarquía"):
         assert expected in text, f"{expected!r} was not read"
@@ -191,3 +200,101 @@ def test_a_picture_covering_the_page_is_a_scan():
     page.insert_image(page.rect, pixmap=picture)
     assert looks_scanned(page)
     doc.close()
+
+
+# ---- English ---------------------------------------------------------------
+
+ENGLISH_WORDS = ("Shipper:", "Consignee:", "Rotterdam.", "kilograms", "Vessel:", "witness")
+
+
+@pytest.fixture(scope="module")
+def bill_of_lading():
+    """The scanned bill of lading in English, recognised as it comes by default."""
+    from tests.conftest import SAMPLES_DIR
+
+    with pymupdf.open(SAMPLES_DIR / "escaneado-ingles.pdf") as doc:
+        yield recognize_page(doc[0])
+
+
+def test_a_page_in_english_is_found_out_and_read_in_english(bill_of_lading):
+    assert bill_of_lading.language == ocr.ENGLISH
+    assert "BILL OF LADING" in bill_of_lading.text
+    read = {word.text for word in bill_of_lading.words}
+    for word in ENGLISH_WORDS:
+        assert word in read, f"{word!r} was not read"
+    assert not any("á" in word or "é" in word for word in read), "no Spanish accents"
+
+
+def test_a_page_in_english_is_read_the_right_way_up(bill_of_lading):
+    """Few Spanish words on it once made the page look upside down."""
+    assert bill_of_lading.turned == pytest.approx(0.8, abs=0.15)
+    first = bill_of_lading.words[0]
+    assert first.text == "BILL" and first.rect[1] < 120
+
+
+@pytest.mark.parametrize("choice", [ocr.SPANISH, ocr.ENGLISH])
+def test_one_language_can_be_fixed(choice, sample):
+    with pymupdf.open(sample("escaneado-ingles.pdf")) as doc:
+        result = recognize_page(doc[0], choice=choice)
+    assert result.language == choice
+    assert result.turned == pytest.approx(0.8, abs=0.15)
+    assert "Consignee:" in result.text
+
+
+def test_a_page_in_spanish_stays_in_spanish_after_english_ones(sample):
+    """Within a run the language of the last page is tried first: a Spanish
+    page after an English one is read in Spanish all the same."""
+    with pymupdf.open(sample("escaneado.pdf")) as doc:
+        picture, dpi = ocr.page_picture(doc[0])
+    result = ocr.read_picture(picture, dpi, 0, ocr.AUTOMATIC, ocr.ENGLISH)
+    assert result.language == ocr.SPANISH
+    assert "año" in result.text and "Administración" in result.text
+
+
+def test_the_language_of_the_words_read():
+    assert (
+        ocr.language_of(["Shipper:", "to", "the", "order", "of", "the", "shipper"]) == ocr.ENGLISH
+    )
+    assert (
+        ocr.language_of(["El", "plazo", "de", "la", "solicitud", "será", "de", "un", "año"])
+        == ocr.SPANISH
+    )
+    assert ocr.language_of(["24,350", "427W"]) is None, "only numbers: cannot tell"
+    assert ocr.quality(["The", "carrier", "shall", "not", "be", "liable"]) > ocr.GOOD_WORDS
+
+
+def test_the_reader_reads_in_the_language_asked(sample):
+    with pymupdf.open(sample("escaneado-ingles.pdf")) as doc:
+        picture, dpi = ocr.page_picture(doc[0])
+    recognizer = Recognizer(ocr.ENGLISH)
+    try:
+        recognizer.read(0, picture.width, picture.height, dpi, picture.samples)
+        (result,) = wait_for(recognizer)
+    finally:
+        recognizer.close()
+    assert result.language == ocr.ENGLISH and "Consignee:" in result.text
+
+
+def test_the_language_setting(tmp_path):
+    from app.core.settings import Settings
+
+    settings = Settings(tmp_path / "ajustes.json")
+    assert ocr.language_choice(settings) == ocr.AUTOMATIC, "found out by default"
+    settings.set(ocr.LANGUAGE_SETTING, ocr.ENGLISH)
+    assert ocr.language_choice(settings) == ocr.ENGLISH
+    settings.set(ocr.LANGUAGE_SETTING, "klingon")
+    assert ocr.language_choice(settings) == ocr.AUTOMATIC
+
+
+def test_without_the_english_file_pages_are_read_in_spanish(sample, monkeypatch):
+    real = ocr.has_language
+    monkeypatch.setattr(
+        ocr, "has_language", lambda language: language != ocr.ENGLISH and real(language)
+    )
+    assert ocr.missing_language(ocr.AUTOMATIC) == ocr.ENGLISH
+    assert ocr.missing_language(ocr.SPANISH) is None
+    with pymupdf.open(sample("escaneado-ingles.pdf")) as doc:
+        result = recognize_page(doc[0])
+        assert result.language == ocr.SPANISH
+        with pytest.raises(OcrError):
+            recognize_page(doc[0], choice=ocr.ENGLISH)

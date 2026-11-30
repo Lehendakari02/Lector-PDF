@@ -331,9 +331,10 @@ ver «Trabajo de oficina».)
   y crear en GitHub una *Release* con la etiqueta `v` + ese número (p. ej. `v0.1.0`).
 - Licencia: **AGPL-3.0** (software libre, obligatoria por usar PyMuPDF; compatible con
   compartirlo gratis o hacerlo público).
-- **Tesseract** (Apache 2.0) con el idioma español, incluido en el instalador: OCR.
-  Se usa el Tesseract que ya trae PyMuPDF dentro; solo se añade el archivo del idioma
-  (`app/recursos/tessdata/spa.traineddata`, 2 MB).
+- **Tesseract** (Apache 2.0) con los idiomas español e inglés, incluido en el
+  instalador: OCR. Se usa el Tesseract que ya trae PyMuPDF dentro; solo se añaden los
+  archivos de idioma (`app/recursos/tessdata/spa.traineddata`, 2 MB, y
+  `eng.traineddata`, 4 MB, tarea O.6). Cada página se lee en el idioma en que está.
 - La lógica PDF (`core/`) no depende de la interfaz (`ui/`), para poder probarla sola
   y, en el futuro, reutilizarla en otra versión.
 - Renderizado de páginas en segundo plano (sin bloquear la interfaz) y por partes,

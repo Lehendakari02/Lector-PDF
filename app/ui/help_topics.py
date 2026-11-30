@@ -367,6 +367,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         (
             "La página se sigue viendo igual: el texto va invisible encima.",
+            "Lee español e inglés: cada página en el idioma en que está escrita.",
             "Todo se hace en tu ordenador.",
         ),
         "ocr escaneado escanear foto imagen sin texto",
@@ -832,6 +833,27 @@ _EXTRA: list[Topic] = [
         feature="fill_form",
     ),
     Topic(
+        "ocr_language",
+        Mode.STUDY.value,
+        "Reconocer texto en inglés",
+        "Los escaneados en inglés (conocimientos de embarque, manifiestos) se leen en inglés.",
+        (
+            "Pulsa «Reconocer texto» como siempre: el programa mira en qué idioma está "
+            "cada página y la lee en español o en inglés.",
+            "Después busca, subraya y copia como en cualquier documento.",
+            "Si tus escaneados están siempre en un idioma, fíjalo en Ajustes → General → "
+            "Documentos escaneados → «Idioma del texto».",
+        ),
+        (
+            "Un documento con páginas en los dos idiomas sale bien: cada página va aparte.",
+            "Si un escaneado en inglés trae un texto malo de otro programa, usa «Volver a "
+            "reconocer texto».",
+        ),
+        "inglés english idioma lengua conocimiento de embarque bill of lading manifiesto "
+        "manifest naviera consignataria factura extranjera ocr escaneado",
+        feature="ocr",
+    ),
+    Topic(
         "xfa_forms",
         Mode.FILL_SIGN.value,
         "Formularios que solo rellena Adobe Reader",
@@ -1118,6 +1140,10 @@ TIPS: list[tuple[str, str]] = [
     ),
     ("Guarda el sello de tu empresa una vez y ponlo con un clic, sin fondo.", "company_stamp"),
     ("«Recibido» pone la fecha, la hora y el número de entrada, uno más cada vez.", "received"),
+    (
+        "«Reconocer texto» lee también los escaneados en inglés, como un «bill of lading».",
+        "ocr_language",
+    ),
 ]
 
 TIPS_SETTING = "ayuda/trucos"  # show a tip when the program opens

@@ -386,12 +386,18 @@ def scanned_page_image(page_number: int) -> bytes:
         number = (page_number - 1) * 5 + offset + 1
         top = write_article(page, top, number, ARTICLE_TEXTS[number % len(ARTICLE_TEXTS)])
     tilt = (-1.3, 0.9, -0.6)[(page_number - 1) % 3]
+    picture = _scan(page, tilt, page_number)
+    source.close()
+    return picture
+
+
+def _scan(page: pymupdf.Page, tilt: float, seed: int) -> bytes:
+    """The picture of a page as a cheap scanner makes it: tilted, grey and noisy."""
     matrix = pymupdf.Matrix(150 / 72, 150 / 72).prerotate(tilt)
     pixmap = page.get_pixmap(matrix=matrix, colorspace=pymupdf.csGRAY, alpha=False)
-    source.close()
 
     # Salt-and-pepper noise and a slightly grey background, always the same.
-    noise = random.Random(page_number)
+    noise = random.Random(seed)
     samples = bytearray(pixmap.samples)
     for index in range(len(samples)):
         if samples[index] > 200:
@@ -400,6 +406,41 @@ def scanned_page_image(page_number: int) -> bytes:
         samples[noise.randrange(len(samples))] = noise.choice((40, 120, 255))
     noisy = pymupdf.Pixmap(pymupdf.csGRAY, pixmap.width, pixmap.height, bytes(samples), False)
     return noisy.tobytes("jpeg", jpg_quality=55)
+
+
+# An invented bill of lading, in English, as the papers of a ship come.
+BILL_OF_LADING = (
+    ("BILL OF LADING", 16),
+    ("For combined transport or port to port shipment", 11),
+    ("Shipper: Northern Freight Company Limited, 14 Harbour Road, Southampton", 10),
+    ("Consignee: to the order of the shipper", 10),
+    ("Notify party: Atlantic Shipping Agency, Muelle de Poniente, Bilbao", 10),
+    ("Vessel: Ocean Pioneer. Voyage number: 427W", 10),
+    ("Port of loading: Rotterdam. Port of discharge: Bilbao", 10),
+    ("Number of containers: three. Gross weight: 24,350 kilograms", 10),
+    ("Description of goods: steel coils, said to contain, shipper's load and count", 10),
+    ("Freight prepaid. The carrier shall not be liable for any loss or damage which", 10),
+    ("occurs before the goods are loaded on board or after they have been discharged.", 10),
+    ("Received in apparent good order and condition, unless otherwise stated.", 10),
+    ("In witness whereof the master of the vessel has signed the number of original", 10),
+    ("bills of lading stated above, one of which being accomplished, the others void.", 10),
+)
+
+
+def make_scanned_english() -> Path:
+    """A scanned bill of lading in English: a picture of a page, with no text."""
+    source = pymupdf.open()
+    page = source.new_page(width=A4.width, height=A4.height)
+    top = MARGIN
+    for line, size in BILL_OF_LADING:
+        page.insert_text((MARGIN, top + size), line, fontsize=size, fontname="tiro")
+        top += size * 2.2
+    picture = _scan(page, 0.8, 7)
+    source.close()
+    doc = new_document("Conocimiento de embarque escaneado")
+    new = doc.new_page(width=A4.width, height=A4.height)
+    new.insert_image(A4, stream=picture)
+    return save(doc, "escaneado-ingles.pdf")
 
 
 def make_scanned(pages: int = 3) -> Path:
@@ -567,6 +608,7 @@ def main() -> None:
         make_xfa_hybrid(),
         make_password_protected(),
         make_scanned(),
+        make_scanned_english(),
         make_bad_ocr(),
         make_signed(certificate),
     ]

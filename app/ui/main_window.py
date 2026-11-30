@@ -5935,17 +5935,26 @@ class MainWindow(QMainWindow):
             return None
         if page.text_recognition is not None:
             return None  # already at it
-        if not ocr.is_available():
+        missing = ocr.missing_language(ocr.language_choice(self.settings))
+        if missing is not None:
             self._show_problem(
                 self.tr("No se puede reconocer el texto"),
-                self.tr("Falta el archivo del idioma español. Vuelve a instalar el programa."),
+                (
+                    self.tr("Falta el archivo del idioma inglés. Vuelve a instalar el programa.")
+                    if missing == ocr.ENGLISH
+                    else self.tr(
+                        "Falta el archivo del idioma español. Vuelve a instalar el programa."
+                    )
+                ),
             )
             return None
         return page
 
     def _start_recognition(self, page: DocumentPage, pages: list[int], replace=False) -> bool:
         self.ocr_cache.forget_old()
-        run = TextRecognition(page.view, pages, page, replace, self.ocr_cache)
+        run = TextRecognition(
+            page.view, pages, page, replace, self.ocr_cache, ocr.language_choice(self.settings)
+        )
         page.text_recognition = run
         run.progressed.connect(page.ocr_banner.show_progress)
         run.finished.connect(

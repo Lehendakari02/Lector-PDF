@@ -166,6 +166,34 @@ class SettingsDialog(QDialog):
         self.ocr_offer_box.setChecked(ocr.offer_wanted(self.settings))
         self.ocr_offer_box.toggled.connect(lambda on: self.settings.set(ocr.OFFER_SETTING, on))
         layout.addWidget(self.ocr_offer_box)
+        language_row = QHBoxLayout()
+        language_label = QLabel(self.tr("&Idioma del texto:"))
+        self.ocr_language_box = QComboBox()
+        self.ocr_language_box.setAccessibleName(self.tr("Idioma del texto de los escaneados"))
+        self.ocr_language_box.setToolTip(
+            self.tr(
+                "Con «Español o inglés» cada página se lee en el idioma en que está "
+                "escrita: un temario en español, un conocimiento de embarque en inglés."
+            )
+        )
+        for choice, name in (
+            (ocr.AUTOMATIC, self.tr("Español o inglés (lo averigua solo)")),
+            (ocr.SPANISH, self.tr("Solo español")),
+            (ocr.ENGLISH, self.tr("Solo inglés")),
+        ):
+            self.ocr_language_box.addItem(name, choice)
+        self.ocr_language_box.setCurrentIndex(
+            self.ocr_language_box.findData(ocr.language_choice(self.settings))
+        )
+        self.ocr_language_box.activated.connect(
+            lambda _index: self.settings.set(
+                ocr.LANGUAGE_SETTING, self.ocr_language_box.currentData()
+            )
+        )
+        language_label.setBuddy(self.ocr_language_box)
+        language_row.addWidget(language_label)
+        language_row.addWidget(self.ocr_language_box, 1)
+        layout.addLayout(language_row)
 
         # ---- when the program opens ----
         layout.addWidget(self._heading(self.tr("Al abrir el programa")))
