@@ -5,7 +5,13 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from app.core.document import PdfDocument, PdfOpenError, engine_version, read_document_info
+from app.core.document import (
+    NotPdfError,
+    PdfDocument,
+    PdfOpenError,
+    engine_version,
+    read_document_info,
+)
 
 
 def make_pdf(path: Path, pages: int = 1, password: str | None = None) -> Path:
@@ -135,3 +141,50 @@ def test_a_file_cut_short_is_damaged_not_empty(sample, tmp_path):
     cut.write_bytes(whole[: len(whole) // 2])
     with pytest.raises(PdfOpenError):
         PdfDocument(cut)
+
+
+def _picture_bytes(kind: str) -> bytes:
+    pixmap = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 20, 20), 0)
+    pixmap.clear_with(200)
+    return pixmap.tobytes(kind)
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        pytest.param(_picture_bytes("jpeg"), id="photo"),
+        pytest.param(_picture_bytes("png"), id="picture"),
+        pytest.param(b"<!DOCTYPE html><html><body>403 Forbidden</body></html>", id="web page"),
+    ],
+)
+def test_something_else_with_a_pdf_name_is_refused_and_does_not_crash(tmp_path, content):
+    """MuPDF opens a picture or a web page even when asked for a PDF; asking
+    that document for its PDF objects used to close the whole program."""
+    path = tmp_path / "descarga.pdf"
+    path.write_bytes(content)
+    with pytest.raises(NotPdfError):
+        PdfDocument(path)
+    with pytest.raises(NotPdfError):
+        read_document_info(path)
+
+
+def test_a_damaged_pdf_that_can_be_repaired_still_opens(tmp_path):
+    """A file cut in half whose pages MuPDF still finds must open, as it did
+    before page numbers (task O.9) were looked for on opening."""
+    whole = make_pdf(tmp_path / "entero.pdf", pages=3).read_bytes()
+    cut = tmp_path / "cortado.pdf"
+    cut.write_bytes(whole[: len(whole) // 2])
+    with pymupdf.open(cut) as repaired:
+        if repaired.page_count == 0:
+            pytest.skip("this cut leaves no page to repair")
+    assert PdfDocument(cut).page_count >= 1
+
+
+def test_a_list_of_attachments_that_loops_on_itself_does_not_hang(tmp_path):
+    path = make_pdf(tmp_path / "bucle.pdf")
+    with pymupdf.open(path) as doc:
+        branch = doc.get_new_xref()
+        doc.update_object(branch, f"<< /Kids [{branch} 0 R {branch} 0 R] >>")
+        doc.xref_set_key(doc.pdf_catalog(), "Names", f"<< /EmbeddedFiles {branch} 0 R >>")
+        doc.save(tmp_path / "bucle2.pdf")
+    assert PdfDocument(tmp_path / "bucle2.pdf").attachments == ()

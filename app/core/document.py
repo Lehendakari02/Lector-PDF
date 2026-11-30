@@ -14,6 +14,15 @@ class PdfOpenError(Exception):
     """The file could not be opened as a PDF (missing, damaged or not a PDF)."""
 
 
+class NotPdfError(PdfOpenError):
+    """The file holds something else (a picture, a web page…) under a PDF name.
+
+    MuPDF looks at what a file holds and opens a picture or a web page even
+    when asked for a PDF; such a document has no PDF objects, and asking it
+    for them closes the whole program.
+    """
+
+
 @dataclass(frozen=True)
 class DocumentInfo:
     """Basic facts about a PDF file."""
@@ -34,11 +43,15 @@ def read_document_info(path: str | Path) -> DocumentInfo:
         raise PdfOpenError(f"File not found: {path}")
     try:
         with pymupdf.open(path, filetype="pdf") as doc:
+            if not doc.is_pdf:
+                raise NotPdfError(f"{path.name} is not a PDF")
             return DocumentInfo(
                 path=path,
                 page_count=doc.page_count,
                 needs_password=bool(doc.needs_pass),
             )
+    except PdfOpenError:
+        raise
     except Exception as exc:  # PyMuPDF raises several unrelated error types
         raise PdfOpenError(f"Cannot open {path.name}: {exc}") from exc
 
@@ -78,6 +91,8 @@ class PdfDocument:
         self.attachments: tuple[str, ...] = ()
         try:
             with pymupdf.open(self.path, filetype="pdf") as doc:
+                if not doc.is_pdf:
+                    raise NotPdfError(f"{self.path.name} is not a PDF")
                 self.needs_password = bool(doc.needs_pass)
                 if self.needs_password and password and doc.authenticate(password):
                     self.needs_password = False
@@ -87,6 +102,8 @@ class PdfDocument:
                     self.xfa = xfa_kind(doc)
                     self.page_marks = has_marks(doc)
                     self.attachments = document_files(doc)
+        except PdfOpenError:
+            raise
         except Exception as exc:  # PyMuPDF raises several unrelated error types
             raise PdfOpenError(f"Cannot open {self.path.name}: {exc}") from exc
         if not self.needs_password and not self._sizes:

@@ -853,6 +853,7 @@ def recalculate(doc) -> list[int]:
         field.value = value
         if pages is None:
             pages = _page_numbers(doc)
+        drawn = False
         for widget_xref in field.widgets:
             kind, page_ref = doc.xref_get_key(widget_xref, "P")
             number = pages.get(_ref(page_ref) or -1) if kind == "xref" else None
@@ -864,7 +865,8 @@ def recalculate(doc) -> list[int]:
                     continue
                 write_value(doc, widget, value)
                 changed.add(page_number)
+                drawn = True
                 break
-        if not field.widgets or not changed:
+        if not drawn:  # no box of it was found on a page: the value at least
             doc.xref_set_key(field.xref, "V", f"({value})" if value else "()")
     return sorted(changed)

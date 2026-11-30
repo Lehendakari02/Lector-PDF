@@ -77,7 +77,17 @@ FEATURES: list[Feature] = [
         "Abrir un PDF, un Word u otro documento del ordenador",
         "archivo documento cargar word docx epub libro texto imagen",
     ),
-    _f("search", READ, "Buscar", "Buscar palabras o frases en el documento", "encontrar texto"),
+    # Buscar, Acercar, Alejar and Ir a página are not on the bar: the search
+    # box (top right), the zoom bar and the page box (bottom right) are always
+    # there, and without them Imprimir fits on a laptop screen (1366 wide).
+    _f(
+        "search",
+        READ,
+        "Buscar",
+        "Buscar palabras o frases en el documento",
+        "encontrar texto",
+        toolbar=False,
+    ),
     _f(
         "copy",
         READ,
@@ -85,8 +95,22 @@ FEATURES: list[Feature] = [
         "Copiar el texto seleccionado con el ratón (Ctrl+C)",
         "texto seleccionar portapapeles pegar",
     ),
-    _f("zoom_in", READ, "Acercar", "Ver el documento más grande", "zoom ampliar aumentar lupa"),
-    _f("zoom_out", READ, "Alejar", "Ver el documento más pequeño", "zoom reducir disminuir"),
+    _f(
+        "zoom_in",
+        READ,
+        "Acercar",
+        "Ver el documento más grande",
+        "zoom ampliar aumentar lupa",
+        toolbar=False,
+    ),
+    _f(
+        "zoom_out",
+        READ,
+        "Alejar",
+        "Ver el documento más pequeño",
+        "zoom reducir disminuir",
+        toolbar=False,
+    ),
     _f(
         "fit_comfortable",
         READ,
@@ -113,7 +137,14 @@ FEATURES: list[Feature] = [
         "sepia noche descanso vista ojos papel color fondo",
     ),
     _f("fullscreen", READ, "Pantalla completa", "Ver solo el documento (F11)", "completa entera"),
-    _f("go_to_page", READ, "Ir a página", "Saltar a un número de página", "número saltar"),
+    _f(
+        "go_to_page",
+        READ,
+        "Ir a página",
+        "Saltar a un número de página",
+        "número saltar",
+        toolbar=False,
+    ),
     _f("outline", READ, "Índice", "Ver los apartados del documento y saltar a ellos", "esquema"),
     _f("thumbnails", READ, "Miniaturas", "Ver todas las páginas en pequeño", "páginas vista"),
     _f(

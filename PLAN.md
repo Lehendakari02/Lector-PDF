@@ -20,7 +20,7 @@ Al acabar cada fase se publica una versión descargable en *Releases*.
 | 0.5 | Registro de errores local y botón "Copiar informe de error" | Provoco un error de prueba, copio el informe y lo pego |✅ |
 | 0.6 | Prueba de concepto: rendimiento (PDF de 500 páginas, renderizado en segundo plano, pantallas al 125/150 %) | Hago scroll por todo el documento sin tirones y el texto se ve nítido | ✅ |
 | 0.7 | Prueba de concepto: buscador (sin tildes, palabras partidas con guion, la ñ no es n) | "articulo" encuentra "Artícu-lo" partido; "año" no encuentra "ano" | ✅ |
-| 0.8 | Prueba de concepto: firma con certificado del almacén de Windows (FNMT) con pyHanko | Firmo un PDF con mi certificado instalado y Adobe/VALIDe lo dan por válido; si no sale, tengo explicadas las alternativas | 🔄 construido; falta tu prueba con el certificado real |
+| 0.8 | Prueba de concepto: firma con certificado del almacén de Windows (FNMT) con pyHanko | Firmo un PDF con mi certificado instalado y Adobe/VALIDe lo dan por válido; si no sale, tengo explicadas las alternativas | ✅ válido en Adobe con tu certificado FNMT (23/11); falta solo VALIDe (en `docs/pruebas-pendientes.md`) |
 | 0.9 | Prueba de concepto: OCR con Tesseract incluido en el `.exe` | Reconozco una página escaneada en español sin instalar nada aparte; sé cuánto crece el instalador | ✅ |
 
 Lo que queda por probar en Windows (de las fases 0 a 4 y de las mejoras) está
@@ -2467,6 +2467,32 @@ Notas del trabajo de oficina:
 - «Descartado: funciones de empresa» (CLAUDE.md) se refiere a gestión de
   empresa y trabajo en equipo en línea, no al papeleo de oficina; aclarado en
   CLAUDE.md.
+
+## Revisión final de la versión de Windows (30/11/2026)
+Antes de dar Windows por terminado (y empezar la Fase 7), Julen pidió revisar lo
+nuevo (oficina O.1–O.11 y Excel) y comprobar que el programa entero está completo
+y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe completo:
+[`docs/revision-final-windows.md`](docs/revision-final-windows.md).
+
+| # | Tarea | Terminado cuando… | Estado |
+|---|-------|-------------------|--------|
+| R.1 | Arreglos de la revisión: una foto o página web con nombre `.pdf` ya no cierra el programa, una lista de adjuntos dañada ya no lo cuelga, un PDF cortado reparable se abre, códigos postales con su cero desde Excel, «Imprimir» a la vista en el modo Leer, marca de internet en los adjuntos sacados | Abro esos archivos y el programa sigue abierto; relleno en serie con «08001» y sale «08001» | 🔄 |
+| R.2 | Revisar «Guardar como PDF/A» y «Abrir documentos de Word y otros formatos» cuando se unan | Revisados con los mismos archivos raros | ⬜ |
+| R.3 | Lo que Julen elija de lo que falta comparado con otros programas (G1–G12 del informe) | Según lo elegido | ⬜ |
+| R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | ⬜ |
+
+Notas:
+- **Archivos que no son PDF:** MuPDF mira lo que lleva el archivo y abre una
+  imagen o una página web aunque se le pida un PDF (`doc.is_pdf` falso).
+  Pedirle a ese documento piezas de PDF (`page_xref`) cierra el programa. Por
+  eso `PdfDocument`, `read_document_info`, el ayudante y `combine._open` dicen
+  `NotPdfError`/«no es un PDF» antes de nada. Lo que se lee al abrir
+  (`has_marks`, `xfa_kind`, `document_files`) nunca debe impedir abrir.
+- **Árboles del PDF** (adjuntos, campos, índice): se recorren recordando lo ya
+  visto; un tope de profundidad no basta (una rama que se señala dos veces a sí
+  misma son 2³² ramas).
+- **Marca de internet** (`attachments.mark_as_from_outside`): todo adjunto que
+  sale del PDF lleva `:Zone.Identifier` con `ZoneId=3`, como en Outlook.
 
 ## Fase 7 – Versión para Mac (y Linux)
 Decidido con Julen el 29/11/2026. **Orden:**

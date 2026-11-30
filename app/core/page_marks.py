@@ -244,8 +244,17 @@ def filled(text: str, number: int, total: int) -> str:
 
 
 def has_marks(doc) -> bool:
-    """Whether some page has marks this program put."""
-    return any(_ours(doc, doc.page_xref(number)) for number in range(doc.page_count))
+    """Whether some page has marks this program put.
+
+    Never raises: it is asked on opening every document, and a damaged one
+    that MuPDF repairs ("bad xref" for a page) must still open.
+    """
+    if not getattr(doc, "is_pdf", False):
+        return False
+    try:
+        return any(_ours(doc, doc.page_xref(number)) for number in range(doc.page_count))
+    except Exception:  # PyMuPDF raises several unrelated error types
+        return False
 
 
 # ---- on the page ------------------------------------------------------------

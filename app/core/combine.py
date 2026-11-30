@@ -52,6 +52,9 @@ def _open(source: Source):
         doc = pymupdf.open(source.path, filetype="pdf")
     except Exception as error:  # PyMuPDF raises several unrelated error types
         raise CombineError(f"{source.path.name} cannot be read: {error}") from error
+    if not doc.is_pdf:  # a picture or a web page with a PDF name (MuPDF opens it)
+        doc.close()
+        raise CombineError(f"{source.path.name} is not a PDF")
     if doc.needs_pass and not (source.password and doc.authenticate(source.password)):
         doc.close()
         raise NeedsPassword(source.path)

@@ -307,6 +307,9 @@ def _open_checked(source, password: str | None):
         doc = pymupdf.open(stream=source, filetype="pdf")
     else:
         doc = pymupdf.open(source, filetype="pdf")
+    if not doc.is_pdf:  # a picture or a web page with a PDF name (MuPDF opens it)
+        doc.close()
+        raise ValueError("not a PDF")
     if doc.needs_pass and not (password and doc.authenticate(password)):
         doc.close()
         raise ValueError("password required")

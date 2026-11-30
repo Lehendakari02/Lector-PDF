@@ -122,14 +122,18 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     ),
     "zoom_in": (
         (
-            "Pulsa «Acercar», o Ctrl + la rueda del ratón, o pellizca con dos dedos.",
+            "Pulsa «+» en la barra de abajo a la derecha (o Ctrl + «+»), o Ctrl + la rueda "
+            "del ratón, o pellizca con dos dedos.",
             "Abajo a la derecha está el tamaño en % con una barra para cambiarlo.",
         ),
         ("Con mucho zoom solo se dibuja lo que se ve, así que sigue yendo fluido.",),
         "más grande lupa ampliar porcentaje",
     ),
     "zoom_out": (
-        ("Pulsa «Alejar», o Ctrl + la rueda del ratón hacia atrás, o junta dos dedos.",),
+        (
+            "Pulsa «−» en la barra de abajo a la derecha (o Ctrl + «−»), o Ctrl + la rueda "
+            "del ratón hacia atrás, o junta dos dedos.",
+        ),
         ("Abajo a la derecha está el tamaño en % con una barra para cambiarlo.",),
         "más pequeño porcentaje",
     ),
