@@ -748,6 +748,23 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ("Este giro sí cambia el archivo al guardar (al contrario que «Girar vista»).",),
         "girar dar la vuelta",
     ),
+    "crop_pages": (
+        (
+            "Pulsa «Recortar páginas».",
+            "Elige «Los márgenes blancos» para que quede solo lo impreso, o pon cuántos "
+            "milímetros quitar de cada lado (para el borde negro de un escaneo).",
+            "Elige las páginas: la que lees, todas o unas concretas.",
+        ),
+        (
+            "Las páginas se ven más grandes en pantalla y en la tableta, y se imprimen "
+            "recortadas. Se ve igual en Adobe, Edge y los demás lectores.",
+            "Lo recortado solo se esconde: sigue dentro del archivo. Para borrar datos "
+            "de verdad, usa «Tapar datos».",
+            "«Nada: ver la página entera otra vez» quita el recorte, también uno hecho "
+            "con otro programa. Deshacer lo deja como estaba.",
+        ),
+        "márgenes bordes cortar",
+    ),
     "delete_pages": (
         ("Elige las páginas en las miniaturas (o la que lees) y pulsa «Eliminar páginas».",),
         ("Siempre pregunta antes. Deshacer las recupera.",),

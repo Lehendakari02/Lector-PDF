@@ -2511,7 +2511,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3d | G4 Captura de una zona como imagen | Copio un esquema y lo pego en Word | ✅ |
 | R.3e | G1 Vista de dos páginas (como un libro) y página a página | Leo un temario a doble página en una pantalla ancha | ✅ |
 | R.3f | G2 Imprimir varias páginas por hoja, en folleto, solo pares o impares y en orden inverso | Imprimo 4 páginas por hoja | ✅ |
-| R.3g | G3 Recortar páginas | Quito el margen blanco de un escaneo y se ve igual en Adobe | ⬜ |
+| R.3g | G3 Recortar páginas | Quito el margen blanco de un escaneo y se ve igual en Adobe | ✅ |
 | R.3h | G10 Barras de Anotar y Organizar más cortas | En un portátil se ve todo sin deslizar la barra | ⬜ |
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | ⬜ |
 
@@ -2538,6 +2538,12 @@ Notas:
   caras de delante o de detrás, para hacerlo a mano en impresoras sin dos caras.
   Las páginas se piden en el orden de las hojas, para no guardar en memoria más
   que las de una cara.
+- **Recortar (R.3g):** cambia la /CropBox de cada página, como Acrobat: lo
+  recortado se esconde en todos los lectores pero sigue en el archivo (para
+  borrar datos, «Tapar datos»). El programa de ayuda calcula las cajas
+  (mensaje `crop_boxes`) y la orden `CropPages` guarda las de antes y después,
+  así Deshacer y el diario dejan exactamente lo que había. «Márgenes blancos»
+  mira la página a 36 ppp y deja 8 puntos alrededor de lo impreso.
 - **Archivos que no son PDF:** MuPDF mira lo que lleva el archivo y abre una
   imagen o una página web aunque se le pida un PDF (`doc.is_pdf` falso).
   Pedirle a ese documento piezas de PDF (`page_xref`) cierra el programa. Por

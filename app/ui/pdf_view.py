@@ -57,6 +57,7 @@ from app.core import (
     arrange,
     attachments,
     bookmarks,
+    crop,
     doc_links,
     drawing,
     form_calc,
@@ -417,6 +418,8 @@ class PdfView(QAbstractScrollArea):
     attachments_changed = Signal()  # a file was attached or taken away (or undone)
     _attachments_ready = Signal(int, object)
     _properties_ready = Signal(int, object)
+    _crop_ready = Signal(int, object)
+    cropped = Signal(int)  # «Recortar páginas»: how many pages were cut (0: none could be)
     two_pages_changed = Signal(bool)  # «Dos páginas» on or off
     area_captured = Signal(object)  # «Capturar zona»: the QImage of the box dragged
     properties_listed = Signal(object)  # Properties of the document as it is now (or None)
@@ -531,11 +534,14 @@ class PdfView(QAbstractScrollArea):
             on_place=self._place_ready.emit,
             on_attachments=self._attachments_ready.emit,
             on_properties=self._properties_ready.emit,
+            on_crop_boxes=self._crop_ready.emit,
             on_attachments_exported=self.attachments_exported.emit,
         )
         self._attachments_id = 0
         self._attachments_ready.connect(self._attachments_came)
         self._properties_ready.connect(self._properties_came)
+        self._crop_ready.connect(self._crop_came)
+        self._crop_id = 0
         self._properties_id = 0
         self._list_id = 0
         self._summary_id = -1
@@ -1380,6 +1386,23 @@ class PdfView(QAbstractScrollArea):
     def _properties_came(self, ask_id: int, found: object) -> None:
         if self._document is not None and ask_id == self._properties_id:
             self.properties_listed.emit(found)
+
+    def crop_pages(self, pages: list[int], how: tuple) -> None:
+        """«Recortar páginas» (see ``app.core.crop``): the helper works out
+        the boxes, then the order is done; ``cropped`` says how many pages."""
+        if self._document is None or not pages:
+            self.cropped.emit(0)
+            return
+        self._crop_id = self.service.ask_crop_boxes(pages, how)
+
+    def _crop_came(self, ask_id: int, found: object) -> None:
+        if self._document is None or ask_id != self._crop_id:
+            return
+        if not found:
+            self.cropped.emit(0)
+            return
+        order = crop.CropPages(tuple(found))
+        self.cropped.emit(len(order.pages()) if self._do(order) else 0)
 
     def set_info(self, order) -> bool:
         """Change the title, author, subject and key words. Deshacer puts them back."""
@@ -5003,6 +5026,7 @@ def _breaks_signatures(order) -> bool:
             redaction.CoverData,
             text_edit.ChangeText,
             properties.SetInfo,
+            crop.CropPages,
         ),
     )
 
