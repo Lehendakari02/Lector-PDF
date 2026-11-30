@@ -99,6 +99,38 @@ class PrepareDialog(QDialog):
         limit_note.setWordWrap(True)
         limit_note.setContentsMargins(24, 0, 0, 0)
 
+        self.pdfa = QCheckBox(self.tr("Guardar como &PDF/A (para archivar)"))
+        self._pdfa_remembered = remembered.get("pdfa", False) is True
+        self.pdfa.setChecked(self._pdfa_remembered)
+        self.pdfa.setToolTip(
+            self.tr(
+                "PDF/A es el PDF para archivar: lleva dentro sus letras y cómo son sus "
+                "colores, así que se ve igual en cualquier ordenador, hoy y dentro de "
+                "muchos años. Lo piden los juzgados (LexNET) y algunas sedes."
+            )
+        )
+        self.pdfa_note = QLabel()
+        self.pdfa_note.setWordWrap(True)
+        self.pdfa_note.setContentsMargins(24, 0, 0, 0)
+        if findings.protection == "restricted":
+            self.pdfa.setChecked(False)
+            self.pdfa.setEnabled(False)
+            self.pdfa_note.setText(
+                self.tr(
+                    "No se puede: quien hizo este documento lo protegió, y un PDF/A no "
+                    "puede llevar protección."
+                )
+            )
+        else:
+            self.pdfa_note.setText(
+                self.tr(
+                    "Lo piden los juzgados (LexNET) y algunas sedes; si la sede no lo dice, "
+                    "no hace falta."
+                )
+            )
+        self.pdfa.toggled.connect(self._pdfa_changed)
+        self._pdfa_changed(self.pdfa.isChecked())
+
         warnings = []
         if findings.signed:
             warnings.append(
@@ -142,8 +174,23 @@ class PrepareDialog(QDialog):
         layout.addWidget(self.attachments)
         layout.addLayout(limit_row)
         layout.addWidget(limit_note)
+        layout.addWidget(self.pdfa)
+        layout.addWidget(self.pdfa_note)
         layout.addWidget(self.warning)
         layout.addWidget(buttons)
+
+    def _pdfa_changed(self, on: bool) -> None:
+        """A PDF/A copy cannot carry attached files: they go."""
+        if self.findings.attachments == 0:
+            return
+        self.attachments.setEnabled(not on)
+        if on:
+            self._attachments_wanted = self.attachments.isChecked()
+            self.attachments.setChecked(True)
+            self.attachments.setToolTip(self.tr("Un PDF/A no puede llevar archivos adjuntos."))
+        else:
+            self.attachments.setChecked(getattr(self, "_attachments_wanted", False))
+            self.attachments.setToolTip("")
 
     def _hidden_text(self) -> str:
         """What hidden data the document has, said plainly."""
@@ -186,6 +233,7 @@ class PrepareDialog(QDialog):
             hidden_data=self.hidden.isChecked(),
             attachments=findings.attachments > 0 and self.attachments.isChecked(),
             max_size=self.megabytes.value() * MEGABYTE if self.limit.isChecked() else None,
+            pdfa=self.pdfa.isEnabled() and self.pdfa.isChecked(),
         )
 
     def remembered_choice(self) -> dict:
@@ -195,4 +243,5 @@ class PrepareDialog(QDialog):
             "ocultos": self.hidden.isChecked(),
             "limite": self.limit.isChecked(),
             "mb": self.megabytes.value(),
+            "pdfa": self.pdfa.isChecked() if self.pdfa.isEnabled() else self._pdfa_remembered,
         }

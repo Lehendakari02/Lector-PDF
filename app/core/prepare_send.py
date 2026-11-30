@@ -37,6 +37,7 @@ from pathlib import Path
 from app.core import attachments as attached
 from app.core.combine import CombineError, Source, _open
 from app.core.compress import WORTH_IT, picture_options
+from app.core.pdfa import Outcome, make_pdfa, set_colour
 from app.core.protection import protection_apart, state_of
 
 MEGABYTE = 1_000_000  # portals count sizes this way: the stricter of the two
@@ -64,6 +65,14 @@ class PrepareError(CombineError):
     """The copy cannot be written."""
 
 
+class ProtectedPdfa(PrepareError):
+    """A document its author protected cannot be PDF/A (PDF/A allows no
+    encryption, and the protection is not ours to take away)."""
+
+    def __init__(self) -> None:
+        super().__init__("a protected document cannot be made PDF/A")
+
+
 class DynamicXfa(PrepareError):
     """A dynamic XFA form: only Adobe Reader builds its pages."""
 
@@ -78,6 +87,7 @@ class Options:
     hidden_data: bool = True
     attachments: bool = False  # also take out the attached files
     max_size: int | None = None  # bytes; None: no limit
+    pdfa: bool = False  # a PDF/A-2b copy (``app.core.pdfa``)
 
     def as_text(self) -> str:
         """The options in one line, to hand them to another process."""
@@ -88,14 +98,22 @@ class Options:
                 "1" if self.hidden_data else "0",
                 "1" if self.attachments else "0",
                 str(self.max_size or 0),
+                "1" if self.pdfa else "0",
             ]
         )
 
     @classmethod
     def from_text(cls, text: str | None) -> "Options":
         try:
-            form, notes, hidden, attached, size = (text or "").split(";")
-            return cls(form == "1", notes == "1", hidden == "1", attached == "1", int(size) or None)
+            form, notes, hidden, attached, size, pdfa = (text or "").split(";")
+            return cls(
+                form == "1",
+                notes == "1",
+                hidden == "1",
+                attached == "1",
+                int(size) or None,
+                pdfa == "1",
+            )
         except ValueError:
             return cls()
 
@@ -128,6 +146,7 @@ class Report:
     over_limit: bool  # the limit could not be reached
     password_removed: bool
     attachments_removed: int = 0
+    pdfa: "Outcome | None" = None  # what making it PDF/A did, if asked
     steps: list[str] = field(default_factory=list)  # for the error log only
 
 
@@ -275,9 +294,11 @@ def prepare(
 
     doc = _open(source)
     try:
-        if xfa_kind(doc) == XfaKind.DYNAMIC and options.flatten_form:
+        if xfa_kind(doc) == XfaKind.DYNAMIC and (options.flatten_form or options.pdfa):
             raise DynamicXfa()
         protection = state_of(source.path)
+        if options.pdfa and protection == "restricted":
+            raise ProtectedPdfa()
         keep_protection = protection == "restricted"
         try:
             hidden, _author = _hidden_data(doc) if options.hidden_data else ([], "")
@@ -290,7 +311,7 @@ def prepare(
             step("flatten")
             _flatten(doc, options)
             attachments = 0
-            if options.attachments:
+            if options.attachments or options.pdfa:  # PDF/A-2 allows no attached files
                 names = attached.embedded_names(doc)
                 attachments = len(names)
                 for name in names:
@@ -299,6 +320,10 @@ def prepare(
             if options.hidden_data:
                 step("hidden data")
                 _remove_hidden_data(doc, keep_annotations=not options.flatten_annotations)
+            outcome = None
+            if options.pdfa:
+                step("pdfa")
+                outcome = make_pdfa(doc, keep_information=not options.hidden_data)
             pages = doc.page_count
             save = {
                 "garbage": 4,
@@ -319,7 +344,7 @@ def prepare(
             if over:
                 for resolution, quality in PICTURE_STEPS:
                     step(f"pictures {resolution}")
-                    smaller = _lighter(base, resolution, quality, save)
+                    smaller = _lighter(base, resolution, quality, save, options.pdfa)
                     if len(smaller) > temporary.stat().st_size * WORTH_IT:
                         continue  # hardly better than what is already written
                     _write_and_check(smaller, temporary, keep_protection, pages)
@@ -347,6 +372,7 @@ def prepare(
             over_limit=over,
             password_removed=protection == "password",
             attachments_removed=attachments,
+            pdfa=outcome,
             steps=steps,
         )
     finally:
@@ -427,11 +453,15 @@ def _remove_hidden_data(doc, keep_annotations: bool) -> None:
         doc.set_metadata({})
 
 
-def _lighter(base: bytes, resolution: int, quality: int, save: dict) -> bytes:
+def _lighter(base: bytes, resolution: int, quality: int, save: dict, pdfa: bool) -> bytes:
     import pymupdf
 
     with pymupdf.open(stream=base, filetype="pdf") as doc:
         doc.rewrite_images(options=picture_options(resolution, quality))
+        if pdfa:
+            # Rewriting the pictures writes their pages' resources again,
+            # without the colour profile for printing colours (CMYK).
+            set_colour(doc)
         return doc.tobytes(**save)
 
 

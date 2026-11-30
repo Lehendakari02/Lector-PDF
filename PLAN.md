@@ -2047,7 +2047,8 @@ que añaden una dependencia se consultan antes de empezar.
 | O.4 | Mis datos con datos de empresa (razón social, CIF, domicilio fiscal, IBAN, representante) y varios perfiles (yo, mi empresa, otra que gestiono) | Relleno un formulario de empresa con un clic eligiendo el perfil | ✅ |
 | O.5 | Sello de empresa como imagen (sello de tinta escaneado o logo, sin fondo, como la firma) y «Recibido» con fecha, hora y número de entrada | Pongo el sello de la empresa y un «Recibido» numerado en un documento | ✅ |
 | O.6 | Reconocer texto (OCR) también en inglés: archivo del idioma `eng.traineddata` (unos 4 MB, Apache 2.0) | Reconozco un conocimiento de embarque en inglés y lo encuentro con el buscador | ✅ |
-| O.7 | «Preparar para enviar» (sede electrónica, correo): aplanar el formulario, quitar datos ocultos (autor, versiones viejas dentro del archivo) y dejarlo por debajo de un tamaño máximo; PDF/A opcional. Avisa si el PDF está firmado (aplanar quita la validez de las firmas: se firma después) | Preparo un formulario relleno y la sede lo acepta a la primera | ✅ (sin PDF/A: ver notas) |
+| O.7 | «Preparar para enviar» (sede electrónica, correo): aplanar el formulario, quitar datos ocultos (autor, versiones viejas dentro del archivo) y dejarlo por debajo de un tamaño máximo; PDF/A opcional. Avisa si el PDF está firmado (aplanar quita la validez de las firmas: se firma después) | Preparo un formulario relleno y la sede lo acepta a la primera | ✅ |
+| O.7b | «Guardar como PDF/A» en «Preparar para enviar» (decidido por Julen el 30/11/2026: lo piden LexNET y algunas sedes). PDF/A-2b de verdad, comprobado con veraPDF (solo en las pruebas) | Un escrito preparado con PDF/A pasa veraPDF y LexNET lo acepta | ✅ (falta probarlo en LexNET o una sede) |
 | O.8 | Escanear desde el escáner o la impresora multifunción (Windows WIA), varias hojas seguidas, con enderezado y OCR. Sin dependencias nuevas (puente propio con Windows) | Escaneo 5 hojas y salen en un PDF que se puede buscar | ✅ |
 | O.9 | Números de página, encabezado y pie, y marca de agua elegida («COPIA», «BORRADOR», «CONFIDENCIAL»…) | Numero un documento y le pongo «COPIA», y se ve igual en Adobe | ✅ |
 | O.10 | Rellenar en serie: un formulario o una carta y una tabla (CSV; Excel con `openpyxl`, MIT, se consulta antes) → un PDF por fila | Con una tabla de 20 clientes salen 20 PDFs rellenos | ✅ |
@@ -2090,6 +2091,58 @@ Notas del trabajo de oficina:
     Windows en «ANSI» (cp1252) se lee bien.
   - «Abrir con» de Windows ofrece el programa también para .docx, .epub,
     .mobi, .fb2, .xps y .oxps (nunca como predeterminado).
+- **O.7b hecho (guardar como PDF/A).** Sin dependencias nuevas en el programa.
+  `core/pdfa.py`; casilla «Guardar como PDF/A (para archivar)» en la ventana
+  de «Preparar para enviar», apagada por defecto y recordada
+  (`preparar_envio.pdfa`). Se hace **PDF/A-2b**: la parte 1 no admite
+  transparencias (el resaltado las usa) y quien acepta PDF/A acepta la 2.
+  Qué hace (`make_pdfa`, después de fijar y limpiar):
+  - **Fuentes dentro.** Las 14 estándar, con las que trae MuPDF (Nimbus,
+    mismas medidas; unos 33 kB cada una). Cualquier otra, la del ordenador
+    (o su gemela de medidas: Carlito por Calibri) recortada a las letras
+    usadas (`subset_fonts`), o la estándar con las mismas anchuras (Arial →
+    Helvetica). Antes de usar una se comprueba que cada letra mide lo mismo
+    (tolerancia 1/1000): **nunca se mueve una letra**. Si ninguna sirve, la
+    copia se hace igual pero **no dice ser PDF/A** y la ventana nombra la
+    fuente que falta (y cómo sacar el PDF/A desde Word). Las anchuras que
+    faltan se miden con el propio MuPDF; Symbol y ZapfDingbats (las casillas
+    de los formularios) llevan su tabla de letras escrita (`Differences`),
+    porque si no otros programas no encuentran la marca.
+  - **Colores.** Perfil sRGB hecho aquí (ICC 2.1, `srgb_profile`) como
+    «output intent». Si hay colores de imprenta (CMYK), `DefaultCMYK` en cada
+    página y dibujo con el perfil CMYK que usa MuPDF (190 kB, solo en esos
+    documentos; así se ve exactamente igual que antes); si MuPDF no lo diera,
+    uno sencillo hecho aquí (`cmyk_profile`). Al rebajar las imágenes para
+    caber en el tamaño máximo se vuelve a poner (`rewrite_images` lo quita).
+  - **Fuera** lo que PDF/A no admite: JavaScript (también el de los campos),
+    acciones de abrir programas, sonidos, vídeos, `Interpolate`, funciones de
+    transferencia, adjuntos (también los clips de página: en la ventana la
+    casilla de quitar adjuntos se marca sola), `NeedAppearances`, XFA.
+  - **Notas que se quedan**: imprimibles, visibles y con su dibujo (solo
+    `AP/N`). **Capas**: con nombre y todas en `Order`.
+  - **Metadatos XML** con `pdfaid` 2/B, iguales a la información del
+    documento (título, autor, fechas) si se dejan; sin ella si se quitan
+    los datos ocultos.
+  - No se puede con un PDF protegido por su autor (`ProtectedPdfa`: PDF/A no
+    admite cifrado y la protección no es nuestra para quitarla) ni con un XFA
+    dinámico.
+  - **Firmar después**: la firma con certificado de una copia PDF/A sigue
+    siendo PDF/A; para eso el recuadro de la firma visible lleva su fuente
+    dentro (`signing.appearance(whole_fonts=…)`, solo si el documento dice
+    ser PDF/A, para no cambiar las demás firmas).
+  - **Pruebas con veraPDF** (validador de la PDF Association, Java, versión
+    fija 1.30.4 en `tests/verapdf/pom.xml`): en GitHub se descarga de Maven
+    Central y `tests/core/test_pdfa.py` pasa por él las copias de todos los
+    PDF de ejemplo (con las dos combinaciones de opciones), de un documento
+    estudiado con todas nuestras marcas, Arial sin incluir, colores de
+    imprenta, recursos heredados, transparencias, tamaño máximo y firmas
+    visible e invisible. En un ordenador sin veraPDF esas pruebas se saltan;
+    en GitHub (`CI`) faltar veraPDF es un fallo. También se comprueba que una
+    copia normal no pasa (la prueba no es de adorno).
+  - **Sin probar en LexNET ni en una sede de verdad**: lo tiene que probar
+    Julen (o alguien que presente escritos).
+  - Fallo de PyMuPDF encontrado de paso: `glyph_name_to_unicode` devuelve
+    siempre 65533; se usa `pymupdf.mupdf.fz_unicode_from_glyph_name`.
 - **O.11 hecho (adjuntos dentro del PDF).** Sin dependencias nuevas.
   `core/attachments.py`; ventana `ui/attachments_dialog.py`; franja
   `ui/attachments_banner.py`; botón «Adjuntos» en «Organizar». Dos clases de
@@ -2248,7 +2301,7 @@ Notas del trabajo de oficina:
   mentira para las pruebas: `LECTOR_PDF_TEST_SCANNER` (carpeta de imágenes).
   **Sin probar con un escáner de verdad**: lo tiene que probar Julen (o
   alguien con un escáner o una multifunción en Windows).
-- **O.7 hecho (preparar para enviar), salvo PDF/A.** `core/prepare_send.py`;
+- **O.7 hecho (preparar para enviar).** `core/prepare_send.py`;
   ventana `ui/prepare_dialog.py`; botón «Preparar para enviar» en «Organizar».
   Trabaja sobre el archivo guardado (si hay cambios, ofrece guardarlos) y crea
   una copia en un proceso aparte (`file_work.PREPARE`, cancelable); el
@@ -2280,11 +2333,7 @@ Notas del trabajo de oficina:
   Fallo encontrado de paso: preguntar a PyMuPDF `needs_pass` sobre un
   documento ya abierto con su contraseña prueba la vacía y estropea lo que se
   lee y guarda después. `xfa.xfa_kind` usa ahora `is_encrypted`.
-  **PDF/A, pendiente de decidir (Julen).** No se ha hecho: MuPDF no crea
-  PDF/A, y hacerlo a mano exige incluir todas las fuentes (las de nuestros
-  cuadros de texto y sellos son Helvetica sin incluir), un perfil de color y
-  comprobarlo con un validador (veraPDF, en Java) que no tenemos. Pocas sedes
-  lo piden; hacerlo bien sería una tarea propia.
+  PDF/A: hecho después, en la tarea O.7b (ver arriba).
 - **O.6 hecho (reconocer texto en inglés).** `core/ocr.py` y
   `app/recursos/tessdata/eng.traineddata` (tessdata_fast 4.1.0, 3,9 MB,
   Apache 2.0; huella en el `LEEME.md` de esa carpeta, comprobada por una prueba).
