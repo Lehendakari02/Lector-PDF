@@ -544,6 +544,9 @@ class MainWindow(QMainWindow):
         self.reorder_answer: tuple[str, bool] | None = None  # (way, backs reversed)
         self.blank_answer: bool | None = None  # the tests answer «¿Las quito?»
         self.resize_answer: tuple | None = None  # the tests answer (size, pages)
+        # «Copiar páginas»: (PDF bytes, sizes, how many) to paste in any tab.
+        self.copied_pages: tuple[bytes, tuple, int] | None = None
+        self._copying_pages: list[int] = []
         self.photo_files_answer: list[Path] | None = None
         # Instead of the «Exportar» window: takes it and says whether to go on;
         # and instead of asking where: takes the proposal, gives the file or folder.
@@ -660,6 +663,9 @@ class MainWindow(QMainWindow):
             "rotate": lambda: self.rotate_pages(90),
             "replace_pages": self.replace_pages,
             "interleave_pages": self.interleave_pages,
+            "duplicate_pages": lambda: self.duplicate_pages(),
+            "copy_pages": lambda: self.copy_pages(),
+            "paste_pages": lambda: self.paste_pages(),
             "remove_blank_pages": self.remove_blank_pages,
             "resize_pages": self.resize_pages,
             "crop_pages": self.crop_pages,
@@ -1712,6 +1718,98 @@ class MainWindow(QMainWindow):
                 self.tr("1 página")
                 if len(pages) == 1
                 else self.tr("{0} páginas").format(len(pages))
+            ),
+            STATUS_MESSAGE_MS,
+        )
+        return True
+
+    def duplicate_pages(self, pages: list[int] | None = None) -> bool:
+        """«Duplicar páginas»: a copy of the pages picked (or the one being
+        read) right after them. Deshacer takes it away."""
+        if self.pdf_view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        pages = self._pages_to_organize() if pages is None else sorted(pages)
+        if not pages or not self.pdf_view.duplicate_pages(pages):
+            return False
+        if self.side_dock.isVisible():
+            count = len(pages)
+            self.side_panel.thumbnails._picked_after = list(
+                range(pages[-1] + 1, pages[-1] + 1 + count)
+            )
+        self.statusBar().showMessage(
+            (
+                self.tr("{0} duplicada. Deshacer (Ctrl+Z) quita la copia.")
+                if len(pages) == 1
+                else self.tr("{0} duplicadas. Deshacer (Ctrl+Z) quita las copias.")
+            ).format(pages_text(pages, self.tr)),
+            STATUS_MESSAGE_MS,
+        )
+        return True
+
+    def copy_pages(self, pages: list[int] | None = None) -> bool:
+        """«Copiar páginas»: keep a copy of the pages picked (or the one being
+        read), with their notes, to paste them here or in another tab."""
+        if self.pdf_view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        pages = self._pages_to_organize() if pages is None else sorted(pages)
+        if not pages:
+            return False
+        self._copying_pages = pages
+        self.pdf_view.want_page_copy(pages)
+        return True
+
+    def _pages_copied(self, view: PdfView, found: object) -> None:
+        if view is not self.pdf_view:
+            return
+        pages = getattr(self, "_copying_pages", [])
+        if not found:
+            self.statusBar().showMessage(
+                self.tr("No se han podido copiar las páginas."), STATUS_MESSAGE_MS
+            )
+            return
+        kept, sizes = found
+        self.copied_pages = (kept, tuple(sizes), len(sizes))
+        self.statusBar().showMessage(
+            (
+                self.tr("{0} copiada. Pégala con «Pegar páginas», aquí o en otra pestaña.")
+                if len(sizes) == 1
+                else self.tr("{0} copiadas. Pégalas con «Pegar páginas», aquí o en otra pestaña.")
+            ).format(pages_text(pages, self.tr) if pages else self.tr("Página")),
+            STATUS_MESSAGE_MS,
+        )
+
+    def paste_pages(self, at: int | None = None) -> bool:
+        """«Pegar páginas»: the pages copied, after the page being read (or at
+        ``at``). Deshacer takes them away."""
+        view = self.pdf_view
+        if view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        if self.copied_pages is None:
+            self.statusBar().showMessage(
+                self.tr(
+                    "Aún no has copiado páginas: elige «Copiar páginas» en el documento "
+                    "del que las quieres coger."
+                ),
+                STATUS_MESSAGE_MS * 2,
+            )
+            return False
+        kept, sizes, count = self.copied_pages
+        if at is None:
+            picked = self._pages_to_organize()
+            at = (picked[-1] if picked else view.current_page) + 1
+        at = max(0, min(at, view.page_count))
+        if not view.paste_pages(at, kept, sizes):
+            return False
+        if self.side_dock.isVisible():
+            self.side_panel.thumbnails._picked_after = list(range(at, at + count))
+        self.statusBar().showMessage(
+            (
+                self.tr("1 página pegada. Deshacer (Ctrl+Z) la quita.")
+                if count == 1
+                else self.tr("{0} páginas pegadas. Deshacer (Ctrl+Z) las quita.").format(count)
             ),
             STATUS_MESSAGE_MS,
         )
@@ -5367,6 +5465,12 @@ class MainWindow(QMainWindow):
         page.side_panel.thumbnails.delete_wanted.connect(lambda pages: self.delete_pages(pages))
         page.side_panel.thumbnails.extract_wanted.connect(lambda pages: self.extract_pages(pages))
         page.side_panel.thumbnails.insert_wanted.connect(lambda at: self.insert_pages(at=at))
+        page.side_panel.thumbnails.duplicate_wanted.connect(
+            lambda pages: self.duplicate_pages(pages)
+        )
+        page.side_panel.thumbnails.copy_wanted.connect(lambda pages: self.copy_pages(pages))
+        page.side_panel.thumbnails.paste_wanted.connect(lambda at: self.paste_pages(at))
+        page.side_panel.thumbnails.can_paste = lambda: self.copied_pages is not None
         # Ctrl+C and Ctrl+A belong to the document only while it has the keyboard:
         # in the search box they must keep copying and selecting what is typed.
         # The same goes for Ctrl+Z: in a text box it undoes what was typed there.
@@ -5392,6 +5496,7 @@ class MainWindow(QMainWindow):
         view.area_captured.connect(self._area_captured)
         view.cropped.connect(self._cropped)
         view.blank_pages_found.connect(lambda found, v=view: self._blank_pages_found(v, found))
+        view.pages_copied.connect(lambda found, v=view: self._pages_copied(v, found))
         view.certificate_place.connect(
             lambda number, rect, p=page: self._certificate_placed(p, number, rect)
         )

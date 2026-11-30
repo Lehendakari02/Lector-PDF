@@ -242,6 +242,16 @@ ICONS: dict[str, str] = {
     "interleave_pages": (
         '<path d="M4 6h7M4 12h7M4 18h7"/><path d="M14 9h6M14 15h6"/><path d="M11 6l3 3M11 12l3 3"/>'
     ),
+    "duplicate_pages": (
+        '<rect x="8" y="3" width="12" height="15" rx="1.5"/>'
+        '<path d="M5 7v12a2 2 0 0 0 2 2h9M14 7.5v6M11 10.5h6"/>'
+    ),
+    "copy_pages": (
+        '<rect x="8" y="3" width="12" height="15" rx="1.5"/><path d="M5 7v12a2 2 0 0 0 2 2h9"/>'
+    ),
+    "paste_pages": (
+        '<path d="M9 4h6v3H9z"/><path d="M15 5h3v16H6V5h3"/><path d="M12 10v7M9 14l3 3 3-3"/>'
+    ),
     "replace_pages": (
         '<path d="M5 4h7v9H5z"/><path d="M12 11h7v9h-7z"/>'
         '<path d="M15 4h3v3M18 4l-3 3M9 20H6v-3M6 20l3-3"/>'

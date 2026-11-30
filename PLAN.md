@@ -2514,7 +2514,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3g | G3 Recortar páginas | Quito el margen blanco de un escaneo y se ve igual en Adobe | ✅ |
 | R.3h | G10 Barras de Anotar y Organizar más cortas | En un portátil se ve todo sin deslizar la barra | ✅ |
 | R.3i | E1 Sustituir páginas por las de otro PDF | Cambio la última hoja por la misma firmada y escaneada | ✅ |
-| R.3j | E2 Duplicar páginas y pasar páginas de una pestaña a otra | Copio dos páginas de un PDF y las pego en otro | ⬜ |
+| R.3j | E2 Duplicar páginas y pasar páginas de una pestaña a otra | Copio dos páginas de un PDF y las pego en otro | ✅ |
 | R.3k | E3 Intercalar caras escaneadas (delante y detrás) | Escaneo las caras de delante y luego las de detrás y quedan en orden | ✅ |
 | R.3l | E4 Quitar las páginas en blanco | Un escaneo pierde las hojas en blanco | ✅ |
 | R.3m | E5 Cambiar el tamaño de las páginas | Un PDF en A3 y Carta queda todo en A4 | ✅ |
@@ -2571,6 +2571,12 @@ Notas:
   página a 30 ppp en el programa de ayuda (`core/blank_pages.py`): en blanco si
   no tiene texto, campos ni notas y casi todo es papel (polvo y grano admitidos,
   0,2 %); pregunta antes con la lista y las quita con `DeletePages`.
+  «Duplicar», «Copiar» y «Pegar páginas» (flecha de «Ordenar» y clic derecho
+  en las miniaturas; Ctrl+C y Ctrl+V allí): la copia la hace el ayudante del
+  documento como está ahora, con sus notas (`page_orders.kept_pages`), y se
+  pega como `InsertPages` en cualquier pestaña. Arrastrar miniaturas de una
+  pestaña a otra no se hace: solo se ve una pestaña a la vez, y copiar y pegar
+  cubre lo mismo.
   «Cambiar el tamaño de las páginas» (flecha de «Recortar»,
   `core/page_size.py`): cada página pasa a A4, A3, A5, Carta o Legal; lo
   dibujado se envuelve en un cambio de escala (`cm` y un recorte a lo que se

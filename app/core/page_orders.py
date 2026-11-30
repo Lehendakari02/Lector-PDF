@@ -596,6 +596,65 @@ def insert_pages(at: int, sources) -> InsertPages:
     return InsertPages(int(at), kept, sizes)
 
 
+# ---- copying pages (task E2) ------------------------------------------------
+
+
+def kept_pages(doc, pages) -> tuple[bytes, tuple[Size, ...]]:
+    """A PDF with a copy of those pages of ``doc`` (with their notes and
+    marks), and their sizes as shown: what «Copiar páginas» keeps and what
+    «Duplicar» puts."""
+    import pymupdf
+
+    result = pymupdf.open()
+    try:
+        for page in pages:
+            if 0 <= page < doc.page_count:
+                result.insert_pdf(doc, from_page=page, to_page=page)
+        if result.page_count == 0:
+            raise CommandError("no pages to copy")
+        sizes = tuple((page.rect.width, page.rect.height) for page in result)
+        return result.tobytes(garbage=3, deflate=True), sizes
+    finally:
+        result.close()
+
+
+@dataclass(frozen=True)
+class DuplicatePages:
+    """A copy of some pages put right after the last of them. The helper
+    makes the copy from the document as it is (``prepared``), and the order
+    becomes an ``InsertPages``: Deshacer takes the copy away."""
+
+    wanted: tuple[int, ...]
+
+    @property
+    def at(self) -> int:
+        return max(self.wanted) + 1
+
+    def pages(self) -> list[int]:
+        return list(range(self.at, self.at + len(self.wanted)))
+
+    def layout(self, sizes: list[Size], undone: bool) -> tuple[Mapping, list[Size]]:
+        copied = tuple(sizes[page] for page in self.wanted if 0 <= page < len(sizes))
+        return InsertPages(self.at, b"", copied).layout(sizes, undone)
+
+    def prepared(self, doc) -> InsertPages:
+        kept, sizes = kept_pages(doc, self.wanted)
+        return InsertPages(self.at, kept, sizes)
+
+    def apply(self, doc) -> list[int]:
+        return self.prepared(doc).apply(doc)
+
+    def undo(self, doc) -> list[int]:
+        raise CommandError("a copy not made yet cannot be taken away")
+
+    def to_dict(self) -> dict:
+        raise CommandError("only the copy made is written down")
+
+
+def duplicate_pages(pages) -> DuplicatePages:
+    return DuplicatePages(_clean_pages(pages))
+
+
 def _field_roots(doc, pages) -> set[int]:
     """The form fields (the top of each, by number) with a box on those pages."""
     import pymupdf
