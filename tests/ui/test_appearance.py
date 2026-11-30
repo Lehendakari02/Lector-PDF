@@ -274,7 +274,17 @@ def test_every_bar_fits_on_a_laptop_and_grouped_tools_are_in_menus(window):
     from app.ui.features import FEATURES, Mode
 
     for mode in Mode:
-        assert window.mode_toolbars[mode].sizeHint().width() <= 1270, mode
+        bar = window.mode_toolbars[mode]
+        # 1270 points with the 16-point-high letters of 10 pt at 96 ppp; the
+        # test machine may draw letters at another size (Windows without a
+        # screen does), and the bar grows with them, so measure in letters.
+        limit = 1270 * bar.fontMetrics().height() / 16
+        widths = [
+            (action.text(), bar.widgetForAction(action).sizeHint().width())
+            for action in bar.actions()
+            if action.isVisible() and bar.widgetForAction(action) is not None
+        ]
+        assert bar.sizeHint().width() <= limit, (mode, bar.fontMetrics().height(), widths)
     for feature in FEATURES:
         if not feature.menu:
             continue
