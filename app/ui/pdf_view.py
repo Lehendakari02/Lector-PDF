@@ -67,6 +67,7 @@ from app.core import (
     pen,
     pictures,
     places,
+    properties,
     redaction,
     sheets,
     text_edit,
@@ -412,6 +413,8 @@ class PdfView(QAbstractScrollArea):
     attachments_exported = Signal(int, object, str)
     attachments_changed = Signal()  # a file was attached or taken away (or undone)
     _attachments_ready = Signal(int, object)
+    _properties_ready = Signal(int, object)
+    properties_listed = Signal(object)  # Properties of the document as it is now (or None)
     _annotations_ready = Signal(int, object)
     # An article or section looked for (``go_to_place``): whether it was found.
     place_answered = Signal(bool)
@@ -514,10 +517,13 @@ class PdfView(QAbstractScrollArea):
             on_annotations=self._annotations_ready.emit,
             on_place=self._place_ready.emit,
             on_attachments=self._attachments_ready.emit,
+            on_properties=self._properties_ready.emit,
             on_attachments_exported=self.attachments_exported.emit,
         )
         self._attachments_id = 0
         self._attachments_ready.connect(self._attachments_came)
+        self._properties_ready.connect(self._properties_came)
+        self._properties_id = 0
         self._list_id = 0
         self._summary_id = -1
         self._pick_when_read: tuple[int, str] | None = None
@@ -1334,6 +1340,20 @@ class PdfView(QAbstractScrollArea):
         ``annotations_listed``, as the document is when the helper reads them."""
         if self._document is not None:
             self._list_id = self.service.list_annotations()
+
+    def want_properties(self) -> None:
+        """Ask for the properties of the document as it is now (with what was
+        changed and not saved yet): ``properties_listed``."""
+        if self._document is not None:
+            self._properties_id = self.service.ask_properties()
+
+    def _properties_came(self, ask_id: int, found: object) -> None:
+        if self._document is not None and ask_id == self._properties_id:
+            self.properties_listed.emit(found)
+
+    def set_info(self, order) -> bool:
+        """Change the title, author, subject and key words. Deshacer puts them back."""
+        return self._do(order)
 
     def want_attachments(self) -> None:
         """Ask for the files inside the PDF, as it is now (with what was
@@ -4825,6 +4845,7 @@ def _breaks_signatures(order) -> bool:
             page_orders.InsertPages,
             redaction.CoverData,
             text_edit.ChangeText,
+            properties.SetInfo,
         ),
     )
 

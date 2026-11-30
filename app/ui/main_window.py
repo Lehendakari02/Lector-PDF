@@ -205,6 +205,7 @@ from app.ui.photo_scan_dialog import LOOK_SETTING, PhotoScanDialog, photo_types
 from app.ui.prepare_dialog import PrepareDialog
 from app.ui.print_dialog import PrintChoices, PrintDialog
 from app.ui.print_run import PrintRun
+from app.ui.properties_dialog import PropertiesDialog
 from app.ui.recognize_again_dialog import RecognizeAgainDialog
 from app.ui.recovery_dialog import RecoveryDialog
 from app.ui.scan_dialog import FOLDER_SETTING as SCAN_FOLDER_SETTING
@@ -447,6 +448,8 @@ class MainWindow(QMainWindow):
         # A page kept ready for the next document that is opened. While nothing
         # is open it also stands in as "the current document" (an empty one).
         self._spare = self._new_page()
+        # Tests answer the properties window themselves (dialog → accepted?).
+        self.properties_answer = None
         self._closed_tabs: list[Path] = []  # closed in this session, the last at the end
         self._warm_spares = False
         self.update_banner.update_wanted.connect(self.update_now)
@@ -582,6 +585,7 @@ class MainWindow(QMainWindow):
             "sign_certificate": self.sign_with_certificate,
             "sign_many": self.sign_many,
             "reopen_tab": self.reopen_closed_tab,
+            "properties": self.show_properties,
             "check_signatures": self.check_signatures,
             "ocr": self.recognize_text,
             "ocr_again": self.recognize_again,
@@ -746,6 +750,7 @@ class MainWindow(QMainWindow):
             ("save_as", self.save_as_action, file_group),
             ("revert", self.revert_action, file_group),
             ("print", self.print_action, file_group),
+            ("properties", self.properties_action, file_group),
             ("sign_many", self.sign_many_action, file_group),
             ("versions", self.versions_action, file_group),
             ("recover_discarded", self.recover_discarded_action, file_group),
@@ -3072,6 +3077,12 @@ class MainWindow(QMainWindow):
         self.print_action.triggered.connect(lambda _checked=False: self.print_document())
         self.addAction(self.print_action)
         file_menu.addAction(self.print_action)
+        self.properties_action = QAction(self.tr("&Propiedades del documento…"), self)
+        self.properties_action.setStatusTip(
+            self.tr("Título, autor, versión, tamaño de página, letras y protección")
+        )
+        self.properties_action.triggered.connect(lambda _checked=False: self.show_properties())
+        file_menu.addAction(self.properties_action)
         self.sign_many_action = QAction(self.tr("&Firmar varios documentos…"), self)
         self.sign_many_action.setStatusTip(
             self.tr("Firmar con certificado muchos documentos de una vez")
@@ -5421,6 +5432,41 @@ class MainWindow(QMainWindow):
         """A document is closed without saving: its changes are kept some days."""
         if page.view.modified and page.view.journal is not None:
             page.view.journal.discard()
+
+    def show_properties(self) -> None:
+        """Archivo → Propiedades: asks the helper for them (the document as it
+        is now, with what is not saved yet) and shows them when they come."""
+        if not self.documents:
+            return
+        view = self.pdf_view
+        with contextlib.suppress(RuntimeError, TypeError):
+            view.properties_listed.disconnect(self._properties_came)
+        view.properties_listed.connect(self._properties_came)
+        view.want_properties()
+
+    def _properties_came(self, facts) -> None:
+        view = self.sender() if isinstance(self.sender(), PdfView) else self.pdf_view
+        with contextlib.suppress(RuntimeError, TypeError):
+            view.properties_listed.disconnect(self._properties_came)
+        if facts is None:
+            self._show_problem(
+                self.tr("Propiedades del documento"),
+                self.tr("No se han podido leer las propiedades de este documento."),
+            )
+            return
+        page = next((p for p in self.documents if p.view is view), None)
+        editable = facts.permissions.get("change", True) or not facts.encrypted
+        dialog = PropertiesDialog(facts, page.path if page else None, editable, self)
+        if self.properties_answer is not None:
+            go_on = self.properties_answer(dialog)
+        else:
+            go_on = dialog.exec() == QDialog.DialogCode.Accepted
+        order = dialog.order() if go_on else None
+        if order is not None and view.set_info(order):
+            self.statusBar().showMessage(
+                self.tr("Descripción cambiada. Se guarda en el archivo al guardar."),
+                STATUS_MESSAGE_MS,
+            )
 
     def reopen_closed_tab(self) -> bool:
         """Ctrl+Mayús+T: open again the last document closed (in its page,

@@ -146,6 +146,16 @@ FEATURES: list[Feature] = [
         toolbar=False,
     ),
     _f(
+        "properties",
+        READ,
+        "Propiedades del documento",
+        "Título, autor, versión, tamaño de página, letras y protección del PDF; "
+        "cambiar el título y el autor",
+        "información detalles metadatos título autor versión tamaño letras fuentes "
+        "seguridad permisos",
+        toolbar=False,
+    ),
+    _f(
         "reopen_tab",
         READ,
         "Volver a abrir la pestaña cerrada",
