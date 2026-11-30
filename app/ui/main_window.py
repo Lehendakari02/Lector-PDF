@@ -177,10 +177,10 @@ from app.ui.favourites_bar import FavouritesBar
 from app.ui.features import (
     FEATURES,
     GROUP_STARTS,
+    GROUPS,
     MODES,
     Feature,
     Mode,
-    features_of,
     translate,
 )
 from app.ui.help_window import HelpWindow, TipBanner
@@ -688,8 +688,11 @@ class MainWindow(QMainWindow):
             action.setStatusTip(translate(feature.description))
             if icons.has_icon(feature.id):
                 action.setIcon(icons.icon(feature.id))
+            if feature.short:
+                action.setIconText(translate(feature.short))  # on its button
             action.triggered.connect(lambda _checked=False, f=feature: self.run_feature(f))
             self.feature_actions[feature.id] = action
+        self._build_group_actions()
         open_action = self.feature_actions["open"]
         open_action.setShortcut(QKeySequence(QKeySequence.StandardKey.Open))
 
@@ -1003,13 +1006,18 @@ class MainWindow(QMainWindow):
                 save_button = toolbar.widgetForAction(self.feature_actions["save"])
                 save_button.setMinimumHeight(MIN_BUTTON_HEIGHT)
                 toolbar.addSeparator()
-            for feature in features_of(mode):
-                if feature.id in GROUP_STARTS:
+            for item in self._bar_items(mode):
+                if item in GROUP_STARTS:
                     toolbar.addSeparator()
-                action = self.feature_actions[feature.id]
+                action = self.group_actions.get(item) or self.feature_actions[item]
                 toolbar.addAction(action)
-                toolbar.widgetForAction(action).setMinimumHeight(MIN_BUTTON_HEIGHT)
+                button = toolbar.widgetForAction(action)
+                button.setMinimumHeight(MIN_BUTTON_HEIGHT)
+                if item in self.group_actions:
+                    button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+                    button.setProperty("onlyMenu", True)
             self.mode_toolbars[mode] = toolbar
+        self._build_group_menus()
         self._build_color_menus()
         self._build_sheet_menu()
         self._build_recognition_menu()
@@ -1019,6 +1027,71 @@ class MainWindow(QMainWindow):
         self.set_toolbar_icons_only(
             self.settings.get(TOOLBAR_SETTING) == TOOLBAR_ICONS, remember=False
         )
+
+    def _bar_items(self, mode: Mode) -> list[str]:
+        """What goes on the bar of ``mode``, in order: functions with a button
+        of their own, and each group button where its last function was."""
+        items: list[str] = []
+        in_mode = [feature for feature in FEATURES if feature.mode is mode]
+        for index, feature in enumerate(in_mode):
+            if feature.toolbar:
+                items.append(feature.id)
+            elif feature.menu in GROUPS and not any(
+                later.menu == feature.menu for later in in_mode[index + 1 :]
+            ):
+                items.append(feature.menu)
+        return items
+
+    def _build_group_actions(self) -> None:
+        """The buttons that only open a menu (task R.3h): «Más», «Convertir»."""
+        self.group_actions: dict[str, QAction] = {}
+        for group in GROUPS.values():
+            action = QAction(translate(group.name), self)
+            action.setObjectName(f"group_{group.id}")
+            action.setToolTip(translate(group.description))
+            action.setIcon(icons.icon("more_tools" if group.id.startswith("more") else group.id))
+            menu = QMenu(self)
+            menu.setObjectName(f"{group.id}Menu")
+            menu.setToolTipsVisible(True)
+            action.setMenu(menu)
+            self.group_actions[group.id] = action
+
+    def _build_group_menus(self) -> None:
+        """Fill each menu: the functions that have no button of their own."""
+        hosts: dict[str, QMenu] = {}
+        for feature in FEATURES:
+            if not feature.menu:
+                continue
+            if feature.menu in self.group_actions:
+                menu = self.group_actions[feature.menu].menu()
+            else:
+                if feature.menu not in hosts:
+                    host = self._feature_named(feature.menu)
+                    menu = QMenu(self)
+                    menu.setObjectName(f"{host.id}Menu")
+                    menu.setToolTipsVisible(True)
+                    button = self.mode_toolbars[host.mode].widgetForAction(
+                        self.feature_actions[host.id]
+                    )
+                    button.setMenu(menu)
+                    button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+                    button.setProperty("withMenu", True)
+                    hosts[feature.menu] = menu
+                menu = hosts[feature.menu]
+            if feature.id in GROUP_STARTS and not menu.isEmpty():
+                menu.addSeparator()
+            menu.addAction(self.feature_actions[feature.id])
+
+    def _menu_of(self, action: QAction, mode: Mode, menu: QMenu) -> None:
+        """Give ``menu`` to the button of ``action``: in the arrow next to it,
+        or, when it is in the menu of another button, as a menu inside it."""
+        button = self.mode_toolbars[mode].widgetForAction(action)
+        if button is None:
+            action.setMenu(menu)
+            return
+        button.setMenu(menu)
+        button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
+        button.setProperty("withMenu", True)
 
     def _build_color_menus(self) -> None:
         """Each marker carries, in the arrow next to it, its colour and opacity;
@@ -1074,12 +1147,7 @@ class MainWindow(QMainWindow):
             self.sheet_actions[kind] = action
         menu.setToolTipsVisible(True)
         self.sheet_actions[self.sheet_kind].setChecked(True)
-        button = self.mode_toolbars[Mode.STUDY].widgetForAction(
-            self.feature_actions["insert_sheet"]
-        )
-        button.setMenu(menu)
-        button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
-        button.setProperty("withMenu", True)
+        self._menu_of(self.feature_actions["insert_sheet"], Mode.STUDY, menu)
 
     def _build_recognition_menu(self) -> None:
         """Reconocer texto reads the pages without text; the arrow next to it
@@ -1090,10 +1158,7 @@ class MainWindow(QMainWindow):
         new.triggered.connect(lambda _checked=False: self.recognize_text())
         menu.addAction(self.feature_actions["ocr_again"])
         menu.setToolTipsVisible(True)
-        button = self.mode_toolbars[Mode.STUDY].widgetForAction(self.feature_actions["ocr"])
-        button.setMenu(menu)
-        button.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
-        button.setProperty("withMenu", True)
+        self._menu_of(self.feature_actions["ocr"], Mode.STUDY, menu)
 
     def _build_rotate_menu(self) -> None:
         """Rotar turns to the right; the arrow next to it offers the other ways."""

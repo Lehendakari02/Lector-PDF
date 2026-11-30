@@ -243,6 +243,12 @@ QToolBar[tools="true"] QToolButton::menu-button {{
 }}
 QToolBar[tools="true"] QToolButton::menu-button:hover {{ background: {c.accent_soft}; }}
 QToolBar[tools="true"] QToolButton::menu-arrow {{ width: 9px; height: 9px; }}
+/* a button that only opens a menu («Más», «Convertir»): its arrow at the side */
+QToolBar[tools="true"] QToolButton[onlyMenu="true"] {{ padding-right: 14px; }}
+QToolBar[tools="true"] QToolButton[onlyMenu="true"]::menu-indicator {{
+    subcontrol-origin: padding; subcontrol-position: center right; right: 3px;
+    width: 9px; height: 9px;
+}}
 QWidget#colorPanel {{ background: {c.surface}; }}
 QLabel#colorPanelTitle {{ font-weight: 600; }}
 QToolBar[tools="true"]::separator {{ background: {c.border}; width: 1px; margin: 8px 5px; }}

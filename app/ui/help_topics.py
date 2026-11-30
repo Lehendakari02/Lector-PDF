@@ -18,7 +18,7 @@ from PySide6.QtCore import QCoreApplication
 
 from app.core.settings import Settings
 from app.core.text import normalize_for_search
-from app.ui.features import FEATURES, MODES, Feature, Mode, mode_words
+from app.ui.features import FEATURES, MODES, Feature, Mode, menu_name, mode_words
 
 _CONTEXT = "Help"
 
@@ -1448,6 +1448,12 @@ _TIP_DAY = "ayuda/dia_truco"  # day (ISO) the last tip was shown
 
 def _feature_topic(feature: Feature) -> Topic:
     steps, tips, keywords = _HOW.get(feature.id, ((), (), ""))
+    where = menu_name(feature)
+    if where:  # no button of its own: say where it is (task R.3h)
+        steps = (
+            f"En la barra, abre «{where}» y elige «{feature.name}».",
+            *steps,
+        )
     return Topic(
         feature.id,
         feature.mode.value,

@@ -5,7 +5,7 @@ function finder (Ctrl+K). A function that is not built yet has no handler; the
 window shows it and says it is not available yet.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
@@ -48,6 +48,8 @@ class Feature:
     # False: no button of its own (it is in the menu of another one); the
     # finder (Ctrl+K) still has it.
     toolbar: bool = True
+    short: str = ""  # a shorter name for its button, when the name is long
+    menu: str = ""  # the button it is in: a function's id or one of GROUPS
 
 
 def translate(text: str) -> str:
@@ -526,6 +528,9 @@ FEATURES: list[Feature] = [
 # is drawn before them), so related tools stay together.
 GROUP_STARTS = frozenset(
     {
+        "more_study",
+        "convert",
+        "more_organize",
         "zoom_in",
         "reading_mode",
         "outline",
@@ -543,6 +548,93 @@ GROUP_STARTS = frozenset(
         "compare",
     }
 )
+
+
+# Task R.3h (G10): the bars of Anotar and Organizar fit on a laptop (1280
+# wide) by putting the less used functions in the menu of a button, as Word
+# and Acrobat do. They keep their key, their help and the finder (Ctrl+K).
+SHORT_NAMES = {
+    "text_box": QT_TRANSLATE_NOOP("Features", "Texto"),
+    "review": QT_TRANSLATE_NOOP("Features", "Repaso"),
+    "pages": QT_TRANSLATE_NOOP("Features", "Ordenar"),
+    "crop_pages": QT_TRANSLATE_NOOP("Features", "Recortar"),
+    "delete_pages": QT_TRANSLATE_NOOP("Features", "Eliminar"),
+    "insert_pages": QT_TRANSLATE_NOOP("Features", "Insertar"),
+    "page_marks": QT_TRANSLATE_NOOP("Features", "Números"),
+}
+
+
+@dataclass(frozen=True)
+class Group:
+    """A button of the bar that only opens a menu of functions."""
+
+    id: str
+    mode: Mode
+    name: str
+    description: str
+
+
+GROUPS = {
+    group.id: group
+    for group in (
+        Group(
+            "more_study",
+            STUDY,
+            QT_TRANSLATE_NOOP("Features", "Más"),
+            QT_TRANSLATE_NOOP(
+                "Features",
+                "Reconocer texto, ver al lado, enlazar, carpeta de documentos, márgenes y hojas",
+            ),
+        ),
+        Group(
+            "convert",
+            ORGANIZE,
+            QT_TRANSLATE_NOOP("Features", "Convertir"),
+            QT_TRANSLATE_NOOP("Features", "De foto a PDF, escanear y exportar"),
+        ),
+        Group(
+            "more_organize",
+            ORGANIZE,
+            QT_TRANSLATE_NOOP("Features", "Más"),
+            QT_TRANSLATE_NOOP("Features", "Adjuntos, comprimir y contraseña"),
+        ),
+    )
+}
+
+IN_MENU = {
+    "hide_annotations": "annotations",
+    "summary": "annotations",
+    "ocr": "more_study",
+    "beside": "more_study",
+    "link": "more_study",
+    "library": "more_study",
+    "margins": "more_study",
+    "insert_sheet": "more_study",
+    "photo_to_pdf": "convert",
+    "scan": "convert",
+    "export": "convert",
+    "attachments": "more_organize",
+    "compress": "more_organize",
+    "password": "more_organize",
+}
+
+FEATURES = [
+    replace(
+        feature,
+        short=SHORT_NAMES.get(feature.id, ""),
+        menu=IN_MENU.get(feature.id, ""),
+        toolbar=feature.toolbar and feature.id not in IN_MENU,
+    )
+    for feature in FEATURES
+]
+
+
+def menu_name(feature: Feature) -> str:
+    """The name of the button whose menu has ``feature`` ("" if it has its own)."""
+    if feature.menu in GROUPS:
+        return GROUPS[feature.menu].name
+    host = next((item for item in FEATURES if item.id == feature.menu), None)
+    return host.name if host is not None else ""
 
 
 def features_of(mode: Mode) -> list[Feature]:
