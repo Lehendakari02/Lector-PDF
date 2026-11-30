@@ -2432,7 +2432,15 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 |---|-------|-------------------|--------|
 | R.1 | Arreglos de la revisión: una foto o página web con nombre `.pdf` ya no cierra el programa, una lista de adjuntos dañada ya no lo cuelga, un PDF cortado reparable se abre, códigos postales con su cero desde Excel, «Imprimir» a la vista en el modo Leer, marca de internet en los adjuntos sacados | Abro esos archivos y el programa sigue abierto; relleno en serie con «08001» y sale «08001» | 🔄 |
 | R.2 | Revisar «Guardar como PDF/A» y «Abrir documentos de Word y otros formatos» cuando se unan | Revisados con los mismos archivos raros | ⬜ |
-| R.3 | Lo que Julen elija de lo que falta comparado con otros programas (G1–G12 del informe) | Según lo elegido | ⬜ |
+| R.3 | Lo que falta comparado con otros programas: Julen eligió (30/11) G1–G7 y G10 del informe, una tarea y un pull request cada una | Las ocho, hechas | 🔄 |
+| R.3a | G5 Pestañas: clic derecho (ver al lado, cerrar, cerrar las demás y las de la derecha, abrir la carpeta, copiar la ruta) y volver a abrir la pestaña cerrada (Ctrl+Mayús+T) | Cierro una pestaña sin querer y Ctrl+Mayús+T la abre en su página | ✅ |
+| R.3b | G6 Propiedades del documento, y cambiar título y autor | Veo la versión, el tamaño de página, las letras y la seguridad de un PDF | ⬜ |
+| R.3c | G7 Números de página del propio documento (i, ii, iii…) | En un libro con prólogo en romanos, «Página» dice «vii (7)» y puedo escribir «vii» | ⬜ |
+| R.3d | G4 Captura de una zona como imagen | Copio un esquema y lo pego en Word | ⬜ |
+| R.3e | G1 Vista de dos páginas (como un libro) y página a página | Leo un temario a doble página en una pantalla ancha | ⬜ |
+| R.3f | G2 Imprimir varias páginas por hoja, en folleto, solo pares o impares y en orden inverso | Imprimo 4 páginas por hoja | ⬜ |
+| R.3g | G3 Recortar páginas | Quito el margen blanco de un escaneo y se ve igual en Adobe | ⬜ |
+| R.3h | G10 Barras de Anotar y Organizar más cortas | En un portátil se ve todo sin deslizar la barra | ⬜ |
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | ⬜ |
 
 Notas:
