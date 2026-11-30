@@ -2055,7 +2055,7 @@ que añaden una dependencia se consultan antes de empezar.
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ✅ |
 | O.12 | Abrir otros documentos como PDF: Word (.docx) con su formato, libros electrónicos (ePub, MOBI, FB2), XPS, cómics (CBZ), texto e imágenes. Lo que es cada archivo se mira por dentro, no por el nombre | Abro el «ART. 36 CODIGO PENAL.docx.pdf» de la academia (un Word con nombre de PDF) y lo subrayo | ✅ (PR #130) |
 | O.13 | Abrir LibreOffice (.odt) y RTF con su formato, sin dependencias nuevas | Abro unos apuntes en .odt y en .rtf y se ven como en su programa | ✅ (PR #130) |
-| O.14 | Abrir Word antiguo (.doc), Excel (.xls, .xlsx) y PowerPoint (.ppt, .pptx): con el Office del ordenador si lo hay (como Acrobat y Foxit) y, sin Office, lo mejor posible sin hacer el programa pesado (si hace falta una librería, se consulta antes) | Abro un .doc de 2003, una hoja de cálculo y una presentación, con Office y sin él | 🔶 (pull request) |
+| O.14 | Abrir Word antiguo (.doc), Excel (.xls, .xlsx) y PowerPoint (.ppt, .pptx): con el Office del ordenador si lo hay (como Acrobat y Foxit) y, sin Office, lo mejor posible sin hacer el programa pesado (si hace falta una librería, se consulta antes) | Abro un .doc de 2003, una hoja de cálculo y una presentación, con Office y sin él | ✅ (PR #134) |
 
 Notas del trabajo de oficina:
 - **O.12 (abrir otros documentos), decidido el 30/11/2026.** Julen descargó
