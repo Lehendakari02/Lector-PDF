@@ -1,0 +1,58 @@
+# Borra las ramas viejas cuyo trabajo ya está entero en main (ya fusionadas). No toca main, ni las ramas con
+# una PR abierta, ni las que tienen commits que no están en main. Una PR unida con «Squash» (Lector-PDF) deja la rama
+# fuera de la historia de main: cuenta como fusionada si la rama sigue justo como se unió su PR (30-nov-2026).
+# Lo normal es que GitHub ya la borre al unir (Settings → «Automatically delete head branches»); esto es el repaso.
+# Corre solo el día 1 de cada mes y borra (decidido por Julen el 14-nov: «no me voy a acordar»); una rama borrada se
+# recupera desde su PR («Restore branch»).
+# También a mano: Actions → Limpiar ramas fusionadas → Run workflow; con «borrar» en false solo enseña la lista.
+# El mismo fichero en todos los repositorios (bitácora, «Limpiar ramas»; auditoría del 12-nov, B7). Gasta 1 minuto al mes.
+name: Limpiar ramas fusionadas
+
+on:
+  schedule:
+    - cron: '17 5 1 * *'   # día 1 de cada mes, 5:17 UTC (6:17 o 7:17 en Madrid)
+  workflow_dispatch:
+    inputs:
+      borrar:
+        description: "true para borrar de verdad; false solo enseña la lista"
+        required: true
+        default: "false"
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  limpiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Buscar y borrar ramas ya fusionadas
+        env:
+          # El del día 1 no tiene «borrar»: borra de verdad.
+          BORRAR: ${{ github.event_name == 'schedule' && 'true' || inputs.borrar }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'
+          # Las ramas con una PR abierta no se tocan nunca (aunque aún no tengan nada nuevo).
+          abiertas=$(gh pr list --state open --limit 200 --json headRefName -q '.[].headRefName')
+          # «rama commit» de cada PR unida: si la rama sigue en ese commit, su trabajo ya está en main (también con Squash).
+          unidas=$(gh pr list --state merged --limit 500 --json headRefName,headRefOid -q '.[] | .headRefName + " " + .headRefOid')
+          for rama in $(git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin); do
+            [ "$rama" = "main" ] || [ "$rama" = "HEAD" ] && continue
+            if printf '%s\n' "$abiertas" | grep -qxF "$rama"; then
+              echo "Se queda (tiene una PR abierta): $rama"
+            elif git merge-base --is-ancestor "origin/$rama" origin/main || \
+                 printf '%s\n' "$unidas" | grep -qxF "$rama $(git rev-parse "origin/$rama")"; then
+              if [ "$BORRAR" = "true" ]; then
+                git push --quiet origin --delete "$rama" && echo "Borrada: $rama"
+              else
+                echo "Se borraría: $rama"
+              fi
+            else
+              echo "Se queda (tiene trabajo que no está en main): $rama"
+            fi
+          done
