@@ -14,6 +14,7 @@ from PySide6.QtCore import (
     QEventLoop,
     QProcess,
     QSize,
+    QStandardPaths,
     Qt,
     QTimer,
     QUrl,
@@ -80,6 +81,7 @@ from app.core import (
     save_checks,
     save_settings,
     saving,
+    scanner,
     sheets,
     shortcuts,
     signature_check,
@@ -196,6 +198,8 @@ from app.ui.print_dialog import PrintChoices, PrintDialog
 from app.ui.print_run import PrintRun
 from app.ui.recognize_again_dialog import RecognizeAgainDialog
 from app.ui.recovery_dialog import RecoveryDialog
+from app.ui.scan_dialog import FOLDER_SETTING as SCAN_FOLDER_SETTING
+from app.ui.scan_dialog import ScanDialog
 from app.ui.search_panel import SearchPanel
 from app.ui.settings_dialog import SettingsDialog
 from app.ui.shape_icons import shape_icon
@@ -515,6 +519,8 @@ class MainWindow(QMainWindow):
         self.export_target_answer = None
         # Instead of the «De foto a PDF» window: takes it and says whether to go on.
         self.photo_scan_answer = None
+        # Instead of the «Escanear» window: takes it and says whether to go on.
+        self.scan_answer = None
         self.organize_target_answer = None
         # Instead of the «Comprimir» and «Contraseña» windows: takes it and
         # says whether to go on.
@@ -609,6 +615,7 @@ class MainWindow(QMainWindow):
             "extract_pages": lambda: self.extract_pages(),
             "insert_pages": lambda: self.insert_pages(),
             "photo_to_pdf": lambda: self.photo_to_pdf(),
+            "scan": lambda: self.scan_document(),
             "export": lambda: self.export_pages(),
             "edit_text": lambda: self.correct_text(),
             "redact": lambda: self.cover_data(),
@@ -1683,6 +1690,65 @@ class MainWindow(QMainWindow):
             else self.tr("PDF creado con 1 página: «{0}».").format(target.name),
             STATUS_MESSAGE_MS,
         )
+        return True
+
+    def scan_document(self) -> bool:
+        """«Escanear»: sheets from a scanner or a multifunction printer as
+        the pages of a new PDF, which is opened and, if wanted, has its text
+        recognised so it can be searched."""
+        if not scanner.is_available():
+            self._show_problem(
+                self.tr("No se puede escanear"),
+                self.tr("Escanear desde el escáner solo funciona en Windows."),
+            )
+            return False
+        dialog = ScanDialog(self, self.settings)
+        try:
+            if self.scan_answer is not None:
+                go_on = self.scan_answer(dialog)
+            else:
+                go_on = dialog.exec() == ScanDialog.DialogCode.Accepted
+            pages, recognize = dialog.pages, dialog.recognize
+            if not go_on or not pages:
+                return False
+            folder = Path(self.settings.get(SCAN_FOLDER_SETTING, "") or "")
+            if not str(folder) or not folder.is_dir():
+                folder = Path(
+                    QStandardPaths.writableLocation(
+                        QStandardPaths.StandardLocation.DocumentsLocation
+                    )
+                    or Path.home()
+                )
+            target = self._organize_target(
+                combine.free_name(folder / f"{self.tr('Escaneado')}.pdf"),
+                self.tr("Guardar el PDF escaneado como"),
+            )
+            if target is None:
+                return False
+            try:
+                scanner.write_pdf(pages, target)
+            except scanner.ScanError as error:
+                self._show_problem(
+                    self.tr("No se ha podido crear el PDF"),
+                    self.tr("No se puede guardar en «{0}». Prueba en otra carpeta.\n\n{1}").format(
+                        target.parent, error
+                    ),
+                )
+                return False
+        finally:
+            dialog.cleanup()
+            dialog.deleteLater()
+        self.settings.set(SCAN_FOLDER_SETTING, str(target.parent))
+        opened = self.open_document(target)
+        self.statusBar().showMessage(
+            self.tr("PDF escaneado con {0} páginas: «{1}».").format(len(pages), target.name)
+            if len(pages) != 1
+            else self.tr("PDF escaneado con 1 página: «{0}».").format(target.name),
+            STATUS_MESSAGE_MS,
+        )
+        page = self.current_document
+        if recognize and opened and page.path and Path(page.path).resolve() == target.resolve():
+            self.recognize_text(page)
         return True
 
     def export_pages(self, choice: dict | None = None) -> bool:
