@@ -155,6 +155,13 @@ Con un PDF hecho con Word (un contrato, un tema tuyo) y con el BOE:
    se ve igual y ya no se puede cambiar; Archivo → Propiedades no dice autor.
    Súbelo a una sede (o adjúntalo a un correo) → lo acepta a la primera.
 
+8. **Números y marca de agua** (tarea O.9): abre un contrato → Organizar →
+   «Números y marca de agua» → deja «Página 1 de 12» abajo, escribe arriba
+   «Contrato de alquiler», marca «Poner una marca de agua» con «COPIA» → a
+   la derecha se ve cómo queda → «Poner» → Guardar. Ábrelo en Adobe y en
+   Edge: números, encabezado y «COPIA» en diagonal, iguales; imprímelo y
+   salen. Vuelve a la ventana → «Quitar los que hay» → desaparecen.
+
 ## Firma con certificado (con tu PIN o contraseña)
 
 1. **Archivo .p12/.pfx:** Firmar con certificado → «Usar un archivo .p12 o
