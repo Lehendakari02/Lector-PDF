@@ -93,3 +93,118 @@ def placement(
         factor = min(area_width / page_width, area_height / page_height)
     width, height = page_width * factor, page_height * factor
     return (area_width - width) / 2, (area_height - height) / 2, width, height
+
+
+# ---- which pages, and how many on each sheet (task R.3f) ---------------------
+
+
+class Subset(Enum):
+    """«Solo las impares» / «Solo las pares», by the page's number (as Acrobat)."""
+
+    ALL = "todas"
+    ODD = "impares"
+    EVEN = "pares"
+
+    @classmethod
+    def from_setting(cls, value: object) -> "Subset":
+        return next((subset for subset in cls if subset.value == value), cls.ALL)
+
+
+PER_SHEET = (1, 2, 4, 6, 9, 16)  # pages on one side of the paper, as Acrobat offers
+BOOKLET = "folleto"  # a folded booklet: 2 pages a side, in the order of the fold
+
+
+def choose_pages(pages: list[int], subset: Subset = Subset.ALL, reverse: bool = False) -> list[int]:
+    """The pages that go to the printer, in the order they go."""
+    if subset is Subset.ODD:
+        pages = [page for page in pages if page % 2 == 0]  # page 1, 3, 5… counting from 1
+    elif subset is Subset.EVEN:
+        pages = [page for page in pages if page % 2 == 1]
+    return list(reversed(pages)) if reverse else list(pages)
+
+
+def booklet_order(pages: list[int]) -> list[int | None]:
+    """The pages of a booklet as they go on the sides of the paper, two a side.
+
+    Folded in the middle and stapled, the sheets read in order. The count is
+    made up to a multiple of four with blank pages (``None``) at the end, as
+    Acrobat does. Side 1 holds the last page and the first, side 2 the second
+    and the one before the last, and so on.
+    """
+    padded: list[int | None] = list(pages)
+    while len(padded) % 4:
+        padded.append(None)
+    count = len(padded)
+    order: list[int | None] = []
+    for sheet in range(count // 4):
+        front, back = 2 * sheet, 2 * sheet + 1
+        order += [padded[count - 1 - front], padded[front]]
+        order += [padded[back], padded[count - 1 - back]]
+    return order
+
+
+def sheets(pages: list[int], per_sheet: int | str = 1) -> list[list[int | None]]:
+    """The pages of each side of paper, left to right and top to bottom."""
+    if per_sheet == BOOKLET:
+        order = booklet_order(pages)
+        return [order[at : at + 2] for at in range(0, len(order), 2)]
+    size = max(1, int(per_sheet))
+    return [list(pages[at : at + size]) for at in range(0, len(pages), size)]
+
+
+def pick_sides(
+    sides: list[list[int | None]], subset: Subset = Subset.ALL, reverse: bool = False
+) -> list[list[int | None]]:
+    """Only the front sides (1st, 3rd…: ``Subset.ODD``) or the back ones, and in
+    reverse: a booklet on a printer that cannot print both sides is printed
+    the fronts first, the paper turned over, then the backs."""
+    if subset is Subset.ODD:
+        sides = sides[0::2]
+    elif subset is Subset.EVEN:
+        sides = sides[1::2]
+    return list(reversed(sides)) if reverse else list(sides)
+
+
+def grid(per_sheet: int | str, sheet_landscape: bool) -> tuple[int, int]:
+    """Columns and rows of pages on a side of paper."""
+    if per_sheet == BOOKLET:
+        per_sheet = 2
+    columns, rows = {
+        1: (1, 1),
+        2: (2, 1),
+        4: (2, 2),
+        6: (3, 2),
+        9: (3, 3),
+        16: (4, 4),
+    }.get(int(per_sheet), (1, 1))
+    return (columns, rows) if sheet_landscape or columns == rows else (rows, columns)
+
+
+def sheet_landscape(per_sheet: int | str, page_width: float, page_height: float) -> bool:
+    """How the paper goes: 2 and 6 upright pages fit best on paper turned
+    sideways (and the other way round); 4, 9 and 16 the way the pages are."""
+    upright = page_height >= page_width
+    if per_sheet == BOOKLET or int(per_sheet) in (2, 6):
+        return upright
+    return not upright
+
+
+CELL_GAP = 0.03  # of the smaller side of the paper, between pages on one side
+
+
+def cells(
+    per_sheet: int | str, area_width: float, area_height: float
+) -> list[tuple[float, float, float, float]]:
+    """The box of each page on a side of paper: (left, top, width, height),
+    left to right and top to bottom. A booklet has no gap: the fold is the
+    middle."""
+    columns, rows = grid(per_sheet, area_width > area_height)
+    gap = 0.0 if per_sheet == BOOKLET or columns * rows == 1 else CELL_GAP
+    gap *= min(area_width, area_height)
+    width = (area_width - gap * (columns - 1)) / columns
+    height = (area_height - gap * (rows - 1)) / rows
+    return [
+        (column * (width + gap), row * (height + gap), width, height)
+        for row in range(rows)
+        for column in range(columns)
+    ]

@@ -160,3 +160,51 @@ def test_reading_goes_on_while_printing(view, sample, tmp_path, wait_until):
     wait_until(lambda: 200 in view.cached_pages())
     assert not ended, "the page on screen is drawn before the printing ends"
     wait_until(lambda: ended)
+
+
+def test_four_pages_go_on_one_side_of_paper(view, sample, tmp_path, wait_until):
+    view.set_document(PdfDocument(sample("boe.pdf")))
+    out = tmp_path / "impreso.pdf"
+    run = PrintRun(view, file_printer(out), list(range(9)), per_sheet=4)
+    (failed, cancelled), steps = run_to_the_end(run, wait_until)
+    assert (failed, cancelled) == ([], False)
+    assert steps[-1] == (9, 9)
+    with pymupdf.open(out) as printed:
+        assert printed.page_count == 3
+        assert all(ink(page) > 0.005 for page in printed)
+        assert printed[0].rect.height > printed[0].rect.width  # 4 upright: paper upright
+
+
+def test_a_booklet_puts_the_last_page_beside_the_first(view, tmp_path, wait_until):
+    source = tmp_path / "bloques.pdf"
+    with pymupdf.open() as doc:
+        for number in range(4):  # page N has a black block in the Nth quarter, top to bottom
+            page = doc.new_page(width=595, height=842)
+            top = 60 + number * 190
+            page.draw_rect(pymupdf.Rect(100, top, 495, top + 120), fill=(0, 0, 0))
+        doc.save(source)
+    view.set_document(PdfDocument(source))
+    out = tmp_path / "impreso.pdf"
+    from app.core.printing import BOOKLET
+
+    run_to_the_end(PrintRun(view, file_printer(out), [0, 1, 2, 3], per_sheet=BOOKLET), wait_until)
+
+    def darkest_quarter(page, half) -> int:
+        width = page.rect.width / 2
+        clip = pymupdf.Rect(half * width, 0, (half + 1) * width, page.rect.height)
+        pixmap = page.get_pixmap(dpi=20, colorspace=pymupdf.csGRAY, clip=clip)
+        rows = pixmap.height // 4
+        darkness = []
+        for quarter in range(4):
+            band = pixmap.samples[
+                quarter * rows * pixmap.width : (quarter + 1) * rows * pixmap.width
+            ]
+            darkness.append(sum(1 for value in band if value < 128))
+        return darkness.index(max(darkness))
+
+    with pymupdf.open(out) as printed:
+        assert printed.page_count == 2
+        assert printed[0].rect.width > printed[0].rect.height  # paper sideways
+        # Side one: page 4 on the left, page 1 on the right; side two: 2 and 3.
+        assert [darkest_quarter(printed[0], 0), darkest_quarter(printed[0], 1)] == [3, 0]
+        assert [darkest_quarter(printed[1], 0), darkest_quarter(printed[1], 1)] == [1, 2]

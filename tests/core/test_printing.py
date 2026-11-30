@@ -3,13 +3,22 @@
 import pytest
 
 from app.core.printing import (
+    BOOKLET,
     MAX_PRINT_DPI,
     PageRangeError,
     Scaling,
+    Subset,
+    booklet_order,
+    cells,
+    choose_pages,
+    grid,
     is_landscape,
     parse_pages,
+    pick_sides,
     placement,
     print_zoom,
+    sheet_landscape,
+    sheets,
 )
 
 
@@ -93,3 +102,55 @@ def test_landscape_pages_are_recognised():
 def test_scaling_from_the_settings():
     assert Scaling.from_setting("real") is Scaling.ACTUAL
     assert Scaling.from_setting("otra cosa") is Scaling.FIT
+
+
+# ---- odd or even, reversed, several a side and booklets (task R.3f) --------
+
+
+def test_odd_and_even_go_by_the_page_number_and_can_be_reversed():
+    pages = list(range(7))  # pages 1 to 7
+    assert choose_pages(pages, Subset.ODD) == [0, 2, 4, 6]
+    assert choose_pages(pages, Subset.EVEN) == [1, 3, 5]
+    assert choose_pages(pages, Subset.EVEN, reverse=True) == [5, 3, 1]
+    assert choose_pages([4, 0, 2], reverse=True) == [2, 0, 4]
+    assert Subset.from_setting("raro") is Subset.ALL
+
+
+def test_a_booklet_of_eight_pages_folds_in_order():
+    # Sheet 1: side one 8|1, side two 2|7; sheet 2: 6|3, then 4|5.
+    assert booklet_order(list(range(8))) == [7, 0, 1, 6, 5, 2, 3, 4]
+
+
+def test_a_booklet_is_made_up_with_blank_pages_at_the_end():
+    order = booklet_order(list(range(5)))
+    assert len(order) == 8
+    assert order == [None, 0, 1, None, None, 2, 3, 4]
+    assert sheets(list(range(5)), BOOKLET) == [[None, 0], [1, None], [None, 2], [3, 4]]
+
+
+def test_several_pages_a_side_go_left_to_right_and_top_to_bottom():
+    assert sheets(list(range(9)), 4) == [[0, 1, 2, 3], [4, 5, 6, 7], [8]]
+    assert grid(2, sheet_landscape=True) == (2, 1)
+    assert grid(6, sheet_landscape=False) == (2, 3)
+    assert grid(16, sheet_landscape=False) == (4, 4)
+    boxes = cells(4, 1000, 1400)
+    assert len(boxes) == 4
+    (left0, top0, width, height), (left1, top1, _w, _h) = boxes[0], boxes[1]
+    assert top0 == top1 and left1 > left0 + width - 0.01
+    assert boxes[2][1] > top0 + height - 0.01
+    assert cells(BOOKLET, 1400, 1000) == [(0, 0, 700, 1000), (700, 0, 700, 1000)]
+
+
+def test_the_paper_turns_to_fit_two_or_six_upright_pages():
+    assert sheet_landscape(2, 595, 842)
+    assert sheet_landscape(BOOKLET, 595, 842)
+    assert not sheet_landscape(4, 595, 842)
+    assert sheet_landscape(4, 842, 595)
+    assert not sheet_landscape(2, 842, 595)
+
+
+def test_a_booklet_can_be_printed_fronts_first_and_backs_after():
+    sides = sheets(list(range(8)), BOOKLET)  # [[7, 0], [1, 6], [5, 2], [3, 4]]
+    assert pick_sides(sides, Subset.ODD) == [[7, 0], [5, 2]]
+    assert pick_sides(sides, Subset.EVEN, reverse=True) == [[3, 4], [1, 6]]
+    assert pick_sides(sides) == sides

@@ -2510,7 +2510,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3c | G7 Números de página del propio documento (i, ii, iii…) | En un libro con prólogo en romanos, «Página» dice «vii (7)» y puedo escribir «vii» | ✅ |
 | R.3d | G4 Captura de una zona como imagen | Copio un esquema y lo pego en Word | ✅ |
 | R.3e | G1 Vista de dos páginas (como un libro) y página a página | Leo un temario a doble página en una pantalla ancha | ✅ |
-| R.3f | G2 Imprimir varias páginas por hoja, en folleto, solo pares o impares y en orden inverso | Imprimo 4 páginas por hoja | ⬜ |
+| R.3f | G2 Imprimir varias páginas por hoja, en folleto, solo pares o impares y en orden inverso | Imprimo 4 páginas por hoja | ✅ |
 | R.3g | G3 Recortar páginas | Quito el margen blanco de un escaneo y se ve igual en Adobe | ⬜ |
 | R.3h | G10 Barras de Anotar y Organizar más cortas | En un portátil se ve todo sin deslizar la barra | ⬜ |
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | ⬜ |
@@ -2530,6 +2530,14 @@ Notas:
   que se abren después. «Página a página» es «Ver página entera»: Av Pág, Re Pág
   y espacio pasan una página (o una pareja) entera, como la vista «Una página» de
   Acrobat, sin un modo aparte que esconda el desplazamiento continuo.
+- **Imprimir (R.3f):** «Cuáles» (todas, impares o pares, por el número de
+  página, como Acrobat), «En orden inverso» (se recuerda) y «Páginas por hoja»
+  (1, 2, 4, 6, 9, 16 o Folleto; no se recuerda, para no llevarse una sorpresa la
+  vez siguiente). El folleto se completa con páginas en blanco hasta múltiplo de
+  4, va por las dos caras volteando por el lado corto, y en él «Cuáles» elige
+  caras de delante o de detrás, para hacerlo a mano en impresoras sin dos caras.
+  Las páginas se piden en el orden de las hojas, para no guardar en memoria más
+  que las de una cara.
 - **Archivos que no son PDF:** MuPDF mira lo que lleva el archivo y abre una
   imagen o una página web aunque se le pida un PDF (`doc.is_pdf` falso).
   Pedirle a ese documento piezas de PDF (`page_xref`) cierra el programa. Por
