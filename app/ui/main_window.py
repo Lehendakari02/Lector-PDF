@@ -73,6 +73,7 @@ from app.core import (
     my_data,
     my_signature,
     ocr,
+    other_formats,
     page_orders,
     pen,
     photo_scan,
@@ -3286,7 +3287,9 @@ class MainWindow(QMainWindow):
         self.open_button.setObjectName("primaryButton")
         self.open_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.open_button.setMinimumHeight(48)
-        self.open_button.setToolTip(self.tr("Abrir un PDF del ordenador (Ctrl+O)"))
+        self.open_button.setToolTip(
+            self.tr("Abrir un PDF, un Word u otro documento del ordenador (Ctrl+O)")
+        )
         self.open_button.clicked.connect(self.choose_and_open)
         drop = QLabel(self.tr("o arrastra un PDF hasta esta ventana"))
         drop.setObjectName("welcomeDrop")
@@ -4061,7 +4064,8 @@ class MainWindow(QMainWindow):
         page.view.finish_writing()  # what is being typed goes in too
         if page.view.saving:
             return False
-        if not page.view.modified:
+        if not page.view.modified and page.converted_from is None:
+            # (A PDF made from a Word document can be kept even unchanged.)
             self.statusBar().showMessage(self.tr("No hay cambios que guardar."), STATUS_MESSAGE_MS)
             return False
         return self._save_checked(page)
@@ -4111,6 +4115,12 @@ class MainWindow(QMainWindow):
                     return True
                 page.view.signed_by_hand = True  # not saved: asked again next time
                 return False
+        if page.converted_from is not None:
+            # A copy made from a Word document (or another): it is kept with a
+            # name chosen by the user, beside the original.
+            if page in self.documents:
+                self.document_tabs.setCurrentIndex(self.documents.index(page))
+            return self.save_document_as()
         reasons = [r for r in self._save_warnings(page) if r not in page.accepted_warnings]
         if reasons:
             answer = self._ask_save_warning(page, reasons[0])  # the gravest one
@@ -4221,6 +4231,12 @@ class MainWindow(QMainWindow):
         if page.view.saving:
             return False
         if target is None:
+            if suggested is None and page.converted_from is not None:
+                suggested = combine.free_name(
+                    page.converted_from.with_name(
+                        other_formats.suggested_pdf_name(page.converted_from)
+                    )
+                )
             if suggested is None:
                 suggested = page.path.with_name(self.tr("{0} - copia.pdf").format(page.path.stem))
             if self.save_as_answer is not None:
@@ -4501,6 +4517,11 @@ class MainWindow(QMainWindow):
         if page.path is not None and file_key(path) != file_key(page.path):
             # "Guardar como": from now on this tab is the new file.
             page.path = path
+            if page.converted_from is not None:
+                # The PDF made from a Word document is now a file of the
+                # user's own: a recent file and a tab that comes back.
+                page.converted_from = None
+                page.remembered = True
             # The copy is the user's own working file (and the signed original
             # is untouched): no more warnings about its signatures.
             page.accepted_warnings = {save_checks.SIGNED}
@@ -4833,7 +4854,13 @@ class MainWindow(QMainWindow):
     def choose_and_open(self) -> None:
         start = str(self.settings.get(LAST_FOLDER_SETTING, ""))
         path, _filter = QFileDialog.getOpenFileName(
-            self, self.tr("Abrir un PDF"), start, self.tr("Documentos PDF (*.pdf)")
+            self,
+            self.tr("Abrir un documento"),
+            start,
+            self.tr(
+                "Documentos ({0});;PDF (*.pdf);;Word (*.docx);;LibreOffice (*.odt);;RTF (*.rtf);;"
+                "Libros electrónicos (*.epub *.mobi *.fb2);;Todos los archivos (*)"
+            ).format(other_formats.open_filter()),
         )
         if path:
             self.settings.set(LAST_FOLDER_SETTING, str(Path(path).parent))
@@ -4957,6 +4984,8 @@ class MainWindow(QMainWindow):
         for index, page in enumerate(self.documents):
             if page.path is not None and file_key(page.path) == wanted:
                 return index
+            if page.converted_from is not None and file_key(page.converted_from) == wanted:
+                return index  # a Word document (or another) shown as a PDF
         return -1
 
     def open_document(self, path: str | Path, remember: bool = True) -> bool:
@@ -4971,6 +5000,9 @@ class MainWindow(QMainWindow):
             self.document_tabs.setCurrentIndex(already)  # it is open: go to its tab
             self.pdf_view.setFocus()
             return True
+        kind = other_formats.kind_of(path)
+        if kind not in (other_formats.PDF, other_formats.UNKNOWN):
+            return self._open_converted(Path(path), kind, remember)
         page = self._spare
         try:
             document = PdfDocument(path)
@@ -4983,11 +5015,13 @@ class MainWindow(QMainWindow):
             self._show_problem(
                 self.tr("No se puede abrir el documento"),
                 self.tr(
-                    "El archivo «{0}» no existe, está dañado o incompleto, o no es un PDF."
+                    "El archivo «{0}» no existe, está dañado o incompleto, o no es un PDF "
+                    "ni otro documento que este programa sepa abrir."
                 ).format(Path(path).name),
             )
             return False
         page.path = Path(path).absolute()
+        page.converted_from = None
         page.remembered = remember
         page.stamp = save_checks.stamp_of(page.path)
         page.accepted_warnings = set()
@@ -5034,6 +5068,56 @@ class MainWindow(QMainWindow):
                 ),
                 STATUS_MESSAGE_MS * 2,
             )
+        return True
+
+    def _open_converted(self, original: Path, kind: str, remember: bool) -> bool:
+        """A Word document, an e-book, a picture…: written as a PDF in a
+        temporary folder and shown like any other. The original is not touched;
+        «Guardar como» keeps the PDF, with the name of the original."""
+        name = other_formats.NAMES.get(kind, self.tr("documento"))
+        target = other_formats.converted_path(original)
+        self.statusBar().showMessage(self.tr("Abriendo «{0}»…").format(original.name))
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            other_formats.convert(original, target, kind)
+        except other_formats.ConvertError as error:
+            self.reporter.log.record(type(error), error, None, f"abrir {kind}")
+            self._show_problem(
+                self.tr("No se puede abrir el documento"),
+                self.tr(
+                    "«{0}» es un {1}, pero no se puede leer: está dañado o incompleto, "
+                    "o protegido con contraseña."
+                ).format(original.name, name),
+            )
+            return False
+        finally:
+            QApplication.restoreOverrideCursor()
+        if not self.open_document(target, remember=False):
+            return False
+        page = self.current_document
+        page.converted_from = original.absolute()
+        if remember:
+            self.history.add_recent(page.converted_from)  # opening it again converts it again
+        index = self.documents.index(page)
+        self.document_tabs.setTabToolTip(
+            index,
+            self.tr("{0}\nCopia en PDF. Para conservarla: «Guardar como».").format(original),
+        )
+        misnamed = original.suffix.lower() == ".pdf"
+        self.statusBar().showMessage(
+            (
+                self.tr(
+                    "«{0}» se llama .pdf pero es un {1}: se ha abierto como lo que es. "
+                    "Para conservarlo como PDF de verdad, «Guardar como»."
+                )
+                if misnamed
+                else self.tr(
+                    "Abierto como PDF (es un {1}). Es una copia: para conservarla con tus "
+                    "cambios, «Guardar como» (Ctrl+Mayús+S)."
+                )
+            ).format(original.name, name),
+            STATUS_MESSAGE_MS * 2,
+        )
         return True
 
     def restore_session(self) -> int:
@@ -7168,10 +7252,12 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def _dropped_pdfs(event) -> list[str]:
+        """The files dropped that the program opens: PDF, Word, e-books…"""
+        endings = other_formats.open_suffixes()
         return [
             url.toLocalFile()
             for url in event.mimeData().urls()
-            if url.isLocalFile() and url.toLocalFile().lower().endswith(".pdf")
+            if url.isLocalFile() and url.toLocalFile().lower().endswith(endings)
         ]
 
     def _show_dropping(self, dropping: bool) -> None:

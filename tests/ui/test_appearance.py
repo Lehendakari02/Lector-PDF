@@ -147,8 +147,9 @@ def test_dropping_a_pdf_on_the_window_opens_it(window):
 
 
 def test_dropping_something_that_is_not_a_pdf_is_ignored(window, tmp_path):
-    note = tmp_path / "nota.txt"
-    note.write_text("hola", encoding="utf-8")
+    # (Word, e-books, text and pictures are opened since task O.12: a program is not.)
+    note = tmp_path / "programa.exe"
+    note.write_bytes(b"MZ")
     data = drop_data(note)  # kept in a name: Qt does not keep it alive
     enter = QDragEnterEvent(
         QPointF(50, 50),

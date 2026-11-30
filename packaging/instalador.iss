@@ -55,6 +55,14 @@ Root: HKA; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; V
 Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Lector-PDF"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\shell\open\command"; ValueType: string; ValueData: """{app}\Lector-PDF.exe"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".pdf"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".docx"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".odt"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".rtf"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".epub"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".mobi"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".fb2"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".xps"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".oxps"; ValueData: ""
 Root: HKA; Subkey: "Software\Lector-PDF\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Lector-PDF"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Lector-PDF\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Lee, estudia, rellena y firma tus PDF. Todo se queda en tu ordenador."; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Lector-PDF\Capabilities\FileAssociations"; ValueType: string; ValueName: ".pdf"; ValueData: "LectorPDF.Documento"

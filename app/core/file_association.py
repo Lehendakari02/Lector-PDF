@@ -17,6 +17,8 @@ from pathlib import Path
 from app.core.paths import is_packaged
 
 PROG_ID = "LectorPDF.Documento"
+# Besides PDF, «Abrir con» offers the program for these (task O.12).
+OTHER_TYPES = (".docx", ".odt", ".rtf", ".epub", ".mobi", ".fb2", ".xps", ".oxps")
 PROGRAM = "Lector-PDF"
 EXE_NAME = "Lector-PDF.exe"
 _CLASSES = r"Software\Classes"
@@ -56,6 +58,12 @@ def registry_entries(program: str | Path) -> list[tuple[str, str, str]]:
         (rf"{_CLASSES}\Applications\{EXE_NAME}", "FriendlyAppName", PROGRAM),
         (rf"{_CLASSES}\Applications\{EXE_NAME}\shell\open\command", "", command),
         (rf"{_CLASSES}\Applications\{EXE_NAME}\SupportedTypes", ".pdf", ""),
+        # Other documents it opens (as a PDF copy): offered in «Abrir con»,
+        # never made the default.
+        *(
+            (rf"{_CLASSES}\Applications\{EXE_NAME}\SupportedTypes", suffix, "")
+            for suffix in OTHER_TYPES
+        ),
         (_CAPABILITIES, "ApplicationName", PROGRAM),
         (
             _CAPABILITIES,

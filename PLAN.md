@@ -2053,8 +2053,54 @@ que añaden una dependencia se consultan antes de empezar.
 | O.9 | Números de página, encabezado y pie, y marca de agua elegida («COPIA», «BORRADOR», «CONFIDENCIAL»…) | Numero un documento y le pongo «COPIA», y se ve igual en Adobe | ✅ |
 | O.10 | Rellenar en serie: un formulario o una carta y una tabla (CSV; Excel con `openpyxl`, MIT, se consulta antes) → un PDF por fila | Con una tabla de 20 clientes salen 20 PDFs rellenos | ✅ |
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ✅ |
+| O.12 | Abrir otros documentos como PDF: Word (.docx) con su formato, libros electrónicos (ePub, MOBI, FB2), XPS, cómics (CBZ), texto e imágenes. Lo que es cada archivo se mira por dentro, no por el nombre | Abro el «ART. 36 CODIGO PENAL.docx.pdf» de la academia (un Word con nombre de PDF) y lo subrayo | 🔶 (pull request) |
+| O.13 | Abrir LibreOffice (.odt) y RTF con su formato, sin dependencias nuevas | Abro unos apuntes en .odt y en .rtf y se ven como en su programa | 🔶 (en el mismo pull request que O.12) |
+| O.14 | Abrir Word antiguo (.doc), Excel (.xls, .xlsx) y PowerPoint (.ppt, .pptx): con el Office del ordenador si lo hay (como Acrobat y Foxit) y, sin Office, lo mejor posible sin hacer el programa pesado (si hace falta una librería, se consulta antes) | Abro un .doc de 2003, una hoja de cálculo y una presentación, con Office y sin él | ⬜ |
 
 Notas del trabajo de oficina:
+- **O.12 (abrir otros documentos), decidido el 30/11/2026.** Julen descargó
+  de su academia «ART. 36 CODIGO PENAL.docx.pdf»: un Word al que la academia
+  añadió «.pdf» al nombre. Windows, Edge, Chrome y el lector lo daban por un
+  PDF dañado. Julen eligió abrir «lo habitual y además Office antiguo»
+  (O.12 a O.14), como hacen Acrobat, Foxit y PDF24.
+  - `core/other_formats.py`: `kind_of` mira los primeros bytes (PDF, zip de
+    Word/ePub/XPS/CBZ, PNG/JPEG/GIF/TIFF/BMP/WebP, MOBI, FB2; .txt por el
+    nombre). Lo que no es PDF se convierte a un PDF en la carpeta temporal
+    («Lector-PDF convertidos», una subcarpeta por original) y se abre ese.
+    El original nunca se toca. La pestaña no vuelve al abrir el programa
+    (es una copia), pero el original queda en «Recientes» y abrirlo otra vez
+    lo convierte de nuevo. «Guardar» (Ctrl+S, aunque no haya cambios) y
+    «Guardar como» proponen el nombre del original con «.pdf» junto a él
+    (sin pisar ninguno); desde ahí la pestaña es un PDF normal.
+  - `core/word_import.py`: Word propio, sin Word ni librerías. MuPDF lee
+    .docx, pero pierde negritas, cursivas, justificación, bordes de tabla y
+    el tamaño de página (probado con el archivo de Julen). Aquí se lee el
+    XML (estilos con herencia, listas numeradas y viñetas, tablas con celdas
+    unidas y sombreado, imágenes, enlaces, notas al pie, encabezado y pie con
+    el número de página, saltos de página, tamaño y márgenes de cada sección)
+    y se pasa a MuPDF como HTML (`pymupdf.Story`). Los títulos forman el
+    índice. En Windows se usan las fuentes instaladas (lista del registro) y
+    se meten solo las letras usadas; si falta una (p. ej. Aptos sin Office)
+    se usa una parecida (Calibri, Arial). Se deja fuera: columnas, imágenes
+    flotantes en un sitio exacto (van donde están ancladas), comentarios y
+    cambios marcados (se ve el texto actual). Las notas al pie van al final.
+    Un tabulador es un hueco fijo de unos 1,25 cm (MuPDF no hace paradas).
+    400 páginas tardan unos 2,5 s (en la ventana, con el cursor de espera).
+  - El resto (ePub, XPS, CBZ, texto, imágenes) lo convierte MuPDF, que ya los
+    lee; los libros se maquetan en A4 y conservan su índice. El texto de
+    Windows en «ANSI» (cp1252) se lee bien.
+  - «Abrir con» de Windows ofrece el programa también para .docx, .odt, .rtf, .epub,
+    .mobi, .fb2, .xps y .oxps (nunca como predeterminado).
+- **O.13 (LibreOffice y RTF).** Igual que Word, sin librerías:
+  `core/odt_import.py` lee el XML de un .odt (estilos con herencia, listas,
+  tablas con celdas unidas, imágenes, enlaces, notas, encabezado y pie de su
+  página maestra, tamaño y márgenes) y `core/rtf_import.py` lee el RTF
+  (letras de cualquier página de códigos y `\u`, negrita, colores, tablas con
+  celdas unidas y fondo, imágenes PNG y JPEG, enlaces, notas, encabezado y
+  pie, saltos de página). Los dos escriben con la misma pieza que Word
+  (`word_import.write_pages`). Las letras que una fuente une en un dibujo
+  («ﬁ», «ﬂ») se dicen como letras sueltas, para que copiar y buscar en otros
+  lectores encuentre «oficio». Probado con archivos guardados por LibreOffice.
 - **O.7b hecho (guardar como PDF/A).** Sin dependencias nuevas en el programa.
   `core/pdfa.py`; casilla «Guardar como PDF/A (para archivar)» en la ventana
   de «Preparar para enviar», apagada por defecto y recordada

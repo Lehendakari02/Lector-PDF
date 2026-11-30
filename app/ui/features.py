@@ -70,7 +70,13 @@ READ, STUDY, FILL, ORGANIZE = Mode.READ, Mode.STUDY, Mode.FILL_SIGN, Mode.ORGANI
 
 FEATURES: list[Feature] = [
     # Leer
-    _f("open", READ, "Abrir", "Abrir un PDF del ordenador", "archivo documento cargar"),
+    _f(
+        "open",
+        READ,
+        "Abrir",
+        "Abrir un PDF, un Word u otro documento del ordenador",
+        "archivo documento cargar word docx epub libro texto imagen",
+    ),
     # Buscar, Acercar, Alejar and Ir a página are not on the bar: the search
     # box (top right), the zoom bar and the page box (bottom right) are always
     # there, and without them Imprimir fits on a laptop screen (1366 wide).
