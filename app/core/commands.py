@@ -221,6 +221,7 @@ def command_from_dict(data: dict) -> Command:
     import app.core.forms  # noqa: F401
     import app.core.margins  # noqa: F401
     import app.core.notes  # noqa: F401
+    import app.core.page_images  # noqa: F401
     import app.core.page_marks  # noqa: F401
     import app.core.page_orders  # noqa: F401
     import app.core.page_size  # noqa: F401

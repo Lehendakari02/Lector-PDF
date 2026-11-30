@@ -940,6 +940,25 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ("Las imágenes pueden salir con o sin tus anotaciones.",),
         "imagen png jpg txt texto convertir",
     ),
+    "edit_images": (
+        (
+            "Elige «Editar imágenes»: cada imagen del documento sale con un marco.",
+            "Haz clic en una para elegirla. Arrástrala para moverla, o tira de una esquina "
+            "para hacerla más grande o más pequeña (con Mayús, sin guardar la proporción).",
+            "Para quitarla, pulsa Supr. Para poner otra en su lugar, clic derecho y "
+            "«Sustituir la imagen…»: la nueva se pone derecha y del mismo tamaño, sin "
+            "deformarse.",
+        ),
+        (
+            "Las flechas la mueven poco a poco (con Mayús, más). Esc o el botón otra vez "
+            "dejan la herramienta.",
+            "Lo que estaba encima de la imagen sigue encima, y el texto no se toca.",
+            "Algunas imágenes forman parte de un dibujo y no se pueden elegir.",
+            "Deshacer lo deja como estaba. Si el documento está firmado con certificado, al "
+            "guardar la firma deja de valer.",
+        ),
+        "foto logo mover quitar sustituir",
+    ),
     "edit_text": (
         (
             "Selecciona la palabra o la frase que quieres cambiar (doble clic elige una "

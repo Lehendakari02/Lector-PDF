@@ -122,3 +122,75 @@ def test_pages_copied_in_one_tab_are_pasted_in_another(window, wait_until, tmp_p
     assert [round(size.width) for size in view._sizes] == [595, 410, 420]
     view.undo()
     wait_until(lambda: view.page_count == 1)
+
+
+def _picture_pdf(path):
+    import pymupdf
+
+    pixmap = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 40, 20), False)
+    pixmap.set_rect(pixmap.irect, (200, 0, 0))
+    with pymupdf.open() as doc:
+        page = doc.new_page(width=400, height=600)
+        page.insert_text((50, 40), "Texto")
+        page.insert_image(pymupdf.Rect(50, 60, 150, 110), stream=pixmap.tobytes("png"))
+        doc.save(path)
+
+
+def test_a_picture_of_the_document_is_dragged_and_taken_away(window, wait_until, tmp_path):
+    from PySide6.QtCore import QPoint
+
+    from app.ui.pdf_view import IMAGE_TOOL
+
+    path = tmp_path / "logo.pdf"
+    _picture_pdf(path)
+    window.show_problem_dialogs = False
+    assert window.open_document(path)
+    view = window.pdf_view
+    wait_until(lambda: 0 in view.cached_pages())
+    assert window.take_image_tool()
+    assert view.markup_tool == IMAGE_TOOL
+    wait_until(lambda: view.page_images_of(0))
+    zoom = view._render_zoom() / view._scale()
+    left = view._page_left(0) / view._scale()
+    top = (view._tops[0] - view._scroll_y()) / view._scale()
+
+    def at(x, y):
+        return QPoint(round(left + x * zoom), round(top + y * zoom))
+
+    view._press_image(at(100, 85))
+    assert view.picked_image() is not None
+    view._drag_image(at(130, 125))
+    view._end_image_grab()
+    wait_until(lambda: view.modified and not view._changing)
+    wait_until(lambda: view.page_images_of(0))
+    x0, y0, _x1, _y1 = view.page_images_of(0)[0].box
+    assert abs(x0 - 80) < 2 and abs(y0 - 100) < 2
+    view.pick_image((0, view.page_images_of(0)[0]))
+    assert view.remove_picked_image()
+    wait_until(lambda: view.page_images_of(0) == [])
+    view.undo()
+    wait_until(lambda: view.page_images_of(0))
+    assert window.take_image_tool() is False  # the button again leaves it
+    assert view.markup_tool == ""
+
+
+def test_a_picture_is_swapped_for_a_file(window, wait_until, tmp_path):
+    from PySide6.QtGui import QColor, QImage
+
+    path = tmp_path / "logo.pdf"
+    _picture_pdf(path)
+    picture = tmp_path / "nuevo.png"
+    image = QImage(10, 30, QImage.Format.Format_RGB888)
+    image.fill(QColor(0, 0, 200))
+    image.save(str(picture))
+    window.show_problem_dialogs = False
+    assert window.open_document(path)
+    view = window.pdf_view
+    assert window.take_image_tool()
+    wait_until(lambda: view.page_images_of(0))
+    view.pick_image((0, view.page_images_of(0)[0]))
+    window.swap_image_answer = picture
+    assert window.swap_picked_image()
+    wait_until(lambda: view.modified and not view._changing)
+    wait_until(lambda: view.page_images_of(0))
+    assert view.page_images_of(0)[0].pixels == (10, 30)
