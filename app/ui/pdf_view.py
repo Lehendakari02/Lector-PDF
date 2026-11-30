@@ -182,6 +182,8 @@ PLACE_TOOL = "certificate"
 # «Tapar datos»: a box dragged on the page is covered for real.
 REDACT_TOOL = "redact"
 REDACT_COLOR = (0.0, 0.0, 0.0)
+# «Capturar zona»: a box dragged on the page is copied as a picture.
+SNAPSHOT_TOOL = "snapshot"
 TOOLS = (
     *MARKUP_KINDS,
     NOTE,
@@ -193,6 +195,7 @@ TOOLS = (
     SIGN_TOOL,
     PLACE_TOOL,
     REDACT_TOOL,
+    SNAPSHOT_TOOL,
 )
 DATE_SIZE = 10.0  # points: the date put under a signature
 ERASER_REACH = 5.0  # screen units around the pointer that the eraser takes
@@ -414,6 +417,7 @@ class PdfView(QAbstractScrollArea):
     attachments_changed = Signal()  # a file was attached or taken away (or undone)
     _attachments_ready = Signal(int, object)
     _properties_ready = Signal(int, object)
+    area_captured = Signal(object)  # «Capturar zona»: the QImage of the box dragged
     properties_listed = Signal(object)  # Properties of the document as it is now (or None)
     _annotations_ready = Signal(int, object)
     # An article or section looked for (``go_to_place``): whether it was found.
@@ -1972,6 +1976,29 @@ class PdfView(QAbstractScrollArea):
             farthest = max(self._cache, key=lambda page: abs(page - self._current_page))
             self._cache_bytes -= self._cache.pop(farthest)[1].sizeInBytes()
 
+    def area_picture(self, page: int, box: tuple[float, float, float, float]) -> QImage | None:
+        """The part ``box`` (in points of the page) of the drawn page, as it is
+        seen (turned as it is shown, with the annotations), at the size it is
+        drawn on screen: what «Capturar zona» copies, as Acrobat's snapshot.
+        None if the page is not drawn yet."""
+        kept = self._cache.get(page)
+        if kept is None or not 0 <= page < self.page_count:
+            return None
+        image = kept[1]
+        corners = [self._shown_point(page, (x, y)) for x in box[::2] for y in box[1::2]]
+        size = self._sizes[page]
+        shown_width = size.height if self._rotation in (90, 270) else size.width
+        scale = image.width() / max(shown_width, 1.0)
+        left = min(x for x, _y in corners) * scale
+        top = min(y for _x, y in corners) * scale
+        right = max(x for x, _y in corners) * scale
+        bottom = max(y for _x, y in corners) * scale
+        area = QRect(int(left), int(top), max(1, int(right - left)), max(1, int(bottom - top)))
+        area = area.intersected(image.rect())
+        if area.isEmpty():
+            return None
+        return image.copy(area)
+
     def cached_pages(self) -> dict[int, float]:
         """Pages that are drawn and ready, with the zoom they were drawn at."""
         return {page: zoom for page, (zoom, _image) in self._cache.items()}
@@ -2170,6 +2197,8 @@ class PdfView(QAbstractScrollArea):
             look = (self.shape_fill, self.shape_dashed) if kind != INK else (False, False)
             if self._sketch[1] == REDACT_TOOL:
                 look = (True, False)  # the black box it will be
+            elif self._sketch[1] == SNAPSHOT_TOOL:
+                look = (False, True)  # a dashed frame round what is copied
             waiting.append(
                 (self._sketch[0], kind, [self._sketch[2]], color, width, opacity, pressed, look)
             )
@@ -2319,6 +2348,8 @@ class PdfView(QAbstractScrollArea):
             return INK, self.draw_color, self.draw_width, self.draw_opacity
         if tool == REDACT_TOOL:
             return drawing.BOX, REDACT_COLOR, 1.0, 0.6
+        if tool == SNAPSHOT_TOOL:
+            return drawing.BOX, (0.15, 0.35, 0.85), 1.0, 1.0
         return self.shape_kind, self.shape_color, self.shape_width, self.shape_opacity
 
     def _shown_point(self, page: int, point: tuple[float, float]) -> tuple[float, float]:
@@ -3513,6 +3544,15 @@ class PdfView(QAbstractScrollArea):
         page, tool, points = self._sketch
         self._sketch = None
         pressures, self._sketch_pressures = self._sketch_pressures, None
+        if tool == SNAPSHOT_TOOL:
+            if len(points) == 2 and not self._is_tap(page, points):
+                (x0, y0), (x1, y1) = points
+                box = (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
+                picture = self.area_picture(page, box)
+                if picture is not None:
+                    self.area_captured.emit(picture)
+            self.viewport().update()
+            return
         if tool == REDACT_TOOL:
             if len(points) == 2 and not self._is_tap(page, points):
                 (x0, y0), (x1, y1) = points
@@ -4150,7 +4190,7 @@ class PdfView(QAbstractScrollArea):
                 if self.put_picture(*point):
                     self.use_picture(None)  # one signature per click on the button
             return
-        if self._markup_tool in (DRAW, SHAPE_TOOL, REDACT_TOOL):
+        if self._markup_tool in (DRAW, SHAPE_TOOL, REDACT_TOOL, SNAPSHOT_TOOL):
             point = self._point_on_page(position)
             if point is not None:
                 self.clear_selection()
@@ -4573,7 +4613,7 @@ class PdfView(QAbstractScrollArea):
             shape = Qt.CursorShape.CrossCursor if on_page else Qt.CursorShape.ArrowCursor
             self.viewport().setCursor(shape)
             return
-        if self._markup_tool in (DRAW, SHAPE_TOOL, ERASER, REDACT_TOOL):
+        if self._markup_tool in (DRAW, SHAPE_TOOL, ERASER, REDACT_TOOL, SNAPSHOT_TOOL):
             handle = self._handle_under(position) if self._markup_tool == SHAPE_TOOL else None
             if handle is not None:
                 self.viewport().setCursor(self._handle_cursor(handle))

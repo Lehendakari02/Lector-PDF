@@ -97,6 +97,14 @@ FEATURES: list[Feature] = [
         "texto seleccionar portapapeles pegar",
     ),
     _f(
+        "snapshot",
+        READ,
+        "Capturar zona",
+        "Copiar como imagen la zona que arrastres (un esquema, una tabla) para pegarla "
+        "en Word o en tus apuntes",
+        "captura instantánea imagen foto recorte esquema tabla pantallazo copiar zona",
+    ),
+    _f(
         "zoom_in",
         READ,
         "Acercar",
