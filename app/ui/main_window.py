@@ -63,6 +63,7 @@ from PySide6.QtWidgets import (
 
 from app import APP_NAME, BUILD_LABEL, __version__
 from app.core import (
+    attachments,
     batch_signing,
     certificate_settings,
     combine,
@@ -158,6 +159,7 @@ from app.core.xfa import XfaKind
 from app.ui import color_naming, help_topics, icons
 from app.ui import theme as theme_module
 from app.ui.about_dialog import AboutDialog
+from app.ui.attachments_dialog import AttachmentsDialog
 from app.ui.batch_sign_dialog import BatchSignDialog
 from app.ui.color_menu import ColorMenu
 from app.ui.command_palette import CommandPalette
@@ -477,6 +479,8 @@ class MainWindow(QMainWindow):
         # Instead of the «Números de página y marca de agua» window: takes it
         # and says whether to go on.
         self.page_marks_answer = None
+        # Tests replace this: given the window of attached files instead of showing it.
+        self.attachments_answer = None
         self.summary_target: Path | None = None  # the tests choose the file without asking
         self.library: LibraryWindow | None = None
         self.library_asks_folder = True  # the first time, it asks for the folder at once
@@ -619,6 +623,7 @@ class MainWindow(QMainWindow):
             "initials_everywhere": self.initials_everywhere,
             "margins": self.add_margin,
             "page_marks": lambda: self.put_page_marks(),
+            "attachments": lambda: self.show_attachments(),
             "undo": self.undo,
             "redo": self.redo,
             "save": self.save_document,
@@ -1924,6 +1929,30 @@ class MainWindow(QMainWindow):
         return self._write_copy_apart(
             file_work.COMPRESS, source, target, level, self.tr("Comprimiendo…")
         )
+
+    def show_attachments(self, page: DocumentPage | None = None) -> bool:
+        """«Archivos adjuntos»: the files inside the PDF, to open, save or add."""
+        page = page or self.current_document
+        if page is None or page.view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        dialog = AttachmentsDialog(self, page.view, self.settings, page.path)
+        dialog.pdf_wanted.connect(self._open_attached_pdf)
+        if self.attachments_answer is not None:
+            self.attachments_answer(dialog)
+        else:
+            dialog.exec()
+        dialog.deleteLater()
+        return True
+
+    def _open_attached_pdf(self, path: object) -> None:
+        """A PDF that came inside another one: in a tab of its own. It lives
+        in a temporary folder, so saving it offers «Guardar como»."""
+        if self.open_document(Path(path), remember=False):
+            self.statusBar().showMessage(
+                self.tr("Abierto el PDF adjunto. Es una copia: para conservarlo, «Guardar como»."),
+                STATUS_MESSAGE_MS,
+            )
 
     def prepare_to_send(self, options: prepare_send.Options | None = None) -> bool:
         """«Preparar para enviar»: a copy for an e-government portal or the
@@ -4836,6 +4865,7 @@ class MainWindow(QMainWindow):
         page.ocr_banner.cancel_wanted.connect(lambda p=page: self.cancel_text_recognition(p))
         page.xfa_banner.adobe_wanted.connect(lambda p=page: self.open_in_adobe(p))
         page.xfa_banner.help_wanted.connect(lambda: self.open_help("xfa_forms"))
+        page.attachments_banner.show_wanted.connect(lambda p=page: self.show_attachments(p))
         view.modified_changed.connect(lambda _modified, p=page: self._modified_changed(p))
         view.saved.connect(lambda number, path, p=page: self._document_saved(p, number, path))
         view.save_failed.connect(
@@ -4944,6 +4974,10 @@ class MainWindow(QMainWindow):
         page.xfa = document.xfa
         if page.xfa is not None:
             page.xfa_banner.offer(page.xfa, self.adobe_reader() is not None)
+        if document.attachments and attachments.notice_wanted(self.settings):
+            page.attachments_banner.offer(document.attachments)
+        else:
+            page.attachments_banner.hide()
         page.view.journal = self.journal.of(page.path)
         page.slowest_page = 0.0
         # Back to the page and the work mode where this document was left.

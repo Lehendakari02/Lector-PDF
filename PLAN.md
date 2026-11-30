@@ -2051,9 +2051,55 @@ que añaden una dependencia se consultan antes de empezar.
 | O.8 | Escanear desde el escáner o la impresora multifunción (Windows WIA), varias hojas seguidas, con enderezado y OCR. Sin dependencias nuevas (puente propio con Windows) | Escaneo 5 hojas y salen en un PDF que se puede buscar | ✅ |
 | O.9 | Números de página, encabezado y pie, y marca de agua elegida («COPIA», «BORRADOR», «CONFIDENCIAL»…) | Numero un documento y le pongo «COPIA», y se ve igual en Adobe | ✅ |
 | O.10 | Rellenar en serie: un formulario o una carta y una tabla (CSV; Excel con `openpyxl`, MIT, se consulta antes) → un PDF por fila | Con una tabla de 20 clientes salen 20 PDFs rellenos | ✅ (CSV; Excel pendiente de Julen) |
-| O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ⬜ |
+| O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ✅ |
 
 Notas del trabajo de oficina:
+- **O.11 hecho (adjuntos dentro del PDF).** Sin dependencias nuevas.
+  `core/attachments.py`; ventana `ui/attachments_dialog.py`; franja
+  `ui/attachments_banner.py`; botón «Adjuntos» en «Organizar». Dos clases de
+  adjuntos, las dos del estándar: los del documento (la lista
+  «EmbeddedFiles», el clip de Adobe; ahí van el XML de Factur-X/ZUGFeRD y
+  los archivos de un portafolio) y los sujetos a un sitio de una página (la
+  nota «FileAttachment», el clip dibujado). La ventana lista los dos (estos
+  con «En la página N»), y permite abrir, guardar uno o varios, «Guardar
+  todos…» en una carpeta, añadir (botón o arrastrando) y quitar (solo los
+  del documento; el clip de una página se borra como cualquier nota).
+  - **Lectura y escritura propias** de la lista del documento: las funciones
+    `embfile_*` de PyMuPDF no saben de listas con ramas (`/Kids`, las de
+    otros programas) y `embfile_del` cuenta mal (para cualquier adjunto que
+    no sea el primero quita el nombre de uno y el archivo de otro). Se usan
+    solo para crear el archivo nuevo (`embfile_add`); después se coloca en
+    una rama propia si la lista tiene ramas, se quita la descripción vacía y
+    se deja `/PageMode` como estaba (MuPDF lo cambia para que el documento
+    se abra con la lista de adjuntos a la vista). «Preparar para enviar»
+    usa ahora las mismas funciones para contar y quitar adjuntos.
+  - **Añadir y quitar son órdenes** (`AddAttachment`, `RemoveAttachment`):
+    van al diario, se guardan al guardar y Deshacer las devuelve. Quitar se
+    prepara en el ayudante (`prepared`, se lleva una copia del archivo) para
+    poder deshacer también después de guardar; al devolverlo se pierden las
+    claves raras que tuviera (`/AFRelationship`). Máximo 100 MB por archivo
+    añadido (viaja también en el diario). Un nombre repetido se guarda como
+    «factura (2).xml». Avisan al guardar un PDF firmado
+    (`_breaks_signatures`): la firma no cubre los adjuntos nuevos.
+  - **Sacarlos:** lo escribe el ayudante (tiene los cambios sin guardar),
+    entero o nada (temporal y cambio de nombre). El nombre que trae el PDF
+    se limpia para Windows (`safe_name`: sin carpetas ni `..\`, sin letras
+    prohibidas, `CON`/`NUL`… con `_` delante, cortado a 150 letras) y nunca
+    se escribe encima de otro archivo salvo el que elige el usuario en
+    «Guardar…» («factura (2).xml»). «Abrir» deja una copia de solo lectura
+    en `%TEMP%\Lector-PDF adjuntos abiertos\<carpeta propia>` y la abre con
+    su programa (avisa de que es una copia); las de hace más de un día se
+    borran al abrir otra. Un PDF adjunto se abre en una pestaña propia (no
+    va a recientes; al guardarlo se ofrece «Guardar como»). **Los programas
+    no se abren nunca** (`PROGRAM_ENDINGS`: `.exe`, `.js`, `.bat`, `.vbs`,
+    `.html`, macros de Office…, como Adobe): solo se guardan, con aviso.
+  - **Al abrir** un PDF con adjuntos en el documento sale una franja que los
+    nombra con «Ver adjuntos» y «Entendido» (los de página no, porque se ven
+    en la propia página y habría que leer todas). Se quita en Ajustes →
+    General → Archivos adjuntos (`avisar_adjuntos`). La ventana recuerda la
+    última carpeta (`adjuntos/carpeta`). Ayuda F1 (`attachments`) y consejo
+    del día. Sin probar en Windows de verdad abrir con su programa (el XML
+    con el Bloc de notas o el navegador): lo tiene que probar Julen.
 - **O.10 hecho (rellenar en serie), con tablas CSV.** Sin dependencias nuevas.
   `core/series.py`; ventana `ui/series_dialog.py`; botón «Rellenar en serie» en
   «Rellenar y firmar». Trabaja sobre el archivo guardado (si hay cambios,

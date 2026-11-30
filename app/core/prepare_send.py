@@ -34,6 +34,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.core import attachments as attached
 from app.core.combine import CombineError, Source, _open
 from app.core.compress import WORTH_IT, picture_options
 from app.core.protection import protection_apart, state_of
@@ -153,7 +154,7 @@ def look(source: Source) -> Findings:
             size=Path(source.path).stat().st_size,
             fields=fields,
             annotations=annotations,
-            attachments=doc.embfile_count(),
+            attachments=attached.count(doc),
             hidden=tuple(hidden),
             author=author,
             old_versions=max(0, doc.version_count - 1),
@@ -290,9 +291,10 @@ def prepare(
             _flatten(doc, options)
             attachments = 0
             if options.attachments:
-                attachments = doc.embfile_count()
-                for name in doc.embfile_names():
-                    doc.embfile_del(name)
+                names = attached.embedded_names(doc)
+                attachments = len(names)
+                for name in names:
+                    attached.delete_embedded(doc, name)
                 _empty_attached_annotations(doc)
             if options.hidden_data:
                 step("hidden data")

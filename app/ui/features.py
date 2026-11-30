@@ -366,6 +366,14 @@ FEATURES: list[Feature] = [
         "numerar número de página paginar encabezado pie de página cabecera marca de agua "
         "copia borrador confidencial original anulado sello fondo",
     ),
+    _f(
+        "attachments",
+        ORGANIZE,
+        "Adjuntos",
+        "Ver, abrir y guardar los archivos que van dentro del PDF, o añadir otros",
+        "adjunto adjuntos archivo dentro anexo clip factura electrónica xml facturae "
+        "factur-x zugferd incrustado embebido portafolio extraer sacar guardar añadir meter",
+    ),
     _f("merge", ORGANIZE, "Unir", "Juntar varios PDFs en uno", "juntar combinar fusionar"),
     _f("split", ORGANIZE, "Dividir", "Separar el documento en varios", "separar extraer partir"),
     _f(

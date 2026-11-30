@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from multiprocessing.connection import Connection
 from pathlib import Path
 
+from app.core import attachments
 from app.core.annotation_list import Entry, document_entries
 from app.core.bookmarks import changes_outline
 from app.core.commands import Color, Command, CommandError, markup_for_selection
@@ -543,6 +544,30 @@ def _worker_main(connection: Connection) -> None:
                 if list_token == token and doc is not None:
                     listed = document_entries(doc, None) if whole else document_entries(doc)
                     connection.send(("annotations", token, list_id, listed))
+            elif kind == "attachments":
+                _, list_token, list_id = message
+                if list_token == token and doc is not None:
+                    try:
+                        found = attachments.listing(doc)
+                    except Exception:
+                        found = []
+                    connection.send(("attachments", token, list_id, found))
+            elif kind == "export_attachments":
+                # Write attached files out: into a folder, to the very file
+                # chosen, or as a copy to open with its program.
+                _, out_token, out_id, keys, folder, target, to_open = message
+                if out_token == token and doc is not None:
+                    try:
+                        if to_open:
+                            written = [attachments.export_to_open(doc, keys[0], folder)]
+                        elif target:
+                            written = [attachments.export_to(doc, keys[0], target)]
+                        else:
+                            written = attachments.export(doc, keys, folder)
+                    except Exception as exc:
+                        connection.send(("attachments_exported", token, out_id, [], str(exc)))
+                    else:
+                        connection.send(("attachments_exported", token, out_id, written, ""))
             elif kind == "copy":
                 _, copy_token, copy_id, start, stop = message
                 if copy_token == token and doc is not None:
@@ -711,7 +736,15 @@ class RenderService:
         on_reading_failed: Callable[[int, str], None] | None = None,
         on_annotations: Callable[[int, list[Entry]], None] | None = None,
         on_place: Callable[[int, Place | None], None] | None = None,
+        on_attachments: Callable[[int, list], None] | None = None,
+        on_attachments_exported: Callable[[int, list, str], None] | None = None,
     ) -> None:
+        self._on_attachments = on_attachments or (lambda list_id, found: None)
+        self._on_attachments_exported = on_attachments_exported or (
+            lambda out_id, paths, error: None
+        )
+        self._attachments_id = 0
+        self._exporting: set[int] = set()  # attached files asked to be written out
         self._on_annotations = on_annotations or (lambda list_id, entries: None)
         self._list_id = 0
         self._place_id = 0
@@ -930,6 +963,59 @@ class RenderService:
                 self._reopen()
             self._send(("annotations", self._token, self._list_id, whole))
             return self._list_id
+
+    def list_attachments(self) -> int:
+        """Ask for the files attached inside the document, as it is at that
+        moment (``app.core.attachments.Attachment``). They arrive in
+        ``on_attachments`` with the number this method returns."""
+        with self._lock:
+            self._attachments_id += 1
+            if self._path is None:
+                self._tell(self._on_attachments, self._attachments_id, [])
+                return self._attachments_id
+            if self._ensure_started():
+                self._reopen()
+            self._send(("attachments", self._token, self._attachments_id))
+            return self._attachments_id
+
+    def export_attachments(
+        self,
+        keys: list,
+        folder: str | Path | None = None,
+        target: str | Path | None = None,
+        to_open: bool = False,
+    ) -> int:
+        """Write attached files out (see ``app.core.attachments``): all of
+        ``keys`` into ``folder``, the first one to exactly ``target``, or
+        (``to_open``) the first one as a copy to open with its program.
+
+        The answer comes through ``on_attachments_exported`` with the number
+        returned here, the files written and, if it failed, why. A copy to
+        open goes into a folder of its own inside ``folder`` (by default
+        ``attachments.opened_root()``, worked out here and not in the helper).
+        """
+        if to_open and folder is None:
+            folder = attachments.opened_root()
+        with self._lock:
+            self._attachments_id += 1
+            number = self._attachments_id
+            if self._path is None:
+                self._tell(self._on_attachments_exported, number, [], "no document is open")
+                return number
+            if self._ensure_started():
+                self._reopen()
+            self._exporting.add(number)
+            message = (
+                "export_attachments",
+                self._token,
+                number,
+                list(keys),
+                None if folder is None else str(folder),
+                None if target is None else str(target),
+                to_open,
+            )
+            self._send(message)
+            return number
 
     def find_place(self, wanted: Wanted, after: tuple[int, int] | None = None) -> int:
         """Look for an article, a section… (``app.core.places``) in the document.
@@ -1236,6 +1322,11 @@ class RenderService:
                     self._tell(self._on_place, message[2], message[3])
             elif kind == "annotations":
                 self._tell(self._on_annotations, message[2], message[3])
+            elif kind == "attachments":
+                self._tell(self._on_attachments, message[2], message[3])
+            elif kind == "attachments_exported":
+                self._exporting.discard(message[2])
+                self._tell(self._on_attachments_exported, message[2], message[3], message[4])
             elif kind == "fields":
                 for page, fields in message[2].items():
                     self._tell(self._on_fields, page, fields)
@@ -1284,6 +1375,7 @@ class RenderService:
         lost_saves: set[int] = set()
         lost_changes: set[int] = set()
         lost_readings: set[int] = set()
+        lost_exports: set[int] = set()
         with self._lock:
             crashed = not self._closing and connection is self._connection
             if crashed:
@@ -1307,6 +1399,7 @@ class RenderService:
                 # so that nothing is shown as done that is not in the document.
                 lost_changes, self._in_flight = self._in_flight, set()
                 lost_readings, self._readings = self._readings, set()
+                lost_exports, self._exporting = self._exporting, set()
         # The printer is told about every page it was waiting for: it asks again
         # for the good ones and leaves out the one that killed the helper.
         for page in sorted(lost_prints):
@@ -1315,6 +1408,8 @@ class RenderService:
             self._tell(self._on_reading_failed, page, "the helper ended before drawing it")
         for number in sorted(lost_changes):
             self._tell(self._on_change_failed, number, "the helper ended before doing it")
+        for number in sorted(lost_exports):
+            self._tell(self._on_attachments_exported, number, [], "the helper ended")
         for number in sorted(lost_saves):
             self._tell(self._on_save_failed, number, SAVE_FAILED, "the helper ended while saving")
         if crashed and bad_page is not None:

@@ -834,6 +834,38 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         "excel csv tabla lista clientes combinar correspondencia lote masivo varios "
         "plantilla carta circular recibos certificados diplomas serie",
     ),
+    "attachments": (
+        (
+            "Si el PDF lleva archivos dentro, al abrirlo sale una franja arriba que lo dice: "
+            "pulsa «Ver adjuntos». Si no, en «Organizar», pulsa «Adjuntos».",
+            "En la lista ves cada archivo con su tamaño y su descripción. Los que están "
+            "sujetos a una página (un clip dibujado en ella) dicen en qué página están.",
+            "Para ver uno, elígelo y pulsa «Abrir» (o haz doble clic): se abre con su "
+            "programa, por ejemplo el XML de una factura con el Bloc de notas o el navegador. "
+            "Un PDF adjunto se abre aquí mismo, en otra pestaña.",
+            "Para conservarlo, pulsa «Guardar…» y elige dónde. «Guardar todos…» los deja todos "
+            "en una carpeta.",
+            "Para meter un archivo dentro del PDF, pulsa «Añadir…» o arrástralo a la ventana. "
+            "Guarda el documento para que se quede dentro.",
+        ),
+        (
+            "Las facturas electrónicas en PDF (Factur-X, ZUGFeRD) llevan dentro su XML: es lo "
+            "que piden algunos programas de contabilidad.",
+            "Lo que abres es una copia: si la cambias, el PDF no cambia. Para cambiar un "
+            "adjunto, guárdalo, cámbialo y vuelve a añadirlo.",
+            "Por seguridad, los programas (.exe, .js, .bat…) no se abren desde un PDF, igual "
+            "que en Adobe Reader. Se pueden guardar: pásales el antivirus antes de abrirlos.",
+            "«Quitar» saca el archivo del PDF; Deshacer (Ctrl+Z) lo devuelve. Un clip de una "
+            "página se quita como cualquier nota: elígelo en la página y pulsa Supr.",
+            "Los adjuntos se ven igual en Adobe Reader (el clip de la barra de la izquierda). "
+            "«Preparar para enviar» puede quitarlos, si la sede no los quiere.",
+            "En un documento firmado con certificado, añadir o quitar adjuntos se avisa al "
+            "guardar, porque la firma no los cubre.",
+            "Si no quieres el aviso al abrir, quítalo en Ajustes → General → Archivos adjuntos.",
+        ),
+        "adjunto adjuntos archivo dentro anexo clip factura electronica xml facturae "
+        "factur-x zugferd incrustado embebido portafolio extraer sacar guardar añadir meter",
+    ),
     "prepare_send": (
         (
             "Rellena el documento y guárdalo.",
@@ -1252,6 +1284,11 @@ TIPS: list[tuple[str, str]] = [
         "¿El mismo formulario para 20 clientes? «Rellenar en serie» saca un PDF por cada "
         "fila de tu tabla de Excel.",
         "fill_series",
+    ),
+    (
+        "¿Una factura electrónica en PDF? «Adjuntos» te enseña el XML que lleva dentro y lo "
+        "guarda en una carpeta.",
+        "attachments",
     ),
     (
         "Antes de subir un formulario a una sede, «Preparar para enviar» lo deja fijo, "
