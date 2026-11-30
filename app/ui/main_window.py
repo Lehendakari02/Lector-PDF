@@ -101,7 +101,7 @@ from app.core import (
 from app.core.commands import HIGHLIGHT, MARKUP_KINDS, STRIKEOUT, UNDERLINE, CommandError
 from app.core.compare import Comparison
 from app.core.doc_links import DocLink, relative_file, resolve
-from app.core.document import PdfDocument, PdfOpenError, engine_version
+from app.core.document import PdfDocument, PdfOpenError, engine_version, read_document_info
 from app.core.drawing import (
     ARROW,
     BOX,
@@ -198,6 +198,7 @@ from app.ui.organize_dialogs import (
     InsertWhereDialog,
     MergeDialog,
     ProtectDialog,
+    ReplaceDialog,
     SplitDialog,
 )
 from app.ui.page_box import PageBox
@@ -535,6 +536,8 @@ class MainWindow(QMainWindow):
         # For the tests, Insertar páginas: the files chosen and where they go.
         self.insert_files_answer: list[Path] | None = None
         self.insert_where_answer: int | None = None
+        # The tests answer «Sustituir páginas» without asking: (file, first, last, theirs).
+        self.replace_answer: tuple | None = None
         self.photo_files_answer: list[Path] | None = None
         # Instead of the «Exportar» window: takes it and says whether to go on;
         # and instead of asking where: takes the proposal, gives the file or folder.
@@ -649,6 +652,7 @@ class MainWindow(QMainWindow):
             "insert_sheet": self.insert_sheet,
             "pages": self.organize_pages,
             "rotate": lambda: self.rotate_pages(90),
+            "replace_pages": self.replace_pages,
             "crop_pages": self.crop_pages,
             "delete_pages": lambda: self.delete_pages(),
             "merge": self.merge_documents,
@@ -1661,6 +1665,74 @@ class MainWindow(QMainWindow):
             if box.clickedButton() is show:
                 QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
         return True
+
+    def replace_pages(self) -> bool:
+        """«Sustituir páginas»: some pages swapped for those of another PDF
+        (a page signed on paper and scanned, a corrected annex). Deshacer
+        puts the old ones back."""
+        view = self.pdf_view
+        if view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        if view.page_count < 2:
+            self.statusBar().showMessage(
+                self.tr("Un documento de una página no se sustituye: abre el otro."),
+                STATUS_MESSAGE_MS,
+            )
+            return False
+        answer = self.replace_answer
+        if answer is None:
+            folder = str(self.current_document.path.parent) if self.current_document.path else ""
+            chosen, _filter = QFileDialog.getOpenFileName(
+                self, self.tr("Elegir el PDF con las páginas nuevas"), folder, "PDF (*.pdf)"
+            )
+            if not chosen:
+                return False
+            path = Path(chosen)
+        else:
+            path = Path(answer[0])
+        password = None
+        try:
+            info = read_document_info(path)
+            count = info.page_count
+            if info.needs_password:
+                unlocked = self.ask_password(path)
+                if unlocked is None:
+                    return False
+                password, count = unlocked.password, unlocked.page_count
+                unlocked.close()
+        except PdfOpenError:
+            self._show_problem(
+                self.tr("No se puede abrir el documento"),
+                self.tr("«{0}» está dañado o no es un PDF.").format(path.name),
+            )
+            return False
+        if answer is None:
+            dialog = ReplaceDialog(
+                self, path.name, view.page_count, max(0, view.current_page), count
+            )
+            try:
+                if dialog.exec() != QDialog.DialogCode.Accepted:
+                    return False
+                first, last, theirs = dialog.first, dialog.last, dialog.theirs
+            finally:
+                dialog.deleteLater()
+        else:
+            first, last, theirs = answer[1], answer[2], list(answer[3])
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            done = view.replace_pages(first, last, [(path, password, theirs)])
+        except CommandError as error:
+            QApplication.restoreOverrideCursor()
+            self._combine_failed(error, "sustituir páginas")
+            return False
+        QApplication.restoreOverrideCursor()
+        if done:
+            self.statusBar().showMessage(
+                self.tr("Páginas sustituidas. Deshacer (Ctrl+Z) devuelve las de antes."),
+                STATUS_MESSAGE_MS,
+            )
+        return done
 
     def insert_pages(self, files: list[Path] | None = None, at: int | None = None) -> bool:
         """«Insertar páginas»: the pages of other PDFs, or pictures (one page

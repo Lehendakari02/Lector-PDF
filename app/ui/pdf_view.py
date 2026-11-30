@@ -3270,6 +3270,16 @@ class PdfView(QAbstractScrollArea):
         at = max(0, min(at, self.page_count))
         return self._do(page_orders.insert_pages(at, sources))
 
+    def replace_pages(self, first: int, last: int, sources) -> bool:
+        """Swap pages ``first`` to ``last`` for those of ``sources`` (see
+        ``page_orders.replace_pages``; never all the pages). Raises
+        ``CommandError`` if a source cannot be read."""
+        if self._document is None or not 0 <= first <= last < self.page_count:
+            return False
+        if last - first + 1 >= self.page_count:
+            return False
+        return self._do(page_orders.replace_pages(first, last, sources))
+
     def delete_pages(self, pages) -> bool:
         """Take those pages away (never all of them)."""
         pages = sorted({page for page in pages if 0 <= page < self.page_count})
@@ -5023,6 +5033,7 @@ def _breaks_signatures(order) -> bool:
             page_orders.MovePages,
             page_orders.DeletePages,
             page_orders.InsertPages,
+            page_orders.ReplacePages,
             redaction.CoverData,
             text_edit.ChangeText,
             properties.SetInfo,

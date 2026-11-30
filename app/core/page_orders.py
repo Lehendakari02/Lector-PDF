@@ -622,3 +622,69 @@ register_reader("rotate_pages", RotatePages.from_dict)
 register_reader("move_pages", MovePages.from_dict)
 register_reader("delete_pages", DeletePages.from_dict)
 register_reader("insert_pages", InsertPages.from_dict)
+
+
+# ---- replacing pages (task E1) ----------------------------------------------
+
+
+@dataclass(frozen=True)
+class ReplacePages:
+    """Pages of the document swapped for those of another one (Acrobat's
+    «Sustituir páginas»): the old ones go and the new ones take their place.
+    Deshacer puts the old ones back. The whole document cannot be replaced
+    (a document is never left without pages, even for a moment)."""
+
+    remove: DeletePages
+    put: InsertPages
+
+    def pages(self) -> list[int]:
+        return sorted(set(self.remove.pages()) | set(self.put.pages()))
+
+    def layout(self, sizes: list[Size], undone: bool) -> tuple[Mapping, list[Size]]:
+        first, second = (self.put, self.remove) if undone else (self.remove, self.put)
+        mapping1, sizes1 = first.layout(sizes, undone)
+        mapping2, sizes2 = second.layout(sizes1, undone)
+        mapping = [
+            None if place is None or place >= len(mapping2) else mapping2[place]
+            for place in mapping1
+        ]
+        return mapping, sizes2
+
+    def prepared(self, doc) -> "ReplacePages":
+        return ReplacePages(self.remove.prepared(doc), self.put)
+
+    def apply(self, doc) -> list[int]:
+        self.remove.apply(doc)
+        try:
+            self.put.apply(doc)
+        except CommandError:
+            self.remove.undo(doc)  # all or nothing
+            raise
+        return list(range(min(self.pages()), doc.page_count))
+
+    def undo(self, doc) -> list[int]:
+        self.put.undo(doc)
+        self.remove.undo(doc)
+        return list(range(min(self.pages()), doc.page_count))
+
+    def to_dict(self) -> dict:
+        return {
+            "what": "replace_pages",
+            "remove": self.remove.to_dict(),
+            "put": self.put.to_dict(),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "ReplacePages":
+        return cls(DeletePages.from_dict(data["remove"]), InsertPages.from_dict(data["put"]))
+
+
+def replace_pages(first: int, last: int, sources) -> ReplacePages:
+    """Pages ``first`` to ``last`` (from 0) swapped for the pages of
+    ``sources`` (as ``insert_pages`` takes them)."""
+    if last < first:
+        first, last = last, first
+    return ReplacePages(delete_pages(range(first, last + 1)), insert_pages(first, sources))
+
+
+register_reader("replace_pages", ReplacePages.from_dict)

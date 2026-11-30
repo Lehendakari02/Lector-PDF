@@ -427,6 +427,13 @@ FEATURES: list[Feature] = [
         "recortar márgenes bordes cortar cuadro escaneo blanco negro zona visible",
     ),
     _f(
+        "replace_pages",
+        ORGANIZE,
+        "Sustituir páginas",
+        "Cambiar unas páginas por las de otro PDF, como una hoja firmada y escaneada",
+        "reemplazar cambiar cambio sustituir página firmada escaneada anexo nueva versión",
+    ),
+    _f(
         "delete_pages",
         ORGANIZE,
         "Eliminar páginas",
@@ -602,6 +609,7 @@ GROUPS = {
 }
 
 IN_MENU = {
+    "replace_pages": "insert_pages",
     "hide_annotations": "annotations",
     "summary": "annotations",
     "ocr": "more_study",

@@ -238,6 +238,10 @@ ICONS: dict[str, str] = {
         '<rect x="8" y="3.5" width="12" height="14" rx="2"/>'
         '<path d="M5 7.5a2 2 0 0 0-1 1.7v9.3a2 2 0 0 0 2 2h8.5a2 2 0 0 0 1.7-1"/>'
     ),
+    "replace_pages": (
+        '<path d="M5 4h7v9H5z"/><path d="M12 11h7v9h-7z"/>'
+        '<path d="M15 4h3v3M18 4l-3 3M9 20H6v-3M6 20l3-3"/>'
+    ),
     "crop_pages": '<path d="M7 3v14h14"/><path d="M3 7h14v14"/>',
     "rotate": '<path d="M20 11.5A8 8 0 1 0 17.7 17.7"/><path d="M20 5v6.5h-6.5"/>',
     "delete_pages": (
