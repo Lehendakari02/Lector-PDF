@@ -193,11 +193,13 @@ from app.ui.margin_dialog import remembered as remembered_margin
 from app.ui.my_data_dialog import MyDataDialog, datum_names, profile_title
 from app.ui.organize_dialogs import (
     IMAGES,
+    INTERLEAVE,
     CompressDialog,
     ExportDialog,
     InsertWhereDialog,
     MergeDialog,
     ProtectDialog,
+    ReorderDialog,
     ReplaceDialog,
     SplitDialog,
 )
@@ -538,6 +540,7 @@ class MainWindow(QMainWindow):
         self.insert_where_answer: int | None = None
         # The tests answer «Sustituir páginas» without asking: (file, first, last, theirs).
         self.replace_answer: tuple | None = None
+        self.reorder_answer: tuple[str, bool] | None = None  # (way, backs reversed)
         self.photo_files_answer: list[Path] | None = None
         # Instead of the «Exportar» window: takes it and says whether to go on;
         # and instead of asking where: takes the proposal, gives the file or folder.
@@ -653,6 +656,7 @@ class MainWindow(QMainWindow):
             "pages": self.organize_pages,
             "rotate": lambda: self.rotate_pages(90),
             "replace_pages": self.replace_pages,
+            "interleave_pages": self.interleave_pages,
             "crop_pages": self.crop_pages,
             "delete_pages": lambda: self.delete_pages(),
             "merge": self.merge_documents,
@@ -1664,6 +1668,38 @@ class MainWindow(QMainWindow):
             box.exec()
             if box.clickedButton() is show:
                 QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
+        return True
+
+    def interleave_pages(self) -> bool:
+        """«Intercalar caras escaneadas»: fronts and backs of a one-sided
+        scan in the order of the paper, or every page the other way round."""
+        view = self.pdf_view
+        if view.page_count < 2:
+            self.statusBar().showMessage(
+                self.tr("Abre primero un documento de varias páginas."), STATUS_MESSAGE_MS
+            )
+            return False
+        answer = self.reorder_answer
+        if answer is None:
+            dialog = ReorderDialog(self, view.page_count)
+            try:
+                if dialog.exec() != QDialog.DialogCode.Accepted:
+                    return False
+                answer = (dialog.way, dialog.backs_reversed.isChecked())
+            finally:
+                dialog.deleteLater()
+        way, backs_reversed = answer
+        order = (
+            page_orders.interleaved(view.page_count, backs_reversed)
+            if way == INTERLEAVE
+            else page_orders.reversed_order(view.page_count)
+        )
+        if not view.reorder_pages(order):
+            return False
+        self.statusBar().showMessage(
+            self.tr("Páginas ordenadas. Deshacer (Ctrl+Z) las deja como estaban."),
+            STATUS_MESSAGE_MS,
+        )
         return True
 
     def replace_pages(self) -> bool:

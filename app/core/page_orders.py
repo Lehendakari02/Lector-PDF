@@ -209,6 +209,55 @@ def move_pages(pages, to: int) -> MovePages:
     return MovePages(_clean_pages(pages), int(to))
 
 
+@dataclass(frozen=True)
+class ReorderPages(MovePages):
+    """Every page to a new place at once: ``order`` holds, for each new
+    place, the number the page had before (tasks E3: interleave the fronts
+    and backs of a scan; and putting the pages the other way round)."""
+
+    order: tuple[int, ...] = ()
+
+    def pages(self) -> list[int]:
+        return [place for place, old in enumerate(self.order) if place != old]
+
+    def _order(self, count: int) -> list[int]:
+        if sorted(self.order) != list(range(count)):
+            raise CommandError("the new order does not have every page once")
+        return list(self.order)
+
+    def to_dict(self) -> dict:
+        return {"what": "reorder_pages", "order": list(self.order)}
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "ReorderPages":
+        return reorder_pages([int(old) for old in data["order"]])
+
+
+def reorder_pages(order) -> ReorderPages:
+    return ReorderPages((), 0, tuple(int(old) for old in order))
+
+
+def interleaved(count: int, backs_reversed: bool = True) -> list[int]:
+    """The order that puts the fronts (the first half) and the backs (the
+    second half, last to first when ``backs_reversed``, as a scanner gives
+    them after turning the pile over) one after the other: front 1, back 1…
+    With an odd count the extra page is a front with no back."""
+    fronts = list(range((count + 1) // 2))
+    backs = list(range(len(fronts), count))
+    if backs_reversed:
+        backs.reverse()
+    order: list[int] = []
+    for place, front in enumerate(fronts):
+        order.append(front)
+        if place < len(backs):
+            order.append(backs[place])
+    return order
+
+
+def reversed_order(count: int) -> list[int]:
+    return list(range(count - 1, -1, -1))
+
+
 # ---- taking away ----------------------------------------------------------
 
 
@@ -620,6 +669,7 @@ def _entry_back(entry: list) -> list:
 
 register_reader("rotate_pages", RotatePages.from_dict)
 register_reader("move_pages", MovePages.from_dict)
+register_reader("reorder_pages", ReorderPages.from_dict)
 register_reader("delete_pages", DeletePages.from_dict)
 register_reader("insert_pages", InsertPages.from_dict)
 

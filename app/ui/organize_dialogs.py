@@ -799,3 +799,58 @@ class ReplaceDialog(QDialog):
             self.problem.show()
             return
         super().accept()
+
+
+INTERLEAVE = "intercalar"
+REVERSE = "invertir"
+
+
+class ReorderDialog(QDialog):
+    """«Intercalar caras escaneadas»: put the pages in the order of the paper.
+    After ``exec()`` returns ``Accepted``: ``way`` (INTERLEAVE or REVERSE) and
+    ``backs_reversed``."""
+
+    def __init__(self, parent: QWidget | None, count: int) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(self.tr("Intercalar caras escaneadas"))
+        self.interleave = QRadioButton(
+            self.tr("&Intercalar: primero están todas las caras de delante y después las de detrás")
+        )
+        self.backs_reversed = QCheckBox(
+            self.tr("Las de &detrás van de la última a la primera (diste la vuelta al montón)")
+        )
+        self.backs_reversed.setChecked(True)
+        self.reverse = QRadioButton(self.tr("Dar la &vuelta al orden: la última página primero"))
+        self.interleave.setChecked(True)
+        self.interleave.toggled.connect(self.backs_reversed.setEnabled)
+        note = QLabel(
+            self.tr(
+                "Para un escáner que solo lee una cara: escanea las de delante, da la "
+                "vuelta al montón y escanea las de detrás en el mismo documento."
+            )
+            if count % 2 == 0
+            else self.tr(
+                "El documento tiene {0} páginas: la última de delante se queda sin su "
+                "cara de detrás."
+            ).format(count)
+        )
+        note.setObjectName("dialogNote")
+        note.setWordWrap(True)
+        buttons = QDialogButtonBox()
+        buttons.addButton(self.tr("Ordenar"), QDialogButtonBox.ButtonRole.AcceptRole)
+        buttons.addButton(self.tr("Cancelar"), QDialogButtonBox.ButtonRole.RejectRole)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.interleave)
+        backs = QHBoxLayout()
+        backs.setContentsMargins(24, 0, 0, 0)
+        backs.addWidget(self.backs_reversed)
+        layout.addLayout(backs)
+        layout.addWidget(self.reverse)
+        layout.addWidget(note)
+        layout.addWidget(buttons)
+
+    @property
+    def way(self) -> str:
+        return INTERLEAVE if self.interleave.isChecked() else REVERSE

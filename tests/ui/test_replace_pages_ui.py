@@ -26,3 +26,13 @@ def test_pages_are_replaced_with_those_of_another_pdf(window, sample, wait_until
     view.undo()
     wait_until(lambda: view.page_count == count)
     assert view._sizes[1].width != 612
+
+
+def test_fronts_and_backs_are_interleaved_and_undone(window, sample, wait_until):
+    view = _open(window, sample, wait_until)
+    window.reorder_answer = ("invertir", True)
+    assert window.interleave_pages()
+    wait_until(lambda: view.modified and not view._changing)
+    assert view.can_undo
+    view.undo()
+    wait_until(lambda: not view.modified)

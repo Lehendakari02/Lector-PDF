@@ -765,6 +765,21 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "márgenes bordes cortar",
     ),
+    "interleave_pages": (
+        (
+            "Con un escáner que solo lee una cara: escanea todas las caras de delante, "
+            "da la vuelta al montón y escanea las de detrás, en el mismo documento.",
+            "Elige «Intercalar caras escaneadas» y pulsa «Ordenar»: quedan delante, "
+            "detrás, delante, detrás…",
+        ),
+        (
+            "Si al escanear las de detrás no diste la vuelta al montón, quita la casilla "
+            "«Las de detrás van de la última a la primera».",
+            "«Dar la vuelta al orden» pone la última página primero.",
+            "Deshacer las deja como estaban.",
+        ),
+        "anverso reverso escáner",
+    ),
     "replace_pages": (
         (
             "Elige el PDF con las páginas nuevas.",
