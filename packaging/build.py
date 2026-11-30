@@ -73,7 +73,7 @@ def remove_unused_folders() -> None:
 # next to the ``.exe`` (see app/core/about.py and the "Acerca de" window).
 LICENCE_FOLDER = "licencias"
 OWN_LICENCE_NAME = "AGPL-3.0.txt"
-DIRECT_DEPENDENCIES = ["PySide6_Essentials", "PyMuPDF", "pyHanko"]
+DIRECT_DEPENDENCIES = ["PySide6_Essentials", "PyMuPDF", "pyHanko", "openpyxl"]
 # Installed with PyMuPDF but left out of the program (EXCLUDED_MODULES).
 NOT_SHIPPED = {"pymupdf-layout", "pymupdf4llm", "onnxruntime", "numpy", "networkx"}
 LICENCE_WORDS = ("licen", "copying", "notice", "authors")

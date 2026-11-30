@@ -55,12 +55,12 @@ def test_filling_a_form_for_each_client(window, opened, sample, tmp_path):
     assert window.settings.get(SERIES_SETTING) == {"fijar": False, "juntos": True}
 
 
-def test_an_excel_book_is_explained(window, opened, sample, tmp_path):
+def test_an_old_excel_book_is_explained(window, opened, sample, tmp_path):
     path = tmp_path / "f.pdf"
     shutil.copy(sample("formulario.pdf"), path)
     opened(path)
-    book = tmp_path / "clientes.xlsx"
-    book.write_bytes(b"PK\x03\x04")
+    book = tmp_path / "clientes.xls"
+    book.write_bytes(b"\xd0\xcf\x11\xe0")
     window.series_table_answer = book
     window.series_answer = lambda dialog: pytest.fail("no window: the table cannot be read")
     assert not window.fill_in_series()
@@ -90,3 +90,16 @@ def test_the_dialog_warns_and_names(qt_app, sample, tmp_path):
     dialog.stem.setText("Carta: nueva")
     assert dialog.example_name.text() == "Por ejemplo: «Carta nueva - 1.pdf»"
     assert dialog.plan().folder == str(tmp_path)
+
+
+def test_filling_from_an_excel_book(window, opened, sample, tmp_path):
+    from tests.core.test_series import excel_book
+
+    path = tmp_path / "Solicitud.pdf"
+    shutil.copy(sample("formulario.pdf"), path)
+    opened(path)
+    window.series_table_answer = excel_book(tmp_path / "c.xlsx", [["Nombre", "DNI"], ["Ana", 1]])
+    window.series_answer = lambda dialog: True
+    assert window.fill_in_series()
+    with pymupdf.open(tmp_path / "Solicitud - rellenos" / "Solicitud - Ana.pdf") as doc:
+        assert {f.name: f.value for f in forms.page_fields(doc, 0)}["dni"] == "1"

@@ -808,9 +808,9 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         (
             "Prepara la tabla en Excel: en la primera fila, los nombres de las columnas "
             "(Nombre, DNI, Dirección…); debajo, una fila por cada documento que quieras.",
-            "En Excel, «Archivo → Guardar como» y elige «CSV (delimitado por comas)».",
             "Abre el formulario o la carta en este programa. En «Rellenar y firmar», abre "
-            "«Rellenar en serie» (o búscalo con el buscador de funciones) y elige la tabla.",
+            "«Rellenar en serie» (o búscalo con el buscador de funciones) y elige la tabla: "
+            "el archivo de Excel (.xlsx) tal cual, o un CSV.",
             "Revisa qué columna va en cada campo o marca: las que se llaman igual ya vienen "
             "elegidas. Abajo eliges cómo se llama cada archivo y en qué carpeta se guardan.",
             "Pulsa «Crear». Sale un PDF por fila en la carpeta; el documento no cambia.",
@@ -828,6 +828,10 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Si un dato no cabe en la línea de su marca, esa fila no se crea y te lo dice al "
             "terminar: deja más sitio detrás de la marca o acorta el dato.",
             "«Además, un PDF con todos juntos» sirve para imprimirlos de una vez.",
+            "De un libro de Excel se usa la primera hoja, con los datos como se ven en "
+            "Excel (los resultados de las fórmulas, las fechas como 31/12/2026). Si tus "
+            "datos están en otra hoja, muévela al principio. Un archivo antiguo (.xls) o de "
+            "LibreOffice (.ods) se guarda antes como .xlsx o CSV.",
             "Si hay que firmarlos, crea primero las copias y fírmalas después con «Firmar "
             "varios documentos».",
         ),
