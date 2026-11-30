@@ -132,6 +132,14 @@ FEATURES: list[Feature] = [
         "fit_page", READ, "Ver página entera", "La página entera cabe en la ventana", "zoom ajustar"
     ),
     _f(
+        "two_pages",
+        READ,
+        "Dos páginas",
+        "Ver las páginas de dos en dos, como un libro abierto (no cambia el archivo)",
+        "doble libro abierto lado a lado par impar vista pantalla ancha portada",
+        toolbar=False,
+    ),
+    _f(
         "rotate_view",
         READ,
         "Girar vista",

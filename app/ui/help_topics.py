@@ -156,6 +156,26 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         "",
     ),
     "fit_page": (("Pulsa «Ver página entera»: cabe la hoja completa en la pantalla.",), (), ""),
+    "two_pages": (
+        (
+            "Pulsa el botón de las dos hojas, abajo a la derecha junto al tamaño, o "
+            "Menú → Ver → Dos páginas.",
+            "Las páginas salen de dos en dos, como un libro abierto. El mismo botón "
+            "vuelve a una debajo de otra.",
+        ),
+        (
+            "Con «Portada aparte» (Menú → Ver) la primera página va sola, como la "
+            "portada de un libro, y las pares quedan a la izquierda. Quítalo si el "
+            "documento no tiene portada.",
+            "«Ajustar al ancho» y «Ver página entera» encajan las dos páginas a la vez.",
+            "Para leer página a página, elige «Ver página entera»: Av Pág, Re Pág y "
+            "la barra espaciadora pasan a la página siguiente o a la anterior entera "
+            "(o a las dos siguientes).",
+            "El programa lo recuerda para los documentos que abras después. Solo "
+            "cambia lo que ves: el PDF no cambia.",
+        ),
+        "libro abierto doble pantalla ancha",
+    ),
     "rotate_view": (
         ("Pulsa «Girar vista»: las páginas se giran solo en la pantalla.",),
         (

@@ -272,6 +272,7 @@ TOP_SEARCH_WIDTH = 280
 TOP_SEARCH_MIN_WIDTH = 200  # in a narrow window it gives up some width first
 SIDE_PANEL_SETTING = "panel_lateral"  # "", "miniaturas", "indice" or "anotaciones"
 SUMMARY_FORMAT_SETTING = "resumen/formato"  # "pdf" or "docx": the last one chosen
+TWO_PAGES_SETTING = "vista/dos_paginas"  # {"on", "cover"}: how the last change left it
 SHEET_SETTING = "hoja_nueva"  # the kind of sheet Insertar hoja puts: the last one chosen
 
 
@@ -618,6 +619,7 @@ class MainWindow(QMainWindow):
             "shapes": lambda: self.use_writing_tool(SHAPE_TOOL),
             "eraser": lambda: self.use_writing_tool(ERASER),
             "hide_annotations": self.toggle_annotations,
+            "two_pages": self.toggle_two_pages,
             "review": self.toggle_review,
             "summary": self.export_summary,
             "beside": self.toggle_beside,
@@ -3215,6 +3217,14 @@ class MainWindow(QMainWindow):
             view_menu.addAction(action)
 
         view_menu.addSeparator()
+        view_menu.addAction(self.feature_actions["two_pages"])
+        self.cover_alone_action = QAction(self.tr("Portada &aparte"), self)
+        self.cover_alone_action.setCheckable(True)
+        self.cover_alone_action.setToolTip(
+            self.tr("Con dos páginas, la primera va sola, como la portada de un libro")
+        )
+        self.cover_alone_action.triggered.connect(self.toggle_cover_alone)
+        view_menu.addAction(self.cover_alone_action)
         view_menu.addAction(self.feature_actions["hide_annotations"])
         theme_menu = view_menu.addMenu(self.tr("&Tema"))
         theme_group = QActionGroup(self)
@@ -3717,6 +3727,12 @@ class MainWindow(QMainWindow):
         typing = self.feature_actions["type_text"]
         typing.setCheckable(True)
         typing.setChecked(view.markup_tool == TEXT_BOX)
+        two = self.feature_actions["two_pages"]
+        two.setCheckable(True)
+        two.setChecked(view.two_pages)
+        if hasattr(self, "cover_alone_action"):
+            self.cover_alone_action.setChecked(view.cover_alone)
+            self.cover_alone_action.setEnabled(view.two_pages)
         hide = self.feature_actions["hide_annotations"]
         hide.setCheckable(True)
         hide.setChecked(not view.annotations_shown)
@@ -3960,6 +3976,32 @@ class MainWindow(QMainWindow):
             else self.tr("Modo repaso terminado."),
             STATUS_MESSAGE_MS,
         )
+
+    def toggle_two_pages(self) -> None:
+        """«Dos páginas»: the pages two by two, like an open book, or one under
+        the other again."""
+        view = self.pdf_view
+        if view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            self._refresh_edit_actions()
+            return
+        view.set_two_pages(not view.two_pages)
+
+    def toggle_cover_alone(self) -> None:
+        """«Portada aparte»: with two pages, the first one by itself."""
+        view = self.pdf_view
+        view.set_two_pages(view.two_pages, cover_alone=not view.cover_alone)
+        self._two_pages_changed(view)
+
+    def _two_pages_changed(self, view: PdfView) -> None:
+        """Remember the way of seeing the pages for the documents opened later."""
+        self.settings.set(TWO_PAGES_SETTING, {"on": view.two_pages, "cover": view.cover_alone})
+        self._refresh_edit_actions()
+
+    def _give_two_pages(self, view: PdfView) -> None:
+        wanted = self.settings.get(TWO_PAGES_SETTING)
+        if isinstance(wanted, dict):
+            view.set_two_pages(bool(wanted.get("on")), bool(wanted.get("cover", True)))
 
     def toggle_annotations(self) -> None:
         """See the document clean, or with what was put on it again."""
@@ -4959,6 +5001,7 @@ class MainWindow(QMainWindow):
         view = page.view
         self._give_marker_styles(view)
         self._give_pen_settings(view)
+        view.two_pages_changed.connect(lambda _on, v=view: self._two_pages_changed(v))
         view.pen_seen_changed.connect(self._pen_was_seen)
         view.text_style_chosen.connect(self.text_style_used)
         view.page_changed.connect(self._update_position)
@@ -5075,6 +5118,7 @@ class MainWindow(QMainWindow):
                 document = self.ask_password(Path(path))
                 if document is None:
                     return False  # the user gave up
+            self._give_two_pages(page.view)  # as the last change left it
             page.view.set_document(document)
         except PdfOpenError:
             self._show_problem(
