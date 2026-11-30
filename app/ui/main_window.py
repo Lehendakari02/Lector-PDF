@@ -124,7 +124,7 @@ from app.core.marker_styles import (
     TEXT_SIZES,
     MarkerStyles,
 )
-from app.core.my_data import MyData, choice_for, datum_for
+from app.core.my_data import MyData, Profiles, choice_for
 from app.core.notes import MONO, NOTE, SANS, SERIF, TEXT_BOX
 from app.core.ocr import OcrError
 from app.core.ocr_cache import FOLDER_NAME as OCR_CACHE_FOLDER
@@ -176,7 +176,7 @@ from app.ui.link_dialog import LinkDialog
 from app.ui.margin_dialog import MarginChoice, MarginDialog
 from app.ui.margin_dialog import remember as remember_margin
 from app.ui.margin_dialog import remembered as remembered_margin
-from app.ui.my_data_dialog import MyDataDialog, datum_names
+from app.ui.my_data_dialog import MyDataDialog, datum_names, profile_title
 from app.ui.organize_dialogs import (
     IMAGES,
     CompressDialog,
@@ -456,7 +456,7 @@ class MainWindow(QMainWindow):
         self.link_answer: tuple[Path, str] | None = None
         self.where_is_answer: Path | str | None = None
         # For the tests: «Mis datos» as written in the dialog, without showing it.
-        self.my_data_answer: MyData | None = None
+        self.my_data_answer: MyData | Profiles | None = None
         self.my_data_menu: QMenu | None = None
         self.stamps_menu: QMenu | None = None
         # For the tests: the picture made (b"" to cancel), and the answer to
@@ -5015,21 +5015,38 @@ class MainWindow(QMainWindow):
 
     @property
     def my_data(self) -> MyData:
-        return MyData.from_setting(self.settings.get(my_data.SETTING))
+        """One's own data ("Yo")."""
+        return self.my_profiles.mine
 
-    def _my_data_items(self) -> list[tuple[str, str]]:
-        names = datum_names(self)
-        return [(names[key], value) for key, value in self.my_data.filled()]
+    @property
+    def my_profiles(self) -> Profiles:
+        return Profiles.from_settings(
+            self.settings.get(my_data.SETTING), self.settings.get(my_data.PROFILES_SETTING)
+        )
+
+    def _my_data_items(self) -> list[tuple[str, list[tuple[str, str]]]]:
+        """(profile, [(datum, value)…]) of the profiles with data."""
+        return [
+            (
+                profile_title(self, profile),
+                [(datum_names(self, profile.kind)[key], value) for key, value in profile.filled()],
+            )
+            for profile in self.my_profiles.filled
+        ]
 
     def edit_my_data(self) -> bool:
         """Write or change «Mis datos» (kept only on this computer)."""
         answer = self.my_data_answer
         if answer is None:
-            dialog = MyDataDialog(self.my_data, self)
+            dialog = MyDataDialog(self.my_profiles, self)
             if not dialog.exec():
                 return False
-            answer = dialog.data
-        self.settings.set(my_data.SETTING, answer.to_setting())
+            answer = dialog.profiles
+        if isinstance(answer, MyData):  # only one's own data, the rest as it was
+            answer = Profiles((answer, *self.my_profiles.profiles[1:]))
+        mine, others = answer.to_settings()
+        self.settings.set(my_data.SETTING, mine)
+        self.settings.set(my_data.PROFILES_SETTING, others)
         return True
 
     def _my_data_fills(self, data: MyData) -> list:
@@ -5040,7 +5057,7 @@ class MainWindow(QMainWindow):
             for field in view.fields_of(page) if page in view._fields else ():
                 if field.read_only or field.value or field.kind not in (FORM_TEXT, COMBO):
                     continue
-                key = datum_for(field.label, field.name)
+                key = data.datum_for(field.label, field.name)
                 value = data.value(key) if key else ""
                 if value and field.kind == COMBO and not field.editable:
                     value = choice_for(value, field.choices) or ""
@@ -5049,7 +5066,8 @@ class MainWindow(QMainWindow):
         return wanted
 
     def show_my_data(self) -> QMenu | None:
-        """«Mis datos»: put them all in the form at once, or one where it is clicked."""
+        """«Mis datos»: put them all in the form at once, or one where it is
+        clicked. With several profiles, each has its own entries."""
         view = self.pdf_view
         if view.page_count == 0:
             self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
@@ -5057,25 +5075,36 @@ class MainWindow(QMainWindow):
         if self.current_document.xfa is XfaKind.DYNAMIC:
             self._say_only_adobe_fills()  # its pages are only "Please wait…"
             return None
-        data = self.my_data
-        if data.empty and not self.edit_my_data():
+        if self.my_profiles.empty and not self.edit_my_data():
             return None
-        data = self.my_data
-        if data.empty:
+        profiles = self.my_profiles.filled
+        if not profiles:
             return None
+        several = len(profiles) > 1
         menu = QMenu(self)
-        fills = self._my_data_fills(data)
+        fills = [(profile, self._my_data_fills(profile)) for profile in profiles]
+        fills = [(profile, found) for profile, found in fills if found]
+        for profile, found in fills:
+            if several:
+                text = self.tr("Rellenar con «{0}» ({1} campos)").format(
+                    profile_title(self, profile), len(found)
+                )
+            else:
+                text = self.tr("Rellenar el formulario con mis datos ({0} campos)").format(
+                    len(found)
+                )
+            menu.addAction(text).triggered.connect(
+                lambda _checked=False, p=profile: self.fill_with_my_data(p)
+            )
         if fills:
-            every = menu.addAction(
-                self.tr("Rellenar el formulario con mis datos ({0} campos)").format(len(fills))
-            )
-            every.triggered.connect(lambda _checked=False: self.fill_with_my_data())
             menu.addSeparator()
-        names = datum_names(self)
-        for key, value in data.filled():
-            menu.addAction(f"{names[key]}: {value}").triggered.connect(
-                lambda _checked=False, v=value: self.put_datum(v)
-            )
+        for profile in profiles:
+            place = menu.addMenu(profile_title(self, profile)) if several else menu
+            names = datum_names(self, profile.kind)
+            for key, value in profile.filled():
+                place.addAction(f"{names[key]}: {value}").triggered.connect(
+                    lambda _checked=False, v=value: self.put_datum(v)
+                )
         menu.addSeparator()
         menu.addAction(self.tr("Editar mis datos…")).triggered.connect(
             lambda _checked=False: self.edit_my_data()
@@ -5084,17 +5113,19 @@ class MainWindow(QMainWindow):
         menu.popup(QCursor.pos())
         return menu
 
-    def fill_with_my_data(self) -> int:
-        """Every empty field that asks for one of «Mis datos» gets it (one change)."""
-        filled = self.pdf_view.fill_many(self._my_data_fills(self.my_data))
+    def fill_with_my_data(self, profile: MyData | None = None) -> int:
+        """Every empty field that asks for one of the data of ``profile`` (one's
+        own if not said) gets it, as one change."""
+        profile = profile or self.my_data
+        filled = self.pdf_view.fill_many(self._my_data_fills(profile))
         if filled:
             self.statusBar().showMessage(
-                self.tr("Tus datos se han puesto en {0} campos. Ctrl+Z lo deshace.").format(filled),
+                self.tr("Los datos se han puesto en {0} campos. Ctrl+Z lo deshace.").format(filled),
                 STATUS_MESSAGE_MS,
             )
         else:
             self.statusBar().showMessage(
-                self.tr("No hay campos vacíos que pidan tus datos."), STATUS_MESSAGE_MS
+                self.tr("No hay campos vacíos que pidan estos datos."), STATUS_MESSAGE_MS
             )
         return filled
 

@@ -4507,17 +4507,20 @@ class PdfView(QAbstractScrollArea):
         menu = QMenu(self)
         field = self.field_under(where) if not self._markup_tool else None
         if field is not None and not field.read_only and field.kind in (TEXT, COMBO):
-            data = self.my_data_items()
+            profiles = self.my_data_items()
             mine = menu.addMenu(self.tr("Poner mis datos"))
-            mine.setEnabled(bool(data))
-            for name, value in data:
-                if field.kind == COMBO and not field.editable:
-                    value = choice_for(value, field.choices)
-                    if value is None:
-                        continue
-                mine.addAction(f"{name}: {value}").triggered.connect(
-                    lambda _checked=False, v=value: self.fill(field, v)
-                )
+            mine.setEnabled(bool(profiles))
+            for title, data in profiles:
+                # With several profiles, each is a menu of its own.
+                place = mine.addMenu(title) if len(profiles) > 1 else mine
+                for name, value in data:
+                    if field.kind == COMBO and not field.editable:
+                        value = choice_for(value, field.choices)
+                        if value is None:
+                            continue
+                    place.addAction(f"{name}: {value}").triggered.connect(
+                        lambda _checked=False, v=value: self.fill(field, v)
+                    )
             menu.addSeparator()
         note = self.note_under(where)
         if note is not None:
