@@ -2,6 +2,7 @@
 
 import os
 import stat
+import sys
 import threading
 import time
 
@@ -146,6 +147,25 @@ def test_a_copy_to_open_is_apart_and_read_only(tmp_path, monkeypatch):
     # A second one goes to a folder of its own (both may be open at once).
     again = export_to_open(doc, (DOCUMENT, "factura.xml"))
     assert again.parent != opened.parent
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the mark of the web is a Windows thing")
+def test_files_taken_out_carry_the_mark_of_coming_from_outside(tmp_path, monkeypatch):
+    """As Outlook does with an e-mail attachment: Word or Excel then open it
+    in Protected View, and Windows asks before running a program."""
+    monkeypatch.setattr(attachments.tempfile, "gettempdir", lambda: str(tmp_path))
+    doc = invoice()
+    opened = export_to_open(doc, (DOCUMENT, "factura.xml"))
+    saved = export(doc, [(DOCUMENT, "factura.xml")], tmp_path)[0]
+    for path in (opened, saved):
+        with open(f"{path}{attachments.ZONE_STREAM}", encoding="ascii") as mark:
+            assert "ZoneId=3" in mark.read()
+
+
+def test_disk_images_and_web_archives_count_as_programs():
+    for name in ("factura.iso", "copia.IMG", "pagina.mht", "notas.one", "app.msix"):
+        assert attachments.is_program(name), name
+    assert not attachments.is_program("factura.xml")
 
 
 def test_programs_are_never_opened(tmp_path, monkeypatch):

@@ -10,6 +10,47 @@ pantalla táctil, NVDA, el DNIe, escribir un PIN o una contraseña, cerrar el
 programa a la fuerza, Edge, Word, papel, o tus propios datos. Cada paso: lo
 que haces → lo que debe pasar.
 
+## Revisión final de Windows (30/11/2026): lo que puede hacer Claude
+
+Julen da acceso a su ordenador y Claude lo hace con el programa instalado (la
+versión que salga de la revisión). Los archivos de prueba los copia Claude en
+una carpeta propia de Descargas y los borra al acabar. Cada paso: lo que se
+hace → lo que debe pasar.
+
+1. **Archivos raros** (A1–A3): abrir una foto, un PNG y una página web con
+   nombre `.pdf` → aviso «no es un PDF» (o se abre como imagen, con el hilo de
+   Word), nunca se cierra el programa; un PDF con la lista de adjuntos dañada
+   → se abre al momento; un PDF cortado que se puede reparar → se abre; uno
+   vacío → aviso. El programa sigue abierto con las demás pestañas.
+2. **Word con nombre de PDF** (tu caso de la academia) y los formatos del hilo
+   de Word, cuando esté unido.
+3. **Carpetas de red y rutas largas:** abrir, anotar y guardar un PDF por
+   `\\localhost\...` y uno dentro de carpetas con una ruta de más de 260
+   letras → todo funciona como en el escritorio.
+4. **Barras en tu pantalla:** en cada modo se ve qué botones quedan detrás de
+   la flecha (Leer: ninguno).
+5. **Adjuntos** (O.11): «Abrir» un Word adjunto → Word lo abre en «Vista
+   protegida» (marca de internet); un `.exe` adjunto no se abre, solo se
+   guarda con aviso.
+6. **Rellenar en serie desde Excel** (O.10): una tabla con un código postal
+   «08001» → los PDF dicen «08001».
+7. **Oficina, una vez cada una:** formulario XFA (franja y «Abrir en Adobe
+   Reader» si está), factura con totales (O.2), perfiles de Mis datos (O.4),
+   sello de empresa y «Recibido» numerado (O.5), reconocer un escaneo en
+   inglés (O.6), números y «COPIA» (O.9) y preparar para enviar (O.7) → todo
+   se ve igual en Edge.
+8. **VALIDe:** subir a valide.redsara.es un PDF de prueba firmado con tu
+   certificado (solo con tu permiso: el documento sale del ordenador) → válido.
+
+## Revisión final de Windows: lo que necesita tus manos
+
+1. **Escanear** (O.8) con tu escáner o multifunción, si tienes: 5 hojas
+   seguidas → un PDF en el que se puede buscar.
+2. **Imprimir** de verdad en tu impresora: por las dos caras y en blanco y
+   negro.
+3. Lo que ya estaba abajo: PIN y contraseñas, DNIe, lápiz y pantalla táctil,
+   NVDA y cerrar a la fuerza.
+
 ## Lo que ya está probado (no hace falta repetirlo)
 
 Abrir, girar la vista, pantalla completa, ir a una página, índice y
