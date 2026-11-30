@@ -155,11 +155,21 @@ def signer_name(signer: Signer) -> str:
     return str(subject.get("common_name") or subject.get("organization_name") or "")
 
 
-def appearance(width: float, height: float, name: str, when: str, png: bytes | None) -> bytes:
+def appearance(
+    width: float,
+    height: float,
+    name: str,
+    when: str,
+    png: bytes | None,
+    whole_fonts: bool = False,
+) -> bytes:
     """A one-page PDF, the size of the box as shown, with what the visible
     signature shows on a white card: the handwritten signature at the left
-    (if any), and who signs and when."""
+    (if any), and who signs and when. ``whole_fonts``: the font goes inside
+    (a PDF/A document must keep being one once signed)."""
     import pymupdf
+
+    from app.core import pdfa
 
     with pymupdf.open() as doc:
         page = doc.new_page(width=width, height=height)
@@ -175,6 +185,8 @@ def appearance(width: float, height: float, name: str, when: str, png: bytes | N
         size = 9.0
         while size > 4 and page.insert_textbox(box, text, fontsize=size, fontname="helv") < 0:
             size -= 0.5
+        if whole_fonts:
+            pdfa.embed_fonts(doc)
         return doc.tobytes(garbage=3, deflate=True)
 
 
@@ -464,7 +476,9 @@ def sign_pdf(
         if visible is not None:
             width, height = visible.rect[2] - visible.rect[0], visible.rect[3] - visible.rect[1]
             when = datetime.now().astimezone().strftime("%d/%m/%Y %H:%M")
-            upright = appearance(width, height, signer_name(signer), when, visible.png)
+            upright = appearance(
+                width, height, signer_name(signer), when, visible.png, _is_pdfa(data)
+            )
             box, picture = _place(writer_bytes(writer), visible, upright, password)
             handle, name = tempfile.mkstemp(prefix="lectorpdf-aspecto-", suffix=".pdf")
             picture_file = Path(name)
@@ -507,6 +521,19 @@ def sign_pdf(
     finally:
         _remove(picture_file)
     return target
+
+
+def _is_pdfa(data: bytes) -> bool:
+    """Whether the document says it is PDF/A (its signature must keep it so)."""
+    import pymupdf
+
+    from app.core import pdfa
+
+    try:
+        with pymupdf.open(stream=data, filetype="pdf") as doc:
+            return pdfa.claimed(doc) is not None
+    except Exception:  # PyMuPDF raises several unrelated error types
+        return False
 
 
 def writer_bytes(writer: IncrementalPdfFileWriter) -> bytes:

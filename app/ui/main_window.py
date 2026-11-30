@@ -2223,7 +2223,23 @@ class MainWindow(QMainWindow):
                 ).format(name, size),
             )
             return
+        outcome = report.pdfa
+        if outcome is not None and not outcome.done:
+            fonts = "», «".join(outcome.missing_fonts)
+            self._show_problem(
+                self.tr("Preparar para enviar"),
+                self.tr(
+                    "Se ha creado «{0}», pero no es PDF/A: el documento usa la fuente «{1}» "
+                    "sin llevarla dentro, y este ordenador no la tiene. Si la sede exige "
+                    "PDF/A, instala esa fuente y vuelve a prepararlo, o pide el documento "
+                    "a quien lo hizo con las fuentes incluidas (en Word: «Guardar como» → "
+                    "PDF → Opciones → «Compatible con ISO 19005-1 (PDF/A)»)."
+                ).format(name, fonts),
+            )
+            return
         message = self.tr("Listo para enviar: «{0}» ({1}).").format(name, size)
+        if outcome is not None:
+            message += " " + self.tr("Es PDF/A-2b.")
         if report.pictures_at is not None:
             message += " " + self.tr("Las imágenes se han dejado a {0} ppp para que quepa.").format(
                 report.pictures_at

@@ -290,6 +290,10 @@ XFA, cálculos de formularios, nombres neutros («Anotar», «Carpeta de documen
 Mis datos de empresa con perfiles, sello de empresa con imagen y «Recibido» numerado,
 OCR en inglés, «Preparar para enviar», escanear, números de página y marca de agua
 elegida, rellenar en serie y adjuntos dentro del PDF.
+«Preparar para enviar» puede guardar la copia como **PDF/A-2b** (decidido el
+30/11/2026: lo piden LexNET y algunas sedes), con las fuentes y los colores
+dentro y sin mover nada; si una fuente no se puede incluir, la copia no dice
+ser PDF/A. Se comprueba con veraPDF solo en las pruebas (tarea O.7b).
 
 ### Fase 7 – Versión para Mac (y Linux)
 Decidido el 29/11/2026. Orden: terminar lo de oficina y una versión de Windows
@@ -331,6 +335,8 @@ ver «Trabajo de oficina».)
   y crear en GitHub una *Release* con la etiqueta `v` + ese número (p. ej. `v0.1.0`).
 - Licencia: **AGPL-3.0** (software libre, obligatoria por usar PyMuPDF; compatible con
   compartirlo gratis o hacerlo público).
+- **veraPDF** (validador de PDF/A, Java): solo en las pruebas de GitHub, para
+  comprobar «Guardar como PDF/A». Nunca va dentro del programa.
 - **Tesseract** (Apache 2.0) con los idiomas español e inglés, incluido en el
   instalador: OCR. Se usa el Tesseract que ya trae PyMuPDF dentro; solo se añaden los
   archivos de idioma (`app/recursos/tessdata/spa.traineddata`, 2 MB, y

@@ -34,5 +34,17 @@ jobs:
         run: |
           python -m ruff check .
           python -m ruff format --check .
+      - name: Get the PDF/A validator (veraPDF, only for the tests)
+        # A fixed version (tests/verapdf/pom.xml), from Maven Central. It checks
+        # that «Guardar como PDF/A» makes real PDF/A; it is never in the program.
+        shell: pwsh
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP "verapdf"
+          mvn -q -B -f tests/verapdf/pom.xml dependency:copy-dependencies "-DoutputDirectory=$folder"
+          if ($LASTEXITCODE -ne 0) { throw "veraPDF could not be downloaded." }
+          $java = Join-Path $env:JAVA_HOME_21_X64 "bin\java.exe"
+          if (-not (Test-Path $java)) { throw "Java 21 is missing on the runner." }
+          "LECTOR_PDF_VERAPDF=$folder" >> $env:GITHUB_ENV
+          "LECTOR_PDF_JAVA=$java" >> $env:GITHUB_ENV
       - name: Run tests
         run: python -m pytest
