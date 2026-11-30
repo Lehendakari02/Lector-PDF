@@ -2051,7 +2051,7 @@ que añaden una dependencia se consultan antes de empezar.
 | O.7b | «Guardar como PDF/A» en «Preparar para enviar» (decidido por Julen el 30/11/2026: lo piden LexNET y algunas sedes). PDF/A-2b de verdad, comprobado con veraPDF (solo en las pruebas) | Un escrito preparado con PDF/A pasa veraPDF y LexNET lo acepta | ✅ (falta probarlo en LexNET o una sede) |
 | O.8 | Escanear desde el escáner o la impresora multifunción (Windows WIA), varias hojas seguidas, con enderezado y OCR. Sin dependencias nuevas (puente propio con Windows) | Escaneo 5 hojas y salen en un PDF que se puede buscar | ✅ |
 | O.9 | Números de página, encabezado y pie, y marca de agua elegida («COPIA», «BORRADOR», «CONFIDENCIAL»…) | Numero un documento y le pongo «COPIA», y se ve igual en Adobe | ✅ |
-| O.10 | Rellenar en serie: un formulario o una carta y una tabla (CSV; Excel con `openpyxl`, MIT, se consulta antes) → un PDF por fila | Con una tabla de 20 clientes salen 20 PDFs rellenos | ✅ (CSV; Excel pendiente de Julen) |
+| O.10 | Rellenar en serie: un formulario o una carta y una tabla (CSV; Excel con `openpyxl`, MIT, se consulta antes) → un PDF por fila | Con una tabla de 20 clientes salen 20 PDFs rellenos | ✅ |
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ✅ |
 
 Notas del trabajo de oficina:
@@ -2153,7 +2153,7 @@ Notas del trabajo de oficina:
     última carpeta (`adjuntos/carpeta`). Ayuda F1 (`attachments`) y consejo
     del día. Sin probar en Windows de verdad abrir con su programa (el XML
     con el Bloc de notas o el navegador): lo tiene que probar Julen.
-- **O.10 hecho (rellenar en serie), con tablas CSV.** Sin dependencias nuevas.
+- **O.10 hecho (rellenar en serie), con tablas de Excel y CSV.**
   `core/series.py`; ventana `ui/series_dialog.py`; botón «Rellenar en serie» en
   «Rellenar y firmar». Trabaja sobre el archivo guardado (si hay cambios,
   ofrece guardarlos) y crea un PDF por fila en una carpeta («nombre -
@@ -2198,8 +2198,16 @@ Notas del trabajo de oficina:
     firman después con «Firmar varios documentos»). Con contraseña: las
     copias salen sin ella.
   - Ayuda F1 (`fill_series`) y consejo del día.
-  - **Excel directo (`.xlsx`), pendiente de Julen:** necesita `openpyxl` (MIT).
-    Se le ha preguntado; mientras, CSV.
+  - **Excel directo (`.xlsx`, `.xlsm`):** Julen lo aprobó el 30/11/2026. Nueva
+    dependencia `openpyxl` 3.1.5 (MIT, Python puro; trae `et-xmlfile`, MIT),
+    en `pyproject.toml`, `versiones-fijadas.txt`, la lista de licencias del
+    programa (`build.DIRECT_DEPENDENCIES`) y `AVISOS.txt`. `series.read_book`:
+    primera hoja (si hay varias, la ventana dice cuál: «clientes.xlsx (Hoja1)»),
+    resultados de las fórmulas (los que guardó Excel) y los valores como los
+    enseña Excel en España (`cell_text`: «1234,50» con el formato de dos
+    decimales, «21%», «31/12/2026», «Sí»/«No»). Se reconoce por lo que tiene
+    dentro, no por la extensión. Los formatos antiguos (`.xls`) y `.ods` se
+    rechazan diciendo cómo guardarlos como `.xlsx` o CSV.
 - **O.9 hecho (números de página y marca de agua).** Sin dependencias nuevas.
   `core/page_marks.py`: una orden (`PageMarks`) para todo el documento que
   primero quita los números y marcas que puso este programa (en cualquier

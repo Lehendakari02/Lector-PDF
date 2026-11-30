@@ -76,15 +76,18 @@ def test_tables_that_cannot_be_used(tmp_path):
     empty.write_text("\n;;\n")
     only_names = tmp_path / "nombres.csv"
     only_names.write_text("Nombre;DNI\n")
-    book = tmp_path / "libro.xlsx"
-    book.write_bytes(b"PK\x03\x04 a zip")
-    hidden_book = tmp_path / "libro.csv"
-    hidden_book.write_bytes(b"PK\x03\x04 a zip")
+    broken = tmp_path / "libro.xlsx"
+    broken.write_bytes(b"PK\x03\x04 a zip, but not a book")
+    old = tmp_path / "libro.xls"
+    old.write_bytes(b"\xd0\xcf\x11\xe0 old")
+    hidden_old = tmp_path / "libro.csv"
+    hidden_old.write_bytes(b"\xd0\xcf\x11\xe0 old")
     for path, code in (
         (empty, series.EMPTY),
         (only_names, series.NO_ROWS),
-        (book, series.EXCEL),
-        (hidden_book, series.EXCEL),
+        (broken, series.NOT_READ),
+        (old, series.OLD_FORMAT),
+        (hidden_old, series.OLD_FORMAT),
         (tmp_path / "no-esta.csv", series.NOT_READ),
     ):
         with pytest.raises(TableError, match=code):
@@ -344,3 +347,76 @@ def test_si_and_no_boxes_with_one_name(tmp_path):
         [("Si", False), ("No", True)],
         [("Si", True), ("No", False)],
     ]
+
+
+# ---- Excel books ------------------------------------------------------------------
+
+
+def excel_book(path: Path, rows, title: str = "Clientes", other_sheet: bool = False) -> Path:
+    import datetime
+
+    import openpyxl
+
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.title = title
+    for row in rows:
+        sheet.append(row)
+    sheet["D2"].number_format = "#,##0.00"
+    sheet["E2"].number_format = "0%"
+    sheet["F2"] = datetime.datetime(2026, 12, 31)
+    sheet["G2"] = "=1+1"
+    if other_sheet:
+        book.create_sheet("Otra").append(["no", "esta"])
+    book.save(path)
+    return path
+
+
+def test_an_excel_book_is_read_as_excel_shows_it(tmp_path):
+    path = excel_book(
+        tmp_path / "clientes.xlsx",
+        [
+            ["Nombre", "DNI", "Socio", "Importe", "IVA", "Fecha", "Fórmula"],
+            ["José Núñez", 12345678, True, 1234.5, 0.21],
+            [None, None, None, None],
+            ["Ana", "1X", False, 3, None],
+        ],
+        other_sheet=True,
+    )
+    table = series.read_table(path)
+    assert table.columns == ("Nombre", "DNI", "Socio", "Importe", "IVA", "Fecha", "Fórmula")
+    assert table.rows[0][:6] == ("José Núñez", "12345678", "Sí", "1234,50", "21%", "31/12/2026")
+    assert table.rows[1][:3] == ("Ana", "1X", "No")
+    assert len(table.rows) == 2, "the empty row is left out"
+    assert table.name == "clientes.xlsx (Clientes)", "several sheets: it says which one"
+
+
+def test_an_excel_book_with_another_name_is_still_a_book(tmp_path):
+    path = excel_book(tmp_path / "x.xlsx", [["Nombre"], ["Ana"]])
+    renamed = path.rename(tmp_path / "x.csv")
+    assert series.read_table(renamed).rows[0][0] == "Ana"
+    assert series.read_table(renamed).name == "x.csv", "one sheet: no sheet name"
+
+
+def test_cell_texts():
+    import datetime
+
+    assert series.cell_text(None) == ""
+    assert series.cell_text(3.0) == "3"
+    assert series.cell_text(0.1 + 0.2) == "0,3"
+    assert series.cell_text(1234.567, "0.00") == "1234,57"
+    assert series.cell_text(datetime.datetime(2026, 1, 2, 9, 30)) == "02/01/2026 09:30"
+    assert series.cell_text(datetime.date(2026, 1, 2)) == "02/01/2026"
+
+
+def test_twenty_clients_from_excel(sample, tmp_path):
+    rows = [["nombre", "dni", "provincia", "acepto"]]
+    rows += [[f"Cliente {n}", f"{n}X", "Madrid", "x" if n % 2 else None] for n in range(20)]
+    path = excel_book(tmp_path / "t.xlsx", rows)
+    table = series.read_table(path)
+    source = Source(sample("formulario.pdf"))
+    report = series.fill(source, table, plan_for(series.look(source), table, tmp_path / "out"))
+    assert len(report.written) == 20
+    with pymupdf.open(report.written[1]) as doc:
+        values = {f.name: f.value for f in forms.page_fields(doc, 0)}
+    assert values["nombre"] == "Cliente 1" and values["acepto"] == "Yes"

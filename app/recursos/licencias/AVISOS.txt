@@ -48,6 +48,11 @@ asn1crypto y oscrypto (Will Bond)
   Para qué: leer certificados.
   Licencia: MIT.
 
+openpyxl y et-xmlfile (Eric Gazoni, Charlie Clark)
+  Para qué: leer tablas de Excel en «Rellenar en serie».
+  Licencia: MIT.
+  https://foss.heptapod.net/openpyxl/openpyxl
+
 Python (Python Software Foundation)
   Para qué: el lenguaje en el que está hecho el programa.
   Licencia: Python Software Foundation License.

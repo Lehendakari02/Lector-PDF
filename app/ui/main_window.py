@@ -2060,7 +2060,7 @@ class MainWindow(QMainWindow):
             self,
             self.tr("Elige la tabla con los datos (una fila por documento)"),
             start,
-            self.tr("Tablas CSV (*.csv *.txt);;Todos los archivos (*)"),
+            self.tr("Tablas de Excel o CSV (*.xlsx *.xlsm *.csv *.txt);;Todos los archivos (*)"),
         )
         if not chosen:
             return None
@@ -2075,10 +2075,11 @@ class MainWindow(QMainWindow):
         )
 
     def _table_problem(self, error: str) -> str:
-        if error.startswith(series.EXCEL):
+        if error.startswith(series.OLD_FORMAT):
             return self.tr(
-                "Es un libro de Excel. Ábrelo en Excel y usa «Archivo → Guardar como → CSV "
-                "(delimitado por comas)»; luego elige ese archivo .csv."
+                "Esta tabla está en un formato antiguo de Excel (.xls) o de LibreOffice "
+                "(.ods). Ábrela y usa «Archivo → Guardar como» con el tipo «Libro de Excel "
+                "(.xlsx)» o «CSV»; luego elige ese archivo."
             )
         if error.startswith(series.EMPTY):
             return self.tr("La tabla está vacía.")
@@ -2091,7 +2092,10 @@ class MainWindow(QMainWindow):
             return self.tr(
                 "La tabla es demasiado grande (más de {0} filas). Divídela en varias."
             ).format(series.MAX_ROWS)
-        return self.tr("No se ha podido leer la tabla. ¿Está abierta en otro programa?")
+        return self.tr(
+            "No se ha podido leer la tabla. ¿Está abierta en otro programa o tiene "
+            "contraseña? Ciérrala o quítale la contraseña y vuelve a probar."
+        )
 
     def _dynamic_xfa_cannot_be_filled(self) -> None:
         self._show_problem(

@@ -269,7 +269,7 @@ FEATURES: list[Feature] = [
         "fill_series",
         FILL,
         "Rellenar en serie",
-        "Un PDF relleno por cada fila de una tabla (CSV de Excel): cartas, formularios, recibos",
+        "Un PDF relleno por cada fila de una tabla de Excel: cartas, formularios, recibos",
         "serie lote masivo combinar correspondencia tabla excel csv lista clientes "
         "trabajadores muchos plantilla carta circular",
     ),
