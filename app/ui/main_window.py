@@ -169,6 +169,8 @@ from app.ui.batch_sign_dialog import BatchSignDialog
 from app.ui.color_menu import ColorMenu
 from app.ui.command_palette import CommandPalette
 from app.ui.compare_window import CompareWindow
+from app.ui.crop_dialog import SETTING as CROP_SETTING
+from app.ui.crop_dialog import CropChoice, CropDialog
 from app.ui.document_page import DocumentPage
 from app.ui.error_reporting import ErrorReporter, ProvokedError
 from app.ui.favourites_bar import FavouritesBar
@@ -488,6 +490,7 @@ class MainWindow(QMainWindow):
         # For the tests: the pages to recognise again, without asking.
         self.recognize_again_answer: list[int] | None = None
         self.margin_answer: MarginChoice | None = None  # the tests answer without asking
+        self.crop_answer: CropChoice | None = None  # the tests answer without asking
         # Instead of the «Números de página y marca de agua» window: takes it
         # and says whether to go on.
         self.page_marks_answer = None
@@ -646,6 +649,7 @@ class MainWindow(QMainWindow):
             "insert_sheet": self.insert_sheet,
             "pages": self.organize_pages,
             "rotate": lambda: self.rotate_pages(90),
+            "crop_pages": self.crop_pages,
             "delete_pages": lambda: self.delete_pages(),
             "merge": self.merge_documents,
             "split": self.split_document,
@@ -3790,6 +3794,44 @@ class MainWindow(QMainWindow):
             return False
         return True
 
+    def crop_pages(self) -> bool:
+        """«Recortar páginas»: ask what to cut and from which pages, and cut it."""
+        view = self.pdf_view
+        if view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        choice = self.crop_answer
+        if choice is None:
+            dialog = CropDialog(
+                max(view.current_page, 0),
+                view.page_count,
+                self.settings.get(CROP_SETTING),
+                self,
+            )
+            try:
+                if dialog.exec() != QDialog.DialogCode.Accepted or dialog.choice is None:
+                    return False
+                choice = dialog.choice
+                self.settings.set(CROP_SETTING, dialog.remembered())
+            finally:
+                dialog.deleteLater()
+        self.statusBar().showMessage(self.tr("Recortando…"))
+        view.crop_pages(choice.pages, choice.how)
+        return True
+
+    def _cropped(self, count: int) -> None:
+        if count == 0:
+            text = self.tr(
+                "No hay nada que recortar: las páginas ya están así, o se quedarían "
+                "demasiado pequeñas."
+            )
+        elif count == 1:
+            text = self.tr("1 página recortada. Deshacer (Ctrl+Z) la deja como estaba.")
+        else:
+            text = self.tr("{0} páginas recortadas. Deshacer (Ctrl+Z) las deja como estaban.")
+            text = text.format(count)
+        self.statusBar().showMessage(text, STATUS_MESSAGE_MS)
+
     def put_page_marks(self) -> bool:
         """«Números de página y marca de agua»: ask what to put, showing how
         it looks, and put it (or take away the ones there are)."""
@@ -5069,6 +5111,7 @@ class MainWindow(QMainWindow):
         view.modified_changed.connect(lambda _modified: self._schedule_autosave())
         view.markup_tool_changed.connect(lambda _kind, p=page: self._edit_state_changed(p))
         view.area_captured.connect(self._area_captured)
+        view.cropped.connect(self._cropped)
         view.certificate_place.connect(
             lambda number, rect, p=page: self._certificate_placed(p, number, rect)
         )

@@ -417,6 +417,14 @@ FEATURES: list[Feature] = [
     ),
     _f("rotate", ORGANIZE, "Rotar", "Girar páginas", "girar voltear"),
     _f(
+        "crop_pages",
+        ORGANIZE,
+        "Recortar páginas",
+        "Quitar los márgenes blancos o el borde negro de un escaneo; se ve igual en todos "
+        "los lectores",
+        "recortar márgenes bordes cortar cuadro escaneo blanco negro zona visible",
+    ),
+    _f(
         "delete_pages",
         ORGANIZE,
         "Eliminar páginas",

@@ -29,6 +29,7 @@ from app.core import attachments
 from app.core.annotation_list import Entry, document_entries
 from app.core.bookmarks import changes_outline
 from app.core.commands import Color, Command, CommandError, markup_for_selection
+from app.core.crop import crop_boxes
 from app.core.doc_links import page_doc_links
 from app.core.drawing import PageDrawing, page_drawings
 from app.core.forms import page_fields
@@ -556,6 +557,14 @@ def _worker_main(connection: Connection) -> None:
                     except Exception:
                         found = []
                     connection.send(("attachments", token, list_id, found))
+            elif kind == "crop_boxes":
+                _, ask_token, ask_id, pages, how = message
+                if ask_token == token and doc is not None:
+                    try:
+                        found = crop_boxes(doc, list(pages), tuple(how))
+                    except Exception:
+                        found = None
+                    connection.send(("crop_boxes", token, ask_id, found))
             elif kind == "properties":
                 _, ask_token, ask_id = message
                 if ask_token == token and doc is not None:
@@ -751,7 +760,10 @@ class RenderService:
         on_attachments: Callable[[int, list], None] | None = None,
         on_attachments_exported: Callable[[int, list, str], None] | None = None,
         on_properties: Callable[[int, object], None] | None = None,
+        on_crop_boxes: Callable[[int, object], None] | None = None,
     ) -> None:
+        self._on_crop_boxes = on_crop_boxes or (lambda ask_id, found: None)
+        self._crop_id = 0
         self._on_properties = on_properties or (lambda ask_id, found: None)
         self._properties_id = 0
         self._on_attachments = on_attachments or (lambda list_id, found: None)
@@ -1006,6 +1018,19 @@ class RenderService:
                 self._reopen()
             self._send(("properties", self._token, self._properties_id))
             return self._properties_id
+
+    def ask_crop_boxes(self, pages: list[int], how: tuple) -> int:
+        """Ask what cutting ``pages`` would do (``app.core.crop.crop_boxes``;
+        None if it cannot be worked out). It arrives in ``on_crop_boxes``."""
+        with self._lock:
+            self._crop_id += 1
+            if self._path is None:
+                self._tell(self._on_crop_boxes, self._crop_id, None)
+                return self._crop_id
+            if self._ensure_started():
+                self._reopen()
+            self._send(("crop_boxes", self._token, self._crop_id, list(pages), tuple(how)))
+            return self._crop_id
 
     def export_attachments(
         self,
@@ -1355,6 +1380,8 @@ class RenderService:
                 self._tell(self._on_attachments, message[2], message[3])
             elif kind == "properties":
                 self._tell(self._on_properties, message[2], message[3])
+            elif kind == "crop_boxes":
+                self._tell(self._on_crop_boxes, message[2], message[3])
             elif kind == "attachments_exported":
                 self._exporting.discard(message[2])
                 self._tell(self._on_attachments_exported, message[2], message[3], message[4])

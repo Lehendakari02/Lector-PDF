@@ -233,6 +233,7 @@ ICONS: dict[str, str] = {
         '<rect x="8" y="3.5" width="12" height="14" rx="2"/>'
         '<path d="M5 7.5a2 2 0 0 0-1 1.7v9.3a2 2 0 0 0 2 2h8.5a2 2 0 0 0 1.7-1"/>'
     ),
+    "crop_pages": '<path d="M7 3v14h14"/><path d="M3 7h14v14"/>',
     "rotate": '<path d="M20 11.5A8 8 0 1 0 17.7 17.7"/><path d="M20 5v6.5h-6.5"/>',
     "delete_pages": (
         '<path d="M4 7h16M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.8 11.2a2 2 0 0 0 '
