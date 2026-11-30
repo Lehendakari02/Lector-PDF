@@ -2509,7 +2509,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3b | G6 Propiedades del documento, y cambiar título y autor | Veo la versión, el tamaño de página, las letras y la seguridad de un PDF | ✅ |
 | R.3c | G7 Números de página del propio documento (i, ii, iii…) | En un libro con prólogo en romanos, «Página» dice «vii (7)» y puedo escribir «vii» | ✅ |
 | R.3d | G4 Captura de una zona como imagen | Copio un esquema y lo pego en Word | ✅ |
-| R.3e | G1 Vista de dos páginas (como un libro) y página a página | Leo un temario a doble página en una pantalla ancha | ⬜ |
+| R.3e | G1 Vista de dos páginas (como un libro) y página a página | Leo un temario a doble página en una pantalla ancha | ✅ |
 | R.3f | G2 Imprimir varias páginas por hoja, en folleto, solo pares o impares y en orden inverso | Imprimo 4 páginas por hoja | ⬜ |
 | R.3g | G3 Recortar páginas | Quito el margen blanco de un escaneo y se ve igual en Adobe | ⬜ |
 | R.3h | G10 Barras de Anotar y Organizar más cortas | En un portátil se ve todo sin deslizar la barra | ⬜ |
@@ -2524,6 +2524,12 @@ Notas:
   las celdas que hay en el archivo y más de 50 filas o columnas vacías seguidas
   no se dibujan (`sheet_import._kept`); «Rellenar en serie» lee las filas solo
   hasta su última celda (`reset_dimensions`).
+- **Dos páginas (R.3e):** botón de las dos hojas junto al tamaño (abajo a la
+  derecha), Menú → Ver → «Dos páginas» y «Portada aparte» (la primera sola, como
+  en Acrobat y Edge; las pares a la izquierda). Se recuerda para los documentos
+  que se abren después. «Página a página» es «Ver página entera»: Av Pág, Re Pág
+  y espacio pasan una página (o una pareja) entera, como la vista «Una página» de
+  Acrobat, sin un modo aparte que esconda el desplazamiento continuo.
 - **Archivos que no son PDF:** MuPDF mira lo que lleva el archivo y abre una
   imagen o una página web aunque se le pida un PDF (`doc.is_pdf` falso).
   Pedirle a ese documento piezas de PDF (`page_xref`) cierra el programa. Por

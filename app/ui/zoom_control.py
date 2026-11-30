@@ -41,6 +41,15 @@ class ZoomControl(QWidget):
         self.slider.setAccessibleName(self.tr("Tamaño del documento"))
         self.slider.setToolTip(self.tr("Arrastra para ver el documento más grande o más pequeño"))
 
+        # «Dos páginas», like the page buttons at the foot of Word.
+        self.pages_button = self._button(
+            "two_pages",
+            self.tr("Dos páginas"),
+            self.tr("Ver las páginas de dos en dos, como un libro abierto"),
+        )
+        self.pages_button.setAutoRepeat(False)
+        self.pages_button.setCheckable(True)
+
         self.figure = QToolButton()
         self.figure.setObjectName("zoomFigure")
         self.figure.setAccessibleName(self.tr("Tamaño del documento, en tanto por ciento"))
@@ -57,6 +66,10 @@ class ZoomControl(QWidget):
         self.fit_page_action = menu.addAction(
             self.tr("Ver página entera"), lambda: self.view.fit_page()
         )
+        self.two_pages_action = menu.addAction(
+            self.tr("Dos páginas"), lambda: self.view.set_two_pages(not self.view.two_pages)
+        )
+        self.two_pages_action.setCheckable(True)
         menu.addSeparator()
         self.preset_actions = {
             percent: menu.addAction(f"{percent} %", lambda p=percent: self.view.set_zoom(p / 100))
@@ -67,11 +80,13 @@ class ZoomControl(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 6, 0)
         layout.setSpacing(2)
+        layout.addWidget(self.pages_button)
         layout.addWidget(self.smaller)
         layout.addWidget(self.slider)
         layout.addWidget(self.bigger)
         layout.addWidget(self.figure)
 
+        self.pages_button.clicked.connect(lambda: self.view.set_two_pages(not self.view.two_pages))
         self.smaller.clicked.connect(lambda: self.view.zoom_out())
         self.bigger.clicked.connect(lambda: self.view.zoom_in())
         self.slider.valueChanged.connect(self._slider_moved)
@@ -81,8 +96,10 @@ class ZoomControl(QWidget):
         """Follow another document (the tab that is now in front)."""
         if self.view is not None:
             self.view.zoom_changed.disconnect(self._zoom_changed)
+            self.view.two_pages_changed.disconnect(self._zoom_changed)
         self.view = view
         view.zoom_changed.connect(self._zoom_changed)
+        view.two_pages_changed.connect(self._zoom_changed)
         self.refresh()
 
     def _zoom_changed(self, _zoom: float) -> None:
@@ -110,6 +127,8 @@ class ZoomControl(QWidget):
         self.slider.setValue(step_of_zoom(zoom))
         self.slider.blockSignals(False)
         self.figure.setText(f"{round(zoom * 100)} %" if has_document else "")
+        self.pages_button.setChecked(self.view.two_pages)
+        self.two_pages_action.setChecked(self.view.two_pages)
         fit = self.view.fit
         marks = {
             self.fit_comfortable_action: fit is Fit.COMFORTABLE,

@@ -417,6 +417,7 @@ class PdfView(QAbstractScrollArea):
     attachments_changed = Signal()  # a file was attached or taken away (or undone)
     _attachments_ready = Signal(int, object)
     _properties_ready = Signal(int, object)
+    two_pages_changed = Signal(bool)  # «Dos páginas» on or off
     area_captured = Signal(object)  # «Capturar zona»: the QImage of the box dragged
     properties_listed = Signal(object)  # Properties of the document as it is now (or None)
     _annotations_ready = Signal(int, object)
@@ -448,6 +449,13 @@ class PdfView(QAbstractScrollArea):
 
         self._document: PdfDocument | None = None
         self._labels: tuple[str, ...] = ()  # the document's own page numbers
+        # «Dos páginas»: pages side by side like an open book; with
+        # ``_cover`` the first one goes alone (the cover), so that the even
+        # pages are on the left as in the printed book.
+        self._spread = False
+        self._cover = True
+        self._lefts: list[int] = []  # each page's place inside its row, in pixels
+        self._row_widths: list[int] = []  # the width of each page's row
         self._sizes: list[PageSize] = []
         self._zoom = 1.0  # Qt units per point
         self._rotation = 0
@@ -1521,7 +1529,7 @@ class PdfView(QAbstractScrollArea):
         anchor = None
         if self._tops:
             height = self._scroll_y() + y
-            page = max(0, bisect.bisect_right(self._tops, height) - 1)
+            page = self._page_at(height, x)
             if self._heights[page] and self._widths[page]:
                 down = (height - self._tops[page]) / self._heights[page]
                 across = (x - self._page_left(page)) / self._widths[page]
@@ -1532,8 +1540,7 @@ class PdfView(QAbstractScrollArea):
         page, down, across = anchor
         top = self._tops[page] + down * self._heights[page] - y
         self.verticalScrollBar().setValue(self._to_units(top))
-        width = max(self._to_pixels(self.viewport().width()), self._content_width)
-        left = (width - self._widths[page]) // 2 + across * self._widths[page] - x
+        left = self._page_left(page) + self._scroll_x() + across * self._widths[page] - x
         self.horizontalScrollBar().setValue(self._to_units(left))
 
     @property
@@ -1600,7 +1607,8 @@ class PdfView(QAbstractScrollArea):
     def _zoom_to_fit_page(self) -> float:
         if not self._sizes:
             return self._zoom
-        tallest = max(size.height for size in self._shown_sizes())
+        sizes = self._shown_sizes()
+        tallest = max(max(sizes[page].height for page in row) for row in self._rows())
         available = self.viewport().height() - 2 * PAGE_GAP - 0.5
         return max(MIN_ZOOM, min(self._zoom_to_fit_width(), available / tallest))
 
@@ -1614,11 +1622,16 @@ class PdfView(QAbstractScrollArea):
     def _zoom_to_fit_width(self) -> float:
         if not self._sizes:
             return self._zoom
-        widest = max(size.width for size in self._shown_sizes())
+        sizes = self._shown_sizes()
         # Half a unit less, so that rounding up to whole pixels never makes
         # the page one pixel too wide (a sideways scroll bar would appear).
         available = self.viewport().width() - 2 * SIDE_MARGIN - 0.5
-        return max(MIN_ZOOM, min(MAX_ZOOM, available / widest))
+        # The widest row: one page, or two with the gap between them.
+        fitted = min(
+            (available - PAGE_GAP * (len(row) - 1)) / sum(sizes[page].width for page in row)
+            for row in self._rows()
+        )
+        return max(MIN_ZOOM, min(MAX_ZOOM, fitted))
 
     def _apply_zoom(self, zoom: float) -> None:
         zoom = max(MIN_ZOOM, min(MAX_ZOOM, zoom))
@@ -1668,6 +1681,75 @@ class PdfView(QAbstractScrollArea):
     def _scroll_x(self) -> int:
         return self._to_pixels(self.horizontalScrollBar().value())
 
+    # ---- two pages side by side ---------------------------------------------
+
+    @property
+    def two_pages(self) -> bool:
+        return self._spread
+
+    @property
+    def cover_alone(self) -> bool:
+        return self._cover
+
+    def set_two_pages(self, on: bool, cover_alone: bool | None = None) -> None:
+        """Show the pages two by two, like an open book (``cover_alone``: the
+        first page by itself), or one under the other."""
+        cover = self._cover if cover_alone is None else bool(cover_alone)
+        if bool(on) == self._spread and cover == self._cover:
+            return
+        place = self._place()
+        self._spread, self._cover = bool(on), cover
+        self._layout()
+        self._return_to(place)
+        self._scrolled()
+        self.two_pages_changed.emit(self._spread)
+
+    def _rows(self) -> list[list[int]]:
+        """The pages of each row: one each, or two by two."""
+        count = len(self._sizes)
+        if not self._spread:
+            return [[page] for page in range(count)]
+        rows: list[list[int]] = []
+        page = 0
+        if self._cover and count:
+            rows.append([0])
+            page = 1
+        while page < count:
+            rows.append(list(range(page, min(page + 2, count))))
+            page += 2
+        return rows
+
+    def _row_start(self, page: int) -> int:
+        """The first page of the row ``page`` is in."""
+        if not self._spread or not self._tops:
+            return page
+        return bisect.bisect_left(self._tops, self._tops[page])
+
+    def _turn_page(self, step: int) -> None:
+        """Show the whole next (``step`` 1) or previous (-1) page or row."""
+        gap = self._to_pixels(PAGE_GAP)
+        tops = sorted(set(self._tops))
+        now = self._scroll_y() + gap
+        row = max(0, bisect.bisect_right(tops, now + 1) - 1)
+        if step < 0 and tops[row] < now - 1:
+            step = 0  # half way down a page: first back to its top
+        row = max(0, min(len(tops) - 1, row + step))
+        self.verticalScrollBar().setValue(self._to_units(max(0, tops[row] - gap)))
+
+    def _page_at(self, y: int, x: int | None = None) -> int:
+        """The page at the height ``y`` (in pixels of the whole document);
+        with two pages a row, the one nearest ``x`` (pixels of the window)."""
+        page = max(0, bisect.bisect_right(self._tops, y) - 1)
+        if not self._spread or x is None:
+            return self._row_start(page)
+        first = self._row_start(page)
+
+        def distance(candidate: int) -> int:
+            left = self._page_left(candidate)
+            return max(left - x, x - (left + self._widths[candidate]), 0)
+
+        return min(range(first, page + 1), key=distance)
+
     def _layout(self) -> None:
         if self._fit is not Fit.NONE and self._sizes:
             fitted = self._zoom_for_fit()
@@ -1676,16 +1758,25 @@ class PdfView(QAbstractScrollArea):
                 self.zoom_changed.emit(self.zoom)
         zoom = self._render_zoom()
         gap = self._to_pixels(PAGE_GAP)
-        self._tops, self._heights, self._widths = [], [], []
+        sizes = self._shown_sizes()
+        self._widths = [_engine_pixels(size.width, zoom) for size in sizes]
+        self._heights = [_engine_pixels(size.height, zoom) for size in sizes]
+        self._tops = [0] * len(sizes)
+        self._lefts = [0] * len(sizes)
+        self._row_widths = [0] * len(sizes)
         top = gap
-        for size in self._shown_sizes():
-            self._tops.append(top)
-            self._widths.append(_engine_pixels(size.width, zoom))
-            self._heights.append(_engine_pixels(size.height, zoom))
-            top += self._heights[-1] + gap
+        for row in self._rows():
+            across = 0
+            for page in row:
+                self._tops[page] = top
+                self._lefts[page] = across
+                across += self._widths[page] + gap
+            for page in row:
+                self._row_widths[page] = across - gap
+            top += max(self._heights[page] for page in row) + gap
         self._total_height = top if self._sizes else 0
         self._content_width = (
-            max(self._widths) + 2 * self._to_pixels(SIDE_MARGIN) if self._sizes else 0
+            max(self._row_widths) + 2 * self._to_pixels(SIDE_MARGIN) if self._sizes else 0
         )
         view = self.viewport().size()
         vertical, horizontal = self.verticalScrollBar(), self.horizontalScrollBar()
@@ -1702,14 +1793,16 @@ class PdfView(QAbstractScrollArea):
             return range(0)
         top = self._scroll_y()
         bottom = top + self._to_pixels(self.viewport().height())
-        first = max(0, bisect.bisect_right(self._tops, top) - 1)
+        first = self._row_start(max(0, bisect.bisect_right(self._tops, top) - 1))
         last = bisect.bisect_left(self._tops, bottom)
         return range(first, max(first + 1, last))
 
     def _page_left(self, page: int) -> int:
         view_width = self._to_pixels(self.viewport().width())
         width = max(view_width, self._content_width)
-        return (width - self._widths[page]) // 2 - self._scroll_x()
+        if not self._spread:
+            return (width - self._widths[page]) // 2 - self._scroll_x()
+        return (width - self._row_widths[page]) // 2 + self._lefts[page] - self._scroll_x()
 
     # ---- drawing requests ----------------------------------------------
 
@@ -1719,7 +1812,7 @@ class PdfView(QAbstractScrollArea):
         if len(visible) > 1:
             # The page that fills most of the window counts as the current one.
             middle = self._scroll_y() + self._to_pixels(self.viewport().height()) // 3
-            current = max(0, bisect.bisect_right(self._tops, middle) - 1)
+            current = self._row_start(max(0, bisect.bisect_right(self._tops, middle) - 1))
         if current != self._current_page:
             self._current_page = current
             self.page_changed.emit(current + 1, self.page_count)
@@ -4104,7 +4197,7 @@ class PdfView(QAbstractScrollArea):
             return None
         y = self._to_pixels(position.y()) + self._scroll_y()
         if page is None:
-            page = max(0, bisect.bisect_right(self._tops, y) - 1)
+            page = self._page_at(y, self._to_pixels(position.x()))
         zoom = self._render_zoom()
         shown_x = (self._to_pixels(position.x()) - self._page_left(page)) / zoom
         shown_y = (y - self._tops[page]) / zoom
@@ -4819,7 +4912,13 @@ class PdfView(QAbstractScrollArea):
             return
         if self.picked_item() is not None and self._picked_key(event):
             return
-        if key in (Qt.Key.Key_PageDown, Qt.Key.Key_Space):
+        if key in (Qt.Key.Key_PageDown, Qt.Key.Key_Space, Qt.Key.Key_PageUp) and (
+            self._fit is Fit.PAGE and self._tops
+        ):
+            # «Ver página entera» reads page by page (or two by two): the
+            # keys go to the next whole page, never half of it.
+            self._turn_page(-1 if key == Qt.Key.Key_PageUp else 1)
+        elif key in (Qt.Key.Key_PageDown, Qt.Key.Key_Space):
             bar.setValue(bar.value() + bar.pageStep() - 40)
         elif key == Qt.Key.Key_PageUp:
             bar.setValue(bar.value() - bar.pageStep() + 40)
