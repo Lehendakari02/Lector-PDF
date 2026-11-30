@@ -1612,11 +1612,13 @@ def _without_ligatures(data: bytes) -> bytes:
 
 # What some codes of a font are said to be, and what they are better said to be:
 # the no-break space as a plain one (fonts such as Calibri draw both alike, and
-# copied text had odd spaces), and letters the font joins in one drawing (ﬁ, ﬂ…)
-# as the letters themselves, so that copied text and other readers' searches
-# find the word.
+# copied text had odd spaces), the hyphens as «-» (a minus sign was copied as
+# «‐»), and letters the font joins in one drawing (ﬁ, ﬂ…) as the letters
+# themselves, so that copied text and other readers' searches find the word.
 _BETTER_TEXT = {
     0x00A0: " ",
+    0x2010: "-",  # Calibri draws «-» and the hyphen alike, and says it is the hyphen
+    0x2011: "-",
     0xFB00: "ff",
     0xFB01: "fi",
     0xFB02: "fl",

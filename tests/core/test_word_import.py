@@ -374,6 +374,12 @@ def test_no_break_spaces_are_copied_as_spaces():
     )
 
 
+def test_hyphens_are_copied_as_minus_signs():
+    """With Calibri «-15,00 €» was copied as «‐15,00 €» (seen on Windows)."""
+    cmap = b"1 beginbfchar\n<0010> <2010>\nendbfchar"
+    assert word_import._space_cmap(cmap) == b"1 beginbfchar\n<0010> <002D>\nendbfchar"
+
+
 def test_joined_letters_are_copied_as_letters():
     """Fonts that join «fi» in one drawing said it was «ﬁ»: «oficio» was not
     found by other readers, nor copied as typed."""
