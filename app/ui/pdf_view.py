@@ -443,6 +443,7 @@ class PdfView(QAbstractScrollArea):
         self.viewport().setAutoFillBackground(False)
 
         self._document: PdfDocument | None = None
+        self._labels: tuple[str, ...] = ()  # the document's own page numbers
         self._sizes: list[PageSize] = []
         self._zoom = 1.0  # Qt units per point
         self._rotation = 0
@@ -699,6 +700,7 @@ class PdfView(QAbstractScrollArea):
     def set_document(self, document: PdfDocument, password: str | None = None) -> None:
         """Show ``document``. The view takes charge of closing it."""
         self.close_document()
+        self._labels = getattr(document, "page_labels", ())
         self._document = document
         self._sizes = document.page_sizes()
         self.service.open(document.path, password or document.password)
@@ -977,6 +979,7 @@ class PdfView(QAbstractScrollArea):
         self._scrolled()
         if self.reading_cursor and self.page_count:
             self.reader.show_page(nearest if reading is None else reading, self.page_count, None)
+        self._labels = ()  # the document's own numbers no longer fit the pages
         self.pages_renumbered.emit(list(mapping))
         self.pages_reshaped.emit()
 
@@ -1120,6 +1123,7 @@ class PdfView(QAbstractScrollArea):
         if was_modified:
             self.modified_changed.emit(False)
         self._document = None
+        self._labels = ()
         self._sizes = []
         self.reader.page = -1
         self._reading_caret = None
@@ -1305,6 +1309,20 @@ class PdfView(QAbstractScrollArea):
     @property
     def page_count(self) -> int:
         return len(self._sizes)
+
+    def page_label(self, page: int) -> str:
+        """The number the document itself gives ``page`` («vii», «A-3»), or ""
+        when it gives none (or the pages were moved since it was opened)."""
+        labels = self._labels
+        return labels[page] if 0 <= page < len(labels) == self.page_count else ""
+
+    def page_of_label(self, text: str) -> int | None:
+        """The page whose own number is ``text`` (any case), if there is one."""
+        wanted = text.strip().lower()
+        labels = self._labels
+        if not wanted or len(labels) != self.page_count:
+            return None
+        return next((n for n, label in enumerate(labels) if label.lower() == wanted), None)
 
     @property
     def current_page(self) -> int:
