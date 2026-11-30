@@ -1,0 +1,234 @@
+"""Cambiar el tamaño de las páginas (task E5): every page to one paper size.
+
+Each page keeps everything on it: its content is drawn smaller or bigger
+(never deformed) and centred on the new paper, and the notes, links and form
+fields on it move and grow with it, so it all stays where it was over the
+text. It is the same page, not a picture of it: the text can still be
+searched and copied.
+
+How: the page's drawing is wrapped in a change of scale (a ``cm`` at the
+start, inside ``q``…``Q``), its boxes become the new size and the places of
+its annotations are worked out again. The order keeps what each page had
+before, written as the PDF wrote it, so Deshacer puts back exactly that.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from app.core.commands import CommandError, register_reader
+from app.core.crop import shown_box
+
+SLACK = 3.0  # points: a page this close to the size asked is left as it is
+PAGE_KEYS = ("Contents", "MediaBox", "CropBox", "TrimBox", "BleedBox", "ArtBox")
+# Annotation keys that hold places on the page (pairs of numbers).
+ANNOT_KEYS = ("Rect", "QuadPoints", "InkList", "Vertices", "L", "CL", "RD")
+_NUMBER = re.compile(r"-?\d+(?:\.\d+)?|-?\.\d+")
+
+
+@dataclass(frozen=True)
+class PageBefore:
+    page: int
+    keys: tuple[tuple[str, str], ...]  # the page's own keys, raw ("null": it had none)
+    annots: tuple[tuple[int, str, str], ...]  # (xref, key, raw value)
+    shown_before: tuple[float, float]
+    shown_after: tuple[float, float]
+
+
+def _scale_for(box, rotation: int, size: tuple[float, float]):
+    """The scale and the shift that put ``box`` (x0, y0, x1, y1 of the PDF)
+    in the middle of a new page of ``size`` (width, height as shown)."""
+    width, height = box[2] - box[0], box[3] - box[1]
+    target_w, target_h = size
+    if rotation % 180 == 90:  # shown lying down: the paper goes the other way
+        target_w, target_h = target_h, target_w
+    scale = min(target_w / width, target_h / height)
+    shift_x = (target_w - width * scale) / 2 - box[0] * scale
+    shift_y = (target_h - height * scale) / 2 - box[1] * scale
+    return scale, shift_x, shift_y, target_w, target_h
+
+
+def _moved(raw: str, key: str, scale: float, shift_x: float, shift_y: float) -> str:
+    """An annotation's raw value with every point moved (``RD`` only grows)."""
+    count = 0
+
+    def each(match: re.Match) -> str:
+        nonlocal count
+        value = float(match.group(0))
+        if key == "RD":
+            moved = value * scale
+        else:
+            moved = value * scale + (shift_x if count % 2 == 0 else shift_y)
+        count += 1
+        return f"{moved:.4f}"
+
+    return _NUMBER.sub(each, raw)
+
+
+def planned(doc, pages: list[int], size: tuple[float, float]) -> list[PageBefore]:
+    """What changing ``pages`` to ``size`` (points, width and height of an
+    upright sheet) would change. A page lying down goes on the sheet lying
+    down. Pages already of that size are left out."""
+    found = []
+    for number in pages:
+        if not 0 <= number < doc.page_count:
+            continue
+        page = doc[number]
+        shown = (page.rect.width, page.rect.height)
+        wanted = size
+        if (shown[0] > shown[1]) != (size[0] > size[1]):
+            wanted = (size[1], size[0])  # a page lying down stays lying down
+        if abs(shown[0] - wanted[0]) <= SLACK and abs(shown[1] - wanted[1]) <= SLACK:
+            continue
+        keys = tuple(
+            (key, doc.xref_get_key(page.xref, key)[1] if doc.xref_get_key(page.xref, key)[0]
+             != "null" else "null")
+            for key in PAGE_KEYS
+        )  # fmt: skip
+        annots = []
+        for annot_xref in _annot_xrefs(doc, page):
+            for key in ANNOT_KEYS:
+                kind, value = doc.xref_get_key(annot_xref, key)
+                if kind != "null":
+                    annots.append((annot_xref, key, value))
+        found.append(PageBefore(number, keys, tuple(annots), shown, wanted))
+    return found
+
+
+def _annot_xrefs(doc, page) -> list[int]:
+    kind, value = doc.xref_get_key(page.xref, "Annots")
+    if kind == "xref":
+        kind, value = "array", doc.xref_object(int(value.split()[0]), compressed=True)
+    if kind != "array":
+        return []
+    return [int(found) for found in re.findall(r"(\d+)\s+0\s+R", value)]
+
+
+def _new_stream(doc, data: bytes) -> int:
+    xref = doc.get_new_xref()
+    doc.update_object(xref, "<<>>")
+    doc.update_stream(xref, data)
+    return xref
+
+
+@dataclass(frozen=True)
+class ResizePages:
+    """Pages to a new paper size, content scaled and centred (see the module)."""
+
+    befores: tuple[PageBefore, ...]
+    # What was asked, before the helper works out ``befores`` (``prepared``).
+    wanted: tuple[int, ...] = ()
+    size: tuple[float, float] = (0.0, 0.0)
+
+    def pages(self) -> list[int]:
+        if not self.befores:
+            return sorted(self.wanted)
+        return sorted(before.page for before in self.befores)
+
+    def prepared(self, doc) -> ResizePages:
+        if self.befores:
+            return self
+        return ResizePages(tuple(planned(doc, list(self.wanted), self.size)))
+
+    def size_change(self, undone: bool) -> dict[int, tuple[float, float]]:
+        changes = {}
+        for before in self.befores:
+            first, then = (
+                (before.shown_after, before.shown_before)
+                if undone
+                else (before.shown_before, before.shown_after)
+            )
+            changes[before.page] = (then[0] - first[0], then[1] - first[1])
+        return changes
+
+    def apply(self, doc) -> list[int]:
+        if not self.befores:
+            raise CommandError("every page is that size already")
+        for before in self.befores:
+            if not 0 <= before.page < doc.page_count:
+                raise CommandError(f"no page {before.page}")
+        try:
+            for before in self.befores:
+                self._resize(doc, before)
+        except CommandError:
+            raise
+        except Exception as error:
+            raise CommandError(f"cannot change the size of the pages: {error}") from error
+        return self.pages()
+
+    def _resize(self, doc, before: PageBefore) -> None:
+        page = doc[before.page]
+        box = shown_box(doc, page)
+        scale, shift_x, shift_y, width, height = _scale_for(box, page.rotation, before.shown_after)
+        kind, contents = doc.xref_get_key(page.xref, "Contents")
+        if kind == "xref":
+            parts = [contents]
+        elif kind == "array":
+            parts = re.findall(r"\d+\s+0\s+R", contents)
+        else:
+            parts = []
+        # Only what was shown (the crop box) is drawn, smaller or bigger.
+        clip = f"{box[0]:.4f} {box[1]:.4f} {box[2] - box[0]:.4f} {box[3] - box[1]:.4f} re W n"
+        start = _new_stream(
+            doc,
+            f"q {scale:.6f} 0 0 {scale:.6f} {shift_x:.4f} {shift_y:.4f} cm {clip}\n".encode(),
+        )
+        end = _new_stream(doc, b"\nQ\n")
+        doc.xref_set_key(
+            page.xref, "Contents", "[" + " ".join([f"{start} 0 R", *parts, f"{end} 0 R"]) + "]"
+        )
+        doc.xref_set_key(page.xref, "MediaBox", f"[0 0 {width:.4f} {height:.4f}]")
+        for key in ("CropBox", "TrimBox", "BleedBox", "ArtBox"):
+            doc.xref_set_key(page.xref, key, "null")
+        for annot_xref, key, raw in before.annots:
+            doc.xref_set_key(annot_xref, key, _moved(raw, key, scale, shift_x, shift_y))
+
+    def undo(self, doc) -> list[int]:
+        for before in self.befores:
+            if not 0 <= before.page < doc.page_count:
+                continue
+            page = doc[before.page]
+            for key, raw in before.keys:
+                doc.xref_set_key(page.xref, key, raw)
+            for annot_xref, key, raw in before.annots:
+                doc.xref_set_key(annot_xref, key, raw)
+        return self.pages()
+
+    def to_dict(self) -> dict:
+        return {
+            "what": "resize_pages",
+            "befores": [
+                {
+                    "page": before.page,
+                    "keys": [list(item) for item in before.keys],
+                    "annots": [list(item) for item in before.annots],
+                    "before": list(before.shown_before),
+                    "after": list(before.shown_after),
+                }
+                for before in self.befores
+            ],
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> ResizePages:
+        return cls(
+            tuple(
+                PageBefore(
+                    int(item["page"]),
+                    tuple((str(key), str(raw)) for key, raw in item["keys"]),
+                    tuple((int(xref), str(key), str(raw)) for xref, key, raw in item["annots"]),
+                    (float(item["before"][0]), float(item["before"][1])),
+                    (float(item["after"][0]), float(item["after"][1])),
+                )
+                for item in data["befores"]
+            )
+        )
+
+
+register_reader("resize_pages", ResizePages.from_dict)
+
+
+def resize_pages(pages, size: tuple[float, float]) -> ResizePages:
+    """The order asked by the window; the helper prepares it."""
+    return ResizePages((), tuple(sorted(set(pages))), (float(size[0]), float(size[1])))

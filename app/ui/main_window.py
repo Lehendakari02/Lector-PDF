@@ -201,6 +201,7 @@ from app.ui.organize_dialogs import (
     ProtectDialog,
     ReorderDialog,
     ReplaceDialog,
+    ResizeDialog,
     SplitDialog,
 )
 from app.ui.page_box import PageBox
@@ -542,6 +543,7 @@ class MainWindow(QMainWindow):
         self.replace_answer: tuple | None = None
         self.reorder_answer: tuple[str, bool] | None = None  # (way, backs reversed)
         self.blank_answer: bool | None = None  # the tests answer «¿Las quito?»
+        self.resize_answer: tuple | None = None  # the tests answer (size, pages)
         self.photo_files_answer: list[Path] | None = None
         # Instead of the «Exportar» window: takes it and says whether to go on;
         # and instead of asking where: takes the proposal, gives the file or folder.
@@ -659,6 +661,7 @@ class MainWindow(QMainWindow):
             "replace_pages": self.replace_pages,
             "interleave_pages": self.interleave_pages,
             "remove_blank_pages": self.remove_blank_pages,
+            "resize_pages": self.resize_pages,
             "crop_pages": self.crop_pages,
             "delete_pages": lambda: self.delete_pages(),
             "merge": self.merge_documents,
@@ -1670,6 +1673,48 @@ class MainWindow(QMainWindow):
             box.exec()
             if box.clickedButton() is show:
                 QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
+        return True
+
+    def resize_pages(self) -> bool:
+        """«Cambiar el tamaño de las páginas»: every page (or this one) to one
+        paper, content scaled and centred. Deshacer puts them back."""
+        view = self.pdf_view
+        if view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        answer = self.resize_answer
+        if answer is None:
+            dialog = ResizeDialog(self, view.page_count, max(0, view.current_page))
+            try:
+                if dialog.exec() != QDialog.DialogCode.Accepted:
+                    return False
+                answer = (dialog.size, dialog.pages)
+            finally:
+                dialog.deleteLater()
+        size, pages = answer
+        slack = 3.0
+
+        def fits(page: int) -> bool:
+            shown = view.page_sizes()[page]
+            width, height = sorted((shown.width, shown.height))
+            return abs(width - min(size)) <= slack and abs(height - max(size)) <= slack
+
+        pages = [page for page in pages if not fits(page)]
+        if not pages:
+            self.statusBar().showMessage(
+                self.tr("Las páginas ya tienen ese tamaño."), STATUS_MESSAGE_MS
+            )
+            return False
+        if not view.resize_pages(pages, size):
+            return False
+        self.statusBar().showMessage(
+            self.tr("Tamaño cambiado en {0}. Deshacer (Ctrl+Z) lo deja como estaba.").format(
+                self.tr("1 página")
+                if len(pages) == 1
+                else self.tr("{0} páginas").format(len(pages))
+            ),
+            STATUS_MESSAGE_MS,
+        )
         return True
 
     def remove_blank_pages(self) -> bool:

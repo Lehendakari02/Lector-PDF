@@ -807,6 +807,21 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "reemplazar cambiar",
     ),
+    "resize_pages": (
+        (
+            "Elige el papel (A4, A3, A5, Carta o Legal) y si cambian todas las páginas o "
+            "solo la que lees, y pulsa «Cambiar».",
+        ),
+        (
+            "Cada página se hace más grande o más pequeña sin deformarse y se centra en "
+            "el papel; las tumbadas siguen tumbadas.",
+            "Tus notas, enlaces y campos se quedan sobre el mismo texto, y el texto se "
+            "sigue pudiendo buscar y copiar.",
+            "Sirve, por ejemplo, para dejar en A4 un documento que mezcla A3 y Carta "
+            "antes de enviarlo o imprimirlo. Deshacer lo deja como estaba.",
+        ),
+        "a4 papel escalar",
+    ),
     "delete_pages": (
         ("Elige las páginas en las miniaturas (o la que lees) y pulsa «Eliminar páginas».",),
         ("Siempre pregunta antes. Deshacer las recupera.",),
