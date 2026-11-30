@@ -182,6 +182,20 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         (),
         "número saltar",
     ),
+    "properties": (
+        (
+            "Menú → Archivo → «Propiedades del documento».",
+            "En «Descripción» cambia el título, el autor, el asunto o las palabras clave "
+            "y pulsa «Aplicar»; el archivo cambia al guardar.",
+        ),
+        (
+            "«Archivo y PDF» dice el tamaño de página (A4, Carta…), la versión y si "
+            "tiene formulario, firmas o adjuntos.",
+            "«Seguridad» dice qué deja hacer el autor; «Letras», si van dentro del archivo.",
+            "El título es lo que enseñan Adobe y el navegador arriba al abrirlo.",
+        ),
+        "información metadatos título autor detalles",
+    ),
     "reopen_tab": (
         (
             "Archivo → «Volver a abrir la pestaña cerrada», o clic derecho en una pestaña.",

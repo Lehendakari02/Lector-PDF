@@ -2480,7 +2480,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.2 | Revisar «Guardar como PDF/A» y «Abrir documentos de Word y otros formatos» cuando se unan | Revisados con los mismos archivos raros | ⬜ |
 | R.3 | Lo que falta comparado con otros programas: Julen eligió (30/11) G1–G7 y G10 del informe, una tarea y un pull request cada una | Las ocho, hechas | 🔄 |
 | R.3a | G5 Pestañas: clic derecho (ver al lado, cerrar, cerrar las demás y las de la derecha, abrir la carpeta, copiar la ruta) y volver a abrir la pestaña cerrada (Ctrl+Mayús+T) | Cierro una pestaña sin querer y Ctrl+Mayús+T la abre en su página | ✅ |
-| R.3b | G6 Propiedades del documento, y cambiar título y autor | Veo la versión, el tamaño de página, las letras y la seguridad de un PDF | ⬜ |
+| R.3b | G6 Propiedades del documento, y cambiar título y autor | Veo la versión, el tamaño de página, las letras y la seguridad de un PDF | ✅ |
 | R.3c | G7 Números de página del propio documento (i, ii, iii…) | En un libro con prólogo en romanos, «Página» dice «vii (7)» y puedo escribir «vii» | ⬜ |
 | R.3d | G4 Captura de una zona como imagen | Copio un esquema y lo pego en Word | ⬜ |
 | R.3e | G1 Vista de dos páginas (como un libro) y página a página | Leo un temario a doble página en una pantalla ancha | ⬜ |
@@ -2499,6 +2499,17 @@ Notas:
 - **Árboles del PDF** (adjuntos, campos, índice): se recorren recordando lo ya
   visto; un tope de profundidad no basta (una rama que se señala dos veces a sí
   misma son 2³² ramas).
+- **R.3a pestañas:** `MainWindow.tab_menu` (clic derecho en cualquier pestaña,
+  también si solo hay una), `close_documents` (pregunta una sola vez por las que
+  tienen cambios) y `reopen_closed_tab` (Ctrl+Mayús+T, las 20 últimas de la
+  sesión; vuelve en su página porque al cerrar se recuerda el sitio).
+- **R.3b propiedades:** `core/properties.py` (`read_properties`, orden
+  `SetInfo`), ventana `ui/properties_dialog.py`, Archivo → «Propiedades del
+  documento» (sin atajo: Ctrl+D es Duplicar anotación). Se piden al ayudante
+  (mensaje `properties`), así salen con lo no guardado. Cambiar la descripción
+  escribe `/Info` y, si el PDF tiene XMP, sus `dc:title`, `dc:creator`,
+  `dc:description` y `pdf:Keywords` (Acrobat lee primero el XMP; el resto del
+  XMP, como la marca PDF/A, no se toca). Avisa al guardar un PDF firmado.
 - **Marca de internet** (`attachments.mark_as_from_outside`): todo adjunto que
   sale del PDF lleva `:Zone.Identifier` con `ZoneId=3`, como en Outlook.
 

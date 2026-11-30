@@ -36,6 +36,7 @@ from app.core.notes import PageNote, page_notes
 from app.core.ocr import looks_recognised, looks_scanned, page_picture
 from app.core.outline import OutlineEntry, read_outline
 from app.core.places import Place, PlaceSearch, Wanted
+from app.core.properties import read_properties
 from app.core.saving import FAILED as SAVE_FAILED
 from app.core.saving import SaveError, put_in_place, write_copy
 from app.core.search import (
@@ -555,6 +556,14 @@ def _worker_main(connection: Connection) -> None:
                     except Exception:
                         found = []
                     connection.send(("attachments", token, list_id, found))
+            elif kind == "properties":
+                _, ask_token, ask_id = message
+                if ask_token == token and doc is not None:
+                    try:
+                        found = read_properties(doc)
+                    except Exception:
+                        found = None
+                    connection.send(("properties", token, ask_id, found))
             elif kind == "export_attachments":
                 # Write attached files out: into a folder, to the very file
                 # chosen, or as a copy to open with its program.
@@ -741,7 +750,10 @@ class RenderService:
         on_place: Callable[[int, Place | None], None] | None = None,
         on_attachments: Callable[[int, list], None] | None = None,
         on_attachments_exported: Callable[[int, list, str], None] | None = None,
+        on_properties: Callable[[int, object], None] | None = None,
     ) -> None:
+        self._on_properties = on_properties or (lambda ask_id, found: None)
+        self._properties_id = 0
         self._on_attachments = on_attachments or (lambda list_id, found: None)
         self._on_attachments_exported = on_attachments_exported or (
             lambda out_id, paths, error: None
@@ -980,6 +992,20 @@ class RenderService:
                 self._reopen()
             self._send(("attachments", self._token, self._attachments_id))
             return self._attachments_id
+
+    def ask_properties(self) -> int:
+        """Ask for the properties of the document as it is now
+        (``app.core.properties.Properties``, None if they cannot be read).
+        They arrive in ``on_properties`` with the number returned."""
+        with self._lock:
+            self._properties_id += 1
+            if self._path is None:
+                self._tell(self._on_properties, self._properties_id, None)
+                return self._properties_id
+            if self._ensure_started():
+                self._reopen()
+            self._send(("properties", self._token, self._properties_id))
+            return self._properties_id
 
     def export_attachments(
         self,
@@ -1327,6 +1353,8 @@ class RenderService:
                 self._tell(self._on_annotations, message[2], message[3])
             elif kind == "attachments":
                 self._tell(self._on_attachments, message[2], message[3])
+            elif kind == "properties":
+                self._tell(self._on_properties, message[2], message[3])
             elif kind == "attachments_exported":
                 self._exporting.discard(message[2])
                 self._tell(self._on_attachments_exported, message[2], message[3], message[4])
