@@ -1,8 +1,14 @@
-"""Recognises the text of scanned pages (OCR) in Spanish, with Tesseract.
+"""Recognises the text of scanned pages (OCR) in Spanish and English, with Tesseract.
 
 The Tesseract engine comes inside PyMuPDF, so no separate program has to be
-installed or shipped: only the Spanish language file, 2 MB, which lives in
-``app/recursos/tessdata``.
+installed or shipped: only the language files (Spanish, 2 MB, and English,
+4 MB), which live in ``app/recursos/tessdata``.
+
+By default each page is read in Spanish and, if what comes out is mostly
+English (a bill of lading, a ship's manifest), read again in English: the
+English model reads English words better. The user may also fix one language
+in the settings. Within one run the language of the last page is tried first,
+so a document in English costs only one extra reading, on its first page.
 
 Recognising a page takes a second or more and blocks Python meanwhile, so the
 window never does it itself: a ``Recognizer`` reads the pages of a document
@@ -30,7 +36,14 @@ from pathlib import Path
 from app.core.history import file_key
 from app.core.settings import Settings
 
-LANGUAGE = "spa"
+SPANISH = "spa"
+ENGLISH = "eng"
+LANGUAGE = SPANISH  # the language a page is read in first
+# Which language the pages are read in (a setting): find it out page by page,
+# or always one.
+AUTOMATIC = "auto"
+CHOICES = (AUTOMATIC, SPANISH, ENGLISH)
+LANGUAGE_SETTING = "reconocer_texto_idioma"
 MIN_DPI = 150
 MAX_DPI = 300
 # A page with fewer letters than this and a big picture is taken for a scan.
@@ -43,6 +56,12 @@ Rect = tuple[float, float, float, float]
 OFFER_SETTING = "ofrecer_reconocer_texto"
 DECLINED_SETTING = "reconocer_texto_no"  # documents where the user said "not again"
 MAX_DECLINED = 300
+
+
+def language_choice(settings: Settings) -> str:
+    """The language the user wants the pages read in (``AUTOMATIC`` by default)."""
+    choice = settings.get(LANGUAGE_SETTING, AUTOMATIC)
+    return choice if choice in CHOICES else AUTOMATIC
 
 
 def offer_wanted(settings: Settings) -> bool:
@@ -90,6 +109,7 @@ class OcrPage:
     seconds: float = 0.0
     turned: float = 0.0  # degrees the picture was turned to read it
     text: str = field(default="", compare=False)  # line by line
+    language: str = field(default=SPANISH, compare=False)  # what it was read in
 
     def shown_rect(self, word: OcrWord) -> Rect:
         """Where a word is on the page as it is shown."""
@@ -105,8 +125,18 @@ def tessdata_dir() -> Path:
     return base / "app" / "recursos" / "tessdata"
 
 
-def is_available() -> bool:
-    return (tessdata_dir() / f"{LANGUAGE}.traineddata").is_file()
+def has_language(language: str) -> bool:
+    return (tessdata_dir() / f"{language}.traineddata").is_file()
+
+
+def missing_language(choice: str = AUTOMATIC) -> str | None:
+    """The language file that reading as ``choice`` needs and is not there."""
+    needed = (SPANISH, ENGLISH) if choice == AUTOMATIC else (choice,)
+    return next((language for language in needed if not has_language(language)), None)
+
+
+def is_available(choice: str = AUTOMATIC) -> bool:
+    return missing_language(choice) is None
 
 
 def _is_picture(page) -> bool:
@@ -168,20 +198,44 @@ _COMMON = """a al algo ante como con contra cual cuando de del desde donde e el 
 esa ese esta este fue ha han hasta la las le les lo los mas más muy ni no o otra otro para
 pero por porque que qué se según ser si sí sin sobre son su sus también tiene todo todos un
 una uno unos y ya artículo ley real decreto plazo caso cada día año"""
-COMMON_WORDS = frozenset(_COMMON.split())
+SPANISH_WORDS = frozenset(_COMMON.split())
+# The same for English, with the words of shipping papers (bills of lading,
+# manifests, invoices) that are in every one of them.
+_COMMON_ENGLISH = """a all an and any are as at be been but by can for from had has have
+he her his i if in into is it its may more must no not of on one or other our shall she
+should so such than that the their them there these they this those to under upon was we
+were what when where which who will with would you your bill lading shipper consignee
+notify port loading discharge vessel voyage freight goods carrier cargo weight gross net
+container containers packages description number date total invoice order received"""
+ENGLISH_WORDS = frozenset(_COMMON_ENGLISH.split())
+COMMON_WORDS = SPANISH_WORDS | ENGLISH_WORDS
 _EDGES = ".,;:()[]«»“”\"'¿?¡!-–—"
 
 
-def quality(words) -> float:
-    """The share of the words read that are common Spanish words.
+def _clean(words) -> list[str]:
+    words = [text.strip(_EDGES).lower() for text in words]
+    return [text for text in words if text]
+
+
+def quality(words, common: frozenset[str] = COMMON_WORDS) -> float:
+    """The share of the words read that are common Spanish or English words.
 
     A page read the wrong way up gives bits and symbols: it scores low.
     """
-    words = [text.strip(_EDGES).lower() for text in words]
-    words = [text for text in words if text]
+    words = _clean(words)
     if not words:
         return 0.0
-    return sum(1 for text in words if text in COMMON_WORDS) / len(words)
+    return sum(1 for text in words if text in common) / len(words)
+
+
+def language_of(words) -> str | None:
+    """Whether the words read look Spanish or English (None: cannot tell)."""
+    words = _clean(words)
+    spanish = sum(1 for text in words if text in SPANISH_WORDS)
+    english = sum(1 for text in words if text in ENGLISH_WORDS)
+    if spanish == english:
+        return None
+    return ENGLISH if english > spanish else SPANISH
 
 
 def _dark_points(gray) -> list[tuple[int, int]]:
@@ -269,11 +323,11 @@ def _turned(gray, dpi: int, degrees: float):
     return picture, tuple(back)
 
 
-def _read_picture(picture) -> tuple[list[OcrWord], str]:
+def _read_picture(picture, language: str = LANGUAGE) -> tuple[list[OcrWord], str]:
     """Run Tesseract on a colour picture: its words, and its text line by line."""
     import pymupdf
 
-    data = picture.pdfocr_tobytes(language=LANGUAGE, tessdata=str(tessdata_dir()))
+    data = picture.pdfocr_tobytes(language=language, tessdata=str(tessdata_dir()))
     with pymupdf.open("pdf", data) as read:
         found = read[0].get_text("words")
     words, lines, line, last = [], [], [], None
@@ -289,28 +343,44 @@ def _read_picture(picture) -> tuple[list[OcrWord], str]:
     return words, "\n".join(lines)
 
 
-def read_picture(gray, dpi: int, page_number: int = 0) -> OcrPage:
-    """Straighten a grey picture of a page and read its words. Blocks for a while."""
-    if not is_available():
+def read_picture(
+    gray, dpi: int, page_number: int = 0, choice: str = AUTOMATIC, first: str | None = None
+) -> OcrPage:
+    """Straighten a grey picture of a page and read its words. Blocks for a while.
+
+    ``choice`` is the language to read in, or ``AUTOMATIC``: read in ``first``
+    (Spanish if not given) and, if the words look like the other language,
+    read again in that one.
+    """
+    if choice not in CHOICES:
+        choice = AUTOMATIC
+    automatic = choice == AUTOMATIC and has_language(ENGLISH)
+    language = choice if choice != AUTOMATIC else (first if automatic else None) or LANGUAGE
+    if not has_language(language):
         raise OcrError(f"Language file not found in {tessdata_dir()}")
     started = time.perf_counter()
     try:
         slant, across = measure_slant(gray)
-        first = slant + (90 if across else 0)
+        first_turn = slant + (90 if across else 0)
         best = None
-        for degrees in (first, first + 180):
+        for degrees in (first_turn, first_turn + 180):
             picture, matrix = _turned(gray, dpi, degrees)
-            words, text = _read_picture(picture)
+            words, text = _read_picture(picture, language)
             score = quality(word.text for word in words)
             if best is None or score > best[0]:
-                best = (score, words, text, matrix, degrees)
+                best = (score, words, text, matrix, degrees, picture)
             if score >= GOOD_WORDS or len(words) < 3:
                 break  # read the right way up (or nothing to read)
+        _, words, text, matrix, degrees, picture = best
+        if automatic:
+            found = language_of(word.text for word in words)
+            if found is not None and found != language:
+                language = found  # read it again with the model of its language
+                words, text = _read_picture(picture, language)
     except OcrError:
         raise
     except Exception as exc:
         raise OcrError(f"Text recognition failed: {exc}") from exc
-    _, words, text, matrix, degrees = best
     return OcrPage(
         page_number,
         tuple(words),
@@ -319,18 +389,21 @@ def read_picture(gray, dpi: int, page_number: int = 0) -> OcrPage:
         time.perf_counter() - started,
         (degrees + 180) % 360 - 180,
         text,
+        language,
     )
 
 
-def recognize_page(page, page_number: int = 0, dpi: int | None = None) -> OcrPage:
+def recognize_page(
+    page, page_number: int = 0, dpi: int | None = None, choice: str = AUTOMATIC
+) -> OcrPage:
     """Read the text of a PyMuPDF page from its picture. Blocks for a while."""
-    if not is_available():
+    if not has_language(SPANISH if choice == AUTOMATIC else choice):
         raise OcrError(f"Language file not found in {tessdata_dir()}")
     try:
         gray, dpi = page_picture(page, dpi)
     except Exception as exc:
         raise OcrError(f"The page cannot be drawn: {exc}") from exc
-    return read_picture(gray, dpi, page_number)
+    return read_picture(gray, dpi, page_number, choice)
 
 
 def recognize_file_page(path: str | Path, page_number: int) -> OcrPage:
@@ -356,9 +429,10 @@ class OcrFailure:
     details: str
 
 
-def _recognizer_main(pictures, connection) -> None:
+def _recognizer_main(pictures, connection, choice: str = AUTOMATIC) -> None:
     import pymupdf
 
+    last = None  # the language of the last page: the next one is likely the same
     while True:
         try:
             message = pictures.recv()
@@ -371,7 +445,8 @@ def _recognizer_main(pictures, connection) -> None:
         try:
             gray = pymupdf.Pixmap(pymupdf.csGRAY, width, height, samples, False)
             gray.set_dpi(dpi, dpi)
-            result: OcrPage | OcrFailure = read_picture(gray, dpi, page)
+            result: OcrPage | OcrFailure = read_picture(gray, dpi, page, choice, last)
+            last = result.language
         except Exception as exc:
             result = OcrFailure(page, str(exc))
         try:
@@ -393,12 +468,12 @@ class Recognizer:
     it. The window never waits for that.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, choice: str = AUTOMATIC) -> None:
         context = multiprocessing.get_context("spawn")
         pictures_in, self._pictures = context.Pipe(duplex=False)
         self._connection, results_out = context.Pipe(duplex=False)
         self._process = context.Process(
-            target=_recognizer_main, args=(pictures_in, results_out), daemon=True
+            target=_recognizer_main, args=(pictures_in, results_out, choice), daemon=True
         )
         self._process.start()
         pictures_in.close()

@@ -18,6 +18,7 @@ PDFs que usan las pruebas automáticas. Todo el contenido es inventado, salvo
 | `no-se-firma.pdf` | Se abre sin contraseña y su autor no deja rellenarlo ni firmarlo | Respetar los permisos al firmar |
 | `contrasena-firmable.pdf` | Pide contraseña al abrir (`lector`), protegido como lo hacen la mayoría de programas | Firmar PDFs con contraseña |
 | `escaneado.pdf` | 3 páginas que son solo una imagen torcida y con ruido | Reconocer texto (OCR) |
+| `escaneado-ingles.pdf` | Un conocimiento de embarque (*bill of lading*) inventado, en inglés, escaneado torcido y con ruido | Reconocer texto en inglés |
 | `ocr-malo.pdf` | Escaneado con texto oculto lleno de fallos ("Articu1o", "ano") | Rehacer el OCR, búsqueda aproximada |
 | `firmado.pdf` | Firmado con el certificado de prueba | Ver y comprobar firmas |
 | `certificado-prueba.p12` | Certificado inventado. La contraseña es `prueba` | Firmar en las pruebas |

@@ -18,7 +18,7 @@ from dataclasses import replace
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from app.core.ocr import OcrError, OcrFailure, OcrPage, Recognizer
+from app.core.ocr import AUTOMATIC, OcrError, OcrFailure, OcrPage, Recognizer
 from app.core.ocr_cache import OcrCache, picture_key
 
 POLL_MS = 100
@@ -42,9 +42,11 @@ class TextRecognition(QObject):
         parent: QObject | None = None,
         replace: bool = False,
         cache: OcrCache | None = None,
+        choice: str = AUTOMATIC,
     ) -> None:
         super().__init__(parent)
         self.view = view
+        self.choice = choice  # the language to read in (``app.core.ocr.CHOICES``)
         self.cache = cache
         self._pictures: dict[int, str] = {}  # page key -> fingerprint of its picture
         self.replace = replace  # recognising again: the text the pages had goes
@@ -76,7 +78,7 @@ class TextRecognition(QObject):
     def start(self) -> None:
         self.running = True
         try:
-            self._recognizer = Recognizer()
+            self._recognizer = Recognizer(self.choice)
         except Exception as exc:  # the process could not be started
             self._fail(str(exc))
             return
@@ -123,7 +125,7 @@ class TextRecognition(QObject):
         key, self._asked = self._asked, None
         picture = bytes(samples)
         if self.cache is not None:
-            fingerprint = picture_key(width, height, dpi, picture)
+            fingerprint = picture_key(width, height, dpi, picture, self.choice)
             self._pictures[key] = fingerprint
             kept = self.cache.get(fingerprint, key)
             if kept is not None:  # read already, in a run that never ended

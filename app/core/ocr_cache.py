@@ -24,16 +24,17 @@ import os
 import time
 from pathlib import Path
 
-from app.core.ocr import OcrPage, OcrWord
+from app.core.ocr import SPANISH, OcrPage, OcrWord
 
 FOLDER_NAME = "reconocido"
 KEEP_DAYS = 7
 VERSION = 1
 
 
-def picture_key(width: int, height: int, dpi: int, samples: bytes) -> str:
-    """The fingerprint of a picture of a page."""
-    digest = hashlib.sha256(f"{VERSION}:{width}x{height}@{dpi}:".encode())
+def picture_key(width: int, height: int, dpi: int, samples: bytes, choice: str = "auto") -> str:
+    """The fingerprint of a picture of a page, read in the language ``choice``
+    (another language reads it otherwise)."""
+    digest = hashlib.sha256(f"{VERSION}:{width}x{height}@{dpi}:{choice}:".encode())
     digest.update(samples)
     return digest.hexdigest()[:32]
 
@@ -64,6 +65,7 @@ class OcrCache:
                 float(data["seconds"]),
                 float(data["turned"]),
                 str(data.get("text", "")),
+                str(data.get("language", SPANISH)),
             )
         except (OSError, ValueError, KeyError, TypeError):
             return None
@@ -81,6 +83,7 @@ class OcrCache:
             "seconds": read.seconds,
             "turned": read.turned,
             "text": read.text,
+            "language": read.language,
         }
         file = self._file(key)
         temporary = file.with_name(file.name + ".tmp")

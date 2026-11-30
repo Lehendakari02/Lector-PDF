@@ -216,3 +216,36 @@ def test_a_page_with_a_picture_and_no_letters_says_so(window, opened, tmp_path, 
     finished(window, wait_until)
     assert "No hay letras que reconocer" in window.statusBar().currentMessage()
     assert not view.modified, "nothing written"
+
+
+def test_a_bill_of_lading_in_english_is_read_and_found(window, opened, wait_until):
+    view, path = opened("escaneado-ingles.pdf")
+    assert window.recognize_text()
+    assert window.current_document.text_recognition.choice == "auto"
+    finished(window, wait_until)
+    window.show_search()
+    panel = window.search_panel
+    panel.box.setText("consignee")
+    panel.search_now()
+    wait_until(lambda: not panel._searching)
+    assert panel.hits, "the English words are found"
+    assert window.save_document()
+    wait_until(lambda: not view.saving and not view.modified)
+    assert found_in_file(path, "port of discharge") == [0]
+
+
+def test_the_language_chosen_in_the_settings_is_used(window, opened, settings):
+    from app.core import ocr
+    from app.ui.settings_dialog import SettingsDialog
+
+    dialog = SettingsDialog(window)
+    box = dialog.ocr_language_box
+    assert box.currentData() == ocr.AUTOMATIC, "found out page by page by default"
+    box.setCurrentIndex(box.findData(ocr.ENGLISH))
+    box.activated.emit(box.currentIndex())
+    dialog.close()
+    assert ocr.language_choice(settings) == ocr.ENGLISH
+    opened("escaneado-ingles.pdf")
+    assert window.recognize_text()
+    assert window.current_document.text_recognition.choice == ocr.ENGLISH
+    window.current_document.text_recognition.stop()

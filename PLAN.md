@@ -2046,7 +2046,7 @@ que añaden una dependencia se consultan antes de empezar.
 | O.3 | Nombres para todos: el modo «Estudiar» pasa a «Anotar» y la «Biblioteca del temario» a «Carpeta de documentos» (lo que hacen no cambia; Ctrl+K encuentra también los nombres viejos) | Alguien que revisa un contrato encuentra las notas y el resaltado sin buscar | ✅ |
 | O.4 | Mis datos con datos de empresa (razón social, CIF, domicilio fiscal, IBAN, representante) y varios perfiles (yo, mi empresa, otra que gestiono) | Relleno un formulario de empresa con un clic eligiendo el perfil | ✅ |
 | O.5 | Sello de empresa como imagen (sello de tinta escaneado o logo, sin fondo, como la firma) y «Recibido» con fecha, hora y número de entrada | Pongo el sello de la empresa y un «Recibido» numerado en un documento | ✅ |
-| O.6 | Reconocer texto (OCR) también en inglés: archivo del idioma `eng.traineddata` (unos 4 MB, Apache 2.0) | Reconozco un conocimiento de embarque en inglés y lo encuentro con el buscador | ⬜ |
+| O.6 | Reconocer texto (OCR) también en inglés: archivo del idioma `eng.traineddata` (unos 4 MB, Apache 2.0) | Reconozco un conocimiento de embarque en inglés y lo encuentro con el buscador | ✅ |
 | O.7 | «Preparar para enviar» (sede electrónica, correo): aplanar el formulario, quitar datos ocultos (autor, versiones viejas dentro del archivo) y dejarlo por debajo de un tamaño máximo; PDF/A opcional. Avisa si el PDF está firmado (aplanar quita la validez de las firmas: se firma después) | Preparo un formulario relleno y la sede lo acepta a la primera | ⬜ |
 | O.8 | Escanear desde el escáner o la impresora multifunción (Windows WIA), varias hojas seguidas, con enderezado y OCR. Probable dependencia pequeña para hablar con Windows: se consulta antes | Escaneo 5 hojas y salen en un PDF que se puede buscar | ⬜ |
 | O.9 | Números de página, encabezado y pie, y marca de agua elegida («COPIA», «BORRADOR», «CONFIDENCIAL»…) | Numero un documento y le pongo «COPIA», y se ve igual en Adobe | ⬜ |
@@ -2054,6 +2054,29 @@ que añaden una dependencia se consultan antes de empezar.
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ⬜ |
 
 Notas del trabajo de oficina:
+- **O.6 hecho (reconocer texto en inglés).** `core/ocr.py` y
+  `app/recursos/tessdata/eng.traineddata` (tessdata_fast 4.1.0, 3,9 MB,
+  Apache 2.0; huella en el `LEEME.md` de esa carpeta, comprobada por una prueba).
+  Se sacó del paquete `tesseract-ocr-eng` 4.1.0 de Ubuntu porque desde el
+  contenedor no se puede descargar de GitHub; es el mismo origen que el español
+  (su huella coincide con la del `spa` que ya iba).
+  Por defecto cada página se lee en español y, si lo leído tiene más palabras
+  comunes inglesas que españolas (`language_of`), se vuelve a leer con el modelo
+  inglés, que acierta más en inglés (en una prueba, 127 de 147 palabras frente a
+  115). Dentro de un mismo reconocimiento se prueba primero el idioma de la
+  página anterior, así que un documento en inglés solo cuesta una lectura más,
+  en su primera página. No se usa `spa+eng` a la vez: tarda casi el doble en
+  todas las páginas y no lee mejor.
+  Ajustes → General → Documentos escaneados → «Idioma del texto»: «Español o
+  inglés (lo averigua solo)» (por defecto), «Solo español» o «Solo inglés»
+  (ajuste `reconocer_texto_idioma`). El idioma entra en la huella de lo
+  reconocido a medias (`ocr_cache.picture_key`).
+  Fallo arreglado de paso: para saber si una página estaba al revés se contaban
+  solo palabras españolas, y una página en inglés salía leída boca abajo (letras
+  sin sentido). Ahora cuentan también las inglesas (`COMMON_WORDS`).
+  Ejemplo nuevo: `tests/ejemplos/escaneado-ingles.pdf` (conocimiento de embarque
+  inventado, torcido y con ruido). Ayuda: página «Reconocer texto en inglés» y un
+  truco del día.
 - **O.5 hecho (sello de empresa y «Recibido» numerado).** `core/stamps.py`.
   «Sellos» → «Nuevo sello con imagen (sello de empresa, logotipo)…» toma una
   foto o un escaneado y le quita el papel como a la firma, pero mirando el
