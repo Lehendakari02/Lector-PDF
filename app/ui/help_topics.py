@@ -752,6 +752,35 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "tachar ocultar censurar dni cuenta privado",
     ),
+    "prepare_send": (
+        (
+            "Rellena el documento y guárdalo.",
+            "En «Organizar», pulsa «Preparar para enviar». La ventana dice lo que tiene el "
+            "documento: los campos rellenos, las notas y los datos ocultos (como el autor).",
+            "Pon el tamaño máximo que admite la sede (suele decirlo junto al botón de "
+            "adjuntar) y pulsa «Preparar».",
+            "Se crea una copia «nombre_para_enviar.pdf» junto al documento; el original no "
+            "cambia. Sube o adjunta esa copia.",
+        ),
+        (
+            "Lo rellenado queda fijo en la página: se ve igual en cualquier programa y "
+            "nadie lo cambia sin querer. Si hay que corregir algo, cámbialo en el original "
+            "y prepáralo otra vez.",
+            "Datos ocultos son lo que el PDF guarda sin que se vea: quién lo hizo, con qué "
+            "programa, fechas y versiones anteriores del archivo guardadas dentro. Los "
+            "adjuntos (como el XML de una factura electrónica) se quedan, salvo que pidas "
+            "quitarlos.",
+            "Si ocupa más del máximo, las fotos y los escaneados pierden nitidez poco a "
+            "poco hasta que quepa. Si aun así no cabe, te lo dice: divídelo con «Dividir».",
+            "El nombre propuesto no lleva tildes, eñes ni espacios: algunas sedes no los aceptan.",
+            "Si hay que firmarlo con certificado, prepáralo primero y firma la copia: "
+            "preparar un documento ya firmado quita la validez de las firmas.",
+            "Si el PDF tiene contraseña, la copia no la pide: las sedes no aceptan "
+            "documentos protegidos.",
+        ),
+        "sede electronica registro administracion subir adjuntar aplanar fijar formulario "
+        "metadatos autor limpiar tamaño maximo megas rechaza no acepta",
+    ),
     "compress": (
         (
             "Pulsa «Comprimir» y elige el nivel: Normal (se ve exactamente igual) o "
@@ -1128,6 +1157,11 @@ TIPS: list[tuple[str, str]] = [
     ("Un enlace puede abrir otro PDF justo en el artículo que citas.", "link"),
     ("«Versiones anteriores» te deja volver a como estaba un PDF esta mañana.", "versions"),
     ("Puedes tapar un DNI de verdad antes de enviar un documento.", "redact"),
+    (
+        "Antes de subir un formulario a una sede, «Preparar para enviar» lo deja fijo, "
+        "limpio y del tamaño que piden.",
+        "prepare_send",
+    ),
     ("¿Una errata en el documento? Selecciónala y pulsa «Corregir texto».", "edit_text"),
     ("Puedes firmar con tu certificado FNMT o tu DNIe, con validez legal.", "sign_certificate"),
     ("Puedes cambiar la tecla de cualquier función en Ajustes → Teclado.", "keys"),

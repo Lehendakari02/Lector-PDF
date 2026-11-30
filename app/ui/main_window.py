@@ -74,6 +74,7 @@ from app.core import (
     pen,
     photo_scan,
     pictures,
+    prepare_send,
     protection,
     reading,
     save_checks,
@@ -190,6 +191,7 @@ from app.ui.page_box import PageBox
 from app.ui.password_dialog import PasswordDialog
 from app.ui.pdf_view import REDACT_TOOL, SIGN_TOOL, PdfView
 from app.ui.photo_scan_dialog import LOOK_SETTING, PhotoScanDialog, photo_types
+from app.ui.prepare_dialog import PrepareDialog
 from app.ui.print_dialog import PrintChoices, PrintDialog
 from app.ui.print_run import PrintRun
 from app.ui.recognize_again_dialog import RecognizeAgainDialog
@@ -220,6 +222,7 @@ def signed_name(path: Path) -> Path:
 
 EXPORT_SETTING = "exportar"  # what «Exportar» took out last time
 COMPRESS_SETTING = "comprimir/nivel"  # the level «Comprimir» used last time
+PREPARE_SETTING = "preparar_envio"  # what «Preparar para enviar» chose last time
 COVER_WARNING_SETTING = "tapar/avisar"  # whether «Tapar datos» explains itself first
 CERTIFICATE_SETTING = "firma/certificado"  # the certificate of Windows used last
 CERTIFICATE_FILE_SETTING = "firma/archivo"  # the certificate file used last
@@ -256,6 +259,18 @@ SHEET_SETTING = "hoja_nueva"  # the kind of sheet Insertar hoja puts: the last o
 def free_name_beside(path: Path, stem: str) -> Path:
     """«stem.pdf» in the folder of ``path``, with a number if it is taken."""
     return combine.free_name(Path(path).with_name(f"{stem}.pdf"))
+
+
+def _portal_name_beside(path: Path) -> Path:
+    """«Solicitud_de_beca_para_enviar.pdf» beside ``path``: a name every
+    portal accepts, with a number if it is taken."""
+    stem = f"{prepare_send.portal_name(Path(path).stem)}_para_enviar"
+    found = Path(path).with_name(f"{stem}.pdf")
+    number = 2
+    while found.exists():
+        found = found.with_name(f"{stem}_{number}.pdf")
+        number += 1
+    return found
 
 
 def pages_text(pages: list[int], tr=lambda text: text) -> str:
@@ -505,6 +520,9 @@ class MainWindow(QMainWindow):
         # says whether to go on.
         self.compress_answer = None
         self.protect_answer = None
+        # Instead of the «Preparar para enviar» window: takes it and says
+        # whether to go on.
+        self.prepare_answer = None
         # Instead of asking for the other version to compare with: its path.
         self.compare_answer: str | None = None
         self.compare_window: CompareWindow | None = None
@@ -594,6 +612,7 @@ class MainWindow(QMainWindow):
             "export": lambda: self.export_pages(),
             "edit_text": lambda: self.correct_text(),
             "redact": lambda: self.cover_data(),
+            "prepare_send": lambda: self.prepare_to_send(),
             "compress": lambda: self.compress_document(),
             "password": lambda: self.change_password(),
             "compare": lambda: self.compare_versions(),
@@ -1823,6 +1842,77 @@ class MainWindow(QMainWindow):
             file_work.COMPRESS, source, target, level, self.tr("Comprimiendo…")
         )
 
+    def prepare_to_send(self, options: prepare_send.Options | None = None) -> bool:
+        """«Preparar para enviar»: a copy for an e-government portal or the
+        mail (form fixed, no hidden data, under a size). Uses the saved file:
+        with changes, offers to save them first."""
+        title = self.tr("Preparar para enviar")
+        page = self.current_document
+        if self.pdf_view.page_count == 0 or page.path is None:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        if not self._with_saved_file(page, title, lambda o=options: self.prepare_to_send(o)):
+            return False
+        source = self._source_of(page)
+        if options is None:
+            try:
+                findings = prepare_send.look(source)
+            except combine.CombineError as error:
+                self._combine_failed(error, "preparar para enviar")
+                return False
+            if findings.xfa == "dynamic":
+                self._dynamic_xfa_cannot_be_prepared()
+                return False
+            dialog = PrepareDialog(self, findings, self.settings.get(PREPARE_SETTING))
+            if self.prepare_answer is not None:
+                go_on = self.prepare_answer(dialog)
+            else:
+                go_on = dialog.exec() == PrepareDialog.DialogCode.Accepted
+            options = dialog.options
+            choice = dialog.remembered_choice()
+            dialog.deleteLater()
+            if not go_on:
+                return False
+            self.settings.set(PREPARE_SETTING, choice)
+        target = self._organize_target(
+            _portal_name_beside(page.path), self.tr("Guardar la copia para enviar como")
+        )
+        if target is None:
+            return False
+        return self._write_copy_apart(
+            file_work.PREPARE, source, target, options.as_text(), self.tr("Preparando…")
+        )
+
+    def _dynamic_xfa_cannot_be_prepared(self) -> None:
+        self._show_problem(
+            self.tr("Preparar para enviar"),
+            self.tr(
+                "Este formulario es de los que solo rellena Adobe Reader (XFA): aquí no se "
+                "puede preparar sin que se pierda. Rellénalo y guárdalo en Adobe Reader."
+            ),
+        )
+
+    def _prepared(self, report: prepare_send.Report) -> None:
+        """Say how «Preparar para enviar» went."""
+        name = report.target.name
+        size = compress.size_text(report.after)
+        if report.over_limit:
+            self._show_problem(
+                self.tr("Preparar para enviar"),
+                self.tr(
+                    "Se ha creado «{0}», pero ocupa {1}: más de lo que pediste, aun con las "
+                    "fotos y los escaneados al mínimo que se lee bien. Divide el documento "
+                    "con «Dividir» y envíalo en partes, o pregunta en la sede si admite más."
+                ).format(name, size),
+            )
+            return
+        message = self.tr("Listo para enviar: «{0}» ({1}).").format(name, size)
+        if report.pictures_at is not None:
+            message += " " + self.tr("Las imágenes se han dejado a {0} ppp para que quepa.").format(
+                report.pictures_at
+            )
+        self.statusBar().showMessage(message, STATUS_MESSAGE_MS)
+
     def change_password(self, password: str | None = None) -> bool:
         """«Contraseña»: a copy with a password, or without the one it has
         (``password`` "" takes it off). Uses the saved file."""
@@ -2045,7 +2135,10 @@ class MainWindow(QMainWindow):
         self._file_work = work
         progress = QProgressDialog(label, self.tr("Cancelar"), 0, 0, self)
         progress.setWindowTitle(
-            self.tr("Comprimir") if what == file_work.COMPRESS else self.tr("Contraseña")
+            {
+                file_work.COMPRESS: self.tr("Comprimir"),
+                file_work.PREPARE: self.tr("Preparar para enviar"),
+            }.get(what, self.tr("Contraseña"))
         )
         progress.setMinimumDuration(400)
         progress.setWindowModality(Qt.WindowModality.WindowModal)
@@ -2067,6 +2160,12 @@ class MainWindow(QMainWindow):
         work.stop()
         progress.close()
         self.last_file_work = answer
+        if answer[0] == "prepared":
+            self._prepared(answer[1])
+            return True
+        if answer[0] == "dynamic_xfa":
+            self._dynamic_xfa_cannot_be_prepared()
+            return False
         if answer[0] == "done":
             _done, written, before, after = answer
             if what == file_work.COMPRESS:
@@ -2093,7 +2192,12 @@ class MainWindow(QMainWindow):
             )
             return False
         error = combine.CombineError(answer[-1] if answer[0] == "failed" else "needs password")
-        self._combine_failed(error, "comprimir" if what == file_work.COMPRESS else "contraseña")
+        self._combine_failed(
+            error,
+            {file_work.COMPRESS: "comprimir", file_work.PREPARE: "preparar para enviar"}.get(
+                what, "contraseña"
+            ),
+        )
         return False
 
     def _export_target(self, suggested: Path, title: str, kinds: str | None = None) -> Path | None:

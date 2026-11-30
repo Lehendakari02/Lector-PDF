@@ -148,6 +148,13 @@ Con un PDF hecho con Word (un contrato, un tema tuyo) y con el BOE:
 6. **Firma visible** (arreglado el 23/11): ponla encima de texto → el recuadro
    es blanco y se lee bien, aquí y en Adobe.
 
+7. **Preparar para enviar** (tarea O.7): rellena un formulario oficial,
+   guárdalo → Organizar → «Preparar para enviar» → la ventana dice los campos
+   y los datos ocultos que tiene → «Preparar» → sale
+   «nombre_para_enviar.pdf» junto al original. Ábrelo en Adobe: lo rellenado
+   se ve igual y ya no se puede cambiar; Archivo → Propiedades no dice autor.
+   Súbelo a una sede (o adjúntalo a un correo) → lo acepta a la primera.
+
 ## Firma con certificado (con tu PIN o contraseña)
 
 1. **Archivo .p12/.pfx:** Firmar con certificado → «Usar un archivo .p12 o

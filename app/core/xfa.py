@@ -59,7 +59,10 @@ def xfa_kind(doc: pymupdf.Document) -> XfaKind | None:
     called an XFA form (opening it gives its own message).
     """
     try:
-        if not doc.is_pdf or doc.needs_pass:
+        # «is_encrypted», not «needs_pass»: asking MuPDF whether a password
+        # is needed tries the empty one, and a document already opened with
+        # its password then reads (and saves) its contents wrong.
+        if not doc.is_pdf or doc.is_encrypted:
             return None
         catalog = doc.pdf_catalog()
         if not _has_xfa(doc, catalog):
