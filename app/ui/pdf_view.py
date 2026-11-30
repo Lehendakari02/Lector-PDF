@@ -425,6 +425,8 @@ class PdfView(QAbstractScrollArea):
     _change_failed = Signal(int, str)
     saved = Signal(int, object)
     save_failed = Signal(int, str, str)
+    # From the helper; ``save_failed`` follows once ``saving`` is up to date.
+    _save_failed_raw = Signal(int, str, str)
     version_not_kept = Signal(int)  # the copy of how the file was could not be made
     _saved = Signal(int, object)
 
@@ -498,7 +500,7 @@ class PdfView(QAbstractScrollArea):
             on_print_failed=self.print_page_failed.emit,
             on_print_lost=self.print_page_lost.emit,
             on_saved=self._saved.emit,
-            on_save_failed=self.save_failed.emit,
+            on_save_failed=self._save_failed_raw.emit,
             on_version_failed=self.version_not_kept.emit,
             on_changed=self._changed.emit,
             on_change_failed=self._change_failed.emit,
@@ -668,7 +670,7 @@ class PdfView(QAbstractScrollArea):
         # gives it when a document is opened). None: nothing is written down.
         self.journal = None
         self._saved.connect(self._document_saved)
-        self.save_failed.connect(self._save_did_not_work)
+        self._save_failed_raw.connect(self._save_did_not_work)
         self._changes = 0  # changes made to the document since it was opened
         self._saved_changes = 0  # how many of them are in the file
         self._breaking_change = 0  # the last one that breaks signatures
@@ -1080,8 +1082,11 @@ class PdfView(QAbstractScrollArea):
             self.modified_changed.emit(False)
         self.saved.emit(number, path)
 
-    def _save_did_not_work(self, number: int, _kind: str, _details: str) -> None:
+    def _save_did_not_work(self, number: int, kind: str, details: str) -> None:
+        # Told on only now: whoever hears it (the window, saving by itself)
+        # already sees the saving over, never half way.
         self._saves.pop(number, None)
+        self.save_failed.emit(number, kind, details)
 
     def close_document(self) -> None:
         if self._document is not None:
