@@ -1490,7 +1490,7 @@ def _convert(package: _Package, target: Path, fonts: Fonts) -> int:
     face_css, face_files = fonts.css()
     for name, path in face_files:
         with contextlib.suppress(OSError):
-            archive.add(path.read_bytes(), name)
+            archive.add(_without_ligatures(path.read_bytes()), name)
     css = BASE_CSS + face_css
     return _write(sections, writer, archive, css, target)
 
@@ -1547,6 +1547,7 @@ def _write(
         _set_toc(result, toc)
     with contextlib.suppress(Exception):
         result.subset_fonts()
+    _plain_spaces(result)
     try:
         result.save(target, garbage=3, deflate=True)
     except Exception as error:
@@ -1555,6 +1556,55 @@ def _write(
         count = result.page_count
         result.close()
     return count
+
+
+def _without_ligatures(data: bytes) -> bytes:
+    """The font with its letter substitutions (GSUB) hidden.
+
+    Calibri joins «t» and «í» into one drawing, and MuPDF then says that
+    drawing is a «ơ»: «Artículo» could not be found nor copied. Without the
+    table (renamed, so nothing reads it) every letter is drawn on its own,
+    as Word does by default. Spacing between letters (GPOS) stays.
+    """
+    if len(data) < 12 or data[:4] not in (b"\x00\x01\x00\x00", b"OTTO", b"true"):
+        return data  # not a single TrueType or OpenType font: left as it is
+    count = int.from_bytes(data[4:6], "big")
+    changed = bytearray(data)
+    for index in range(count):
+        at = 12 + 16 * index
+        if changed[at : at + 4] == b"GSUB":
+            changed[at : at + 4] = b"GSUZ"  # same place in the sorted list of tables
+    return bytes(changed)
+
+
+_NBSP_TARGET = re.compile(rb"^(\s*<[0-9A-Fa-f]+>\s+)<00[Aa]0>", re.MULTILINE)
+_NBSP_RANGE = re.compile(rb"^(\s*<([0-9A-Fa-f]+)>\s+<\2>\s+)<00[Aa]0>", re.MULTILINE)
+
+
+def _plain_spaces(doc: pymupdf.Document) -> None:
+    """Spaces that copy as spaces.
+
+    In fonts such as Calibri the space and the no-break space are one same
+    drawing, and MuPDF may say it is the no-break one: copied text then had
+    odd spaces. Every no-break space of the text is said to be a plain one
+    (they all look the same).
+    """
+    for xref in range(1, doc.xref_length()):
+        with contextlib.suppress(Exception):
+            kind, value = doc.xref_get_key(xref, "ToUnicode")
+            if kind != "xref":
+                continue
+            cmap_xref = int(value.split()[0])
+            cmap = doc.xref_stream(cmap_xref)
+            fixed = _space_cmap(cmap)
+            if fixed != cmap:
+                doc.update_stream(cmap_xref, fixed)
+
+
+def _space_cmap(cmap: bytes) -> bytes:
+    """A ToUnicode map with U+00A0 changed to U+0020 where one code maps to it."""
+    cmap = _NBSP_RANGE.sub(rb"\1<0020>", cmap)
+    return _NBSP_TARGET.sub(rb"\1<0020>", cmap)
 
 
 def _set_toc(doc: pymupdf.Document, toc: list[list]) -> None:

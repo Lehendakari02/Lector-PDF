@@ -1,6 +1,7 @@
 """Word documents (.docx) written as PDF with their look: app.core.word_import."""
 
 import zipfile
+from pathlib import Path
 
 import pymupdf
 import pytest
@@ -336,3 +337,37 @@ def test_entities_are_refused(tmp_path):
                 new.writestr(item, data)
     with pytest.raises(WordImportError):
         convert(rebuilt, tmp_path / "x.pdf", NO_FONTS)
+
+
+def _calibri_or_alike() -> Fonts | None:
+    """Calibri on Windows; Carlito (made to look the same) where it is installed."""
+    fonts = Fonts()
+    if "calibri" in fonts.files:
+        return fonts
+    folder = Path("/usr/share/fonts/truetype/crosextra")
+    if (folder / "Carlito-Regular.ttf").exists():
+        return Fonts({"calibri": {"regular": folder / "Carlito-Regular.ttf"}})
+    return None
+
+
+def test_letters_joined_by_the_font_are_found_and_copied(tmp_path):
+    """Calibri joins «tí», «fi», «ff»… into one drawing, which MuPDF then read
+    as «ơ»: «Artículo 14» was neither found nor copied right (seen on Windows)."""
+    fonts = _calibri_or_alike()
+    if fonts is None:
+        pytest.skip("needs Calibri or Carlito")
+    source = make_docx(tmp_path / "a.docx", para("Artículo 14: oficio, efectivo y práctica"))
+    convert(source, tmp_path / "a.pdf", fonts)
+    with pymupdf.open(tmp_path / "a.pdf") as doc:
+        assert doc[0].get_text().strip() == "Artículo 14: oficio, efectivo y práctica"
+
+
+def test_no_break_spaces_are_copied_as_spaces():
+    cmap = (
+        b"2 beginbfchar\n<0003> <00A0>\n<00A0> <0041>\nendbfchar\n"
+        b"2 beginbfrange\n<0005> <0005> <00a0>\n<0006> <0008> <00A0>\nendbfrange"
+    )
+    assert word_import._space_cmap(cmap) == (
+        b"2 beginbfchar\n<0003> <0020>\n<00A0> <0041>\nendbfchar\n"
+        b"2 beginbfrange\n<0005> <0005> <0020>\n<0006> <0008> <00A0>\nendbfrange"
+    )

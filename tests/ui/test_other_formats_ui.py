@@ -97,7 +97,7 @@ def test_dropping_word_documents_and_pdfs(window, tmp_path, wait_until):
         Qt.MouseButton.LeftButton,
         Qt.KeyboardModifier.NoModifier,
     )
-    assert window._dropped_pdfs(event) == [str(word)]
+    assert [Path(name) for name in window._dropped_pdfs(event)] == [word]
     window.dropEvent(event)
     assert len(window.documents) == 1
     assert window.current_document.converted_from == word.absolute()
