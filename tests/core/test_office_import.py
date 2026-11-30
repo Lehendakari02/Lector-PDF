@@ -430,3 +430,28 @@ def test_office_apps_are_not_found_outside_windows(monkeypatch):
     assert not office_apps.has_office_app(office_apps.WORD)
     with pytest.raises(office_apps.AppError):
         office_apps.convert_with_office(office_apps.WORD, Path("x.doc"), Path("x.pdf"))
+
+
+def test_a_cell_typed_far_away_does_not_make_endless_pages(tmp_path):
+    # Review R.2: a value typed by mistake in the last cell of the sheet made
+    # the program try to lay out seventeen thousand million cells.
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet["A1"] = "Nombre"
+    sheet["B2"] = "Ana"
+    sheet["XFD1048576"] = "perdido"
+    source = tmp_path / "lejos.xlsx"
+    book.save(source)
+    target = tmp_path / "lejos.pdf"
+    assert other_formats.convert(source, target, use_apps=False) == 1
+    with pymupdf.open(target) as doc:
+        text = doc[0].get_text()
+        assert "Nombre" in text and "Ana" in text and "perdido" in text
+
+
+def test_empty_rows_and_columns_up_to_a_gap_are_kept():
+    assert sheet_import._kept({0, 3}) == [0, 1, 2, 3]
+    assert sheet_import._kept({5}) == [0, 1, 2, 3, 4, 5]
+    far = sheet_import.GAP + 10
+    assert sheet_import._kept({0, far}) == [0, far]
+    assert sheet_import._kept({far}) == [far]

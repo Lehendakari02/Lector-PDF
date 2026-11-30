@@ -434,3 +434,23 @@ def test_twenty_clients_from_excel(sample, tmp_path):
     with pymupdf.open(report.written[1]) as doc:
         values = {f.name: f.value for f in forms.page_fields(doc, 0)}
     assert values["nombre"] == "Cliente 1" and values["acepto"] == "Yes"
+
+
+def test_a_book_with_a_cell_typed_far_away_is_read_quickly(tmp_path):
+    # Review R.2: the sheet then says it reaches XFD1048576, and every row was
+    # read 16,384 cells long (minutes, and all the memory).
+    import io
+
+    import openpyxl
+
+    book = openpyxl.Workbook()
+    sheet = book.active
+    sheet.append(["Nombre", "DNI"])
+    sheet.append(["Ana", "1X"])
+    sheet["XFD1048576"] = "perdido"
+    data = io.BytesIO()
+    book.save(data)
+    data.seek(0)
+    table = series.read_book(data, "lejos")
+    assert table.columns[:2] == ("Nombre", "DNI")
+    assert table.rows[0][:2] == ("Ana", "1X")

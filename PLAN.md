@@ -2503,7 +2503,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | # | Tarea | Terminado cuando… | Estado |
 |---|-------|-------------------|--------|
 | R.1 | Arreglos de la revisión: una foto o página web con nombre `.pdf` ya no cierra el programa, una lista de adjuntos dañada ya no lo cuelga, un PDF cortado reparable se abre, códigos postales con su cero desde Excel, «Imprimir» a la vista en el modo Leer, marca de internet en los adjuntos sacados | Abro esos archivos y el programa sigue abierto; relleno en serie con «08001» y sale «08001» | 🔄 |
-| R.2 | Revisar «Guardar como PDF/A» y «Abrir documentos de Word y otros formatos» cuando se unan | Revisados con los mismos archivos raros | ⬜ |
+| R.2 | Revisar «Guardar como PDF/A» y «Abrir documentos de Word y otros formatos» cuando se unan | Revisados con los mismos archivos raros | 🔄 |
 | R.3 | Lo que falta comparado con otros programas: Julen eligió (30/11) G1–G7 y G10 del informe, una tarea y un pull request cada una | Las ocho, hechas | 🔄 |
 | R.3a | G5 Pestañas: clic derecho (ver al lado, cerrar, cerrar las demás y las de la derecha, abrir la carpeta, copiar la ruta) y volver a abrir la pestaña cerrada (Ctrl+Mayús+T) | Cierro una pestaña sin querer y Ctrl+Mayús+T la abre en su página | ✅ |
 | R.3b | G6 Propiedades del documento, y cambiar título y autor | Veo la versión, el tamaño de página, las letras y la seguridad de un PDF | ✅ |
@@ -2516,6 +2516,14 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | ⬜ |
 
 Notas:
+- **R.2 otros formatos:** los conversores (Word, LibreOffice, RTF, Word 97,
+  Excel 97, Excel, PowerPoint y PowerPoint 97) aguantan 1.500 archivos
+  estropeados a propósito sin colgarse ni cerrarse. Arreglado: un Excel con un
+  valor escrito por error en la última celda (XFD1048576) intentaba dibujar
+  diecisiete mil millones de celdas y se quedaba sin memoria. Ahora se leen solo
+  las celdas que hay en el archivo y más de 50 filas o columnas vacías seguidas
+  no se dibujan (`sheet_import._kept`); «Rellenar en serie» lee las filas solo
+  hasta su última celda (`reset_dimensions`).
 - **Archivos que no son PDF:** MuPDF mira lo que lleva el archivo y abre una
   imagen o una página web aunque se le pida un PDF (`doc.is_pdf` falso).
   Pedirle a ese documento piezas de PDF (`page_xref`) cierra el programa. Por
