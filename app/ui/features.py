@@ -70,7 +70,13 @@ READ, STUDY, FILL, ORGANIZE = Mode.READ, Mode.STUDY, Mode.FILL_SIGN, Mode.ORGANI
 
 FEATURES: list[Feature] = [
     # Leer
-    _f("open", READ, "Abrir", "Abrir un PDF del ordenador", "archivo documento cargar"),
+    _f(
+        "open",
+        READ,
+        "Abrir",
+        "Abrir un PDF, un Word u otro documento del ordenador",
+        "archivo documento cargar word docx epub libro texto imagen",
+    ),
     _f("search", READ, "Buscar", "Buscar palabras o frases en el documento", "encontrar texto"),
     _f(
         "copy",

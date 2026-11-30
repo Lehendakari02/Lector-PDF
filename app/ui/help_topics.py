@@ -71,8 +71,17 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "salen también en la pantalla de bienvenida.",
             "Al abrir el programa vuelven las pestañas de la última vez, cada una en su página.",
             "Si el PDF tiene contraseña, la pide. La contraseña nunca se guarda.",
+            "También abre documentos de Word (.docx), libros electrónicos (ePub, MOBI, "
+            "FB2), XPS, texto (.txt) e imágenes: se convierten en un PDF al abrirlos, "
+            "con su formato (negritas, listas, tablas, imágenes), y puedes subrayarlos y "
+            "anotarlos como cualquier otro. El original no se toca.",
+            "Ese PDF es una copia: para conservarlo con tus cambios, «Guardar» o "
+            "«Guardar como» lo guarda junto al original, con el mismo nombre y «.pdf».",
+            "Lo que es cada archivo se mira por dentro, no por el nombre: un Word que "
+            "alguien ha llamado «.pdf» se abre igual.",
         ),
-        "doble clic arrastrar soltar predeterminado contraseña recientes",
+        "doble clic arrastrar soltar predeterminado contraseña recientes word docx "
+        "convertir epub libro electrónico xps txt texto imagen dañado",
     ),
     "search": (
         (
@@ -1256,6 +1265,10 @@ _EXTRA: list[Topic] = [
 # The tips shown on starting the program, with the page that explains each one.
 TIPS: list[tuple[str, str]] = [
     ("Puedes convertir fotos de documentos en un PDF recto y limpio.", "photo_to_pdf"),
+    (
+        "Los apuntes en Word (.docx) se abren aquí como un PDF: subráyalos como el resto.",
+        "open",
+    ),
     (
         "«Escanear» pasa todas las hojas del alimentador a un PDF en el que se puede buscar.",
         "scan",
