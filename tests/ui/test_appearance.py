@@ -267,3 +267,18 @@ def test_every_picture_of_the_style_sheet_exists():
         assert len(pictures) >= 2
         for picture in pictures:
             assert Path(picture).is_file(), picture
+
+
+def test_every_bar_fits_on_a_laptop_and_grouped_tools_are_in_menus(window):
+    """Task R.3h: 1280 wide (1920 at 150 %) shows every button, no arrows."""
+    from app.ui.features import FEATURES, Mode
+
+    for mode in Mode:
+        assert window.mode_toolbars[mode].sizeHint().width() <= 1270, mode
+    for feature in FEATURES:
+        if not feature.menu:
+            continue
+        host = window.group_actions.get(feature.menu) or window.feature_actions[feature.menu]
+        bar = window.mode_toolbars[feature.mode]
+        menu = host.menu() or bar.widgetForAction(host).menu()
+        assert window.feature_actions[feature.id] in menu.actions(), feature.id

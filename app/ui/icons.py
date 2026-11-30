@@ -86,6 +86,11 @@ ICONS: dict[str, str] = {
         '<path d="M4 18V9.5A1.5 1.5 0 0 1 5.5 8H10l1.5-2H18.5A1.5 1.5 0 0 1 20 7.5V18"/>'
         '<path d="M9 14.5a3 3 0 1 0 1-2.2"/><path d="M9 10.5v2.3h2.3"/>'
     ),
+    "more_tools": (
+        '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/>'
+        '<circle cx="18" cy="12" r="1.3"/>'
+    ),
+    "convert": ('<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>'),
     "two_pages": (
         '<rect x="3" y="5" width="8" height="14" rx="1"/>'
         '<rect x="13" y="5" width="8" height="14" rx="1"/>'
