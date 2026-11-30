@@ -5,6 +5,7 @@ import os
 import shutil
 import tempfile
 import time
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 
@@ -82,6 +83,7 @@ from app.core import (
     save_settings,
     saving,
     scanner,
+    series,
     sheets,
     shortcuts,
     signature_check,
@@ -203,6 +205,7 @@ from app.ui.recovery_dialog import RecoveryDialog
 from app.ui.scan_dialog import FOLDER_SETTING as SCAN_FOLDER_SETTING
 from app.ui.scan_dialog import ScanDialog
 from app.ui.search_panel import SearchPanel
+from app.ui.series_dialog import SeriesDialog
 from app.ui.settings_dialog import SettingsDialog
 from app.ui.shape_icons import shape_icon
 from app.ui.side_by_side import BesideArea
@@ -229,6 +232,8 @@ def signed_name(path: Path) -> Path:
 EXPORT_SETTING = "exportar"  # what «Exportar» took out last time
 COMPRESS_SETTING = "comprimir/nivel"  # the level «Comprimir» used last time
 PREPARE_SETTING = "preparar_envio"  # what «Preparar para enviar» chose last time
+SERIES_SETTING = "rellenar_en_serie"  # what «Rellenar en serie» chose last time
+SERIES_TABLE_SETTING = "rellenar_en_serie/carpeta_tabla"  # where the last table was
 COVER_WARNING_SETTING = "tapar/avisar"  # whether «Tapar datos» explains itself first
 CERTIFICATE_SETTING = "firma/certificado"  # the certificate of Windows used last
 CERTIFICATE_FILE_SETTING = "firma/archivo"  # the certificate file used last
@@ -534,6 +539,11 @@ class MainWindow(QMainWindow):
         # Instead of the «Preparar para enviar» window: takes it and says
         # whether to go on.
         self.prepare_answer = None
+        # Instead of the «Rellenar en serie» windows: the table chosen, and a
+        # function that takes the window and says whether to go on.
+        self.series_table_answer: Path | None = None
+        self.series_answer = None
+        self.series_report: series.Report | None = None  # how the last one went
         # Instead of asking for the other version to compare with: its path.
         self.compare_answer: str | None = None
         self.compare_window: CompareWindow | None = None
@@ -600,6 +610,7 @@ class MainWindow(QMainWindow):
             "fill_form": self.fill_form,
             "my_data": self.show_my_data,
             "my_data_edit": self.edit_my_data,
+            "fill_series": lambda: self.fill_in_series(),
             "stamps": self.show_stamps,
             "company_stamp": self.new_picture_stamp,
             "received": self.put_received,
@@ -1954,6 +1965,211 @@ class MainWindow(QMainWindow):
         return self._write_copy_apart(
             file_work.PREPARE, source, target, options.as_text(), self.tr("Preparando…")
         )
+
+    def fill_in_series(self) -> bool:
+        """«Rellenar en serie»: a copy of the document for each row of a
+        table, with that row's data in its fields and in its marks
+        ({Nombre}). Uses the saved file: with changes, offers to save them."""
+        title = self.tr("Rellenar en serie")
+        page = self.current_document
+        if self.pdf_view.page_count == 0 or page.path is None:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        if not self._with_saved_file(page, title, self.fill_in_series):
+            return False
+        source = self._source_of(page)
+        try:
+            template = series.look(source)
+        except combine.CombineError as error:
+            self._combine_failed(error, "rellenar en serie")
+            return False
+        if template.xfa == "dynamic":
+            self._dynamic_xfa_cannot_be_filled()
+            return False
+        if not template.places and not template.quoted:
+            self._show_problem(title, self._nothing_to_fill_text())
+            return False
+        table_path = self._series_table(page.path)
+        if table_path is None:
+            return False
+        try:
+            table = series.read_table(table_path)
+        except series.TableError as error:
+            self._show_problem(title, self._table_problem(str(error)))
+            return False
+        template = series.with_columns(template, table)
+        if not template.places:
+            self._show_problem(title, self._nothing_to_fill_text())
+            return False
+        folder = page.path.with_name(self.tr("{0} - rellenos").format(page.path.stem))
+        dialog = SeriesDialog(
+            self, template, table, page.path.stem, folder, self.settings.get(SERIES_SETTING)
+        )
+        if self.series_answer is not None:
+            go_on = self.series_answer(dialog)
+        else:
+            go_on = dialog.exec() == SeriesDialog.DialogCode.Accepted
+        plan = dialog.plan()
+        choice = dialog.remembered_choice()
+        dialog.deleteLater()
+        if not go_on:
+            return False
+        self.settings.set(SERIES_SETTING, choice)
+        if not plan.folder:
+            self._show_problem(title, self.tr("Elige la carpeta donde se guardan los PDF."))
+            return False
+        folder = Path(plan.folder).absolute()
+        return self._fill_series_apart(source, table, replace(plan, folder=str(folder)))
+
+    def _series_table(self, document: Path) -> Path | None:
+        """The table to fill with, asked (it starts where the last one was)."""
+        if self.series_table_answer is not None:
+            return Path(self.series_table_answer)
+        start = self.settings.get(SERIES_TABLE_SETTING)
+        start = start if isinstance(start, str) and Path(start).is_dir() else str(document.parent)
+        chosen, _filter = QFileDialog.getOpenFileName(
+            self,
+            self.tr("Elige la tabla con los datos (una fila por documento)"),
+            start,
+            self.tr("Tablas CSV (*.csv *.txt);;Todos los archivos (*)"),
+        )
+        if not chosen:
+            return None
+        self.settings.set(SERIES_TABLE_SETTING, str(Path(chosen).parent))
+        return Path(chosen)
+
+    def _nothing_to_fill_text(self) -> str:
+        return self.tr(
+            "Este documento no tiene campos que rellenar ni marcas como {Nombre} en el "
+            "texto. Escribe las marcas donde van los datos (con «Escribir» o en Word antes "
+            "de pasarlo a PDF), con el nombre de la columna entre llaves, y vuelve a probar."
+        )
+
+    def _table_problem(self, error: str) -> str:
+        if error.startswith(series.EXCEL):
+            return self.tr(
+                "Es un libro de Excel. Ábrelo en Excel y usa «Archivo → Guardar como → CSV "
+                "(delimitado por comas)»; luego elige ese archivo .csv."
+            )
+        if error.startswith(series.EMPTY):
+            return self.tr("La tabla está vacía.")
+        if error.startswith(series.NO_ROWS):
+            return self.tr(
+                "La tabla solo tiene una fila. La primera fila son los nombres de las "
+                "columnas; los datos van debajo, una fila por documento."
+            )
+        if error.startswith(series.TOO_BIG):
+            return self.tr(
+                "La tabla es demasiado grande (más de {0} filas). Divídela en varias."
+            ).format(series.MAX_ROWS)
+        return self.tr("No se ha podido leer la tabla. ¿Está abierta en otro programa?")
+
+    def _dynamic_xfa_cannot_be_filled(self) -> None:
+        self._show_problem(
+            self.tr("Rellenar en serie"),
+            self.tr(
+                "Este formulario es de los que solo rellena Adobe Reader (XFA): aquí no se "
+                "puede rellenar. Ábrelo en Adobe Reader."
+            ),
+        )
+
+    def _fill_series_apart(self, source: combine.Source, table, plan: series.Plan) -> bool:
+        """Make the copies in a process of their own, with a window that
+        counts them and can stop it; then say how it went."""
+        if self._file_work is not None and not self._file_work.finished:
+            return False
+        work = file_work.FileWork(
+            file_work.SERIES,
+            source.path,
+            source.password,
+            Path(plan.folder),
+            plan.as_text(table),
+        )
+        self._file_work = work
+        total = len(table.rows) if plan.rows is None else len(plan.rows)
+        progress = QProgressDialog(self.tr("Rellenando…"), self.tr("Parar"), 0, max(total, 1), self)
+        progress.setWindowTitle(self.tr("Rellenar en serie"))
+        progress.setMinimumDuration(400)
+        progress.setWindowModality(Qt.WindowModality.WindowModal)
+        answer = work.answer()
+        while answer is None and not progress.wasCanceled():
+            QApplication.processEvents(QEventLoop.ProcessEventsFlag.AllEvents, 50)
+            time.sleep(0.02)
+            answer = work.answer()
+            if work.progress is not None:
+                done, count = work.progress
+                progress.setValue(done)
+                progress.setLabelText(self.tr("Rellenando {0} de {1}…").format(done, count))
+        work.stop()
+        progress.close()
+        if answer is None:  # «Parar»: what was made stays
+            self.last_file_work = ("cancelled",)
+            made = work.progress[0] if work.progress else 0
+            self.statusBar().showMessage(
+                self.tr("Parado. Los PDF ya creados ({0}) se quedan en la carpeta.").format(made),
+                STATUS_MESSAGE_MS,
+            )
+            return False
+        self.last_file_work = answer
+        if answer[0] == "series":
+            self.series_report = answer[1]
+            self._series_done(answer[1], table)
+            return True
+        if answer[0] == "dynamic_xfa":
+            self._dynamic_xfa_cannot_be_filled()
+            return False
+        error = combine.CombineError(answer[-1] if answer[0] == "failed" else "needs password")
+        self._combine_failed(error, "rellenar en serie")
+        return False
+
+    def _series_done(self, report: series.Report, table) -> None:
+        """Say how «Rellenar en serie» went, with the problems row by row."""
+        made = len(report.written)
+        lines = [self.tr("Se han creado {0} PDF.").format(made)]
+        if report.together is not None:
+            lines.append(self.tr("Y «{0}», con todos juntos.").format(report.together.name))
+        if report.left_out:
+            lines.append(
+                self.tr("{0} filas se han quedado sin PDF (lo dice abajo).").format(report.left_out)
+            )
+        details = []
+        for problem in report.problems[:30]:
+            row = self.tr("Fila {0} ({1})").format(problem.row + 2, problem.label)
+            if problem.what == series.NOT_FITTING:
+                text = self.tr(
+                    "no se ha creado: «{0}» no cabe donde está {1}. Deja más sitio en el "
+                    "documento o acorta el texto."
+                ).format(problem.value, problem.place)
+            elif problem.what == series.NOT_A_CHOICE:
+                text = self.tr(
+                    "«{0}» no es una de las opciones de «{1}»: se ha dejado vacío."
+                ).format(problem.value, problem.place)
+            elif problem.what == series.NOT_A_NUMBER:
+                text = self.tr(
+                    "«{0}» no es un número o una fecha válida para «{1}»: se ha escrito tal cual."
+                ).format(problem.value, problem.place)
+            else:
+                text = self.tr("no se ha podido guardar el PDF.")
+            details.append(f"{row}: {text}")
+        if len(report.problems) > 30:
+            details.append(self.tr("… y {0} avisos más.").format(len(report.problems) - 30))
+        self.statusBar().showMessage(" ".join(lines), STATUS_MESSAGE_MS)
+        if not self.show_problem_dialogs:
+            return
+        box = QMessageBox(self)
+        box.setIcon(QMessageBox.Icon.Warning if report.problems else QMessageBox.Icon.Information)
+        box.setWindowTitle(self.tr("Rellenar en serie"))
+        box.setText("\n".join(lines))
+        if details:
+            box.setInformativeText("\n".join(details))
+        folder = report.folder
+        show = None
+        if folder is not None:
+            show = box.addButton(self.tr("Abrir la carpeta"), QMessageBox.ButtonRole.ActionRole)
+        box.addButton(self.tr("Cerrar"), QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        if show is not None and box.clickedButton() is show:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
 
     def _dynamic_xfa_cannot_be_prepared(self) -> None:
         self._show_problem(
