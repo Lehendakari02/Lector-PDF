@@ -237,6 +237,20 @@ def test_the_bridge_speaks_to_a_windows_object():
 
 
 @windows
+def test_objects_kept_after_com_is_closed_do_not_crash():
+    kept = []
+    with pytest.raises(wia.ComError), wia.com_thread():
+        kept.append(wia.create("Scripting.Dictionary"))
+        kept[0].call("NoExiste")  # its error keeps the object in its traceback
+    with pytest.raises(wia.ComError):
+        kept[0].get("Count")  # let go of when COM closed: says so, no crash
+    kept.clear()
+    import gc
+
+    gc.collect()
+
+
+@windows
 def test_looking_for_scanners_on_windows_never_breaks(monkeypatch):
     monkeypatch.delenv(scanner.TEST_SCANNER, raising=False)
     try:

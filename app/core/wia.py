@@ -18,6 +18,8 @@ runs inside ``com_thread()`` and makes its objects there.
 
 import ctypes
 import sys
+import threading
+import weakref
 from contextlib import contextmanager, suppress
 from ctypes import POINTER, Structure, Union, byref, c_double, c_long, c_short, c_ushort, c_void_p
 
@@ -149,17 +151,29 @@ def is_available() -> bool:
     return _IS_WINDOWS
 
 
+_thread = threading.local()  # the objects made inside com_thread(), to let go of
+
+
 @contextmanager
 def com_thread():
-    """Get this thread ready to use COM objects, and tidy it up after."""
+    """Get this thread ready to use COM objects, and tidy it up after.
+
+    Every object made inside is let go of before COM is closed: an object
+    still alive after (kept by an error's traceback, say) would otherwise be
+    let go of later, when COM is gone, and the program would crash."""
     ole32 = _dll("ole32")
     answer = ole32.CoInitializeEx(None, _COINIT_APARTMENTTHREADED)
     started = answer >= 0  # S_OK or S_FALSE (already ready): both need tidying up
     if not started and (answer & 0xFFFFFFFF) != _RPC_E_CHANGED_MODE:
         raise ComError(answer, "CoInitializeEx")
+    outer = getattr(_thread, "alive", None)
+    _thread.alive = weakref.WeakSet()
     try:
         yield
     finally:
+        for thing in list(_thread.alive):
+            thing.release()
+        _thread.alive = outer
         if started:
             ole32.CoUninitialize()
 
@@ -200,12 +214,19 @@ class Dispatch:
             raise ComError(0x80004003, "no object")  # E_POINTER
         self._pointer = pointer
         self._ids: dict[str, int] = {}
+        alive = getattr(_thread, "alive", None)
+        if alive is not None:
+            alive.add(self)
 
-    def __del__(self) -> None:
+    def release(self) -> None:
+        """Let go of the object (it cannot be used after)."""
         pointer, self._pointer = getattr(self, "_pointer", None), None
         if pointer:
             with suppress(Exception):
                 _method(pointer, 2)(pointer)  # IUnknown::Release
+
+    def __del__(self) -> None:
+        self.release()
 
     def get(self, name: str, *args):
         return self._invoke(_DISPATCH_GET | _DISPATCH_METHOD, name, args)
@@ -217,6 +238,8 @@ class Dispatch:
         self._invoke(_DISPATCH_PUT, name, (*args, value))
 
     def _id(self, name: str) -> int:
+        if not self._pointer:
+            raise ComError(0x80004003, f"{name}: the object was let go of")  # E_POINTER
         if name not in self._ids:
             names = (ctypes.c_wchar_p * 1)(name)
             found = c_long()
@@ -307,6 +330,8 @@ def _to_variant(value, variant: _VARIANT) -> None:
         variant.vt = VT_BSTR
         variant.value.pointer = _dll("oleaut32").SysAllocString(value)
     elif isinstance(value, Dispatch):
+        if not value._pointer:
+            raise ComError(0x80004003, "the object was let go of")
         _method(value._pointer, 1)(value._pointer)  # AddRef: VariantClear lets it go
         variant.vt = VT_DISPATCH
         variant.value.pointer = value._pointer
