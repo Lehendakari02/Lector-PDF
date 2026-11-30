@@ -2050,10 +2050,57 @@ que añaden una dependencia se consultan antes de empezar.
 | O.7 | «Preparar para enviar» (sede electrónica, correo): aplanar el formulario, quitar datos ocultos (autor, versiones viejas dentro del archivo) y dejarlo por debajo de un tamaño máximo; PDF/A opcional. Avisa si el PDF está firmado (aplanar quita la validez de las firmas: se firma después) | Preparo un formulario relleno y la sede lo acepta a la primera | ✅ (sin PDF/A: ver notas) |
 | O.8 | Escanear desde el escáner o la impresora multifunción (Windows WIA), varias hojas seguidas, con enderezado y OCR. Sin dependencias nuevas (puente propio con Windows) | Escaneo 5 hojas y salen en un PDF que se puede buscar | ✅ |
 | O.9 | Números de página, encabezado y pie, y marca de agua elegida («COPIA», «BORRADOR», «CONFIDENCIAL»…) | Numero un documento y le pongo «COPIA», y se ve igual en Adobe | ✅ |
-| O.10 | Rellenar en serie: un formulario o una carta y una tabla (CSV; Excel con `openpyxl`, MIT, se consulta antes) → un PDF por fila | Con una tabla de 20 clientes salen 20 PDFs rellenos | ⬜ |
+| O.10 | Rellenar en serie: un formulario o una carta y una tabla (CSV; Excel con `openpyxl`, MIT, se consulta antes) → un PDF por fila | Con una tabla de 20 clientes salen 20 PDFs rellenos | ✅ (CSV; Excel pendiente de Julen) |
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ⬜ |
 
 Notas del trabajo de oficina:
+- **O.10 hecho (rellenar en serie), con tablas CSV.** Sin dependencias nuevas.
+  `core/series.py`; ventana `ui/series_dialog.py`; botón «Rellenar en serie» en
+  «Rellenar y firmar». Trabaja sobre el archivo guardado (si hay cambios,
+  ofrece guardarlos) y crea un PDF por fila en una carpeta («nombre -
+  rellenos» junto al documento, se puede cambiar); el documento no cambia.
+  - **La tabla:** CSV como lo guarda Excel en España (`;` y letras de
+    Windows, cp1252), CSV UTF-8 (con o sin BOM), «Texto Unicode» (UTF-16 con
+    tabuladores) y la línea `sep=;` de Excel. La primera fila son los nombres
+    de las columnas; las filas vacías no cuentan; columnas sin nombre o
+    repetidas se llaman «Columna N» o «Nombre (2)». Máximo 5.000 filas y 20 MB.
+    Un libro de Excel (`.xlsx`, o un zip con otro nombre) se rechaza diciendo
+    cómo guardarlo como CSV.
+  - **Dónde van los datos:** campos del formulario (no los calculados, de solo
+    lectura ni de contraseña) y **marcas** en el texto: `{Nombre}` escrito en
+    el documento (una carta hecha en Word y pasada a PDF) o en un cuadro de
+    texto de «Escribir». Las de «Combinar correspondencia» de Word (`«Nombre»`)
+    también, pero solo si una columna se llama así (para no tocar comillas
+    normales). Los nombres se comparan sin mayúsculas, tildes, espacios ni
+    signos (`series.key`; la ñ sigue siendo ñ). Al abrir la ventana ya vienen
+    elegidas las columnas que se llaman como el campo, su última parte
+    («datos.nombre») o su descripción.
+  - **Cómo se escribe:** en el texto del documento, como «Corregir texto»
+    (`text_edit.change_text`, con la fuente del propio documento); si el dato
+    no cabe en la línea, **esa fila no se crea** y se dice al terminar (nunca
+    sale un PDF con una marca a medias). En los cuadros de texto propios, se
+    cambia su texto (`notes.changed`). En los campos, como al rellenar a mano
+    (`forms._set`, formatos de importe y fecha con `form_calc.typed_value`,
+    totales recalculados una vez por copia). Casillas: «sí», «x», «1», «✓»…
+    marcan; vacío o «no» no. Casillas «Sí»/«No» con un nombre y opciones:
+    la que se llame como el dato. Listas: por su nombre o su código; si no
+    está, se deja vacía y se avisa.
+  - **Opciones** (se recuerdan en `rellenar_en_serie`): nombre de cada archivo
+    («Solicitud - Ana García.pdf»; se propone la columna «Nombre», «Razón
+    social», «Cliente»…; sin valor, «fila N»; nunca se escribe encima de un
+    archivo que ya existe), fijar lo rellenado (por defecto no) y «Además, un
+    PDF con todos juntos» para imprimir (en ese, siempre fijado: dos copias del
+    mismo formulario en un PDF compartirían los campos).
+  - Se hace en un proceso aparte (`file_work.SERIES`) que va contando
+    («Rellenando 7 de 20…», mensajes `("progress", hechos, total)`); «Parar»
+    deja los ya creados. Formulario XFA dinámico: no se puede (lo dice);
+    híbrido: las copias pierden la copia XFA, para que Adobe enseñe lo
+    rellenado. PDF firmado: avisa de que las copias pierden las firmas (se
+    firman después con «Firmar varios documentos»). Con contraseña: las
+    copias salen sin ella.
+  - Ayuda F1 (`fill_series`) y consejo del día.
+  - **Excel directo (`.xlsx`), pendiente de Julen:** necesita `openpyxl` (MIT).
+    Se le ha preguntado; mientras, CSV.
 - **O.9 hecho (números de página y marca de agua).** Sin dependencias nuevas.
   `core/page_marks.py`: una orden (`PageMarks`) para todo el documento que
   primero quita los números y marcas que puso este programa (en cualquier

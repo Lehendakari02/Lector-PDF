@@ -1,0 +1,346 @@
+"""Tests for filling a document in series («Rellenar en serie»)."""
+
+import shutil
+from pathlib import Path
+
+import pymupdf
+import pytest
+
+from app.core import forms, series
+from app.core.combine import Source
+from app.core.file_work import SERIES, run
+from app.core.notes import TEXT_BOX, new_text_box, page_notes
+from app.core.series import FIELD, MARK, Plan, Table, TableError
+
+
+def plan_for(template, table, folder, **options) -> Plan:
+    chosen = series.guess(template, table)
+    return Plan(
+        template.places,
+        tuple(chosen.get(place.id, -1) for place in template.places),
+        str(folder),
+        options.pop("stem", "Doc"),
+        options.pop("name_column", series.name_column(table)),
+        **options,
+    )
+
+
+def letter(path: Path) -> Path:
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((72, 100), "Estimado/a {Nombre}:", fontsize=12)
+    page.insert_text((72, 130), "Le escribimos a {direccion} sobre su pedido.", fontsize=12)
+    page.insert_text((72, 160), "Atentamente, «Empresa»", fontsize=12)
+    page.insert_text((72, 190), "Un «saludo» que no es una marca.", fontsize=12)
+    doc.save(path)
+    return path
+
+
+# ---- the table ---------------------------------------------------------------------
+
+
+def test_a_table_as_excel_saves_it_in_spain(tmp_path):
+    path = tmp_path / "clientes.csv"
+    text = (
+        "sep=;\nNombre;Dirección;Importe\nJosé Núñez;Calle Mayor 1;1.234,50\n;;\n"
+        'Ana;"Gran Vía; 2";3\n'
+    )
+    path.write_bytes(text.encode("cp1252"))
+    table = series.read_table(path)
+    assert table.columns == ("Nombre", "Dirección", "Importe")
+    assert table.rows == (
+        ("José Núñez", "Calle Mayor 1", "1.234,50"),
+        ("Ana", "Gran Vía; 2", "3"),
+    ), "empty rows left out; a «;» between quotes is part of the value"
+    assert table.name == "clientes.csv"
+
+
+@pytest.mark.parametrize(
+    ("data", "columns"),
+    [
+        ("﻿a,b\n1,2\n".encode(), ("a", "b")),  # CSV UTF-8 of Excel
+        ("a\tb\n1\t2\n".encode("utf-16"), ("a", "b")),  # «Texto Unicode»
+        (b"a;;a\n1;2;3;4\n", ("a", "Columna 2", "a (2)", "Columna 4")),
+    ],
+)
+def test_other_ways_of_writing_a_table(tmp_path, data, columns):
+    path = tmp_path / "t.csv"
+    path.write_bytes(data)
+    table = series.read_table(path)
+    assert table.columns == columns
+    assert all(len(row) == len(columns) for row in table.rows)
+
+
+def test_tables_that_cannot_be_used(tmp_path):
+    empty = tmp_path / "vacia.csv"
+    empty.write_text("\n;;\n")
+    only_names = tmp_path / "nombres.csv"
+    only_names.write_text("Nombre;DNI\n")
+    book = tmp_path / "libro.xlsx"
+    book.write_bytes(b"PK\x03\x04 a zip")
+    hidden_book = tmp_path / "libro.csv"
+    hidden_book.write_bytes(b"PK\x03\x04 a zip")
+    for path, code in (
+        (empty, series.EMPTY),
+        (only_names, series.NO_ROWS),
+        (book, series.EXCEL),
+        (hidden_book, series.EXCEL),
+        (tmp_path / "no-esta.csv", series.NOT_READ),
+    ):
+        with pytest.raises(TableError, match=code):
+            series.read_table(path)
+
+
+def test_column_names_do_not_care_about_capitals_or_accents():
+    table = series.parse_table("Razón social;DIRECCION\nx;y\n")
+    assert table.column("razon_social") == 0
+    assert table.column("Dirección") == 1
+    assert table.column("ano") is None
+    assert series.key("Año") != series.key("ano"), "ñ is not n"
+
+
+# ---- what the document has -------------------------------------------------------------
+
+
+def test_a_form_has_its_fields_and_guesses_the_columns(sample):
+    template = series.look(Source(sample("formulario.pdf")))
+    names = [place.name for place in template.places if place.kind == FIELD]
+    assert names[:3] == ["nombre", "dni", "direccion"]
+    table = series.parse_table("Nombre y apellidos;DNI;Provincia;otra\na;b;c;d\n")
+    chosen = series.guess(template, table)
+    assert chosen["campo:nombre"] == 0, "by its description"
+    assert chosen["campo:dni"] == 1 and chosen["campo:provincia"] == 2
+    assert "campo:observaciones" not in chosen
+
+
+def test_calculated_and_read_only_fields_are_not_places(sample):
+    template = series.look(Source(sample("factura.pdf")))
+    calculated = {
+        field.name
+        for field in forms.page_fields(pymupdf.open(sample("factura.pdf")), 0)
+        if field.calculated
+    }
+    assert calculated, "the invoice has totals"
+    assert not calculated & {place.name for place in template.places}
+
+
+def test_marks_in_a_letter(tmp_path):
+    template = series.look(Source(letter(tmp_path / "carta.pdf")))
+    assert [place.name for place in template.places] == ["Nombre", "direccion"]
+    assert all(place.kind == MARK for place in template.places)
+    assert set(template.quoted) == {"Empresa", "saludo"}
+    table = series.parse_table("Nombre;Dirección;Empresa\na;b;c\n")
+    full = series.with_columns(template, table)
+    assert [place.name for place in full.places] == ["Nombre", "direccion", "Empresa"]
+    assert series.guess(full, table) == {
+        "marca:Nombre": 0,
+        "marca:direccion": 1,
+        "marca:Empresa": 2,
+    }
+
+
+# ---- the copies ----------------------------------------------------------------------
+
+
+def test_twenty_clients_give_twenty_filled_forms(sample, tmp_path):
+    rows = "\n".join(f"Cliente {n};{n}000000X;Madrid;{'sí' if n % 2 else ''}" for n in range(20))
+    table = series.parse_table("nombre;dni;provincia;acepto\n" + rows + "\n")
+    source = Source(sample("formulario.pdf"))
+    template = series.look(source)
+    report = series.fill(
+        source, table, plan_for(template, table, tmp_path / "out", stem="Solicitud")
+    )
+    assert len(report.written) == 20 and not report.problems
+    assert report.written[3].name == "Solicitud - Cliente 3.pdf"
+    with pymupdf.open(report.written[3]) as doc:
+        values = {field.name: field.value for field in forms.page_fields(doc, 0)}
+    assert values["nombre"] == "Cliente 3" and values["dni"] == "3000000X"
+    assert values["provincia"] == "Madrid" and values["acepto"] == "Yes"
+    with pymupdf.open(report.written[4]) as doc:
+        assert {f.name: f.value for f in forms.page_fields(doc, 0)}["acepto"] == ""
+
+
+def test_choices_that_are_not_in_the_list_are_said(sample, tmp_path):
+    table = series.parse_table("nombre;provincia\nAna;bizkaia\nBea;Lugo\n")
+    source = Source(sample("formulario.pdf"))
+    report = series.fill(source, table, plan_for(series.look(source), table, tmp_path))
+    with pymupdf.open(report.written[0]) as doc:
+        assert {f.name: f.value for f in forms.page_fields(doc, 0)}["provincia"] == "Bizkaia"
+    assert [(p.row, p.label, p.what, p.value) for p in report.problems] == [
+        (1, "Bea", series.NOT_A_CHOICE, "Lugo")
+    ]
+    assert len(report.written) == 2, "written, with the list left empty"
+
+
+def test_a_letter_with_marks(tmp_path):
+    source = Source(letter(tmp_path / "carta.pdf"))
+    table = series.parse_table(
+        "Nombre;Dirección;Empresa\nAna García;Calle Mayor 1, Madrid;ACME\nJosé;;Ñandú SL\n"
+    )
+    template = series.with_columns(series.look(source), table)
+    before = Path(source.path).read_bytes()
+    report = series.fill(source, table, plan_for(template, table, tmp_path / "out", stem="Carta"))
+    assert [path.name for path in report.written] == ["Carta - Ana García.pdf", "Carta - José.pdf"]
+    with pymupdf.open(report.written[0]) as doc:
+        text = doc[0].get_text()
+    assert "Estimado/a Ana García:" in text
+    assert "Le escribimos a Calle Mayor 1, Madrid sobre su pedido." in text
+    assert "Atentamente, ACME" in text and "«saludo»" in text
+    with pymupdf.open(report.written[1]) as doc:
+        text = doc[0].get_text()
+    assert "{" not in text and "Ñandú SL" in text
+    assert Path(source.path).read_bytes() == before, "the document does not change"
+
+
+def test_a_value_that_does_not_fit_leaves_its_row_out(tmp_path):
+    doc = pymupdf.open()
+    page = doc.new_page(width=300, height=200)
+    page.insert_text((20, 50), "Hola {Nombre} y un texto que llena toda la línea.", fontsize=11)
+    path = tmp_path / "estrecha.pdf"
+    doc.save(path)
+    table = series.parse_table("Nombre\nAna\n" + "Nombre muy largo " * 6 + "\n")
+    source = Source(path)
+    report = series.fill(source, table, plan_for(series.look(source), table, tmp_path / "out"))
+    assert len(report.written) == 1 and report.left_out == 1
+    assert report.problems[0].what == series.NOT_FITTING and report.problems[0].row == 1
+
+
+def test_marks_in_text_boxes_of_this_program(tmp_path):
+    doc = pymupdf.open()
+    doc.new_page()
+    new_text_box(0, (72, 72), "Para: {Nombre}\nDNI {dni}").apply(doc)
+    path = tmp_path / "plantilla.pdf"
+    doc.save(path)
+    source = Source(path)
+    template = series.look(source)
+    assert [place.name for place in template.places] == ["Nombre", "dni"]
+    table = series.parse_table("nombre;DNI\nAna;1X\n")
+    report = series.fill(source, table, plan_for(template, table, tmp_path / "out"))
+    with pymupdf.open(report.written[0]) as doc:
+        boxes = [note.text for note in page_notes(doc, 0) if note.kind == TEXT_BOX]
+    assert boxes == ["Para: Ana\nDNI 1X"]
+
+
+def test_fixed_copies_and_all_together(sample, tmp_path):
+    table = series.parse_table("nombre;dni\nAna;1\nBea;2\nCris;3\n")
+    source = Source(sample("formulario.pdf"))
+    plan = plan_for(series.look(source), table, tmp_path, flatten=True, together=True)
+    report = series.fill(source, table, plan)
+    with pymupdf.open(report.written[0]) as doc:
+        assert not list(doc[0].widgets()) and "Ana" in doc[0].get_text()
+    assert report.together is not None and report.together.name == "Doc - todos.pdf"
+    with pymupdf.open(report.together) as doc:
+        assert doc.page_count == 3
+        assert [("Ana", "Bea", "Cris")[n] in doc[n].get_text() for n in range(3)] == [True] * 3
+
+
+def test_together_without_fixing_keeps_each_copy_with_its_fields(sample, tmp_path):
+    table = series.parse_table("nombre\nAna\nBea\n")
+    source = Source(sample("formulario.pdf"))
+    report = series.fill(
+        source, table, plan_for(series.look(source), table, tmp_path, together=True)
+    )
+    with pymupdf.open(report.written[1]) as doc:
+        assert {f.name: f.value for f in forms.page_fields(doc, 0)}["nombre"] == "Bea"
+    with pymupdf.open(report.together) as doc:
+        assert "Bea" in doc[1].get_text(), "fixed in the joined one: one name, two values"
+
+
+def test_names_of_the_copies(tmp_path):
+    table = series.parse_table("Nombre;x\nAna/B:C;1\n;2\nAna/B:C;3\n")
+    plan = Plan((), (), str(tmp_path), "Carta", 0)
+    assert series.file_names(table, plan) == [
+        "Carta - Ana B C.pdf",
+        "Carta - fila 2.pdf",
+        "Carta - Ana B C (2).pdf",
+    ]
+    (tmp_path / "Carta - fila 2.pdf").write_bytes(b"already there")
+    doc = pymupdf.open()
+    doc.new_page().insert_text((50, 50), "{x}")
+    doc.save(tmp_path / "Carta.pdf")
+    source = Source(tmp_path / "Carta.pdf")
+    plan = plan_for(series.look(source), table, tmp_path, stem="Carta", name_column=0)
+    report = series.fill(source, table, plan)
+    assert (tmp_path / "Carta - fila 2 (2).pdf") in report.written, "nothing is written over"
+    assert (tmp_path / "Carta - fila 2.pdf").read_bytes() == b"already there"
+
+
+def test_a_hybrid_xfa_form_loses_its_old_xfa_copy(sample, tmp_path):
+    source = Source(sample("formulario-xfa-hibrido.pdf"))
+    template = series.look(source)
+    assert template.xfa == "hybrid"
+    place = next(place for place in template.places if place.field_kind == forms.TEXT)
+    table = series.parse_table(f"{place.name}\nAna\n")
+    report = series.fill(source, table, plan_for(template, table, tmp_path))
+    with pymupdf.open(report.written[0]) as doc:
+        assert doc.xref_get_key(doc.pdf_catalog(), "AcroForm/XFA")[0] == "null"
+
+
+def test_a_dynamic_xfa_form_cannot_be_filled(sample, tmp_path):
+    source = Source(sample("formulario-xfa-dinamico.pdf"))
+    assert series.look(source).xfa == "dynamic"
+    table = series.parse_table("a\n1\n")
+    with pytest.raises(series.SeriesError):
+        series.fill(source, table, Plan((), (), str(tmp_path), "x"))
+
+
+def test_a_document_with_a_password(sample, tmp_path):
+    path = tmp_path / "p.pdf"
+    shutil.copy(sample("con-contrasena.pdf"), path)
+    table = series.parse_table("a\n1\n")
+    with pytest.raises(series.CombineError):
+        series.look(Source(path))
+    template = series.look(Source(path, "lector"))
+    report = series.fill(Source(path, "lector"), table, plan_for(template, table, tmp_path / "o"))
+    with pymupdf.open(report.written[0]) as doc:
+        assert not doc.needs_pass
+
+
+def test_in_a_process_of_its_own(sample, tmp_path):
+    table = series.parse_table("nombre\nAna\nBea\n")
+    source = Source(sample("formulario.pdf"))
+    plan = plan_for(series.look(source), table, tmp_path)
+    steps = []
+    answer = run(
+        SERIES,
+        str(source.path),
+        None,
+        str(tmp_path),
+        plan.as_text(table),
+        lambda done, total: steps.append((done, total)),
+    )
+    assert answer[0] == "series" and len(answer[1].written) == 2
+    assert steps == [(1, 2), (2, 2)]
+    again, same_table = Plan.from_text(plan.as_text(table))
+    assert again == plan and same_table.rows == table.rows
+
+
+def test_ticks():
+    assert all(series.ticked(word) for word in ("Sí", "x", "X", "1", "true", "✓"))
+    assert not any(series.ticked(word) for word in ("", "no", "0", "falso"))
+    assert series.ticked("Yes", "Yes") and series.ticked("on", "Off") is True
+    assert Table(("a",), (("1",),)).column("A") == 0
+
+
+def test_si_and_no_boxes_with_one_name(tmp_path):
+    from tests.core.test_forms import _boxes_with_one_name
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    _boxes_with_one_name(doc, page, "conforme", ("Si", "No"))
+    path = tmp_path / "sino.pdf"
+    doc.save(path)
+    source = Source(path)
+    template = series.look(source)
+    assert template.places[0].choices == ("Si", "No")
+    table = series.parse_table("conforme\nsí\nNO\nx\n\n")
+    report = series.fill(source, table, plan_for(template, table, tmp_path / "o"))
+    ticked = []
+    for written in report.written:
+        with pymupdf.open(written) as copy:
+            ticked.append([(f.on, f.checked) for f in forms.page_fields(copy, 0)])
+    assert ticked == [
+        [("Si", True), ("No", False)],
+        [("Si", False), ("No", True)],
+        [("Si", True), ("No", False)],
+    ]

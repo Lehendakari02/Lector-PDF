@@ -804,6 +804,36 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         "numerar numero pagina paginar encabezado pie cabecera marca de agua copia borrador "
         "confidencial original anulado fondo diagonal",
     ),
+    "fill_series": (
+        (
+            "Prepara la tabla en Excel: en la primera fila, los nombres de las columnas "
+            "(Nombre, DNI, Dirección…); debajo, una fila por cada documento que quieras.",
+            "En Excel, «Archivo → Guardar como» y elige «CSV (delimitado por comas)».",
+            "Abre el formulario o la carta en este programa. En «Rellenar y firmar», abre "
+            "«Rellenar en serie» (o búscalo con el buscador de funciones) y elige la tabla.",
+            "Revisa qué columna va en cada campo o marca: las que se llaman igual ya vienen "
+            "elegidas. Abajo eliges cómo se llama cada archivo y en qué carpeta se guardan.",
+            "Pulsa «Crear». Sale un PDF por fila en la carpeta; el documento no cambia.",
+        ),
+        (
+            "Para una carta sin campos, escribe en el texto el nombre de la columna entre "
+            "llaves: {Nombre}, {Dirección}. Se puede hacer en Word antes de guardarlo como "
+            "PDF, o aquí con «Escribir». Las marcas de «Combinar correspondencia» de Word "
+            "(«Nombre») también sirven.",
+            "No importan las mayúsculas ni las tildes: {direccion} es la columna «Dirección».",
+            "En una casilla, «sí», «x» o «1» la marcan; vacío o «no» la dejan sin marcar. En "
+            "una lista, escribe la opción tal como sale en ella.",
+            "Los totales y los importes de las facturas se calculan y se ponen con su "
+            "formato, como al rellenar a mano.",
+            "Si un dato no cabe en la línea de su marca, esa fila no se crea y te lo dice al "
+            "terminar: deja más sitio detrás de la marca o acorta el dato.",
+            "«Además, un PDF con todos juntos» sirve para imprimirlos de una vez.",
+            "Si hay que firmarlos, crea primero las copias y fírmalas después con «Firmar "
+            "varios documentos».",
+        ),
+        "excel csv tabla lista clientes combinar correspondencia lote masivo varios "
+        "plantilla carta circular recibos certificados diplomas serie",
+    ),
     "prepare_send": (
         (
             "Rellena el documento y guárdalo.",
@@ -1217,6 +1247,11 @@ TIPS: list[tuple[str, str]] = [
         "¿Una copia para entregar? «Números y marca de agua» numera las páginas y le pone "
         "«COPIA» en diagonal.",
         "page_marks",
+    ),
+    (
+        "¿El mismo formulario para 20 clientes? «Rellenar en serie» saca un PDF por cada "
+        "fila de tu tabla de Excel.",
+        "fill_series",
     ),
     (
         "Antes de subir un formulario a una sede, «Preparar para enviar» lo deja fijo, "

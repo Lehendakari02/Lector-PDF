@@ -19,13 +19,16 @@ PREPARE = "prepare"
 # «Comparar» reads two documents here too: `path` is the old version and
 # `target` the new one (nothing is written), `extra` the password of the new.
 COMPARE = "compare"
+# «Rellenar en serie»: `target` is the folder, `extra` ``series.Plan.as_text()``.
+# Messages ("progress", done, total) come before the answer.
+SERIES = "series"
 
 
-def run(what: str, path: str, password: str | None, target: str, extra: str | None):
+def run(what: str, path: str, password: str | None, target: str, extra: str | None, progress=None):
     """Do the work here, in this process. Returns the message the window gets:
     ("done", target, before, after), ("not_smaller", before, after),
-    ("prepared", Report), ("dynamic_xfa",), ("needs_password",) or
-    ("failed", description)."""
+    ("prepared", Report), ("series", Report), ("dynamic_xfa",),
+    ("needs_password",) or ("failed", description)."""
     from app.core.combine import CombineError, NeedsPassword, Source
     from app.core.compress import NotSmaller, compress
     from app.core.prepare_send import DynamicXfa, Options, prepare
@@ -36,6 +39,16 @@ def run(what: str, path: str, password: str | None, target: str, extra: str | No
         return _compare(source, Source(Path(target), extra))
     before = Path(path).stat().st_size if Path(path).exists() else 0
     try:
+        if what == SERIES:
+            from app.core.series import Plan, SeriesError, fill
+
+            plan, table = Plan.from_text(extra or "")
+            try:
+                return ("series", fill(source, table, plan, progress))
+            except SeriesError as error:
+                if "XFA" in str(error):
+                    return ("dynamic_xfa",)
+                raise
         if what == PREPARE:
             return ("prepared", prepare(source, Path(target), Options.from_text(extra)))
         if what == COMPRESS:
@@ -80,7 +93,11 @@ def _compare(old, new) -> tuple:
 
 def _main(connection, what, path, password, target, extra) -> None:
     try:
-        connection.send(run(what, path, password, target, extra))
+
+        def progress(done: int, total: int) -> None:
+            connection.send(("progress", done, total))
+
+        connection.send(run(what, path, password, target, extra, progress))
     except (BrokenPipeError, EOFError, OSError):
         pass  # stopped from the other side
     finally:
@@ -109,20 +126,28 @@ class FileWork:
         self._process.start()
         sender.close()
         self._answer: tuple | None = None
+        self.progress: tuple[int, int] | None = None  # (done, total), if it says
         self._target = Path(target)
         self.finished = False
 
     def answer(self) -> tuple | None:
         if self._answer is None and not self.finished:
             try:
-                if self._connection.poll():
-                    self._answer = self._connection.recv()
+                while self._connection.poll():
+                    message = self._connection.recv()
+                    if message and message[0] == "progress":
+                        self.progress = (message[1], message[2])
+                        continue
+                    self._answer = message
                     self.finished = True
-                elif not self._process.is_alive():
+                    break
+                if not self.finished and not self._process.is_alive():
                     # It may have answered just before ending.
-                    if self._connection.poll():
-                        self._answer = self._connection.recv()
-                    else:
+                    while self._connection.poll():
+                        message = self._connection.recv()
+                        if not (message and message[0] == "progress"):
+                            self._answer = message
+                    if self._answer is None:
                         self._answer = ("failed", "the process stopped")
                     self.finished = True
             except (EOFError, OSError):
@@ -139,3 +164,7 @@ class FileWork:
             self._connection.close()
         with contextlib.suppress(OSError):
             self._target.with_name(f".{self._target.name}.tmp").unlink(missing_ok=True)
+        if self._target.is_dir():  # «Rellenar en serie»: the copy it was writing
+            for left in self._target.glob(".*.pdf.tmp"):
+                with contextlib.suppress(OSError):
+                    left.unlink()
