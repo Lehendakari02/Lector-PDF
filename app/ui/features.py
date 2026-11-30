@@ -427,6 +427,13 @@ FEATURES: list[Feature] = [
         "recortar márgenes bordes cortar cuadro escaneo blanco negro zona visible",
     ),
     _f(
+        "remove_blank_pages",
+        ORGANIZE,
+        "Quitar páginas en blanco",
+        "Buscar las hojas en blanco de un escaneo y quitarlas de una vez",
+        "blanco vacías vacía escaneo eliminar borrar hojas sobrantes",
+    ),
+    _f(
         "interleave_pages",
         ORGANIZE,
         "Intercalar caras escaneadas",
@@ -618,6 +625,7 @@ GROUPS = {
 }
 
 IN_MENU = {
+    "remove_blank_pages": "delete_pages",
     "interleave_pages": "pages",
     "replace_pages": "insert_pages",
     "hide_annotations": "annotations",

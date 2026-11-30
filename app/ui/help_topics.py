@@ -765,6 +765,19 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "márgenes bordes cortar",
     ),
+    "remove_blank_pages": (
+        (
+            "Pulsa «Quitar páginas en blanco»: el programa mira todas las páginas y "
+            "dice cuáles están en blanco.",
+            "Pulsa «Sí» para quitarlas.",
+        ),
+        (
+            "Una hoja con un poco de polvo o el grano del papel cuenta como en blanco; "
+            "una con texto, campos o notas, nunca.",
+            "Deshacer las devuelve.",
+        ),
+        "vacías escaneo",
+    ),
     "interleave_pages": (
         (
             "Con un escáner que solo lee una cara: escanea todas las caras de delante, "
