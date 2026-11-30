@@ -36,6 +36,7 @@ from app.core.word_import import (
 
 MAX_CELLS = 200_000  # more than this is a database, not a sheet to read
 MAX_SIZE = 100 * 1024 * 1024
+GAP = 50  # empty rows or columns in a row that are still shown (more are left out)
 DEFAULT_WIDTH = 48.0  # Excel's column of 8.43 characters, in points
 _MARGINS = (54.0, 50.4, 54.0, 50.4)  # Excel's normal margins: 1.9 cm and 1.8 cm
 _A4 = (595.3, 841.9)
@@ -411,6 +412,20 @@ def _blocks(widths: list[float], room: float) -> list[tuple[int, int]]:
     return blocks
 
 
+def _kept(used: set[int]) -> list[int]:
+    """The rows (or columns) to show: from the first one to the last one
+    used, as Excel prints, but a run of more than ``GAP`` empty ones is left
+    out (a cell typed by mistake in row 1,048,576 would be thousands of
+    empty pages, and too much for the computer)."""
+    kept: list[int] = []
+    for number in sorted(used):
+        start = kept[-1] + 1 if kept else 0
+        if number - start > GAP:
+            start = number
+        kept.extend(range(start, number + 1))
+    return kept
+
+
 def _sheet_sections(sheet: Sheet, fonts: Fonts, base_1904: bool) -> list[Section]:
     used = [
         key
@@ -419,7 +434,9 @@ def _sheet_sections(sheet: Sheet, fonts: Fonts, base_1904: bool) -> list[Section
     ]
     for first_row, first_col, last_row, last_col in sheet.merged:
         if (first_row, first_col) in sheet.cells:
-            used.append((last_row, last_col))
+            # A joined cell reaches as far as it goes, but one joined to the
+            # end of the sheet (a million rows) does not make empty pages.
+            used.append((min(last_row, first_row + GAP), min(last_col, first_col + GAP)))
     heading = (
         f'<h1 style="font-size:9pt;color:#7F7F7F;margin:0 0 4pt 0;font-weight:normal;">'
         f"{html.escape(sheet.name)}</h1>"
@@ -428,10 +445,8 @@ def _sheet_sections(sheet: Sheet, fonts: Fonts, base_1904: bool) -> list[Section
         section = Section(width=_A4[0], height=_A4[1], margins=_MARGINS)
         section.html = [heading]
         return [section]
-    last_row = max(row for row, _ in used)
-    last_col = max(col for _, col in used)
-    rows = [r for r in range(last_row + 1) if r not in sheet.hidden_rows]
-    columns = [c for c in range(last_col + 1) if c not in sheet.hidden_columns]
+    rows = [r for r in _kept({row for row, _ in used}) if r not in sheet.hidden_rows]
+    columns = [c for c in _kept({col for _, col in used}) if c not in sheet.hidden_columns]
     widths = [sheet.widths.get(c, sheet.default_width) for c in columns]
     # Excel lets a long text run over the empty cells beside it and shows
     # «####» for a number that does not fit; a table cannot, so a column is
@@ -462,8 +477,9 @@ def _sheet_sections(sheet: Sheet, fonts: Fonts, base_1904: bool) -> list[Section
     covered: set[tuple[int, int]] = set()
     for first_row, first_col, end_row, end_col in sheet.merged:
         visible_rows = [r for r in rows if first_row <= r <= end_row]
-        for r in range(first_row, end_row + 1):
-            for c in range(first_col, end_col + 1):
+        inside_columns = [c for c in columns if first_col <= c <= end_col]
+        for r in visible_rows:
+            for c in inside_columns:
                 covered.add((r, c))
         covered.discard((first_row, first_col))
         spans[(first_row, first_col)] = (len(visible_rows), end_col)
@@ -648,47 +664,48 @@ def read_xlsx(source: Path) -> list[Sheet]:
             orientation = worksheet.page_setup.orientation
             if orientation == "landscape":  # «portrait» is often only the default written
                 sheet.landscape = True
-        for row in worksheet.iter_rows():
-            for item in row:
-                if item.value is None and not item.has_style:
-                    continue
-                count += 1
-                if count > MAX_CELLS:
-                    raise WordImportError("too many cells")
-                cell = Cell(item.value, item.number_format or "General")
-                font = item.font
-                if font is not None:
-                    cell.bold = bool(font.b)
-                    cell.italic = bool(font.i)
-                    cell.underline = bool(font.u)
-                    cell.strike = bool(font.strike)
-                    cell.size = float(font.sz or 11)
-                    cell.font = font.name or ""
-                    color = _openpyxl_color(font.color)
-                    cell.color = None if color in (None, "000000") else color
-                fill = item.fill
-                if fill is not None and fill.fill_type == "solid":
-                    cell.fill = _openpyxl_color(fill.fgColor)
-                alignment = item.alignment
-                if alignment is not None:
-                    horizontal = alignment.horizontal or ""
-                    cell.align = {
-                        "centerContinuous": "center",
-                        "distributed": "justify",
-                        "general": "",
-                        "fill": "left",
-                    }.get(horizontal, horizontal)
-                    cell.vertical = alignment.vertical or "bottom"
-                    cell.wrap = bool(alignment.wrap_text)
-                border = item.border
-                if border is not None:
-                    cell.borders = tuple(
-                        bool(getattr(border, side) and getattr(border, side).style)
-                        for side in ("top", "right", "bottom", "left")
-                    )
-                if cell.value is None and not cell.fill and not any(cell.borders):
-                    continue
-                sheet.cells[(item.row - 1, item.column - 1)] = cell
+        # The cells written in the file, not every cell of its stated size:
+        # «A1:XFD1048576» would be seventeen thousand million of them.
+        for _place, item in sorted(worksheet._cells.items()):
+            if item.value is None and not item.has_style:
+                continue
+            count += 1
+            if count > MAX_CELLS:
+                raise WordImportError("too many cells")
+            cell = Cell(item.value, item.number_format or "General")
+            font = item.font
+            if font is not None:
+                cell.bold = bool(font.b)
+                cell.italic = bool(font.i)
+                cell.underline = bool(font.u)
+                cell.strike = bool(font.strike)
+                cell.size = float(font.sz or 11)
+                cell.font = font.name or ""
+                color = _openpyxl_color(font.color)
+                cell.color = None if color in (None, "000000") else color
+            fill = item.fill
+            if fill is not None and fill.fill_type == "solid":
+                cell.fill = _openpyxl_color(fill.fgColor)
+            alignment = item.alignment
+            if alignment is not None:
+                horizontal = alignment.horizontal or ""
+                cell.align = {
+                    "centerContinuous": "center",
+                    "distributed": "justify",
+                    "general": "",
+                    "fill": "left",
+                }.get(horizontal, horizontal)
+                cell.vertical = alignment.vertical or "bottom"
+                cell.wrap = bool(alignment.wrap_text)
+            border = item.border
+            if border is not None:
+                cell.borders = tuple(
+                    bool(getattr(border, side) and getattr(border, side).style)
+                    for side in ("top", "right", "bottom", "left")
+                )
+            if cell.value is None and not cell.fill and not any(cell.borders):
+                continue
+            sheet.cells[(item.row - 1, item.column - 1)] = cell
         sheets.append(sheet)
     return sheets
 

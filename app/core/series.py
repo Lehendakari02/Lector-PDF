@@ -202,6 +202,9 @@ def read_book(data, name: str = "") -> Table:
         sheet = book.worksheets[0] if book.worksheets else None
         if sheet is None:
             raise TableError(EMPTY)
+        # Rows only as long as what they hold: a sheet that says it reaches
+        # column XFD (a cell typed far away) would give 16,384 cells a row.
+        sheet.reset_dimensions()
         rows: list[list[str]] = []
         for cells in sheet.iter_rows():
             row = [cell_text(cell.value, getattr(cell, "number_format", "")) for cell in cells]
