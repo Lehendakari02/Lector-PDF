@@ -2048,12 +2048,37 @@ que añaden una dependencia se consultan antes de empezar.
 | O.5 | Sello de empresa como imagen (sello de tinta escaneado o logo, sin fondo, como la firma) y «Recibido» con fecha, hora y número de entrada | Pongo el sello de la empresa y un «Recibido» numerado en un documento | ✅ |
 | O.6 | Reconocer texto (OCR) también en inglés: archivo del idioma `eng.traineddata` (unos 4 MB, Apache 2.0) | Reconozco un conocimiento de embarque en inglés y lo encuentro con el buscador | ✅ |
 | O.7 | «Preparar para enviar» (sede electrónica, correo): aplanar el formulario, quitar datos ocultos (autor, versiones viejas dentro del archivo) y dejarlo por debajo de un tamaño máximo; PDF/A opcional. Avisa si el PDF está firmado (aplanar quita la validez de las firmas: se firma después) | Preparo un formulario relleno y la sede lo acepta a la primera | ✅ (sin PDF/A: ver notas) |
-| O.8 | Escanear desde el escáner o la impresora multifunción (Windows WIA), varias hojas seguidas, con enderezado y OCR. Probable dependencia pequeña para hablar con Windows: se consulta antes | Escaneo 5 hojas y salen en un PDF que se puede buscar | ⬜ |
+| O.8 | Escanear desde el escáner o la impresora multifunción (Windows WIA), varias hojas seguidas, con enderezado y OCR. Sin dependencias nuevas (puente propio con Windows) | Escaneo 5 hojas y salen en un PDF que se puede buscar | ✅ |
 | O.9 | Números de página, encabezado y pie, y marca de agua elegida («COPIA», «BORRADOR», «CONFIDENCIAL»…) | Numero un documento y le pongo «COPIA», y se ve igual en Adobe | ⬜ |
 | O.10 | Rellenar en serie: un formulario o una carta y una tabla (CSV; Excel con `openpyxl`, MIT, se consulta antes) → un PDF por fila | Con una tabla de 20 clientes salen 20 PDFs rellenos | ⬜ |
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ⬜ |
 
 Notas del trabajo de oficina:
+- **O.8 hecho (escanear desde el escáner).** Sin dependencias nuevas: WIA
+  (la parte de Windows que usa «Fax y Escáner de Windows») se alcanza con un
+  puente propio por `ctypes` (`core/wia.py`: el objeto COM
+  `WIA.DeviceManager` por su interfaz `IDispatch`, la de los scripts), igual
+  que `windows_store.py`. Se descartaron `pywin32` (grande) y `comtypes`
+  (genera código al usarse, delicado con PyInstaller). El puente se prueba en
+  Windows en GitHub con `Scripting.Dictionary` (ese Windows no tiene escáner).
+  `core/scanner.py`: lista de escáneres, escanear desde el cristal (una hoja)
+  o el alimentador (todas, una cara o las dos; WIA 1 y WIA 2: elige la parte
+  «Feeder»/«Flatbed» si el controlador las separa) y, en cada página,
+  enderezar (mide la inclinación hasta 5° en una copia pequeña, por las filas
+  más nítidas, y la gira con `fz_warp_pixmap`; la página conserva el tamaño
+  del papel leído), limpiar con los aspectos de «De foto a PDF» y quitar las
+  caras en blanco (solo con el alimentador; un punto suelto de polvo no
+  cuenta). Los fallos de WIA (sin papel, atasco, ocupado, tapa abierta,
+  apagado, sin servicio WIA) se dicen con palabras; las hojas ya leídas se
+  conservan. Ventana `ui/scan_dialog.py`: escanea en un hilo aparte (la
+  ventana no se congela), «Parar» tras la hoja en curso, páginas en miniatura
+  que se reordenan arrastrando o se quitan; recuerda escáner, origen,
+  aspecto, calidad (200 o 300 ppp), casillas y carpeta (`escaner/…`). Al
+  crear el PDF lo abre y reconoce el texto (casilla, activada por defecto).
+  Botón «Escanear» en «Organizar», ayuda (F1) y consejo del día. Escáner de
+  mentira para las pruebas: `LECTOR_PDF_TEST_SCANNER` (carpeta de imágenes).
+  **Sin probar con un escáner de verdad**: lo tiene que probar Julen (o
+  alguien con un escáner o una multifunción en Windows).
 - **O.7 hecho (preparar para enviar), salvo PDF/A.** `core/prepare_send.py`;
   ventana `ui/prepare_dialog.py`; botón «Preparar para enviar» en «Organizar».
   Trabaja sobre el archivo guardado (si hay cambios, ofrece guardarlos) y crea

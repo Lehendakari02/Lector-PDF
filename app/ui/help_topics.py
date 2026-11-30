@@ -708,6 +708,30 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "escanear escáner móvil foto imagen convertir",
     ),
+    "scan": (
+        (
+            "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» "
+            "(en el modo Organizar).",
+            "Elige el escáner y de dónde salen las hojas: el cristal (una hoja cada vez) o "
+            "el alimentador (todas seguidas, por una cara o por las dos).",
+            "Pulsa «Escanear». Con el cristal, pon la hoja siguiente y pulsa «Escanear otra "
+            "hoja» tantas veces como haga falta.",
+            "Arrastra las páginas para cambiarlas de orden o quita las que sobren, y pulsa "
+            "«Crear PDF».",
+        ),
+        (
+            "Las hojas torcidas se enderezan solas y, a doble cara, se quitan las caras de "
+            "detrás que estén en blanco.",
+            "Al crear el PDF se reconoce su texto, para que puedas buscar y subrayar en él "
+            "(se puede desactivar en la misma ventana).",
+            "«Normal (200 ppp)» basta para casi todo; «Alta (300 ppp)» es para la letra muy "
+            "pequeña y ocupa más.",
+            "Si tu escáner no aparece, instala su programa para Windows (el controlador del "
+            "fabricante), enciéndelo y pulsa «Buscar». Sirve cualquier escáner que funcione "
+            "con «Fax y Escáner de Windows».",
+        ),
+        "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas",
+    ),
     "export": (
         (
             "Pulsa «Exportar» y elige: las páginas como imagen (PNG o JPG) o el texto "
@@ -1138,6 +1162,10 @@ _EXTRA: list[Topic] = [
 # The tips shown on starting the program, with the page that explains each one.
 TIPS: list[tuple[str, str]] = [
     ("Puedes convertir fotos de documentos en un PDF recto y limpio.", "photo_to_pdf"),
+    (
+        "«Escanear» pasa todas las hojas del alimentador a un PDF en el que se puede buscar.",
+        "scan",
+    ),
     ("El modo repaso tapa lo subrayado para que intentes recordarlo.", "review"),
     ("Escribe «art. 14» en la casilla de la página y te lleva a ese artículo.", "go_to_article"),
     ("Si dijiste «No guardar» con prisa, aún puedes recuperar los cambios.", "recover_discarded"),

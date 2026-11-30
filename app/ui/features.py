@@ -368,6 +368,13 @@ FEATURES: list[Feature] = [
         "escanear escáner foto móvil cámara imagen enderezar recortar",
     ),
     _f(
+        "scan",
+        ORGANIZE,
+        "Escanear",
+        "Escanear hojas desde el escáner o la impresora multifunción a un PDF",
+        "escáner scanner impresora multifunción alimentador doble cara digitalizar wia papel",
+    ),
+    _f(
         "export", ORGANIZE, "Exportar", "Guardar páginas como imagen o como texto", "imagen png jpg"
     ),
     _f(
