@@ -2508,7 +2508,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3a | G5 Pestañas: clic derecho (ver al lado, cerrar, cerrar las demás y las de la derecha, abrir la carpeta, copiar la ruta) y volver a abrir la pestaña cerrada (Ctrl+Mayús+T) | Cierro una pestaña sin querer y Ctrl+Mayús+T la abre en su página | ✅ |
 | R.3b | G6 Propiedades del documento, y cambiar título y autor | Veo la versión, el tamaño de página, las letras y la seguridad de un PDF | ✅ |
 | R.3c | G7 Números de página del propio documento (i, ii, iii…) | En un libro con prólogo en romanos, «Página» dice «vii (7)» y puedo escribir «vii» | ✅ |
-| R.3d | G4 Captura de una zona como imagen | Copio un esquema y lo pego en Word | ⬜ |
+| R.3d | G4 Captura de una zona como imagen | Copio un esquema y lo pego en Word | ✅ |
 | R.3e | G1 Vista de dos páginas (como un libro) y página a página | Leo un temario a doble página en una pantalla ancha | ⬜ |
 | R.3f | G2 Imprimir varias páginas por hoja, en folleto, solo pares o impares y en orden inverso | Imprimo 4 páginas por hoja | ⬜ |
 | R.3g | G3 Recortar páginas | Quito el margen blanco de un escaneo y se ve igual en Adobe | ⬜ |
@@ -2541,6 +2541,10 @@ Notas:
   «[vii] (7 de 39)»; lo escrito busca primero un número del libro (como
   Acrobat) y si no, la hoja. Tras mover, quitar o añadir páginas se dejan de
   usar (ya no cuadran).
+- **R.3d capturar zona:** herramienta `SNAPSHOT_TOOL` del visor (recuadro a
+  rayas). Copia al portapapeles el trozo de la página ya dibujada
+  (`PdfView.area_picture`), como se ve y al tamaño de la pantalla, como la
+  instantánea de Acrobat. Botón «Capturar zona» en Leer, junto a «Copiar».
 - **Marca de internet** (`attachments.mark_as_from_outside`): todo adjunto que
   sale del PDF lleva `:Zone.Identifier` con `ZoneId=3`, como en Outlook.
 

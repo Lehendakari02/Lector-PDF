@@ -201,7 +201,7 @@ from app.ui.page_box import PageBox
 from app.ui.page_marks_dialog import SETTING as PAGE_MARKS_SETTING
 from app.ui.page_marks_dialog import PageMarksDialog
 from app.ui.password_dialog import PasswordDialog
-from app.ui.pdf_view import REDACT_TOOL, SIGN_TOOL, PdfView
+from app.ui.pdf_view import REDACT_TOOL, SIGN_TOOL, SNAPSHOT_TOOL, PdfView
 from app.ui.photo_scan_dialog import LOOK_SETTING, PhotoScanDialog, photo_types
 from app.ui.prepare_dialog import PrepareDialog
 from app.ui.print_dialog import PrintChoices, PrintDialog
@@ -653,6 +653,7 @@ class MainWindow(QMainWindow):
             "export": lambda: self.export_pages(),
             "edit_text": lambda: self.correct_text(),
             "redact": lambda: self.cover_data(),
+            "snapshot": self.take_snapshot_tool,
             "prepare_send": lambda: self.prepare_to_send(),
             "compress": lambda: self.compress_document(),
             "password": lambda: self.change_password(),
@@ -3710,6 +3711,9 @@ class MainWindow(QMainWindow):
         covering = self.feature_actions["redact"]
         covering.setCheckable(True)
         covering.setChecked(view.markup_tool == REDACT_TOOL)
+        snapping = self.feature_actions["snapshot"]
+        snapping.setCheckable(True)
+        snapping.setChecked(view.markup_tool == SNAPSHOT_TOOL)
         typing = self.feature_actions["type_text"]
         typing.setCheckable(True)
         typing.setChecked(view.markup_tool == TEXT_BOX)
@@ -3719,6 +3723,35 @@ class MainWindow(QMainWindow):
         review = self.feature_actions["review"]
         review.setCheckable(True)
         review.setChecked(view.review)
+
+    def take_snapshot_tool(self) -> bool:
+        """«Capturar zona»: drag a box on the page and it is copied as a
+        picture. The button again (or Esc) leaves it."""
+        view = self.pdf_view
+        if view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        if view.markup_tool == SNAPSHOT_TOOL:
+            view.set_markup_tool("")
+            self._refresh_edit_actions()
+            return False
+        view.clear_selection()
+        view.set_markup_tool(SNAPSHOT_TOOL)
+        self.statusBar().showMessage(
+            self.tr("Arrastra un recuadro sobre lo que quieras copiar como imagen (Esc: dejarlo)."),
+            STATUS_MESSAGE_MS,
+        )
+        self._refresh_edit_actions()
+        return True
+
+    def _area_captured(self, picture) -> None:
+        QApplication.clipboard().setImage(picture)
+        self.statusBar().showMessage(
+            self.tr(
+                "Zona copiada como imagen ({0} × {1}). Pégala donde quieras con Ctrl+V."
+            ).format(picture.width(), picture.height()),
+            STATUS_MESSAGE_MS,
+        )
 
     def add_margin(self) -> bool:
         """Ask where and how much blank room to add for notes, and add it."""
@@ -4979,6 +5012,7 @@ class MainWindow(QMainWindow):
         view.history_changed.connect(self._schedule_autosave)
         view.modified_changed.connect(lambda _modified: self._schedule_autosave())
         view.markup_tool_changed.connect(lambda _kind, p=page: self._edit_state_changed(p))
+        view.area_captured.connect(self._area_captured)
         view.certificate_place.connect(
             lambda number, rect, p=page: self._certificate_placed(p, number, rect)
         )

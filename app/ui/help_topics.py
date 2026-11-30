@@ -191,6 +191,18 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "número saltar romanos libro",
     ),
+    "snapshot": (
+        (
+            "Pulsa «Capturar zona» (modo Leer) y arrastra un recuadro sobre lo que quieras.",
+            "Se copia como imagen: pégalo en Word, en un correo o en tus apuntes.",
+        ),
+        (
+            "Se copia tal como se ve, con tus subrayados y notas, y al tamaño de la "
+            "pantalla: acerca el zoom antes si lo quieres más nítido.",
+            "Puedes capturar varias zonas seguidas; Esc o el botón otra vez lo deja.",
+        ),
+        "captura imagen pantallazo esquema",
+    ),
     "properties": (
         (
             "Menú → Archivo → «Propiedades del documento».",
