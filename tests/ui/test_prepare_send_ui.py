@@ -89,3 +89,54 @@ def test_the_dialog_warns_and_gives_the_options(qt_app, sample):
     plain = PrepareDialog(None, look(Source(sample("boe.pdf"))))
     assert plain.warning.isHidden()
     assert plain.form.isHidden(), "no fields: nothing to fix"
+
+
+def test_the_dialog_offers_pdfa(qt_app, sample, tmp_path):
+    plain = PrepareDialog(None, look(Source(sample("boe.pdf"))))
+    assert plain.pdfa.isEnabled() and not plain.pdfa.isChecked(), "off unless asked"
+    assert not plain.options.pdfa
+    plain.pdfa.setChecked(True)
+    assert plain.options.pdfa
+    assert plain.remembered_choice()["pdfa"] is True
+    again = PrepareDialog(None, look(Source(sample("boe.pdf"))), plain.remembered_choice())
+    assert again.pdfa.isChecked(), "remembered for next time"
+    protected = PrepareDialog(None, look(Source(sample("restringido.pdf"))), {"pdfa": True})
+    assert not protected.pdfa.isEnabled() and not protected.options.pdfa
+    assert "protegió" in protected.pdfa_note.text()
+    assert protected.remembered_choice()["pdfa"] is True, "kept for other documents"
+    with pymupdf.open(sample("boe.pdf")) as doc:
+        doc.embfile_add("datos.xml", b"<a/>")
+        doc.save(tmp_path / "adjunto.pdf")
+    attached = PrepareDialog(None, look(Source(tmp_path / "adjunto.pdf")))
+    assert not attached.attachments.isChecked()
+    attached.pdfa.setChecked(True)
+    assert attached.attachments.isChecked() and not attached.attachments.isEnabled()
+    assert attached.options.attachments, "a PDF/A copy carries no attached files"
+    attached.pdfa.setChecked(False)
+    assert not attached.attachments.isChecked() and attached.attachments.isEnabled()
+
+
+def test_preparing_as_pdfa_says_so(window, opened, sample, tmp_path):
+    path = opened(filled_form(sample, tmp_path / "Escrito.pdf"))
+
+    def answer(dialog):
+        dialog.pdfa.setChecked(True)
+        return True
+
+    window.prepare_answer = answer
+    assert window.prepare_to_send()
+    assert window.last_file_work[0] == "prepared"
+    assert "PDF/A-2b" in window.statusBar().currentMessage()
+    with pymupdf.open(tmp_path / "Escrito_para_enviar.pdf") as doc:
+        assert "pdfaid:part" in doc.get_xml_metadata()
+    assert path.exists()
+
+
+def test_a_missing_font_is_explained(window, opened, tmp_path):
+    from tests.core.test_pdfa import unknown_font
+
+    opened(unknown_font(tmp_path / "raro.pdf"))
+    window.prepare_answer = lambda dialog: dialog.pdfa.setChecked(True) or True
+    assert window.prepare_to_send()
+    message = window.statusBar().currentMessage()
+    assert "no es PDF/A" in message and "FuenteInventada" in message

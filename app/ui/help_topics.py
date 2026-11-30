@@ -895,9 +895,19 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "preparar un documento ya firmado quita la validez de las firmas.",
             "Si el PDF tiene contraseña, la copia no la pide: las sedes no aceptan "
             "documentos protegidos.",
+            "Si el juzgado (LexNET) o la sede piden PDF/A, marca «Guardar como PDF/A». "
+            "La copia lleva dentro sus letras y cómo son sus colores, para verse igual en "
+            "cualquier ordenador dentro de muchos años, y sale sin lo que PDF/A no admite: "
+            "programas (JavaScript), archivos adjuntos, sonidos o vídeos. Es PDF/A-2b, el "
+            "que aceptan las sedes que piden PDF/A.",
+            "Si el documento usa una fuente que no lleva dentro y este ordenador no "
+            "tiene, la copia se crea igual pero no es PDF/A, y te dice qué fuente falta.",
+            "Una copia PDF/A se puede firmar con certificado y sigue siendo PDF/A. Si "
+            "luego le añades notas o cambios, vuelve a prepararla desde el original.",
         ),
         "sede electronica registro administracion subir adjuntar aplanar fijar formulario "
-        "metadatos autor limpiar tamaño maximo megas rechaza no acepta",
+        "metadatos autor limpiar tamaño maximo megas rechaza no acepta pdf/a pdfa pdf-a "
+        "archivar archivo lexnet juzgado procurador abogado iso 19005",
     ),
     "compress": (
         (

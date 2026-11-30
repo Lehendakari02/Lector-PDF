@@ -421,7 +421,8 @@ FEATURES: list[Feature] = [
         "Preparar para enviar",
         "Una copia lista para una sede electrónica o el correo",
         "enviar sede electrónica registro administración subir adjuntar correo aplanar "
-        "fijar formulario datos ocultos metadatos autor tamaño máximo limpiar",
+        "fijar formulario datos ocultos metadatos autor tamaño máximo limpiar "
+        "pdf/a pdfa archivar lexnet juzgado",
     ),
     _f(
         "compress",
