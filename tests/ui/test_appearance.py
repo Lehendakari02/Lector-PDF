@@ -271,20 +271,29 @@ def test_every_picture_of_the_style_sheet_exists():
 
 def test_every_bar_fits_on_a_laptop_and_grouped_tools_are_in_menus(window):
     """Task R.3h: 1280 wide (1920 at 150 %) shows every button, no arrows."""
+    from PySide6.QtWidgets import QToolButton
+
     from app.ui.features import FEATURES, Mode
 
     for mode in Mode:
         bar = window.mode_toolbars[mode]
-        # 1270 points with the 16-point-high letters of 10 pt at 96 ppp; the
-        # test machine may draw letters at another size (Windows without a
-        # screen does), and the bar grows with them, so measure in letters.
-        limit = 1270 * bar.fontMetrics().height() / 16
+        # 1270 points where a button «Ajustar al ancho» is 111 wide. A test
+        # machine without a screen may draw every button at another size
+        # (Windows draws them twice as wide), so measure in such buttons.
+        sample = QToolButton(bar)
+        sample.setToolButtonStyle(bar.toolButtonStyle())
+        sample.setIconSize(bar.iconSize())
+        sample.setIcon(window.feature_actions["fit_width"].icon())
+        sample.setText("Ajustar al ancho")
+        unit = sample.sizeHint().width()
+        sample.deleteLater()
+        limit = 1270 * unit / 111
         widths = [
             (action.text(), bar.widgetForAction(action).sizeHint().width())
             for action in bar.actions()
             if action.isVisible() and bar.widgetForAction(action) is not None
         ]
-        assert bar.sizeHint().width() <= limit, (mode, bar.fontMetrics().height(), widths)
+        assert bar.sizeHint().width() <= limit, (mode, unit, widths)
     for feature in FEATURES:
         if not feature.menu:
             continue
