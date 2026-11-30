@@ -1,6 +1,6 @@
 # Instrucciones del proyecto: Lector-PDF
 
-> Versión 0.8 (29/11/2026). Todas las decisiones principales están tomadas.
+> Versión 0.8 (29/11/2026; openpyxl añadido el 30/11). Todas las decisiones principales están tomadas.
 > Cambios de la 0.8: Fase 7 (Mac y Linux) tras una versión de Windows sólida;
 > el móvil, más adelante como proyecto propio.
 > Cambios de la 0.7: el PDF solo se guarda cuando el usuario quiere (pregunta al
@@ -324,6 +324,8 @@ ver «Trabajo de oficina».)
   de páginas con modelos) que el programa no usa: no se cargan ni se incluyen en el
   `.exe`. Usarlos algún día sería una decisión aparte (principio "Sin IA").
 - **pyHanko**: firma con certificado (PAdES, sellos de tiempo, DNIe por PKCS#11).
+- **openpyxl** (MIT): leer tablas de Excel (`.xlsx`) para «Rellenar en serie»
+  (tarea O.10, aprobado por Julen el 30/11/2026).
 - Instalador `.exe` y versión portátil generados automáticamente en GitHub (GitHub
   Actions) y publicados en "Releases".
   Se crean con PyInstaller (empaquetado) e Inno Setup (instalador, sin pedir permisos

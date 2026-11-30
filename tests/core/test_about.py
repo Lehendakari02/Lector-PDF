@@ -63,7 +63,15 @@ def test_the_pinned_versions_agree_with_the_project_file():
             name, version = line.split("==")
             pinned[name.lower().replace("_", "-")] = version
     project = (ROOT / "pyproject.toml").read_text("utf-8")
-    direct = ["PySide6_Essentials", "PyMuPDF", "pyHanko", "pytest", "ruff", "pyinstaller"]
+    direct = [
+        "PySide6_Essentials",
+        "PyMuPDF",
+        "pyHanko",
+        "openpyxl",
+        "pytest",
+        "ruff",
+        "pyinstaller",
+    ]
     for name in direct:
         version = pinned[name.lower().replace("_", "-")]
         assert f'"{name}=={version}"' in project

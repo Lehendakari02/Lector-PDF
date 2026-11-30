@@ -18,8 +18,10 @@ Where the data goes:
   texto» does it, with the font of the document; in a text box of this
   program, by changing its text.
 
-The table is a CSV file, the way Excel writes it («Guardar como → CSV»): in
-Spain with «;» between columns and the letters of Windows, or UTF-8.
+The table is an Excel book (``.xlsx``, its first sheet, read with openpyxl:
+values as Excel shows them, results of formulas included) or a CSV file the
+way Excel writes it («Guardar como → CSV»): in Spain with «;» between columns
+and the letters of Windows, or UTF-8.
 
 Every copy is a new file; the document itself does not change. A row whose
 copy cannot be made right (a value that does not fit in its line) is left
@@ -51,7 +53,7 @@ NOT_READ = "series:not_read"
 EMPTY = "series:empty"  # nothing in it
 NO_ROWS = "series:no_rows"  # only the names of the columns
 TOO_BIG = "series:too_big"
-EXCEL = "series:excel"  # an Excel book, not a CSV
+OLD_FORMAT = "series:old_format"  # an old Excel book (.xls) or a LibreOffice one (.ods)
 
 # What people write to tick a box.
 YES = {
@@ -137,7 +139,11 @@ def parse_table(text: str, name: str = "") -> Table:
         text = "\n".join(lines[1:])
     delimiter = delimiter or _delimiter(text)
     reader = csv.reader(io.StringIO(text), delimiter=delimiter)
-    rows = [[cell.strip() for cell in row] for row in reader]
+    return _table([[cell.strip() for cell in row] for row in reader], name)
+
+
+def _table(rows: list[list[str]], name: str) -> Table:
+    """A table from its rows of text; the first has the names of the columns."""
     rows = [row for row in rows if any(row)]
     if not rows:
         raise TableError(EMPTY)
@@ -163,18 +169,87 @@ def parse_table(text: str, name: str = "") -> Table:
 
 
 def read_table(path: Path) -> Table:
+    """The table of a CSV file or an Excel book (by what it holds, not by
+    the end of its name)."""
     path = Path(path)
-    if path.suffix.lower() in (".xlsx", ".xlsm", ".xls", ".ods"):
-        raise TableError(EXCEL)
+    if path.suffix.lower() in (".xls", ".ods", ".xlsb"):
+        raise TableError(OLD_FORMAT)
     try:
         if path.stat().st_size > MAX_TABLE_BYTES:
             raise TableError(f"{TOO_BIG}: the file is too big")
         data = path.read_bytes()
     except OSError as error:
         raise TableError(f"{NOT_READ}: {error}") from error
-    if data.startswith(b"PK\x03\x04"):  # a zip: an Excel book with another name
-        raise TableError(EXCEL)
+    if data.startswith(b"PK\x03\x04"):  # a zip: an Excel book
+        return read_book(io.BytesIO(data), path.name)
+    if data.startswith(b"\xd0\xcf\x11\xe0"):  # an old Excel book with another name
+        raise TableError(OLD_FORMAT)
     return parse_table(_decode(data), path.name)
+
+
+def read_book(data, name: str = "") -> Table:
+    """The table of the first sheet of an Excel book (``.xlsx``), with its
+    values written as Excel shows them in Spain."""
+    try:
+        import openpyxl
+    except ImportError as error:  # pragma: no cover - it is always installed
+        raise TableError(f"{NOT_READ}: {error}") from error
+    try:
+        book = openpyxl.load_workbook(data, read_only=True, data_only=True)
+    except Exception as error:  # damaged, with a password, not a book…
+        raise TableError(f"{NOT_READ}: {error}") from error
+    try:
+        sheet = book.worksheets[0] if book.worksheets else None
+        if sheet is None:
+            raise TableError(EMPTY)
+        rows: list[list[str]] = []
+        for cells in sheet.iter_rows():
+            row = [cell_text(cell.value, getattr(cell, "number_format", "")) for cell in cells]
+            while row and not row[-1]:
+                row.pop()
+            rows.append(row)
+            if len(rows) > MAX_ROWS + 1 + 1000:  # a sheet with a million empty rows
+                rows = [r for r in rows if any(r)]
+                if len(rows) > MAX_ROWS + 1:
+                    raise TableError(f"{TOO_BIG}: more than {MAX_ROWS} rows")
+    finally:
+        book.close()
+    title = sheet.title if len(book.sheetnames) > 1 else ""
+    return _table(rows, f"{name} ({title})" if title else name)
+
+
+def cell_text(value, shape: str = "") -> str:
+    """A value of a cell as Excel shows it in Spain: «1234,5», «21%»,
+    «31/12/2026», «Sí»."""
+    import datetime
+    from decimal import Decimal
+
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "Sí" if value else "No"
+    if isinstance(value, datetime.datetime):
+        if value.time() == datetime.time(0):
+            return value.strftime("%d/%m/%Y")
+        return value.strftime("%d/%m/%Y %H:%M")
+    if isinstance(value, datetime.date):
+        return value.strftime("%d/%m/%Y")
+    if isinstance(value, datetime.time):
+        return value.strftime("%H:%M")
+    if isinstance(value, int | float):
+        shape = shape or ""
+        if "%" in shape:
+            value = value * 100
+        decimals = re.search(r"0[.,](0+)", shape)
+        if decimals and not isinstance(value, int):
+            text = f"{Decimal(repr(value)):.{len(decimals.group(1))}f}"
+        elif float(value).is_integer() and abs(value) < 1e15:
+            text = str(int(value))
+        else:
+            text = f"{value:.12g}"
+        text = text.replace(".", ",")
+        return text + "%" if "%" in shape else text
+    return str(value).strip()
 
 
 # ---- the document ---------------------------------------------------------------
