@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pymupdf
 
+from app.core.attachments import document_files
 from app.core.page_marks import has_marks
 from app.core.xfa import XfaKind, xfa_kind
 
@@ -73,6 +74,8 @@ class PdfDocument:
         self.xfa: XfaKind | None = None
         # Page numbers or a watermark this program put (task O.9).
         self.page_marks = False
+        # What the files attached to the document itself are called (task O.11).
+        self.attachments: tuple[str, ...] = ()
         try:
             with pymupdf.open(self.path, filetype="pdf") as doc:
                 self.needs_password = bool(doc.needs_pass)
@@ -83,6 +86,7 @@ class PdfDocument:
                     self._sizes = [PageSize(page.rect.width, page.rect.height) for page in doc]
                     self.xfa = xfa_kind(doc)
                     self.page_marks = has_marks(doc)
+                    self.attachments = document_files(doc)
         except Exception as exc:  # PyMuPDF raises several unrelated error types
             raise PdfOpenError(f"Cannot open {self.path.name}: {exc}") from exc
         if not self.needs_password and not self._sizes:

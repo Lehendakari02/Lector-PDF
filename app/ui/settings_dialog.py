@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.core import (
+    attachments,
     certificate_settings,
     file_association,
     ocr,
@@ -194,6 +195,23 @@ class SettingsDialog(QDialog):
         language_row.addWidget(language_label)
         language_row.addWidget(self.ocr_language_box, 1)
         layout.addLayout(language_row)
+
+        # ---- files inside a PDF ----
+        layout.addWidget(self._heading(self.tr("Archivos adjuntos")))
+        self.attachments_box = QCheckBox(
+            self.tr("Avisar al abrir un PDF que lleva archivos &dentro (el XML de una factura…)")
+        )
+        self.attachments_box.setToolTip(
+            self.tr(
+                "Sale una franja encima del documento, sin interrumpir. Los adjuntos están "
+                "siempre en «Organizar → Adjuntos»."
+            )
+        )
+        self.attachments_box.setChecked(attachments.notice_wanted(self.settings))
+        self.attachments_box.toggled.connect(
+            lambda on: self.settings.set(attachments.NOTICE_SETTING, on)
+        )
+        layout.addWidget(self.attachments_box)
 
         # ---- when the program opens ----
         layout.addWidget(self._heading(self.tr("Al abrir el programa")))

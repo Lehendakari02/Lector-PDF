@@ -55,6 +55,7 @@ from PySide6.QtWidgets import (
 
 from app.core import (
     arrange,
+    attachments,
     bookmarks,
     doc_links,
     drawing,
@@ -406,6 +407,11 @@ class PdfView(QAbstractScrollArea):
     pen_seen_changed = Signal()  # a pen touched a page for the first time
     annotations_listed = Signal(object)  # every annotation of the document (list of Entry)
     summary_listed = Signal(object)  # the same, with what each says whole (for the summary)
+    attachments_listed = Signal(object)  # the files inside the PDF (list of Attachment)
+    # Attached files written out: (number asked with, files written, why not)
+    attachments_exported = Signal(int, object, str)
+    attachments_changed = Signal()  # a file was attached or taken away (or undone)
+    _attachments_ready = Signal(int, object)
     _annotations_ready = Signal(int, object)
     # An article or section looked for (``go_to_place``): whether it was found.
     place_answered = Signal(bool)
@@ -505,7 +511,11 @@ class PdfView(QAbstractScrollArea):
             on_reading_failed=self.reading_failed.emit,
             on_annotations=self._annotations_ready.emit,
             on_place=self._place_ready.emit,
+            on_attachments=self._attachments_ready.emit,
+            on_attachments_exported=self.attachments_exported.emit,
         )
+        self._attachments_id = 0
+        self._attachments_ready.connect(self._attachments_came)
         self._list_id = 0
         self._summary_id = -1
         self._pick_when_read: tuple[int, str] | None = None
@@ -862,6 +872,8 @@ class PdfView(QAbstractScrollArea):
             self.text_changed.emit(list(pages))
         if how == "do" and isinstance(order, text_edit.ChangeText):
             self.text_corrected.emit(order.look)
+        if getattr(order, "attachment_change", False):
+            self.attachments_changed.emit()
 
     def _store_scanned(self, pages: object, count: int, recognised: object = ()) -> None:
         if self._document is None or count != self.page_count:
@@ -1317,6 +1329,33 @@ class PdfView(QAbstractScrollArea):
         ``annotations_listed``, as the document is when the helper reads them."""
         if self._document is not None:
             self._list_id = self.service.list_annotations()
+
+    def want_attachments(self) -> None:
+        """Ask for the files inside the PDF, as it is now (with what was
+        attached or taken away and not saved yet): ``attachments_listed``."""
+        if self._document is not None:
+            self._attachments_id = self.service.list_attachments()
+
+    def _attachments_came(self, list_id: int, found: object) -> None:
+        if self._document is not None and list_id == self._attachments_id:
+            self.attachments_listed.emit(list(found))
+
+    def export_attachments(self, keys, folder=None, target=None, to_open: bool = False) -> int:
+        """Write attached files out (see ``RenderService.export_attachments``).
+        The answer comes in ``attachments_exported`` with the number returned."""
+        if self._document is None:
+            return 0
+        return self.service.export_attachments(list(keys), folder, target, to_open)
+
+    def attach(self, order: attachments.AddAttachment) -> bool:
+        """Attach a file to the document. Deshacer takes it away again."""
+        return self._do(order)
+
+    def remove_attachment(self, name: str) -> bool:
+        """Take a file of the document's list away. Deshacer puts it back."""
+        if self._document is None or not name:
+            return False
+        return self._do(attachments.RemoveAttachment(name))
 
     def want_summary(self) -> None:
         """Ask for every annotation with what it says whole: ``summary_listed``."""
@@ -4769,6 +4808,8 @@ def _breaks_signatures(order) -> bool:
         order,
         (
             margins.AddMargin,
+            attachments.AddAttachment,
+            attachments.RemoveAttachment,
             page_marks.PageMarks,
             sheets.InsertSheet,
             AddTextLayer,

@@ -10,6 +10,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
 
+from app.ui.attachments_banner import AttachmentsBanner
 from app.ui.features import Mode
 from app.ui.ocr_banner import OcrBanner
 from app.ui.pdf_view import PdfView
@@ -68,12 +69,15 @@ class DocumentPage(QWidget):
         # Says it when the document is a form only Adobe Reader fills (XFA).
         self.xfa_banner = XfaBanner()
         self.xfa = None  # its kind of XFA form (app.core.xfa.XfaKind), if it is one
+        # Says it when the PDF carries files inside (an invoice with its XML).
+        self.attachments_banner = AttachmentsBanner()
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         layout.addWidget(self.xfa_banner)
         layout.addWidget(self.ocr_banner)
+        layout.addWidget(self.attachments_banner)
         layout.addWidget(self.splitter, 1)
 
     @property

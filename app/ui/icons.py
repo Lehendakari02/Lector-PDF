@@ -262,6 +262,10 @@ ICONS: dict[str, str] = {
         '<path d="M8.5 14.5l7-7" stroke-dasharray="2 2"/><path d="M10.5 18h3"/>'
     ),
     "prepare_send": '<path d="M21 3L10 14M21 3l-6.5 18-4.5-7-7-4.5z"/>',
+    "attachments": (  # a paperclip
+        '<path d="M20.5 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2'
+        'l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/>'
+    ),
     "compress": '<path d="M12 3v6M9 6.5l3 3 3-3M12 21v-6M9 17.5l3-3 3 3M4 12h16"/>',
     "password": (
         '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/>'
