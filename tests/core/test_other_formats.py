@@ -75,7 +75,9 @@ def test_word_text_and_picture_as_pdf(tmp_path):
     with pymupdf.open(tmp_path / "u.pdf") as doc:
         assert "Ñandú" in doc[0].get_text()
     photo = tmp_path / "foto.png"
-    photo.write_bytes(pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 200, 100), 0).tobytes("png"))
+    photo.write_bytes(
+        pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 200, 100), 0).tobytes("png")
+    )
     assert of.convert(photo, tmp_path / "f.pdf") == 1
     with pymupdf.open(tmp_path / "f.pdf") as doc:
         assert doc[0].get_image_info()
