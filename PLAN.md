@@ -2049,11 +2049,43 @@ que añaden una dependencia se consultan antes de empezar.
 | O.6 | Reconocer texto (OCR) también en inglés: archivo del idioma `eng.traineddata` (unos 4 MB, Apache 2.0) | Reconozco un conocimiento de embarque en inglés y lo encuentro con el buscador | ✅ |
 | O.7 | «Preparar para enviar» (sede electrónica, correo): aplanar el formulario, quitar datos ocultos (autor, versiones viejas dentro del archivo) y dejarlo por debajo de un tamaño máximo; PDF/A opcional. Avisa si el PDF está firmado (aplanar quita la validez de las firmas: se firma después) | Preparo un formulario relleno y la sede lo acepta a la primera | ✅ (sin PDF/A: ver notas) |
 | O.8 | Escanear desde el escáner o la impresora multifunción (Windows WIA), varias hojas seguidas, con enderezado y OCR. Sin dependencias nuevas (puente propio con Windows) | Escaneo 5 hojas y salen en un PDF que se puede buscar | ✅ |
-| O.9 | Números de página, encabezado y pie, y marca de agua elegida («COPIA», «BORRADOR», «CONFIDENCIAL»…) | Numero un documento y le pongo «COPIA», y se ve igual en Adobe | ⬜ |
+| O.9 | Números de página, encabezado y pie, y marca de agua elegida («COPIA», «BORRADOR», «CONFIDENCIAL»…) | Numero un documento y le pongo «COPIA», y se ve igual en Adobe | ✅ |
 | O.10 | Rellenar en serie: un formulario o una carta y una tabla (CSV; Excel con `openpyxl`, MIT, se consulta antes) → un PDF por fila | Con una tabla de 20 clientes salen 20 PDFs rellenos | ⬜ |
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ⬜ |
 
 Notas del trabajo de oficina:
+- **O.9 hecho (números de página y marca de agua).** Sin dependencias nuevas.
+  `core/page_marks.py`: una orden (`PageMarks`) para todo el documento que
+  primero quita los números y marcas que puso este programa (en cualquier
+  página) y luego pone los nuevos; así, volver a ponerlos tras añadir o
+  quitar páginas renumera en vez de escribir encima, y la orden vacía es
+  «Quitar los que hay». Se escriben en la propia página como texto normal
+  (Helvetica y Helvetica-Bold con las letras de Windows, que todo lector
+  tiene; se ve igual en Adobe y al imprimir), cada uno marcado como
+  `/Artifact /Pagination` (Header, Footer o Watermark), como hace Acrobat:
+  los lectores de pantalla se lo saltan. Como el texto del OCR
+  (`text_layer`), cada página lleva sus propios trozos de contenido y la
+  nota de cuáles son nuestros (`/LectorPDFMarks`); cómo estaba antes se
+  guarda aparte (`/LectorPDFMarksBefore`) y Deshacer lo devuelve exacto. Lo
+  de otros programas (un pie de Acrobat) no se toca. Seis sitios (arriba o
+  abajo; izquierda, centro o derecha); dos textos en el mismo sitio van uno
+  al lado del otro; un texto demasiado largo se escribe más pequeño. Textos
+  con `{página}` y `{total}` (también `{pagina}`); «Añadir» pone esos, la
+  fecha de hoy o el nombre del documento. Marca de agua en diagonal (de la
+  esquina de abajo a la izquierda a la de arriba a la derecha) u horizontal,
+  tres tamaños, cuatro colores e intensidad (transparencia, 30 % por
+  defecto), delante del contenido para que se vea también sobre escaneados.
+  Páginas: todas o «desde … hasta …», y el número de la primera (para no
+  numerar la portada). Las posiciones salen de la página como se ve: con
+  `/Rotate` y `/CropBox` se calcula a mano porque
+  `page.transformation_matrix` de PyMuPDF olvida el recorte en las páginas
+  giradas. Rompe las firmas (`_breaks_signatures`). Ventana
+  `ui/page_marks_dialog.py` con la primera página tal como quedará
+  (`page_marks.preview`, sobre una copia en memoria) y que recuerda lo
+  elegido (`numeros_y_marca`); botón «Números y marca de agua» en
+  «Organizar», ayuda (F1) y consejo del día. Límite conocido: si después se
+  tapan datos o se corrige texto en una página con números, MuPDF reescribe
+  esa página y esos números ya no se pueden quitar con «Quitar los que hay».
 - **O.8 hecho (escanear desde el escáner).** Sin dependencias nuevas: WIA
   (la parte de Windows que usa «Fax y Escáner de Windows») se alcanza con un
   puente propio por `ctypes` (`core/wia.py`: el objeto COM

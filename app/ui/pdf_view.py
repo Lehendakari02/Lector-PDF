@@ -61,6 +61,7 @@ from app.core import (
     form_calc,
     margins,
     notes,
+    page_marks,
     page_orders,
     pen,
     pictures,
@@ -1186,6 +1187,22 @@ class PdfView(QAbstractScrollArea):
         ):
             return False
         return self._do(margins.AddMargin(pages, left, right, bottom, new_name()))
+
+    def put_page_marks(self, order: page_marks.PageMarks) -> bool:
+        """Page numbers, header, footer and watermark (or, with an empty
+        order, none): those put before are taken away. Deshacer brings them back."""
+        if self._document is None or not self.page_count:
+            return False
+        if order.empty and not self.has_page_marks():
+            return False
+        return self._do(replace(order, count=self.page_count))
+
+    def has_page_marks(self) -> bool:
+        """Whether the document has page numbers or a watermark put here."""
+        for order in reversed(self._undo):
+            if isinstance(order, page_marks.PageMarks):
+                return not order.empty
+        return bool(self._document is not None and self._document.page_marks)
 
     def _group_title(self) -> str:
         return self.tr("Mis marcadores")  # the item of the outline that holds them
@@ -4752,6 +4769,7 @@ def _breaks_signatures(order) -> bool:
         order,
         (
             margins.AddMargin,
+            page_marks.PageMarks,
             sheets.InsertSheet,
             AddTextLayer,
             bookmarks.AddBookmark,

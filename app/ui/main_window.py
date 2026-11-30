@@ -190,6 +190,8 @@ from app.ui.organize_dialogs import (
     SplitDialog,
 )
 from app.ui.page_box import PageBox
+from app.ui.page_marks_dialog import SETTING as PAGE_MARKS_SETTING
+from app.ui.page_marks_dialog import PageMarksDialog
 from app.ui.password_dialog import PasswordDialog
 from app.ui.pdf_view import REDACT_TOOL, SIGN_TOOL, PdfView
 from app.ui.photo_scan_dialog import LOOK_SETTING, PhotoScanDialog, photo_types
@@ -467,6 +469,9 @@ class MainWindow(QMainWindow):
         # For the tests: the pages to recognise again, without asking.
         self.recognize_again_answer: list[int] | None = None
         self.margin_answer: MarginChoice | None = None  # the tests answer without asking
+        # Instead of the «Números de página y marca de agua» window: takes it
+        # and says whether to go on.
+        self.page_marks_answer = None
         self.summary_target: Path | None = None  # the tests choose the file without asking
         self.library: LibraryWindow | None = None
         self.library_asks_folder = True  # the first time, it asks for the folder at once
@@ -602,6 +607,7 @@ class MainWindow(QMainWindow):
             "my_signature": lambda: self.make_signature(my_signature.SIGNATURE),
             "initials_everywhere": self.initials_everywhere,
             "margins": self.add_margin,
+            "page_marks": lambda: self.put_page_marks(),
             "undo": self.undo,
             "redo": self.redo,
             "save": self.save_document,
@@ -3434,6 +3440,44 @@ class MainWindow(QMainWindow):
                 self.tr("No cabe más margen: la página sería demasiado grande."), STATUS_MESSAGE_MS
             )
             return False
+        return True
+
+    def put_page_marks(self) -> bool:
+        """«Números de página y marca de agua»: ask what to put, showing how
+        it looks, and put it (or take away the ones there are)."""
+        view = self.pdf_view
+        page = self.current_document
+        if view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        document = view._document
+        dialog = PageMarksDialog(
+            self,
+            view.document_path,
+            document.password if document is not None else None,
+            view.page_count,
+            view.has_page_marks(),
+            self.settings.get(PAGE_MARKS_SETTING),
+            page.path.stem if page.path is not None else "",
+        )
+        if self.page_marks_answer is not None:
+            go_on = self.page_marks_answer(dialog)
+        else:
+            go_on = dialog.exec() == QDialog.DialogCode.Accepted
+        order = dialog.order()
+        if go_on and not dialog.removing:
+            self.settings.set(PAGE_MARKS_SETTING, dialog.remembered_choice())
+        dialog.deleteLater()
+        if not go_on:
+            return False
+        if not view.put_page_marks(order):
+            return False
+        self.statusBar().showMessage(
+            self.tr("Quitados los números y la marca de agua.")
+            if order.empty
+            else self.tr("Puesto. Se guarda en el PDF al guardar; Deshacer lo quita."),
+            STATUS_MESSAGE_MS,
+        )
         return True
 
     def export_summary(self) -> bool:

@@ -776,6 +776,34 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "tachar ocultar censurar dni cuenta privado",
     ),
+    "page_marks": (
+        (
+            "En «Organizar», pulsa «Números y marca de agua».",
+            "Marca «Numerar las páginas» y elige dónde va el número y cómo se escribe, por "
+            "ejemplo «Página 1 de 12».",
+            "Si quieres, escribe un texto arriba (encabezado) o abajo (pie), como el nombre "
+            "del contrato. Con «Añadir» pones el número de página, la fecha de hoy o el "
+            "nombre del documento.",
+            "Para una marca de agua, marca «Poner una marca de agua» y elige el texto "
+            "(«COPIA», «BORRADOR», «CONFIDENCIAL»… o escribe otro), la dirección, el tamaño, "
+            "el color y la intensidad.",
+            "A la derecha ves cómo queda la primera página. Pulsa «Poner» y guarda.",
+        ),
+        (
+            "Se escriben en las propias páginas como texto normal: se ven igual en Adobe "
+            "Reader, en el navegador y al imprimir.",
+            "Para no numerar la portada, elige «Desde la 2» y que la primera lleve el número 1.",
+            "Si luego añades o quitas páginas, vuelve a ponerlos: los de antes se cambian por "
+            "los nuevos, no se escriben encima.",
+            "«Quitar los que hay» quita los números, el encabezado, el pie y la marca de agua "
+            "puestos con este programa. Los que traía el documento de otro programa no se "
+            "tocan.",
+            "En un documento firmado con certificado, ponerlos quita la validez de las firmas "
+            "(el programa avisa al guardar): ponlos antes de firmar.",
+        ),
+        "numerar numero pagina paginar encabezado pie cabecera marca de agua copia borrador "
+        "confidencial original anulado fondo diagonal",
+    ),
     "prepare_send": (
         (
             "Rellena el documento y guárdalo.",
@@ -1185,6 +1213,11 @@ TIPS: list[tuple[str, str]] = [
     ("Un enlace puede abrir otro PDF justo en el artículo que citas.", "link"),
     ("«Versiones anteriores» te deja volver a como estaba un PDF esta mañana.", "versions"),
     ("Puedes tapar un DNI de verdad antes de enviar un documento.", "redact"),
+    (
+        "¿Una copia para entregar? «Números y marca de agua» numera las páginas y le pone "
+        "«COPIA» en diagonal.",
+        "page_marks",
+    ),
     (
         "Antes de subir un formulario a una sede, «Preparar para enviar» lo deja fijo, "
         "limpio y del tamaño que piden.",

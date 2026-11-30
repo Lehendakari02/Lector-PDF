@@ -350,6 +350,14 @@ FEATURES: list[Feature] = [
         "Añadir páginas de otro PDF o imágenes",
         "añadir meter imagen foto pdf páginas",
     ),
+    _f(
+        "page_marks",
+        ORGANIZE,
+        "Números y marca de agua",
+        "Numerar las páginas, poner encabezado y pie, o una marca de agua como «COPIA»",
+        "numerar número de página paginar encabezado pie de página cabecera marca de agua "
+        "copia borrador confidencial original anulado sello fondo",
+    ),
     _f("merge", ORGANIZE, "Unir", "Juntar varios PDFs en uno", "juntar combinar fusionar"),
     _f("split", ORGANIZE, "Dividir", "Separar el documento en varios", "separar extraer partir"),
     _f(
