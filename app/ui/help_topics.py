@@ -490,17 +490,36 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     "my_data": (
         (
             "Pulsa «Mis datos». La primera vez te pide tus datos (nombre, DNI, "
-            "dirección, teléfono, correo…).",
+            "dirección, teléfono, correo, IBAN…).",
             "Después, «Rellenar el formulario con mis datos» pone cada dato en su campo.",
             "En un PDF sin campos, elige un dato y haz clic donde va.",
+            "¿Papeles de una empresa? En «Editar mis datos» pulsa «Añadir empresa» y "
+            "escribe la razón social, el CIF, el domicilio fiscal, el IBAN y el "
+            "representante. Puedes tener varias: la tuya y otra que gestiones.",
+            "Con varios perfiles, «Mis datos» ofrece rellenar con cada uno: eliges "
+            "con cuáles se rellena el formulario.",
         ),
         (
             "Tus datos se guardan solo en este ordenador; nunca se envían.",
             "Los campos que ya tienen algo no se tocan.",
+            "Con un perfil de empresa, «Razón social», «CIF» o «NIF de la entidad» "
+            "reciben los de la empresa, y «Nombre del representante» o «DNI del "
+            "representante», los de quien la representa (al principio, tú).",
+            "Si un DNI, un CIF o un IBAN no cuadra (una cifra mal escrita), te avisa "
+            "al escribirlo. Se guarda igual.",
         ),
-        "dni nie dirección teléfono correo nombre",
+        "dni nie dirección teléfono correo nombre empresa cif nif razón social iban "
+        "cuenta domicilio fiscal representante perfil",
     ),
-    "my_data_edit": (("Pulsa «Editar mis datos» para cambiar los datos guardados.",), (), ""),
+    "my_data_edit": (
+        (
+            "Pulsa «Editar mis datos» para cambiar los datos guardados.",
+            "A la izquierda están tus perfiles: «Yo» y los que añadas con «Añadir "
+            "persona» o «Añadir empresa». «Quitar perfil» borra el elegido.",
+        ),
+        ("«Yo» siempre está: es el nombre que se propone al hacer tu firma.",),
+        "perfil empresa añadir quitar",
+    ),
     "stamps": (
         (
             "Pulsa «Sellos» y elige uno: ✓, ✗, ●, la fecha de hoy, «Recibido» o uno tuyo.",
@@ -1037,6 +1056,10 @@ TIPS: list[tuple[str, str]] = [
     ("Puedes ver el tema y la ley a la vez, uno al lado del otro.", "beside"),
     ("Guarda tu firma una vez y firma contratos con un clic.", "sign_drawn"),
     ("Con «Mis datos» rellenas tu DNI y tu dirección en un formulario de una vez.", "my_data"),
+    (
+        "«Mis datos» guarda también los de tu empresa (CIF, IBAN, representante).",
+        "my_data_edit",
+    ),
     ("La «Carpeta de documentos» busca a la vez en todos los PDF de una carpeta.", "library"),
     ("Exporta un resumen con todo lo que has subrayado, en PDF o en Word.", "summary"),
     ("Puedes añadir margen a las páginas para escribir tus apuntes.", "margins"),

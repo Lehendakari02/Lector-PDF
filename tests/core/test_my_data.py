@@ -112,3 +112,121 @@ def test_several_fields_are_one_change(full_form):
         order.undo(doc)
         values = {field.name: field.value for field in page_fields(doc, 0)}
         assert (values["nombre"], values["dni"]) == ("", "")
+
+
+# ---- company data and profiles (O.4) --------------------------------------------
+
+
+def test_company_fields_are_matched_as_company_forms_call_them():
+    from app.core.my_data import (
+        COMPANY,
+        COMPANY_ID,
+        COMPANY_NAME,
+        IBAN,
+        REP_ID,
+        REP_NAME,
+        REP_ROLE,
+    )
+
+    cases = {
+        "Razón social": COMPANY_NAME,
+        "Nombre o razón social": COMPANY_NAME,
+        "Denominación social": COMPANY_NAME,
+        "Nombre de la empresa": COMPANY_NAME,
+        "Entidad": COMPANY_NAME,
+        "CIF": COMPANY_ID,
+        "N.I.F. de la entidad": COMPANY_ID,
+        "nifEmpresa": COMPANY_ID,
+        "Domicilio fiscal": ADDRESS,
+        "Domicilio social": ADDRESS,
+        "Código postal": POSTCODE,
+        "Municipio": TOWN,
+        "Provincia": PROVINCE,
+        "Teléfono": PHONE,
+        "Correo electrónico": EMAIL,
+        "IBAN": IBAN,
+        "Nº de cuenta": IBAN,
+        "Código cuenta cliente (CCC)": IBAN,
+        "Titular de la cuenta": COMPANY_NAME,
+        "Nombre del representante": REP_NAME,
+        "Apellidos y nombre del representante legal": REP_NAME,
+        "Representante": REP_NAME,
+        "DNI del representante": REP_ID,
+        "NIF del apoderado": REP_ID,
+        "Cargo": REP_ROLE,
+        "Cargo del representante": REP_ROLE,
+        # Not the company's, or not kept: left alone.
+        "Entidad bancaria": None,
+        "Domicilio del representante": None,
+        "DNI del trabajador": None,
+        "Nombre del padre": None,
+        "Fecha de nacimiento": None,
+        "Nombre": None,
+        "Apellidos": None,
+        "DNI": None,
+        "Tipo de vía": None,
+        "Observaciones": None,
+    }
+    for name, key in cases.items():
+        assert datum_for(name, kind=COMPANY) == key, name
+
+
+def test_one_s_own_bank_account_is_kept_too():
+    from app.core.my_data import IBAN
+
+    assert datum_for("IBAN") == IBAN
+    assert datum_for("Número de cuenta") == IBAN
+    assert datum_for("Titular de la cuenta") == FULL_NAME, "not the number"
+    assert datum_for("Entidad bancaria") is None
+    assert datum_for("Correo electrónico") == EMAIL, "a mail is no account"
+
+
+def test_profiles_are_kept_in_their_order_and_the_old_data_stay_one_s_own():
+    from app.core.my_data import COMPANY, COMPANY_ID, COMPANY_NAME, IBAN, PERSON, Profiles
+
+    # What was saved before profiles existed is still "Yo".
+    old = Profiles.from_settings({NAME: "Ane", ID: "12345678Z"}, None)
+    assert len(old.profiles) == 1 and old.mine.value(NAME) == "Ane"
+    stored = [
+        {
+            "nombre": "Mi empresa",
+            "tipo": COMPANY,
+            "datos": {COMPANY_NAME: "Txalupa S.L.", COMPANY_ID: "B12345674"},
+        },
+        {"nombre": "Ama", "tipo": PERSON, "datos": {NAME: "Miren"}},
+        {"nombre": "", "tipo": COMPANY, "datos": {}},  # no name: dropped
+        "rubbish",
+        {"nombre": "Vacía", "tipo": "otra cosa", "datos": None},  # a person, empty
+    ]
+    profiles = Profiles.from_settings({NAME: "Ane"}, stored)
+    assert [p.title for p in profiles.profiles] == ["", "Mi empresa", "Ama", "Vacía"]
+    company = profiles.profiles[1]
+    assert company.kind == COMPANY and company.value(COMPANY_NAME) == "Txalupa S.L."
+    assert company.datum_for("Razón social") == COMPANY_NAME
+    assert company.value(FULL_NAME) == "", "a company has no full name of a person"
+    assert [p.title for p in profiles.filled] == ["", "Mi empresa", "Ama"]
+    mine, others = profiles.to_settings()
+    assert mine == {NAME: "Ane"}
+    assert others[0] == {
+        "nombre": "Mi empresa",
+        "tipo": COMPANY,
+        "datos": {COMPANY_NAME: "Txalupa S.L.", COMPANY_ID: "B12345674"},
+    }
+    again = Profiles.from_settings(mine, others)
+    assert again == profiles
+    assert IBAN in company.keys and NAME not in company.keys
+
+
+def test_wrong_numbers_are_noticed_and_others_not_judged():
+    from app.core.my_data import iban_looks_wrong, id_looks_wrong
+
+    for good in ("12345678Z", "12.345.678-z", "X1234567L", "B12345674", "Q2826000H", ""):
+        assert not id_looks_wrong(good), good
+    for bad in ("12345678A", "X1234567A", "B12345678"):
+        assert id_looks_wrong(bad), bad
+    assert not id_looks_wrong("PAA123456"), "a passport is not judged"
+    assert not iban_looks_wrong("ES91 2100 0418 4502 0005 1332")
+    assert not iban_looks_wrong("")
+    assert iban_looks_wrong("ES91 2100 0418 4502 0005 1333"), "one figure changed"
+    assert iban_looks_wrong("ES91 2100 0418"), "too short"
+    assert not iban_looks_wrong("2100 0418 4502 0005 1332"), "an old CCC is not judged"

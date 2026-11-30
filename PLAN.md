@@ -2044,7 +2044,7 @@ que añaden una dependencia se consultan antes de empezar.
 | O.1 | Avisar de los formularios XFA (Adobe LiveCycle) | Abro un formulario XFA y el programa dice claro que solo se rellena en Adobe Reader, en vez de verse vacío | ✅ |
 | O.2 | Cálculos de los formularios: sumas, medias, mínimo y máximo, y formato de importes y fechas, sin ejecutar programas del PDF | Relleno las líneas de una factura y el total se calcula solo | ✅ |
 | O.3 | Nombres para todos: el modo «Estudiar» pasa a «Anotar» y la «Biblioteca del temario» a «Carpeta de documentos» (lo que hacen no cambia; Ctrl+K encuentra también los nombres viejos) | Alguien que revisa un contrato encuentra las notas y el resaltado sin buscar | ✅ |
-| O.4 | Mis datos con datos de empresa (razón social, CIF, domicilio fiscal, IBAN, representante) y varios perfiles (yo, mi empresa, otra que gestiono) | Relleno un formulario de empresa con un clic eligiendo el perfil | ⬜ |
+| O.4 | Mis datos con datos de empresa (razón social, CIF, domicilio fiscal, IBAN, representante) y varios perfiles (yo, mi empresa, otra que gestiono) | Relleno un formulario de empresa con un clic eligiendo el perfil | ✅ |
 | O.5 | Sello de empresa como imagen (sello de tinta escaneado o logo, sin fondo, como la firma) y «Recibido» con fecha, hora y número de entrada | Pongo el sello de la empresa y un «Recibido» numerado en un documento | ⬜ |
 | O.6 | Reconocer texto (OCR) también en inglés: archivo del idioma `eng.traineddata` (unos 4 MB, Apache 2.0) | Reconozco un conocimiento de embarque en inglés y lo encuentro con el buscador | ⬜ |
 | O.7 | «Preparar para enviar» (sede electrónica, correo): aplanar el formulario, quitar datos ocultos (autor, versiones viejas dentro del archivo) y dejarlo por debajo de un tamaño máximo; PDF/A opcional. Avisa si el PDF está firmado (aplanar quita la validez de las firmas: se firma después) | Preparo un formulario relleno y la sede lo acepta a la primera | ⬜ |
@@ -2054,6 +2054,25 @@ que añaden una dependencia se consultan antes de empezar.
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ⬜ |
 
 Notas del trabajo de oficina:
+- **O.4 hecho (Mis datos de empresa y perfiles).** `core/my_data.py`. «Yo»
+  (los datos de siempre, ajuste `mis_datos`, sin cambios para quien actualiza)
+  siempre está y es el nombre que se propone al hacer la firma; los demás
+  perfiles van en `mis_datos/perfiles` (lista de `{nombre, tipo, datos}`), de
+  tipo `persona` o `empresa`. La empresa guarda razón social, CIF/NIF,
+  domicilio fiscal (dirección, CP, localidad, provincia), teléfono, correo,
+  IBAN, representante, su DNI y su cargo; al añadir una, el representante sale
+  ya con el nombre y el DNI de «Yo». Las personas guardan también su IBAN.
+  Cada tipo tiene sus reglas para reconocer los campos (`datum_for(..., kind=)`):
+  con un perfil de empresa, «Razón social», «CIF», «NIF de la entidad»,
+  «Domicilio fiscal», «IBAN», «Nombre/DNI del representante», «Cargo»; las
+  palabras de persona («Nombre», «Apellidos», «DNI», «Fecha de nacimiento») y
+  lo que no es de la empresa («Entidad bancaria», «DNI del trabajador»,
+  «Domicilio del representante») se dejan vacíos. Con varios perfiles, el menú
+  de «Mis datos» ofrece «Rellenar con «…»» para cada uno y un submenú con sus
+  datos sueltos; el clic derecho en un campo, igual. La ventana avisa (sin
+  impedir guardar) si un DNI, NIE, CIF o IBAN no cuadra por su letra o dígito
+  de control; un pasaporte o un número extranjero no se juzga. Ayuda F1
+  (`my_data`, `my_data_edit`) y consejo al abrir.
 - **O.3 hecho (nombres para todos).** El modo «Estudiar» se llama «Anotar» y
   el botón «Biblioteca» (ventana «Biblioteca del temario») se llama «Carpeta de
   documentos»; su ventana habla de «documentos», no de «temas». Lo que hacen no
