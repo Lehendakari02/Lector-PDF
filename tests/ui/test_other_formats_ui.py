@@ -111,3 +111,25 @@ def test_a_text_file_opens_too(window, tmp_path, wait_until):
     wait_until(lambda: 0 in window.pdf_view.cached_pages())
     with pymupdf.open(window.current_document.path) as doc:
         assert "artículo 14" in doc[0].get_text()
+
+
+def test_an_excel_book_opens_waiting_for_the_conversion(window, tmp_path, wait_until, monkeypatch):
+    """Office documents are converted in a thread of their own (Excel can take
+    some seconds to start): the window keeps being painted meanwhile."""
+    from app.core import office_apps
+
+    def no_program(*args):
+        raise office_apps.AppError("not installed")
+
+    monkeypatch.setattr(office_apps, "convert_with_office", no_program)
+    monkeypatch.setattr(office_apps, "convert_with_libreoffice", no_program)
+    window.show_problem_dialogs = False
+    sample = Path(__file__).parent.parent / "ejemplos" / "office" / "gastos.xls"
+    original = tmp_path / "gastos.xls"
+    original.write_bytes(sample.read_bytes())
+    assert window.open_document(original)
+    page = window.current_document
+    assert page.converted_from == original.absolute()
+    assert page.path.name == "gastos.pdf"
+    wait_until(lambda: 0 in window.pdf_view.cached_pages())
+    assert "libro de Excel" in window.statusBar().currentMessage()

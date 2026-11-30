@@ -22,6 +22,9 @@ PDFs que usan las pruebas automáticas. Todo el contenido es inventado, salvo
 | `ocr-malo.pdf` | Escaneado con texto oculto lleno de fallos ("Articu1o", "ano") | Rehacer el OCR, búsqueda aproximada |
 | `firmado.pdf` | Firmado con el certificado de prueba | Ver y comprobar firmas |
 | `certificado-prueba.p12` | Certificado inventado. La contraseña es `prueba` | Firmar en las pruebas |
+| `office/apuntes.doc` | Word 97-2003 inventado: título, negrita, color, lista numerada, viñeta, enlace, nota al pie, imagen, tabla con fila unida y salto de página | Abrir Word antiguo sin Office |
+| `office/gastos.xls` | Excel 97-2003 inventado: hoja «Gastos» (fechas, euros, porcentajes, celdas unidas, bordes, relleno, una suma) y hoja «Ancha» de 29 columnas | Abrir Excel antiguo sin Office |
+| `office/tema.ppt` | PowerPoint 97-2003 inventado de dos diapositivas | Abrir PowerPoint antiguo sin Office |
 
 El certificado de prueba no identifica a nadie ni protege nada: está a la vista a
 propósito, solo para las pruebas.
@@ -32,3 +35,6 @@ falta ejecutarlo para cambiarlos. `texto-dificil.pdf` se crea aparte, con la fun
 protegidos para firmar se crean con `python tests/ejemplos/generar_protegidos.py`,
 que necesita pikepdf (`pip install pikepdf`, solo para crearlos: el programa no lo
 usa), porque PyMuPDF guarda la protección de otra forma.
+
+Los tres de `office/` se hicieron una vez guardando con LibreOffice documentos escritos a
+mano (el Word con `tests/core/word_maker.py`, el Excel con openpyxl); no hace falta rehacerlos.
