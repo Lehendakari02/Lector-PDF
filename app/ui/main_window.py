@@ -5,6 +5,7 @@ import os
 import shutil
 import sys
 import tempfile
+import threading
 import time
 from dataclasses import replace
 from datetime import datetime
@@ -4887,7 +4888,8 @@ class MainWindow(QMainWindow):
             self.tr("Abrir un documento"),
             start,
             self.tr(
-                "Documentos ({0});;PDF (*.pdf);;Word (*.docx);;LibreOffice (*.odt);;RTF (*.rtf);;"
+                "Documentos ({0});;PDF (*.pdf);;Word (*.docx *.doc);;Excel (*.xlsx *.xls);;"
+                "PowerPoint (*.pptx *.ppt);;LibreOffice (*.odt);;RTF (*.rtf);;"
                 "Libros electrónicos (*.epub *.mobi *.fb2);;Todos los archivos (*)"
             ).format(other_formats.open_filter()),
         )
@@ -5099,6 +5101,25 @@ class MainWindow(QMainWindow):
             )
         return True
 
+    def _convert_waiting(self, original: Path, target: Path, kind: str) -> None:
+        """Convert in a thread of its own, keeping the window painted: Word,
+        Excel or PowerPoint can take some seconds to start."""
+        done: dict = {}
+
+        def job() -> None:
+            try:
+                done["pages"] = other_formats.convert(original, target, kind)
+            except BaseException as error:  # noqa: BLE001 - raised again below
+                done["error"] = error
+
+        worker = threading.Thread(target=job, name="convert", daemon=True)
+        worker.start()
+        while worker.is_alive():
+            worker.join(0.03)
+            QApplication.processEvents(QEventLoop.ProcessEventsFlag.ExcludeUserInputEvents)
+        if "error" in done:
+            raise done["error"]
+
     def _open_converted(self, original: Path, kind: str, remember: bool) -> bool:
         """A Word document, an e-book, a picture…: written as a PDF in a
         temporary folder and shown like any other. The original is not touched;
@@ -5108,7 +5129,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(self.tr("Abriendo «{0}»…").format(original.name))
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            other_formats.convert(original, target, kind)
+            self._convert_waiting(original, target, kind)
         except other_formats.ConvertError as error:
             self.reporter.log.record(type(error), error, None, f"abrir {kind}")
             self._show_problem(

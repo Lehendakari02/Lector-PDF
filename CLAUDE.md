@@ -329,7 +329,8 @@ ver «Trabajo de oficina».)
   `.exe`. Usarlos algún día sería una decisión aparte (principio "Sin IA").
 - **pyHanko**: firma con certificado (PAdES, sellos de tiempo, DNIe por PKCS#11).
 - **openpyxl** (MIT): leer tablas de Excel (`.xlsx`) para «Rellenar en serie»
-  (tarea O.10, aprobado por Julen el 30/11/2026).
+  (tarea O.10, aprobado por Julen el 30/11/2026) y para abrir libros de Excel
+  sin Office (tarea O.14).
 - Instalador `.exe` y versión portátil generados automáticamente en GitHub (GitHub
   Actions) y publicados en "Releases".
   Se crean con PyInstaller (empaquetado) e Inno Setup (instalador, sin pedir permisos

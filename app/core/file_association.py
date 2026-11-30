@@ -18,7 +18,21 @@ from app.core.paths import is_packaged
 
 PROG_ID = "LectorPDF.Documento"
 # Besides PDF, «Abrir con» offers the program for these (task O.12).
-OTHER_TYPES = (".docx", ".odt", ".rtf", ".epub", ".mobi", ".fb2", ".xps", ".oxps")
+OTHER_TYPES = (
+    ".docx",
+    ".doc",
+    ".xlsx",
+    ".xls",
+    ".pptx",
+    ".ppt",
+    ".odt",
+    ".rtf",
+    ".epub",
+    ".mobi",
+    ".fb2",
+    ".xps",
+    ".oxps",
+)
 PROGRAM = "Lector-PDF"
 EXE_NAME = "Lector-PDF.exe"
 _CLASSES = r"Software\Classes"

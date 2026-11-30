@@ -2053,9 +2053,9 @@ que añaden una dependencia se consultan antes de empezar.
 | O.9 | Números de página, encabezado y pie, y marca de agua elegida («COPIA», «BORRADOR», «CONFIDENCIAL»…) | Numero un documento y le pongo «COPIA», y se ve igual en Adobe | ✅ |
 | O.10 | Rellenar en serie: un formulario o una carta y una tabla (CSV; Excel con `openpyxl`, MIT, se consulta antes) → un PDF por fila | Con una tabla de 20 clientes salen 20 PDFs rellenos | ✅ |
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ✅ |
-| O.12 | Abrir otros documentos como PDF: Word (.docx) con su formato, libros electrónicos (ePub, MOBI, FB2), XPS, cómics (CBZ), texto e imágenes. Lo que es cada archivo se mira por dentro, no por el nombre | Abro el «ART. 36 CODIGO PENAL.docx.pdf» de la academia (un Word con nombre de PDF) y lo subrayo | 🔶 (pull request) |
-| O.13 | Abrir LibreOffice (.odt) y RTF con su formato, sin dependencias nuevas | Abro unos apuntes en .odt y en .rtf y se ven como en su programa | 🔶 (en el mismo pull request que O.12) |
-| O.14 | Abrir Word antiguo (.doc), Excel (.xls, .xlsx) y PowerPoint (.ppt, .pptx): con el Office del ordenador si lo hay (como Acrobat y Foxit) y, sin Office, lo mejor posible sin hacer el programa pesado (si hace falta una librería, se consulta antes) | Abro un .doc de 2003, una hoja de cálculo y una presentación, con Office y sin él | ⬜ |
+| O.12 | Abrir otros documentos como PDF: Word (.docx) con su formato, libros electrónicos (ePub, MOBI, FB2), XPS, cómics (CBZ), texto e imágenes. Lo que es cada archivo se mira por dentro, no por el nombre | Abro el «ART. 36 CODIGO PENAL.docx.pdf» de la academia (un Word con nombre de PDF) y lo subrayo | ✅ (PR #130) |
+| O.13 | Abrir LibreOffice (.odt) y RTF con su formato, sin dependencias nuevas | Abro unos apuntes en .odt y en .rtf y se ven como en su programa | ✅ (PR #130) |
+| O.14 | Abrir Word antiguo (.doc), Excel (.xls, .xlsx) y PowerPoint (.ppt, .pptx): con el Office del ordenador si lo hay (como Acrobat y Foxit) y, sin Office, lo mejor posible sin hacer el programa pesado (si hace falta una librería, se consulta antes) | Abro un .doc de 2003, una hoja de cálculo y una presentación, con Office y sin él | 🔶 (pull request) |
 
 Notas del trabajo de oficina:
 - **O.12 (abrir otros documentos), decidido el 30/11/2026.** Julen descargó
@@ -2101,6 +2101,32 @@ Notas del trabajo de oficina:
   (`word_import.write_pages`). Las letras que una fuente une en un dibujo
   («ﬁ», «ﬂ») se dicen como letras sueltas, para que copiar y buscar en otros
   lectores encuentre «oficio». Probado con archivos guardados por LibreOffice.
+- **O.14 (Word antiguo, Excel y PowerPoint).** Sin librerías nuevas.
+  - Con **Office** instalado, Word, Excel o PowerPoint escriben el PDF (como
+    Acrobat y Foxit): `core/office_apps.py`, por COM con el puente de `wia`,
+    ocultos, de solo lectura y sin preguntar (un archivo con contraseña falla
+    en vez de abrir una ventana). Si la persona los tiene abiertos con sus
+    documentos, se quedan como estaban. Sin Office, **LibreOffice** si está
+    (con un perfil propio, por si está abierto). Cada intento tiene 3 minutos.
+  - Sin ninguno, lectores propios: `core/ole.py` lee el «archivo compuesto»
+    de Office 97-2003; `core/doc_import.py` el .doc (texto por piezas,
+    formato de letras y párrafos, estilos, listas numeradas, tablas con
+    celdas unidas, imágenes PNG/JPEG, enlaces y notas al final; sin
+    encabezado ni pie); `core/sheet_import.py` escribe las hojas de Excel
+    como tablas (anchos, letra, relleno, bordes, celdas unidas, filas y
+    columnas ocultas, y números y fechas con su formato en español, redondeando
+    como Excel); lee .xlsx con openpyxl (ya estaba) y .xls con
+    `core/xls_import.py`. Una hoja ancha va apaisada y, si aun así no cabe, por
+    bloques de columnas. Una columna se ensancha hasta que se lee lo que tiene
+    (Excel mostraría «####»). `core/pptx_import.py` dibuja cada diapositiva en
+    su sitio (fondo, cuadros, textos con viñetas y números, imágenes, tablas;
+    lo que no dice dónde va lo toma del diseño y el patrón, como PowerPoint);
+    gráficos y SmartArt solo si guardan su imagen. Del .ppt antiguo
+    (`core/ppt_import.py`) solo sale el texto de cada diapositiva.
+  - La conversión va en un hilo aparte con la ventana pintándose (Word o
+    Excel tardan unos segundos en arrancar). Los .docx, .odt y .rtf siguen
+    con los conversores propios (más rápidos y siempre iguales).
+  - Ejemplos en `tests/ejemplos/office/` (hechos con LibreOffice).
 - **O.7b hecho (guardar como PDF/A).** Sin dependencias nuevas en el programa.
   `core/pdfa.py`; casilla «Guardar como PDF/A (para archivar)» en la ventana
   de «Preparar para enviar», apagada por defecto y recordada

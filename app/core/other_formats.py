@@ -21,8 +21,13 @@ from pathlib import Path
 
 import pymupdf
 
+from app.core import ole
+
 PDF = "pdf"
 WORD = "word"  # .docx (Word 2007 and later)
+OLD_WORD = "old_word"  # .doc (Word 97-2003)
+EXCEL = "excel"  # .xlsx, .xls
+POWERPOINT = "powerpoint"  # .pptx, .ppt
 ODT = "odt"  # .odt (LibreOffice, OpenOffice)
 RTF = "rtf"  # .rtf (WordPad and many old programs)
 EBOOK = "ebook"  # .epub, .mobi, .fb2
@@ -35,6 +40,9 @@ UNKNOWN = "unknown"
 # How each is called to the user, in a sentence such as «Abierto un {0}».
 NAMES = {
     WORD: "documento de Word",
+    OLD_WORD: "documento de Word",
+    EXCEL: "libro de Excel",
+    POWERPOINT: "presentación de PowerPoint",
     ODT: "documento de LibreOffice",
     RTF: "documento RTF",
     EBOOK: "libro electrónico",
@@ -47,6 +55,9 @@ NAMES = {
 # The names the open window and dropping files accept (besides .pdf).
 SUFFIXES = {
     WORD: (".docx", ".docm", ".dotx", ".dotm"),
+    OLD_WORD: (".doc", ".dot"),
+    EXCEL: (".xlsx", ".xlsm", ".xltx", ".xltm", ".xls", ".xlt"),
+    POWERPOINT: (".pptx", ".pptm", ".ppsx", ".ppsm", ".potx", ".ppt", ".pps", ".pot"),
     ODT: (".odt", ".ott"),
     RTF: (".rtf",),
     EBOOK: (".epub", ".mobi", ".fb2"),
@@ -90,6 +101,8 @@ def kind_of(path: str | Path) -> str:
         return RTF
     if head.startswith(b"PK\x03\x04"):
         return _kind_of_zip(path)
+    if head.startswith(ole.MAGIC):
+        return _kind_of_compound(path)
     if head[:4] in (b"\x89PNG", b"GIF8", b"II*\x00", b"MM\x00*") or head.startswith(
         b"\xff\xd8\xff"
     ):
@@ -121,6 +134,10 @@ def _kind_of_zip(path: Path) -> str:
         return UNKNOWN
     if any(name.startswith("word/") for name in names):
         return WORD
+    if any(name.startswith("xl/") for name in names):
+        return EXCEL
+    if any(name.startswith("ppt/") for name in names):
+        return POWERPOINT
     if mimetype in (
         b"application/vnd.oasis.opendocument.text",
         b"application/vnd.oasis.opendocument.text-template",
@@ -136,6 +153,27 @@ def _kind_of_zip(path: Path) -> str:
         names and all(re.search(r"\.(jpe?g|png|gif|webp|bmp)$|/$", n, re.I) for n in names)
     ):
         return COMICS
+    return UNKNOWN
+
+
+def _kind_of_compound(path: Path) -> str:
+    """Old Office documents, and new ones kept with a password (which are a
+    compound file with the document locked inside: told apart by the name)."""
+    try:
+        compound = ole.OleFile.open(path)
+    except ole.OleError:
+        return UNKNOWN
+    if compound.exists("WordDocument"):
+        return OLD_WORD
+    if compound.exists("Workbook") or compound.exists("Book"):
+        return EXCEL
+    if compound.exists("PowerPoint Document"):
+        return POWERPOINT
+    if compound.exists("EncryptedPackage"):
+        suffix = path.suffix.lower()
+        for kind in (WORD, EXCEL, POWERPOINT):
+            if suffix in SUFFIXES[kind]:
+                return kind
     return UNKNOWN
 
 
@@ -188,9 +226,14 @@ def converted_path(original: str | Path) -> Path:
     return folder / suggested_pdf_name(original)
 
 
-def convert(source: str | Path, target: str | Path, kind: str | None = None) -> int:
+def convert(
+    source: str | Path, target: str | Path, kind: str | None = None, use_apps: bool = True
+) -> int:
     """Write ``source`` as the PDF ``target``. Returns how many pages it has.
 
+    Old Word documents, Excel books and PowerPoint presentations are written
+    by Office or LibreOffice when the computer has them (and ``use_apps``),
+    so they look exactly as there; if not, with the program's own readers.
     Raises ``ConvertError`` if it cannot be read.
     """
     source, target = Path(source), Path(target)
@@ -207,6 +250,8 @@ def convert(source: str | Path, target: str | Path, kind: str | None = None) -> 
                 raise ConvertError(str(error)) from error
             except Exception as error:  # a document made in a way never seen
                 raise ConvertError(f"{type(error).__name__}: {error}") from error
+        elif kind in (OLD_WORD, EXCEL, POWERPOINT):
+            pages = _convert_office(source, temporary, kind, use_apps)
         elif kind in (EBOOK, XPS, COMICS, TEXT, PICTURE):
             pages = _convert_with_mupdf(source, temporary, kind)
         else:
@@ -216,6 +261,54 @@ def convert(source: str | Path, target: str | Path, kind: str | None = None) -> 
     finally:
         with contextlib.suppress(OSError):
             temporary.unlink()
+
+
+_OFFICE = {
+    OLD_WORD: ("Word.Application", ".doc"),
+    EXCEL: ("Excel.Application", ".xls"),
+    POWERPOINT: ("PowerPoint.Application", ".ppt"),
+}
+
+
+def _convert_office(source: Path, target: Path, kind: str, use_apps: bool) -> int:
+    """Office, then LibreOffice, then the program's own readers."""
+    from app.core import (
+        doc_import,
+        office_apps,
+        ppt_import,
+        pptx_import,
+        sheet_import,
+        word_import,
+    )
+
+    zipped = zipfile.is_zipfile(source)
+    if use_apps:
+        program, suffix = _OFFICE[kind]
+        if zipped:
+            suffix += "x"
+        for attempt in (
+            lambda: office_apps.convert_with_office(program, source, target),
+            lambda: office_apps.convert_with_libreoffice(source, target, suffix),
+        ):
+            try:
+                attempt()
+            except office_apps.AppError:
+                continue
+            with contextlib.suppress(Exception), pymupdf.open(target) as written:
+                if written.page_count:
+                    return written.page_count
+    if kind == OLD_WORD:
+        how = doc_import.convert
+    elif kind == EXCEL:
+        how = sheet_import.convert
+    else:
+        how = pptx_import.convert if zipped else ppt_import.convert
+    try:
+        return how(source, target)
+    except word_import.WordImportError as error:
+        raise ConvertError(str(error)) from error
+    except Exception as error:  # a document made in a way never seen
+        raise ConvertError(f"{type(error).__name__}: {error}") from error
 
 
 def _convert_with_mupdf(source: Path, target: Path, kind: str) -> int:

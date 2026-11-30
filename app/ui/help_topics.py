@@ -71,17 +71,22 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "salen también en la pantalla de bienvenida.",
             "Al abrir el programa vuelven las pestañas de la última vez, cada una en su página.",
             "Si el PDF tiene contraseña, la pide. La contraseña nunca se guarda.",
-            "También abre documentos de Word (.docx), LibreOffice (.odt), RTF, libros "
-            "electrónicos (ePub, MOBI, "
-            "FB2), XPS, texto (.txt) e imágenes: se convierten en un PDF al abrirlos, "
-            "con su formato (negritas, listas, tablas, imágenes), y puedes subrayarlos y "
-            "anotarlos como cualquier otro. El original no se toca.",
+            "También abre documentos de Word (.docx y el antiguo .doc), Excel (.xlsx, "
+            ".xls), PowerPoint (.pptx, .ppt), LibreOffice (.odt), RTF, libros "
+            "electrónicos (ePub, MOBI, FB2), XPS, texto (.txt) e imágenes: se convierten "
+            "en un PDF al abrirlos, con su formato (negritas, listas, tablas, imágenes), y "
+            "puedes subrayarlos y anotarlos como cualquier otro. El original no se toca.",
+            "Si tienes Office o LibreOffice instalados, el Word antiguo, el Excel y el "
+            "PowerPoint los convierten ellos, y se ven exactamente igual. Sin ellos, el "
+            "programa los lee solo: cada hoja de Excel sale como una tabla y cada "
+            "diapositiva como una página (de un .ppt antiguo, solo su texto).",
             "Ese PDF es una copia: para conservarlo con tus cambios, «Guardar» o "
             "«Guardar como» lo guarda junto al original, con el mismo nombre y «.pdf».",
             "Lo que es cada archivo se mira por dentro, no por el nombre: un Word que "
             "alguien ha llamado «.pdf» se abre igual.",
         ),
-        "doble clic arrastrar soltar predeterminado contraseña recientes word docx "
+        "doble clic arrastrar soltar predeterminado contraseña recientes word docx doc "
+        "excel xls xlsx hoja cálculo powerpoint ppt pptx presentación diapositivas office "
         "convertir epub libro electrónico xps txt texto imagen dañado",
     ),
     "search": (
@@ -1308,7 +1313,8 @@ _EXTRA: list[Topic] = [
 TIPS: list[tuple[str, str]] = [
     ("Puedes convertir fotos de documentos en un PDF recto y limpio.", "photo_to_pdf"),
     (
-        "Los apuntes en Word (.docx) se abren aquí como un PDF: subráyalos como el resto.",
+        "Los apuntes en Word, Excel o PowerPoint se abren aquí como un PDF: subráyalos "
+        "como el resto.",
         "open",
     ),
     (

@@ -74,8 +74,9 @@ FEATURES: list[Feature] = [
         "open",
         READ,
         "Abrir",
-        "Abrir un PDF, un Word u otro documento del ordenador",
-        "archivo documento cargar word docx epub libro texto imagen",
+        "Abrir un PDF, un Word, un Excel u otro documento del ordenador",
+        "archivo documento cargar word docx doc excel xls powerpoint ppt presentación "
+        "epub libro texto imagen",
     ),
     # Buscar, Acercar, Alejar and Ir a página are not on the bar: the search
     # box (top right), the zoom bar and the page box (bottom right) are always
