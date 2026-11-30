@@ -95,7 +95,18 @@ from app.core.render_service import (
 from app.core.search import PageText, SearchHit
 from app.core.selection import caret_at, is_on_text, selected_text, selection_rects, word_at
 from app.core.signing import BOX_SIZE
-from app.core.stamps import MARKS, Stamp, mark_order, stamp_width, text_look
+from app.core.stamps import (
+    MARKS,
+    PICTURE,
+    PICTURE_WIDTH,
+    RECEIVED,
+    RECEIVED_ZOOM,
+    Stamp,
+    mark_order,
+    scale,
+    stamp_width,
+    text_look,
+)
 from app.core.text_layer import AddTextLayer, PageLayer
 from app.ui import theme
 from app.ui.field_editor import FieldEditor
@@ -612,6 +623,9 @@ class PdfView(QAbstractScrollArea):
         self._signing_asked = False
         self.on_every_page = False  # the picture in hand goes on every page
         self.stamp_size = 12.0
+        # «Recibido» with its number: asked for each time it is put, so that
+        # every one gets the next number. Gives (picture, words) or None.
+        self.received_maker = None
         self._asked_notes: set[int] = set()
         # Where one is being written: a panel, or the page itself for a text.
         self.note_panel: NotePanel | TextEditor | None = None
@@ -3611,6 +3625,20 @@ class PdfView(QAbstractScrollArea):
         size = self.stamp_size
         if stamp.kind in MARKS:
             return self._do(mark_order(stamp.kind, page, x, y, size))
+        if stamp.kind == PICTURE and stamp.picture:
+            return self._put_stamp_picture(
+                page, x, y, stamp.picture, PICTURE_WIDTH * scale(size), stamp.words
+            )
+        if stamp.kind == RECEIVED and self.received_maker is not None:
+            made = self.received_maker()
+            if not made:
+                return False
+            png, words = made
+            try:
+                natural = pictures.size_of_picture(png)[0] / RECEIVED_ZOOM
+            except Exception:
+                return False
+            return self._put_stamp_picture(page, x, y, png, natural * scale(size), words)
         text = stamp.text()
         if not text:
             return False
@@ -3619,6 +3647,21 @@ class PdfView(QAbstractScrollArea):
         width = stamp_width(text, size, look["bold"])
         start = max(0.0, min(self._sizes[page].width - width - 2.0, x - width / 2))
         return self.put_text_box(page, start, y - 0.55 * size, text, **look)
+
+    def _put_stamp_picture(
+        self, page: int, x: float, y: float, png: bytes, width: float, words: str
+    ) -> bool:
+        """A stamp made of a picture centred at a point of the page as shown,
+        all of it inside the page. It is a stamp, not a signature."""
+        size = self._sizes[page]
+        try:
+            x0, y0, x1, y1 = pictures.fitted(png, x, y, min(width, size.width))
+        except Exception:
+            return False
+        dx = max(-x0, min(size.width - x1, 0.0))
+        dy = max(-y0, min(size.height - y1, 0.0))
+        rect = (x0 + dx, y0 + dy, x1 + dx, y1 + dy)
+        return self._do(pictures.AddPicture(page, rect, png, new_name(), words, signs=False))
 
     def draw_shape(self, kind: str, page: int, start, end) -> bool:
         """Put a line, an arrow, a box or an oval. False if it is too small."""

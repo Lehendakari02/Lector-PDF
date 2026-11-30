@@ -1,4 +1,5 @@
-"""A picture put on a page: one's handwritten signature or initials.
+"""A picture put on a page: one's handwritten signature or initials, or a
+stamp made of a picture (a company seal, «Recibido»).
 
 It is a standard picture annotation (a "stamp" with an image), so every
 reader shows it, and it can be moved, resized, undone and taken away like
@@ -48,6 +49,13 @@ def fitted(png: bytes, x: float, y: float, width: float) -> Rect:
     return (x - width / 2, y - height / 2, x + width / 2, y + height / 2)
 
 
+def size_of_picture(png: bytes) -> tuple[int, int]:
+    """Width and height of a picture, in pixels."""
+    from app.core.my_signature import size_of
+
+    return size_of(png)
+
+
 @dataclass(frozen=True)
 class AddPicture:
     """A picture (PNG) put in ``rect`` of a page, as the page is shown."""
@@ -57,6 +65,7 @@ class AddPicture:
     png: bytes
     name: str
     what: str = ""  # how it is described to other readers ("Firma")
+    signs: bool = True  # False: a stamp (a company seal, «Recibido»), not a signature
 
     def pages(self) -> list[int]:
         return [self.page]
@@ -102,7 +111,7 @@ class AddPicture:
             "png": base64.b64encode(self.png).decode("ascii"),
             "name": self.name,
             "description": self.what,
-        }
+        } | ({} if self.signs else {"signs": False})
 
     @classmethod
     def from_dict(cls, data: dict) -> AddPicture:
@@ -113,6 +122,7 @@ class AddPicture:
             base64.b64decode(data["png"]),
             str(data["name"]),
             str(data.get("description", "")),
+            data.get("signs") is not False,
         )
 
 
@@ -175,8 +185,10 @@ register_reader("add_pictures", AddPictures.from_dict)
 
 
 def puts_picture(order) -> bool:
-    """Whether a change puts a new picture (a signature or initials)."""
-    if isinstance(order, AddPicture | AddPictures):
+    """Whether a change puts a new signature or initials (a stamp, no)."""
+    if isinstance(order, AddPicture):
+        return order.signs
+    if isinstance(order, AddPictures):
         return True
     return any(puts_picture(part) for part in getattr(order, "orders", ()))
 

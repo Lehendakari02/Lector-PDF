@@ -124,14 +124,32 @@ def _ink_box(alpha: bytes, width: int, height: int):
     )
 
 
-def clean(data: bytes, remove_background: bool = True) -> bytes:
+def _lightness(pix, colours: bool) -> bytes:
+    """How light each pixel is (RGB without alpha). With ``colours`` it is its
+    darkest channel, so that a yellow or a light red count as ink as much as
+    black does (a company seal, a logo); else its grey."""
+    import pymupdf
+
+    if not colours:
+        return pymupdf.Pixmap(pymupdf.csGRAY, pix).samples
+    samples = pix.samples
+    return bytes(map(min, samples[0::3], samples[1::3], samples[2::3]))
+
+
+def clean(
+    data: bytes,
+    remove_background: bool = True,
+    colours: bool = False,
+    longest: int = LONGEST_SIDE,
+) -> bytes:
     """A picture of a signature, ready to keep: no background (unless it has
     one see-through already, or ``remove_background`` is False), cut to the
-    ink, no larger than ``LONGEST_SIDE``. Raises SignatureError."""
+    ink, no larger than ``longest``. With ``colours`` light colours count as
+    ink too (see ``_lightness``). Raises SignatureError."""
     import pymupdf
 
     pix = _open(data)
-    while max(pix.width, pix.height) > 2 * LONGEST_SIDE:
+    while max(pix.width, pix.height) > 2 * longest:
         pix.shrink(1)
     if pix.colorspace is None or pix.colorspace.n != 3:
         pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
@@ -141,7 +159,7 @@ def clean(data: bytes, remove_background: bool = True) -> bytes:
     else:
         if pix.alpha:
             pix = pymupdf.Pixmap(pix, 0)  # its colours alone
-        gray = pymupdf.Pixmap(pymupdf.csGRAY, pix).samples
+        gray = _lightness(pix, colours)
         alpha = _ink_alpha(gray) if remove_background else bytes([255]) * len(gray)
         with_alpha = pymupdf.Pixmap(pix, 1)
         with_alpha.set_alpha(alpha)
@@ -149,7 +167,7 @@ def clean(data: bytes, remove_background: bool = True) -> bytes:
     cut = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, x1 - x0, y1 - y0), 1)
     with_alpha.set_origin(-x0, -y0)
     cut.copy(with_alpha, cut.irect)  # every pixel of the cut comes from the picture
-    while max(cut.width, cut.height) > LONGEST_SIDE:
+    while max(cut.width, cut.height) > longest:
         cut.shrink(1)
     return cut.tobytes("png")
 

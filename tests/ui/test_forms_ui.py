@@ -273,7 +273,8 @@ def test_marks_and_stamps_go_where_it_is_clicked(window, sample, tmp_path, wait_
     wait_until(lambda: 0 in view.cached_pages())
     menu = window.show_stamps()
     names = [action.text() for action in menu.actions() if action.text()]
-    assert names[:3] == ["✓  Marca", "✗  Cruz", "●  Punto"] and "Recibido" in names
+    assert names[:3] == ["✓  Marca", "✗  Cruz", "●  Punto"]
+    assert any(name.startswith("Recibido") for name in names)
     menu.actions()[0].trigger()
     assert view.markup_tool == "stamp" and window.feature_actions["stamps"].isChecked()
     QTest.mouseClick(view.viewport(), LEFT, NO_KEYS, place(view, 0, 100, 150))
