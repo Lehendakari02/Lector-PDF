@@ -30,6 +30,7 @@ DEFAULTS: dict[str, tuple[str, ...]] = {
     # Archivo
     "open": ("Ctrl+O",),
     "close_tab": ("Ctrl+W",),
+    "reopen_tab": ("Ctrl+Shift+T",),
     "next_tab": ("Ctrl+Tab",),
     "previous_tab": ("Ctrl+Shift+Tab",),
     "save": ("Ctrl+S",),

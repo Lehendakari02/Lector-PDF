@@ -145,6 +145,14 @@ FEATURES: list[Feature] = [
         "número saltar",
         toolbar=False,
     ),
+    _f(
+        "reopen_tab",
+        READ,
+        "Volver a abrir la pestaña cerrada",
+        "Abrir otra vez el último documento que se cerró, en la página donde estaba",
+        "reabrir recuperar pestaña cerrada sin querer deshacer cerrar",
+        toolbar=False,
+    ),
     _f("outline", READ, "Índice", "Ver los apartados del documento y saltar a ellos", "esquema"),
     _f("thumbnails", READ, "Miniaturas", "Ver todas las páginas en pequeño", "páginas vista"),
     _f(

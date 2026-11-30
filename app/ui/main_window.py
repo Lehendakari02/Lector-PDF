@@ -3,6 +3,7 @@
 import contextlib
 import os
 import shutil
+import sys
 import tempfile
 import time
 from dataclasses import replace
@@ -13,6 +14,7 @@ from PySide6.QtCore import (
     QByteArray,
     QEvent,
     QEventLoop,
+    QPoint,
     QProcess,
     QSize,
     QStandardPaths,
@@ -246,6 +248,7 @@ MIN_BUTTON_HEIGHT = 40
 # The row with the menu, the modes and the search box is a little lower.
 BAR_BUTTON_HEIGHT = 34
 STATUS_MESSAGE_MS = 6000
+CLOSED_TABS_KEPT = 20  # documents Ctrl+Mayús+T can open again, the last first
 STATUS_MESSAGE_LONG_MS = 12000  # a message with more to read
 LAST_FOLDER_SETTING = "ultima_carpeta"
 WELCOME_RECENT = 5  # recent documents offered on the welcome page
@@ -444,6 +447,7 @@ class MainWindow(QMainWindow):
         # A page kept ready for the next document that is opened. While nothing
         # is open it also stands in as "the current document" (an empty one).
         self._spare = self._new_page()
+        self._closed_tabs: list[Path] = []  # closed in this session, the last at the end
         self._warm_spares = False
         self.update_banner.update_wanted.connect(self.update_now)
         self.update_banner.cancel_wanted.connect(self.updater.cancel)
@@ -451,6 +455,7 @@ class MainWindow(QMainWindow):
         self.document_tabs.currentChanged.connect(self._tab_changed)
         self.document_tabs.tabCloseRequested.connect(self.close_document)
         self.document_tabs.beside_asked.connect(self._beside_from_tab)
+        self.document_tabs.menu_asked.connect(self._tab_menu)
         self.document_tabs.tabMoved.connect(self._tab_moved)
 
         self.search_action = QAction(self.tr("Buscar en el documento"), self)
@@ -576,6 +581,7 @@ class MainWindow(QMainWindow):
             "search": self.show_search,
             "sign_certificate": self.sign_with_certificate,
             "sign_many": self.sign_many,
+            "reopen_tab": self.reopen_closed_tab,
             "check_signatures": self.check_signatures,
             "ocr": self.recognize_text,
             "ocr_again": self.recognize_again,
@@ -733,6 +739,7 @@ class MainWindow(QMainWindow):
         menu_commands = [
             ("open", self.open_menu_action, file_group),
             ("close_tab", self.close_tab_action, file_group),
+            ("reopen_tab", self.reopen_tab_action, file_group),
             ("next_tab", self.next_tab_action, file_group),
             ("previous_tab", self.previous_tab_action, file_group),
             ("save", self.save_action, file_group),
@@ -3026,7 +3033,18 @@ class MainWindow(QMainWindow):
         self.previous_tab_action = QAction(self.tr("Pestaña a&nterior"), self)
         self.previous_tab_action.setShortcut(QKeySequence("Ctrl+Shift+Tab"))
         self.previous_tab_action.triggered.connect(lambda _checked=False: self.step_tab(-1))
-        for action in (self.close_tab_action, self.next_tab_action, self.previous_tab_action):
+        self.reopen_tab_action = QAction(self.tr("Volver a abrir la pestaña &cerrada"), self)
+        self.reopen_tab_action.setShortcut(QKeySequence("Ctrl+Shift+T"))
+        self.reopen_tab_action.setStatusTip(
+            self.tr("Abrir otra vez el último documento que se cerró, en su página")
+        )
+        self.reopen_tab_action.triggered.connect(lambda _checked=False: self.reopen_closed_tab())
+        for action in (
+            self.close_tab_action,
+            self.reopen_tab_action,
+            self.next_tab_action,
+            self.previous_tab_action,
+        ):
             action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
             self.addAction(action)
             file_menu.addAction(action)
@@ -5384,6 +5402,9 @@ class MainWindow(QMainWindow):
             self.beside.hide()
         self.documents.pop(index)
         self._remember_place(page)
+        if page.path is not None and page.remembered:
+            self._closed_tabs = [path for path in self._closed_tabs if path != page.path]
+            self._closed_tabs = [*self._closed_tabs, page.path][-CLOSED_TABS_KEPT:]
         self._set_changes_aside(page)
         self.document_tabs.blockSignals(True)
         self.document_tabs.removeTab(index)
@@ -5400,6 +5421,79 @@ class MainWindow(QMainWindow):
         """A document is closed without saving: its changes are kept some days."""
         if page.view.modified and page.view.journal is not None:
             page.view.journal.discard()
+
+    def reopen_closed_tab(self) -> bool:
+        """Ctrl+Mayús+T: open again the last document closed (in its page,
+        which is remembered on closing), as in a web browser."""
+        while self._closed_tabs:
+            path = self._closed_tabs.pop()
+            if path.is_file():
+                return self.open_document(path)
+        self.statusBar().showMessage(
+            self.tr("No hay ninguna pestaña cerrada que volver a abrir."), STATUS_MESSAGE_MS
+        )
+        return False
+
+    def close_documents(self, pages: list[DocumentPage]) -> None:
+        """Close several tabs at once, asking once about those with changes."""
+        pages = [page for page in pages if page in self.documents]
+        changed = [page for page in pages if page.view.modified]
+        for page in changed:
+            page.view.finish_writing()
+        if changed:
+            answer = self._ask_unsaved(changed)
+            if answer == CANCEL:
+                return
+            if answer == SAVE:
+                self._save_then(changed, lambda: self._close_pages(pages))
+                return
+        self._close_pages(pages)
+
+    def _close_pages(self, pages: list[DocumentPage]) -> None:
+        for page in pages:
+            self._close_page(page)
+
+    def _tab_menu(self, index: int, where: QPoint) -> None:
+        """Right click on a tab: what can be done with that document."""
+        menu = self.tab_menu(index)
+        if menu is not None:
+            menu.exec(where)
+
+    def tab_menu(self, index: int) -> QMenu | None:
+        """The menu of the tab ``index`` (right click on it)."""
+        if not 0 <= index < len(self.documents):
+            return None
+        page = self.documents[index]
+        menu = QMenu(self)
+        if len(self.documents) > 1:
+            shown = page is self.beside_page
+            menu.addAction(
+                self.tr("Dejar de verlo al lado") if shown else self.tr("Ver al lado"),
+                lambda: self._beside_from_tab(index),
+            )
+            menu.addSeparator()
+        menu.addAction(self.tr("Cerrar"), lambda: self.close_document(index))
+        others = [other for other in self.documents if other is not page]
+        close_others = menu.addAction(
+            self.tr("Cerrar las demás"), lambda: self.close_documents(others)
+        )
+        close_others.setEnabled(bool(others))
+        right = self.documents[index + 1 :]
+        close_right = menu.addAction(
+            self.tr("Cerrar las de la derecha"), lambda: self.close_documents(right)
+        )
+        close_right.setEnabled(bool(right))
+        reopen = menu.addAction(self.reopen_tab_action.text(), self.reopen_closed_tab)
+        reopen.setShortcut(self.reopen_tab_action.shortcut())
+        reopen.setEnabled(bool(self._closed_tabs))
+        if page.path is not None and page.remembered:
+            menu.addSeparator()
+            menu.addAction(self.tr("Abrir la carpeta"), lambda: show_in_folder(page.path))
+            menu.addAction(
+                self.tr("Copiar la ruta del archivo"),
+                lambda: QApplication.clipboard().setText(str(page.path)),
+            )
+        return menu
 
     def step_tab(self, step: int) -> None:
         """Go to the next (1) or the previous (-1) tab, round and round."""
@@ -7349,6 +7443,16 @@ def _mode_named(name: str) -> Mode:
     return next((mode for mode in MODES if mode.name == name), Mode.READ)
 
 
+def show_in_folder(path: Path) -> None:
+    """Open the folder of ``path`` with the file picked, as «Mostrar en la
+    carpeta» of Edge does (on Windows; elsewhere the folder is opened)."""
+    path = Path(path)
+    if sys.platform == "win32" and path.exists():
+        QProcess.startDetached("explorer.exe", [f"/select,{path}"])
+        return
+    QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
+
+
 class DocumentTabBar(QTabBar):
     """The tabs of the open documents, each with its button to close it.
 
@@ -7367,22 +7471,12 @@ class DocumentTabBar(QTabBar):
         self.setTabButton(index, QTabBar.ButtonPosition.RightSide, button)
 
     beside_asked = Signal(int)  # right click → "Ver al lado" on that tab
+    menu_asked = Signal(int, QPoint)  # right click on a tab: its menu, there
 
     def contextMenuEvent(self, event) -> None:  # noqa: N802 (Qt naming)
         index = self.tabAt(event.pos())
-        if index < 0 or self.count() < 2:
-            return
-        window = self.window()
-        beside = getattr(window, "beside_page", None)
-        documents = getattr(window, "documents", [])
-        shown = 0 <= index < len(documents) and documents[index] is beside
-        menu = QMenu(self)
-        menu.addAction(
-            self.tr("Dejar de verlo al lado") if shown else self.tr("Ver al lado"),
-            lambda: self.beside_asked.emit(index),
-        )
-        menu.addAction(self.tr("Cerrar"), lambda: self.tabCloseRequested.emit(index))
-        menu.exec(event.globalPos())
+        if index >= 0:
+            self.menu_asked.emit(index, event.globalPos())
 
     def _close_tab_of(self, button: QToolButton) -> None:
         for index in range(self.count()):

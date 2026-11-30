@@ -182,6 +182,19 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         (),
         "número saltar",
     ),
+    "reopen_tab": (
+        (
+            "Archivo → «Volver a abrir la pestaña cerrada», o clic derecho en una pestaña.",
+            "Cada vez abre la anterior: hasta las 20 últimas cerradas.",
+        ),
+        (
+            "Vuelve en la página donde estaba. Lo que no se guardó al cerrar está en "
+            "Archivo → «Recuperar cambios descartados».",
+            "Clic derecho en una pestaña: cerrar las demás o las de la derecha, abrir su "
+            "carpeta o copiar la ruta del archivo.",
+        ),
+        "reabrir recuperar cerrar sin querer pestañas carpeta ruta",
+    ),
     "outline": (
         (
             "Pulsa «Índice»: se abre el panel de la izquierda con los apartados del documento.",
