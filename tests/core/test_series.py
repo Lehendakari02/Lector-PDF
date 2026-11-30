@@ -409,6 +409,20 @@ def test_cell_texts():
     assert series.cell_text(datetime.date(2026, 1, 2)) == "02/01/2026"
 
 
+def test_a_postal_code_keeps_the_zeros_its_format_shows(tmp_path):
+    """Barcelona's «08001» is kept by Excel as 8001 with the format «00000»."""
+    assert series.cell_text(8001, "00000") == "08001"
+    assert series.cell_text(5, "000") == "005"
+    assert series.cell_text(123456, "00000") == "123456"
+    path = excel_book(tmp_path / "cp.xlsx", [["Nombre", "CP"], ["Ana", 8001]])
+    import openpyxl
+
+    book = openpyxl.load_workbook(path)
+    book.active["B2"].number_format = "00000"
+    book.save(path)
+    assert series.read_table(path).rows[0][:2] == ("Ana", "08001")
+
+
 def test_twenty_clients_from_excel(sample, tmp_path):
     rows = [["nombre", "dni", "provincia", "acepto"]]
     rows += [[f"Cliente {n}", f"{n}X", "Madrid", "x" if n % 2 else None] for n in range(20)]

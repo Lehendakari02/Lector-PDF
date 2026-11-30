@@ -238,6 +238,11 @@ def cell_text(value, shape: str = "") -> str:
         return value.strftime("%H:%M")
     if isinstance(value, int | float):
         shape = shape or ""
+        zeros = re.fullmatch(r"0+", shape.strip())
+        if zeros and float(value).is_integer() and value >= 0:
+            # A postal code or a number with its zeros in front («08001»):
+            # Excel keeps 8001 and shows it with the zeros its format asks for.
+            return str(int(value)).zfill(len(zeros.group(0)))
         if "%" in shape:
             value = value * 100
         decimals = re.search(r"0[.,](0+)", shape)

@@ -29,6 +29,7 @@ import os
 import re
 import shutil
 import stat
+import sys
 import tempfile
 import time
 import unicodedata
@@ -63,6 +64,10 @@ PROGRAM_ENDINGS = frozenset(
         "vb", "vbe", "vbp", "vbs", "vhd", "vhdx", "vsmacros", "vsw", "webpnp",
         "website", "ws", "wsb", "wsc", "wsf", "wsh", "xbap", "xll", "xnk", "docm",
         "dotm", "xlsm", "xltm", "xlam", "pptm", "potm", "ppam", "ppsm", "sldm",
+        # Disk images open as a drive whose files lose the mark of coming from
+        # outside; web archives and Windows packages run things too.
+        "iso", "img", "cab", "mht", "mhtml", "xht", "xhtml", "shtml", "library-ms",
+        "search-ms", "appx", "appxbundle", "msix", "msixbundle", "one", "onepkg",
     }
 )  # fmt: skip
 
@@ -181,12 +186,23 @@ def _tree(doc):
     return mupdf.pdf_dict_get(names, mupdf.PDF_ENUM_NAME_EmbeddedFiles)
 
 
-def _leaves(node, depth: int = 0):
-    """Every (names array, index) of the tree, in order."""
+def _leaves(node, depth: int = 0, seen: set[int] | None = None):
+    """Every (names array, index) of the tree, in order.
+
+    A damaged list can point back at itself (a branch among its own
+    branches): each branch is read once, or such a list would never end.
+    """
     from pymupdf import mupdf
 
-    if not node.m_internal or depth > 32:  # a list that loops on itself
+    if seen is None:
+        seen = set()
+    if not node.m_internal or depth > 32:
         return
+    number = mupdf.pdf_to_num(node)  # 0 for a branch written inside another
+    if number:
+        if number in seen:
+            return
+        seen.add(number)
     names = mupdf.pdf_dict_get(node, mupdf.PDF_ENUM_NAME_Names)
     if names.m_internal and mupdf.pdf_is_array(names):
         for index in range(0, mupdf.pdf_array_len(names) - 1, 2):
@@ -194,7 +210,7 @@ def _leaves(node, depth: int = 0):
     kids = mupdf.pdf_dict_get(node, mupdf.PDF_ENUM_NAME_Kids)
     if kids.m_internal and mupdf.pdf_is_array(kids):
         for index in range(mupdf.pdf_array_len(kids)):
-            yield from _leaves(mupdf.pdf_array_get(kids, index), depth + 1)
+            yield from _leaves(mupdf.pdf_array_get(kids, index), depth + 1, seen)
 
 
 def _entries(doc):
@@ -378,7 +394,30 @@ def write_file(data: bytes, path: Path) -> Path:
         with contextlib.suppress(OSError):
             temporary.unlink()
         raise AttachmentError(f"cannot write {path.name}: {error}") from error
+    mark_as_from_outside(path)
     return path
+
+
+# What Windows writes next to a file downloaded from the internet or taken
+# out of an e-mail (the "Mark of the Web"): Word, Excel and the rest then open
+# it in Protected View and Windows asks before running it.
+ZONE_STREAM = ":Zone.Identifier"
+ZONE_INTERNET = "[ZoneTransfer]\r\nZoneId=3\r\n"
+
+
+def mark_as_from_outside(path: Path) -> bool:
+    """Say on ``path`` that it came from outside this computer, as Outlook
+    and the browsers do with an attachment: an attached file can come from
+    anyone. Windows only; a disk that cannot keep the mark (a USB stick in
+    FAT) is fine without it. Returns whether the mark was written."""
+    if sys.platform != "win32":
+        return False
+    try:
+        with open(f"{path}{ZONE_STREAM}", "w", encoding="ascii", newline="") as mark:
+            mark.write(ZONE_INTERNET)
+    except OSError:
+        return False
+    return True
 
 
 def export(doc, keys, folder: str | Path) -> list[Path]:
