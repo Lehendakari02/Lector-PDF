@@ -179,8 +179,12 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Abajo, en «Página [12] de 39», escribe el número y pulsa Intro.",
             "Si escribes «art. 14» o «3.2», te lleva a ese artículo o apartado.",
         ),
-        (),
-        "número saltar",
+        (
+            "Si el libro numera sus páginas a su manera (el prólogo en «i, ii, iii»), "
+            "el cuadro dice ese número, con la hoja de verdad entre paréntesis: "
+            "«Página [vii] (7 de 39)». Escribe el número del libro y te lleva allí.",
+        ),
+        "número saltar romanos libro",
     ),
     "properties": (
         (

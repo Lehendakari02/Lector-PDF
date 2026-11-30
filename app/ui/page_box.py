@@ -30,8 +30,8 @@ class PageBox(QWidget):
         self.edit.setAccessibleName(self.tr("Página, artículo o apartado"))
         self.edit.setToolTip(
             self.tr(
-                "Escribe un número de página, o un artículo o apartado "
-                "(«art. 14», «3.2», «capítulo II»), y pulsa Intro (Ctrl+G)"
+                "Escribe un número de página (también el del libro: «vii»), o un artículo "
+                "o apartado («art. 14», «3.2», «capítulo II»), y pulsa Intro (Ctrl+G)"
             )
         )
         # Any number can be typed: one past the end goes to the last page.
@@ -75,7 +75,10 @@ class PageBox(QWidget):
 
     def _go(self) -> None:
         text = self.edit.text().strip()
-        if text.isdigit():
+        labelled = self.view.page_of_label(text)
+        if labelled is not None:  # the book's own number, as Acrobat does
+            self.view.scroll_to_page(labelled)
+        elif text.isdigit():
             page = max(1, min(int(text), self.view.page_count))
             self.view.scroll_to_page(page - 1)
         elif text and self.view.go_to_place(text):
@@ -97,7 +100,13 @@ class PageBox(QWidget):
         self.setVisible(count > 0)
         if not count:
             return
+        page = self.view.current_page
+        label = self.view.page_label(page)
         if not self.edit.hasFocus():
             self.edit.setPlaceholderText("")
-            self.edit.setText(str(self.view.current_page + 1))
-        self.total.setText(self.tr("de {0}").format(count))
+            self.edit.setText(label or str(page + 1))
+        if label and label != str(page + 1):
+            # «Página [vii] (7 de 39)»: the book's number, and where it is.
+            self.total.setText(self.tr("({0} de {1})").format(page + 1, count))
+        else:
+            self.total.setText(self.tr("de {0}").format(count))

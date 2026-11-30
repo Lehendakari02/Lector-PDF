@@ -188,3 +188,38 @@ def test_a_list_of_attachments_that_loops_on_itself_does_not_hang(tmp_path):
         doc.xref_set_key(doc.pdf_catalog(), "Names", f"<< /EmbeddedFiles {branch} 0 R >>")
         doc.save(tmp_path / "bucle2.pdf")
     assert PdfDocument(tmp_path / "bucle2.pdf").attachments == ()
+
+
+def _labelled(path: Path) -> Path:
+    doc = pymupdf.open()
+    for _ in range(7):
+        doc.new_page()
+    doc.set_page_labels(
+        [
+            {"startpage": 0, "prefix": "", "style": "r", "firstpagenum": 1},
+            {"startpage": 3, "prefix": "", "style": "D", "firstpagenum": 1},
+            {"startpage": 6, "prefix": "A-", "style": "A", "firstpagenum": 27},
+        ]
+    )
+    doc.save(path)
+    return path
+
+
+def test_the_document_s_own_page_numbers_are_read(tmp_path):
+    labels = PdfDocument(_labelled(tmp_path / "libro.pdf")).page_labels
+    assert labels == ("i", "ii", "iii", "1", "2", "3", "A-AA")
+    with pymupdf.open(tmp_path / "libro.pdf") as doc:
+        assert list(labels) == [page.get_label() for page in doc], "as MuPDF builds them"
+
+
+def test_without_own_numbers_there_are_no_labels(tmp_path):
+    assert PdfDocument(make_pdf(tmp_path / "a.pdf", pages=3)).page_labels == ()
+
+
+def test_roman_and_letter_numbers():
+    from app.core.document import label_text
+
+    assert label_text("R", 1994) == "MCMXCIV"
+    assert label_text("a", 28) == "bb"
+    assert label_text("D", 5, "Anexo ") == "Anexo 5"
+    assert label_text("", 5, "Portada") == "Portada"
