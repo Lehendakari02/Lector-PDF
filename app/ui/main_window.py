@@ -202,6 +202,7 @@ from app.ui.side_panel import SidePanel, Tab
 from app.ui.sign_dialog import CertificateDialog
 from app.ui.signature_dialog import SignatureDialog
 from app.ui.signatures_dialog import SignaturesDialog
+from app.ui.stamp_dialogs import PictureStampDialog, ReceivedDialog
 from app.ui.text_recognition import TextRecognition
 from app.ui.theme import PAPER_SETTING, THEME_SETTING, Paper, Theme, apply_theme
 from app.ui.tool_strip import ToolStrip
@@ -514,6 +515,10 @@ class MainWindow(QMainWindow):
         self._then_when_saved = None  # (page, what to do) once it is saved
         self.save_as_answer = None
         self.new_stamp_answer: str | None = None  # the tests answer without asking
+        # (name, picture) of a new stamp made of a picture, and the settings of
+        # «Recibido»: the tests answer without asking.
+        self.picture_stamp_answer: tuple[str, bytes] | None = None
+        self.received_answer: stamps.Received | None = None
         self._saving_to_close: list[DocumentPage] = []  # being saved before closing
         self._after_saving = None  # what to do once they are all saved
         self.statusBar().addPermanentWidget(self.speed_label)
@@ -567,6 +572,8 @@ class MainWindow(QMainWindow):
             "my_data": self.show_my_data,
             "my_data_edit": self.edit_my_data,
             "stamps": self.show_stamps,
+            "company_stamp": self.new_picture_stamp,
+            "received": self.put_received,
             "sign_drawn": self.show_signature,
             "my_signature": lambda: self.make_signature(my_signature.SIGNATURE),
             "initials_everywhere": self.initials_everywhere,
@@ -5174,7 +5181,7 @@ class MainWindow(QMainWindow):
             (Stamp(stamps.CROSS), self.tr("✗  Cruz")),
             (Stamp(stamps.DOT), self.tr("●  Punto")),
             (Stamp(stamps.TODAY), self.tr("Fecha de hoy ({0})").format(today)),
-            (Stamp(stamps.RECEIVED, self.tr("Recibido")), self.tr("Recibido")),
+            (Stamp(stamps.RECEIVED, self.tr("Recibido")), self._received_label()),
         ):
             menu.addAction(name).triggered.connect(
                 lambda _checked=False, s=stamp: self.use_stamp(s)
@@ -5186,15 +5193,41 @@ class MainWindow(QMainWindow):
                 menu.addAction(words).triggered.connect(
                     lambda _checked=False, w=words: self.use_stamp(Stamp(stamps.OWN, w))
                 )
+        with_picture = self.picture_stamps
+        if with_picture:
+            menu.addSeparator()
+            for name, file in with_picture:
+                png = stamps.load_picture(self.stamps_folder, file)
+                if png is None:
+                    continue
+                action = menu.addAction(name)
+                picture = QPixmap()
+                picture.loadFromData(png, "PNG")
+                action.setIcon(QIcon(picture))
+                action.triggered.connect(
+                    lambda _checked=False, n=name, p=png: self.use_stamp(
+                        Stamp(stamps.PICTURE, n, p)
+                    )
+                )
         menu.addSeparator()
         menu.addAction(self.tr("Nuevo sello…")).triggered.connect(
             lambda _checked=False: self.new_stamp()
         )
-        if own:
+        menu.addAction(
+            self.tr("Nuevo sello con imagen (sello de empresa, logotipo)…")
+        ).triggered.connect(lambda _checked=False: self.new_picture_stamp())
+        menu.addAction(self.tr("Sello «Recibido»: número de entrada…")).triggered.connect(
+            lambda _checked=False: self.set_up_received()
+        )
+        if own or with_picture:
             forget = menu.addMenu(self.tr("Quitar un sello"))
             for words in own:
                 forget.addAction(words).triggered.connect(
                     lambda _checked=False, w=words: self.forget_stamp(w)
+                )
+            for name, file in with_picture:
+                forget.addAction(name).triggered.connect(
+                    lambda _checked=False, f=file: self.forget_picture_stamp(f)
                 )
         sizes = menu.addMenu(self.tr("Tamaño"))
         for size, name in zip(
@@ -5215,6 +5248,7 @@ class MainWindow(QMainWindow):
     def use_stamp(self, stamp: Stamp) -> None:
         view = self.pdf_view
         view.stamp_size = self.stamp_size
+        view.received_maker = self.make_received
         view.use_stamp(stamp)
         self.statusBar().showMessage(
             self.tr("Haz clic donde quieras ponerlo; cada clic pone otro (Esc: dejarlo)."),
@@ -5246,6 +5280,109 @@ class MainWindow(QMainWindow):
     def forget_stamp(self, words: str) -> None:
         own = stamps.own_stamps(self.settings.get(stamps.OWN_SETTING))
         self.settings.set(stamps.OWN_SETTING, [kept for kept in own if kept != words])
+
+    # ---- stamps made of a picture (company seal, logo) and «Recibido» -----------
+
+    @property
+    def stamps_folder(self) -> Path:
+        return self.settings.path.parent / stamps.PICTURES_FOLDER
+
+    @property
+    def picture_stamps(self) -> list[tuple[str, str]]:
+        """(name, file) of the stamps made of a picture."""
+        return stamps.picture_stamps(self.settings.get(stamps.PICTURES_SETTING))
+
+    def _company_names(self) -> list[str]:
+        """The names of the companies of «Mis datos», to suggest them."""
+        names = []
+        for profile in self.my_profiles.profiles:
+            name = profile.value(my_data.COMPANY_NAME) if profile.kind == my_data.COMPANY else ""
+            if name and name not in names:
+                names.append(name)
+        return names
+
+    def new_picture_stamp(self) -> bool:
+        """«Nuevo sello con imagen…»: the company's seal or logo, kept for next
+        time and taken in hand."""
+        answer = self.picture_stamp_answer
+        if answer is None:
+            companies = self._company_names()
+            dialog = PictureStampDialog(
+                self.tr("Sello de {0}").format(companies[0]) if companies else "", self
+            )
+            if not dialog.exec():
+                return False
+            answer = (dialog.stamp_name, dialog.png)
+        name, png = answer
+        try:
+            stored = stamps.add_picture_stamp(
+                self.stamps_folder, self.settings.get(stamps.PICTURES_SETTING), name, png
+            )
+        except (OSError, ValueError):
+            QMessageBox.warning(
+                self,
+                self.tr("Nuevo sello"),
+                self.tr("No se ha podido guardar. Comprueba que queda sitio en el disco."),
+            )
+            return False
+        self.settings.set(stamps.PICTURES_SETTING, stored)
+        if self.pdf_view.page_count:
+            self.use_stamp(Stamp(stamps.PICTURE, " ".join(name.split())[:60], png))
+        return True
+
+    def forget_picture_stamp(self, file: str) -> None:
+        self.settings.set(
+            stamps.PICTURES_SETTING,
+            stamps.forget_picture_stamp(
+                self.stamps_folder, self.settings.get(stamps.PICTURES_SETTING), file
+            ),
+        )
+
+    @property
+    def received(self) -> stamps.Received:
+        return stamps.Received.from_setting(self.settings.get(stamps.RECEIVED_SETTING))
+
+    def _received_label(self) -> str:
+        received = self.received
+        if not received.numbered:
+            return self.tr("Recibido (con fecha)")
+        now = datetime.now()
+        return self.tr("Recibido (con fecha y n.º {0})").format(
+            received.entry_text(received.number_now(now), now)
+        )
+
+    def put_received(self) -> bool:
+        """«Recibido con número de entrada»: take it in hand."""
+        if self.pdf_view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        self.use_stamp(Stamp(stamps.RECEIVED, self.tr("Recibido")))
+        return True
+
+    def set_up_received(self) -> bool:
+        """«Sello «Recibido»…»: its number, its time and its heading."""
+        chosen = self.received_answer
+        if chosen is None:
+            dialog = ReceivedDialog(self.received, self._company_names(), self)
+            if not dialog.exec():
+                return False
+            chosen = dialog.received()
+        self.settings.set(stamps.RECEIVED_SETTING, chosen.to_setting())
+        return True
+
+    def make_received(self) -> tuple[bytes, str] | None:
+        """The picture of the next «Recibido» and its words; its number is
+        given (the next one will be one more)."""
+        received = self.received
+        now = datetime.now()
+        lines = stamps.received_lines(received, now, self.tr("RECIBIDO"))
+        try:
+            png = stamps.received_picture(lines, 1 if received.heading else 0)
+        except Exception:
+            return None
+        if received.numbered:
+            self.settings.set(stamps.RECEIVED_SETTING, received.given(now).to_setting())
+        return png, " ".join(lines)
 
     # ---- the saved signature and initials ---------------------------------------
 

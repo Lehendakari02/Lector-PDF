@@ -525,8 +525,45 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Pulsa «Sellos» y elige uno: ✓, ✗, ●, la fecha de hoy, «Recibido» o uno tuyo.",
             "Haz clic donde va. Sigue en la mano para poner más, hasta que pulses Esc.",
         ),
-        ("«Nuevo sello…» guarda un sello con tus palabras. «Tamaño» elige lo grande que sale.",),
+        (
+            "«Nuevo sello…» guarda un sello con tus palabras. «Tamaño» elige lo grande que sale.",
+            "«Nuevo sello con imagen…» guarda el sello de tinta o el logotipo de tu empresa.",
+        ),
         "marca casilla visto bueno cruz fecha",
+    ),
+    "company_stamp": (
+        (
+            "Haz una foto o escanea el sello de tinta de tu empresa sobre un papel blanco "
+            "(o usa su logotipo).",
+            "Pulsa «Sellos» → «Nuevo sello con imagen (sello de empresa, logotipo)…» y "
+            "elige la imagen.",
+            "El papel blanco se quita solo. Ponle un nombre y pulsa «Guardar».",
+            "Desde entonces sale en el menú «Sellos», con su dibujo: elígelo y haz clic donde va.",
+        ),
+        (
+            "Se mueve y se cambia de tamaño como tu firma. «Tamaño» elige lo grande que sale.",
+            "Si tu logotipo tiene un fondo de color que es parte de él, quita la marca "
+            "de «Quitar el fondo blanco».",
+            "Puedes guardar varios (uno por empresa). «Quitar un sello» borra el que ya no uses.",
+            "El sello solo se guarda en este ordenador, nunca se envía.",
+        ),
+        "tampón cuño logo membrete",
+    ),
+    "received": (
+        (
+            "Pulsa «Sellos» → «Recibido».",
+            "Haz clic donde va: pone RECIBIDO con la fecha, la hora y el número de entrada.",
+            "Cada «Recibido» que pones lleva el número siguiente (2026/0001, 2026/0002…).",
+        ),
+        (
+            "«Sello «Recibido»: número de entrada…» elige si lleva número y hora, el "
+            "siguiente número y un nombre encima, como el de tu empresa.",
+            "Si ya llevas un registro en papel, escribe ahí el número por el que vas.",
+            "Los números empiezan otra vez en el 1 cada año, salvo que quites esa marca.",
+            "Si pones uno sin querer, «Deshacer» lo quita, pero ese número ya se ha usado: "
+            "cámbialo en «Siguiente número» si quieres aprovecharlo.",
+        ),
+        "registro entrada acuse cuño",
     ),
     "sign_drawn": (
         (
@@ -1079,6 +1116,8 @@ TIPS: list[tuple[str, str]] = [
         "En las facturas con campos, el total y el IVA se calculan solos al rellenar.",
         "form_calculations",
     ),
+    ("Guarda el sello de tu empresa una vez y ponlo con un clic, sin fondo.", "company_stamp"),
+    ("«Recibido» pone la fecha, la hora y el número de entrada, uno más cada vez.", "received"),
 ]
 
 TIPS_SETTING = "ayuda/trucos"  # show a tip when the program opens

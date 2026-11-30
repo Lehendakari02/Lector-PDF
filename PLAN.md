@@ -2045,7 +2045,7 @@ que añaden una dependencia se consultan antes de empezar.
 | O.2 | Cálculos de los formularios: sumas, medias, mínimo y máximo, y formato de importes y fechas, sin ejecutar programas del PDF | Relleno las líneas de una factura y el total se calcula solo | ✅ |
 | O.3 | Nombres para todos: el modo «Estudiar» pasa a «Anotar» y la «Biblioteca del temario» a «Carpeta de documentos» (lo que hacen no cambia; Ctrl+K encuentra también los nombres viejos) | Alguien que revisa un contrato encuentra las notas y el resaltado sin buscar | ✅ |
 | O.4 | Mis datos con datos de empresa (razón social, CIF, domicilio fiscal, IBAN, representante) y varios perfiles (yo, mi empresa, otra que gestiono) | Relleno un formulario de empresa con un clic eligiendo el perfil | ✅ |
-| O.5 | Sello de empresa como imagen (sello de tinta escaneado o logo, sin fondo, como la firma) y «Recibido» con fecha, hora y número de entrada | Pongo el sello de la empresa y un «Recibido» numerado en un documento | ⬜ |
+| O.5 | Sello de empresa como imagen (sello de tinta escaneado o logo, sin fondo, como la firma) y «Recibido» con fecha, hora y número de entrada | Pongo el sello de la empresa y un «Recibido» numerado en un documento | ✅ |
 | O.6 | Reconocer texto (OCR) también en inglés: archivo del idioma `eng.traineddata` (unos 4 MB, Apache 2.0) | Reconozco un conocimiento de embarque en inglés y lo encuentro con el buscador | ⬜ |
 | O.7 | «Preparar para enviar» (sede electrónica, correo): aplanar el formulario, quitar datos ocultos (autor, versiones viejas dentro del archivo) y dejarlo por debajo de un tamaño máximo; PDF/A opcional. Avisa si el PDF está firmado (aplanar quita la validez de las firmas: se firma después) | Preparo un formulario relleno y la sede lo acepta a la primera | ⬜ |
 | O.8 | Escanear desde el escáner o la impresora multifunción (Windows WIA), varias hojas seguidas, con enderezado y OCR. Probable dependencia pequeña para hablar con Windows: se consulta antes | Escaneo 5 hojas y salen en un PDF que se puede buscar | ⬜ |
@@ -2054,6 +2054,27 @@ que añaden una dependencia se consultan antes de empezar.
 | O.11 | Adjuntos dentro del PDF: ver, abrir, guardar y añadir archivos adjuntos (facturas electrónicas con su XML, anexos) | Veo el XML de una factura electrónica y lo guardo en una carpeta | ⬜ |
 
 Notas del trabajo de oficina:
+- **O.5 hecho (sello de empresa y «Recibido» numerado).** `core/stamps.py`.
+  «Sellos» → «Nuevo sello con imagen (sello de empresa, logotipo)…» toma una
+  foto o un escaneado y le quita el papel como a la firma, pero mirando el
+  canal más oscuro de cada punto y no su gris (`my_signature.clean(...,
+  colours=True)`): el amarillo o el rojo claro de un logotipo no se borran. Se
+  pueden guardar hasta 12, con nombre (se propone «Sello de» + la empresa de
+  Mis datos); la lista va en el ajuste `sellos/imagenes` y las imágenes en la
+  carpeta `sellos` de los datos del programa (solo nombres `[A-Za-z0-9_-].png`,
+  nunca una ruta fuera). «Recibido» ya no es solo la palabra: es un sello
+  rojo con marco doble, «RECIBIDO», fecha y hora y «N.º de entrada:
+  2026/0001»; cada clic da el número siguiente. «Sello «Recibido»: número de
+  entrada…» elige si lleva número y hora, si empieza en 1 cada año, el
+  siguiente número y una línea encima (se proponen las empresas de Mis datos);
+  ajuste `sellos/recibido`. Deshacer quita el sello pero no devuelve el número
+  (como un registro de verdad; se corrige a mano en esa ventana). Los dos son
+  imágenes (anotación estándar de sello con imagen, como la firma) para que
+  se muevan y cambien de tamaño enteros; «Recibido» se dibuja con la Helvetica
+  del PDF a 8 píxeles por punto. No cuentan como firma (`AddPicture.signs =
+  False`): al guardar no se propone «-firmado» y no tocan las firmas con
+  certificado (van al final, como las notas). Ayuda F1 (`company_stamp`,
+  `received`) y dos consejos al abrir.
 - **O.4 hecho (Mis datos de empresa y perfiles).** `core/my_data.py`. «Yo»
   (los datos de siempre, ajuste `mis_datos`, sin cambios para quien actualiza)
   siempre está y es el nombre que se propone al hacer la firma; los demás

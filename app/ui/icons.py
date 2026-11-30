@@ -178,6 +178,13 @@ ICONS: dict[str, str] = {
         '<path d="M9.5 10.5l-3 2.5a2 2 0 0 0-.8 1.6V16h12.6v-1.4a2 2 0 0 0-.8-1.6'
         'l-3-2.5"/><path d="M5 20h14"/>'
     ),
+    "company_stamp": (
+        '<rect x="3.5" y="5" width="17" height="14" rx="3"/>'
+        '<circle cx="12" cy="12" r="4"/><path d="M10.3 12h3.4"/>'
+    ),
+    "received": (
+        '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M7 10h10M8 14h3M13 14h3"/>'
+    ),
     "sign_drawn": _SIGNATURE,
     "initials_everywhere": (
         '<rect x="3" y="3" width="11" height="14" rx="1.5"/>'
