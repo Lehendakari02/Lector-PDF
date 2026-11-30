@@ -220,3 +220,42 @@ def test_closing_the_program_while_printing_cancels_cleanly(quiet, sample, tmp_p
     )
     quiet.close()
     assert quiet._print_run is None
+
+
+def test_odd_even_reversed_and_several_a_side(dialog):
+    from app.core.printing import BOOKLET, Subset
+
+    dialog.pages_edit.setText("1-6")
+    dialog.some_button.setChecked(True)
+    dialog.subset_box.setCurrentIndex(dialog.subset_box.findData(Subset.EVEN))
+    dialog.reverse_box.setChecked(True)
+    assert dialog.pages() == [5, 3, 1]
+    dialog.subset_box.setCurrentIndex(dialog.subset_box.findData(Subset.ALL))
+    dialog.reverse_box.setChecked(False)
+    dialog.per_sheet_box.setCurrentIndex(dialog.per_sheet_box.findData(4))
+    assert "2 hojas" in dialog.pages_note.text()
+    dialog.per_sheet_box.setCurrentIndex(dialog.per_sheet_box.findData(BOOKLET))
+    assert dialog.both_sides_box.isChecked(), "a booklet is printed on both sides"
+    assert "2 hojas" in dialog.pages_note.text()  # 6 pages → 8 → 2 sheets of paper
+    dialog.accept()
+    assert dialog.choices.per_sheet == BOOKLET
+    assert dialog.choices.pages == [0, 1, 2, 3, 4, 5]
+
+
+def test_a_choice_that_leaves_no_page_cannot_be_printed(dialog):
+    from app.core.printing import Subset
+
+    dialog.current_button.setChecked(True)  # page 7, odd
+    dialog.subset_box.setCurrentIndex(dialog.subset_box.findData(Subset.EVEN))
+    assert not dialog.print_button.isEnabled()
+
+
+def test_a_booklet_picks_fronts_or_backs_not_pages(dialog):
+    from app.core.printing import BOOKLET, Subset
+
+    dialog.per_sheet_box.setCurrentIndex(dialog.per_sheet_box.findData(BOOKLET))
+    dialog.subset_box.setCurrentIndex(dialog.subset_box.findData(Subset.ODD))
+    assert "delante" in dialog.subset_box.currentText()
+    dialog.accept()
+    assert dialog.choices.pages == list(range(39))
+    assert dialog.choices.sides is Subset.ODD

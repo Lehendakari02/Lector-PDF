@@ -18,7 +18,17 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from app.core.printing import PageRangeError, Scaling, parse_pages
+from app.core.printing import (
+    BOOKLET,
+    PER_SHEET,
+    PageRangeError,
+    Scaling,
+    Subset,
+    choose_pages,
+    parse_pages,
+    pick_sides,
+    sheets,
+)
 from app.core.settings import Settings
 
 PRINT_SETTING = "imprimir"  # what was chosen the last time
@@ -36,6 +46,9 @@ class PrintChoices:
     both_sides: bool = False
     grey: bool = False
     annotations: bool = True  # False: the pages clean, without marks, notes or drawings
+    per_sheet: int | str = 1  # pages on each side of the paper, or BOOKLET
+    sides: Subset = Subset.ALL  # a booklet: only the fronts (ODD) or the backs (EVEN)
+    reverse_sides: bool = False  # a booklet: its sides last to first
 
 
 class PrintDialog(QDialog):
@@ -106,6 +119,29 @@ class PrintDialog(QDialog):
         some_row.addWidget(self.some_button)
         some_row.addWidget(self.pages_edit, 1)
         layout.addLayout(some_row)
+        subset_row = QHBoxLayout()
+        self.subset_box = QComboBox()
+        self.subset_box.setAccessibleName(self.tr("Cuáles de ellas"))
+        self.subset_box.addItem(self.tr("Todas"), Subset.ALL)
+        self.subset_box.addItem(self.tr("Solo las impares (1, 3, 5…)"), Subset.ODD)
+        self.subset_box.addItem(self.tr("Solo las pares (2, 4, 6…)"), Subset.EVEN)
+        self.subset_box.setToolTip(
+            self.tr(
+                "Para imprimir por las dos caras a mano: primero las impares, das la "
+                "vuelta al papel y luego las pares"
+            )
+        )
+        subset_label = QLabel(self.tr("C&uáles:"))
+        subset_label.setBuddy(self.subset_box)
+        subset_row.addWidget(subset_label)
+        subset_row.addWidget(self.subset_box, 1)
+        self.reverse_box = QCheckBox(self.tr("En orden &inverso"))
+        self.reverse_box.setToolTip(
+            self.tr("La última primero: para impresoras que dejan las hojas boca arriba")
+        )
+        self.reverse_box.setChecked(remembered.get("inverso") is True)
+        subset_row.addWidget(self.reverse_box)
+        layout.addLayout(subset_row)
         self.pages_note = QLabel()
         self.pages_note.setWordWrap(True)
         layout.addWidget(self.pages_note)
@@ -127,6 +163,18 @@ class PrintDialog(QDialog):
         scaling = Scaling.from_setting(remembered.get("escala"))
         self.scaling_box.setCurrentIndex(self.scaling_box.findData(scaling))
         how.addRow(self.tr("Ta&maño:"), self.scaling_box)
+        self.per_sheet_box = QComboBox()
+        self.per_sheet_box.setAccessibleName(self.tr("Páginas por hoja"))
+        for count in PER_SHEET:
+            self.per_sheet_box.addItem(self.tr("1 (normal)") if count == 1 else str(count), count)
+        self.per_sheet_box.addItem(self.tr("Folleto (doblar por la mitad y grapar)"), BOOKLET)
+        self.per_sheet_box.setToolTip(
+            self.tr(
+                "Varias páginas en cada cara del papel, más pequeñas. «Folleto» pone "
+                "dos por cara en el orden justo para doblar las hojas como un libro"
+            )
+        )
+        how.addRow(self.tr("&Páginas por hoja:"), self.per_sheet_box)
         layout.addLayout(how)
         self.both_sides_box = QCheckBox(self.tr("Por las &dos caras (si la impresora puede)"))
         self.both_sides_box.setChecked(remembered.get("dos_caras") is True)
@@ -153,6 +201,8 @@ class PrintDialog(QDialog):
         layout.addWidget(buttons)
         for button in self.pages_group.buttons():
             button.toggled.connect(lambda _on: self._refresh())
+        self.subset_box.currentIndexChanged.connect(lambda _index: self._refresh())
+        self.per_sheet_box.currentIndexChanged.connect(lambda _index: self._per_sheet_chosen())
         self.printer_box.currentIndexChanged.connect(lambda _index: self._refresh())
         self._refresh()
 
@@ -165,13 +215,45 @@ class PrintDialog(QDialog):
         self.some_button.setChecked(True)  # typing pages means wanting those pages
         self._refresh()
 
-    def pages(self) -> list[int]:
-        """The pages chosen right now. Raises ``PageRangeError`` if they make no sense."""
+    def _booklet(self) -> bool:
+        return self.per_sheet_box.currentData() == BOOKLET
+
+    def _per_sheet_chosen(self) -> None:
+        """A booklet is printed on both sides of the paper: it says so. Its
+        odd and even are the sides of the paper (front and back), not pages."""
+        names = (
+            (self.tr("Todas"), self.tr("Solo las caras de delante"), self.tr("Solo las de detrás"))
+            if self._booklet()
+            else (
+                self.tr("Todas"),
+                self.tr("Solo las impares (1, 3, 5…)"),
+                self.tr("Solo las pares (2, 4, 6…)"),
+            )
+        )
+        for index, name in enumerate(names):
+            self.subset_box.setItemText(index, name)
+        if self._booklet():
+            self.both_sides_box.setChecked(True)
+        # Several pages a side are always fitted to their part of the paper.
+        self.scaling_box.setEnabled(self.per_sheet_box.currentData() == 1)
+        self._refresh()
+
+    def chosen_pages(self) -> list[int]:
+        """The pages asked for, before odd/even and order. Raises ``PageRangeError``."""
         if self.all_button.isChecked():
             return list(range(self._page_count))
         if self.current_button.isChecked():
             return [self._current_page]
         return parse_pages(self.pages_edit.text(), self._page_count)
+
+    def pages(self) -> list[int]:
+        """The pages that go to the printer, in order. Raises ``PageRangeError``
+        if what was typed makes no sense."""
+        if self._booklet():
+            return self.chosen_pages()  # a booklet picks sides of paper, not pages
+        return choose_pages(
+            self.chosen_pages(), self.subset_box.currentData(), self.reverse_box.isChecked()
+        )
 
     def _refresh(self) -> None:
         """Say how many sheets it will be, or what is wrong with the pages typed."""
@@ -199,10 +281,31 @@ class PrintDialog(QDialog):
         self.pages_note.style().polish(self.pages_note)
         if problem:
             self.pages_note.setText(problem)
+        elif count == 0:
+            problem = self.tr("Entre esas páginas no hay ninguna de las que pides.")
+            self.pages_note.setText(problem)
         elif count == 1:
             self.pages_note.setText(self.tr("Se imprimirá 1 página."))
         else:
             self.pages_note.setText(self.tr("Se imprimirán {0} páginas.").format(count))
+        per_sheet = self.per_sheet_box.currentData()
+        if not problem and per_sheet != 1:
+            sides = sheets(list(range(count)), per_sheet)
+            if self._booklet() and self.subset_box.currentData() is not Subset.ALL:
+                papers = len(pick_sides(sides, self.subset_box.currentData()))
+            elif self.both_sides_box.isChecked():
+                papers = (len(sides) + 1) // 2
+            else:
+                papers = len(sides)
+            self.pages_note.setText(
+                self.pages_note.text()
+                + " "
+                + (
+                    self.tr("En 1 hoja de papel.")
+                    if papers == 1
+                    else self.tr("En {0} hojas de papel.").format(papers)
+                )
+            )
         self.print_button.setEnabled(not problem and self.printer_box.count() > 0)
 
     def accept(self) -> None:
@@ -219,6 +322,9 @@ class PrintDialog(QDialog):
             both_sides=self.both_sides_box.isChecked(),
             grey=self.grey_box.isChecked(),
             annotations=self.annotations_box.isChecked(),
+            per_sheet=self.per_sheet_box.currentData(),
+            sides=self.subset_box.currentData() if self._booklet() else Subset.ALL,
+            reverse_sides=self._booklet() and self.reverse_box.isChecked(),
         )
         self._settings.set(
             PRINT_SETTING,
@@ -227,6 +333,7 @@ class PrintDialog(QDialog):
                 "escala": self.choices.scaling.value,
                 "dos_caras": self.choices.both_sides,
                 "grises": self.choices.grey,
+                "inverso": self.reverse_box.isChecked(),
             },
         )
         super().accept()

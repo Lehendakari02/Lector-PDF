@@ -298,9 +298,19 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         (
             "La casilla «Con las anotaciones» decide si salen tus subrayados y notas.",
+            "«Cuáles» imprime solo las impares o solo las pares: para las dos caras a "
+            "mano, primero las impares, da la vuelta al papel y luego las pares.",
+            "«En orden inverso» saca la última primero, para impresoras que dejan las "
+            "hojas boca arriba.",
+            "«Páginas por hoja» pone 2, 4, 6, 9 o 16 páginas en cada cara, más "
+            "pequeñas, para gastar menos papel con los apuntes.",
+            "«Folleto» pone dos páginas por cara en el orden justo: dobla las hojas "
+            "por la mitad, grápalas y se leen como un libro. Se imprime por las dos "
+            "caras; si tu impresora no puede, elige en «Cuáles» «Solo las caras de "
+            "delante», da la vuelta al montón de hojas y luego «Solo las de detrás».",
             "Se imprime en segundo plano: puedes seguir leyendo.",
         ),
-        "papel impresora",
+        "papel impresora pares impares folleto libro varias por hoja inverso dos caras",
     ),
     "undo": (
         ("Pulsa «Deshacer» para quitar el último cambio; puedes ir hacia atrás sin límite.",),

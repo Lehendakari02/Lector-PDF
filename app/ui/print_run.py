@@ -9,7 +9,19 @@ from PySide6.QtCore import QObject, QRectF, Signal
 from PySide6.QtGui import QImage, QPageLayout, QPainter
 from PySide6.QtPrintSupport import QPrinter
 
-from app.core.printing import Scaling, is_landscape, placement, print_zoom
+from app.core.printing import (
+    BOOKLET,
+    Scaling,
+    Subset,
+    cells,
+    grid,
+    is_landscape,
+    pick_sides,
+    placement,
+    print_zoom,
+    sheet_landscape,
+    sheets,
+)
 from app.core.render_service import RenderedPage
 from app.ui.pdf_view import PdfView
 
@@ -34,15 +46,30 @@ class PrintRun(QObject):
         scaling: Scaling = Scaling.FIT,
         parent: QObject | None = None,
         annotations: bool = True,
+        per_sheet: int | str = 1,
+        sides: Subset = Subset.ALL,
+        reverse_sides: bool = False,
     ) -> None:
         super().__init__(parent)
+        # Pages on each side of the paper: 1, 2, 4, 6, 9, 16 or a booklet.
+        self._per_sheet = per_sheet
+        # ``sides``: only the fronts or the backs of a booklet (or reversed).
+        self._sheets = pick_sides(sheets(list(pages), per_sheet), sides, reverse_sides)
+        self._sheet = 0  # the next side of paper to send
+        self._have: dict[int, QImage | None] = {}  # pages arrived for the sides to come
         self._annotations = annotations  # False: the pages are printed clean
         self._view = view
         self._printer = printer
-        self._pages = list(pages)
+        # Asked for in the order the sides of paper need them (a booklet
+        # starts with the last page), so few pages wait in memory.
+        self._pages = [page for side in self._sheets for page in side if page is not None]
         self._scaling = scaling
         self._sizes = view.page_sizes()
+        # Several pages on a side are smaller: drawn as sharp, not sharper.
         self._zoom = print_zoom(printer.resolution())
+        if per_sheet != 1 and pages:
+            columns, rows = grid(per_sheet, True)
+            self._zoom = max(1.0, self._zoom / max(columns, rows) * 1.25)
         self._painter = QPainter()
         self._next = 0  # position in self._pages of the next page to send
         self._batch: list[int] = []  # pages asked for and not sent yet, in order
@@ -82,6 +109,8 @@ class PrintRun(QObject):
     def _set_orientation(self, page: int) -> None:
         size = self._sizes[page]
         landscape = is_landscape(size.width, size.height)
+        if self._per_sheet != 1:
+            landscape = sheet_landscape(self._per_sheet, size.width, size.height)
         self._printer.setPageOrientation(
             QPageLayout.Orientation.Landscape if landscape else QPageLayout.Orientation.Portrait
         )
@@ -130,8 +159,12 @@ class PrintRun(QObject):
             image = self._ready.pop(page)
             if image is None:
                 self.failed.append(page)
+            if self._per_sheet == 1:
+                if image is not None:
+                    self._send(page, image)
             else:
-                self._send(page, image)
+                self._have[page] = image
+                self._send_full_sides()
             self._next += 1
             self.progress.emit(self._next, self.total)
         if self.running and not self._batch:
@@ -155,6 +188,40 @@ class PrintRun(QObject):
         self._painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
         self._painter.drawImage(QRectF(left, top, width, height), image)
 
+    def _send_full_sides(self) -> None:
+        """Print every side of paper whose pages have all arrived."""
+        while self._sheet < len(self._sheets):
+            wanted = [page for page in self._sheets[self._sheet] if page is not None]
+            if any(page not in self._have for page in wanted):
+                return
+            self._send_side(self._sheets[self._sheet])
+            for page in wanted:
+                self._have.pop(page, None)
+            self._sheet += 1
+
+    def _send_side(self, side: list[int | None]) -> None:
+        """Several pages on one side of the paper (or two of a booklet)."""
+        if self._sent_any:
+            self._printer.newPage()
+        self._sent_any = True
+        resolution = self._printer.resolution()
+        area = self._printer.pageLayout().paintRectPixels(resolution)
+        self._painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+        boxes = cells(self._per_sheet, area.width(), area.height())
+        for slot, page in enumerate(side):
+            image = self._have.get(page) if page is not None else None
+            if image is None or slot >= len(boxes):
+                continue  # a blank page of a booklet, or one that could not be drawn
+            box_left, box_top, box_width, box_height = boxes[slot]
+            size = self._sizes[page]
+            left, top, width, height = placement(
+                size.width, size.height, box_width, box_height, Scaling.FIT
+            )
+            if self._per_sheet == BOOKLET:
+                # Against the fold, as in a bound book.
+                left = box_width - width if slot == 0 else 0
+            self._painter.drawImage(QRectF(box_left + left, box_top + top, width, height), image)
+
     def _end(self, cancelled: bool) -> None:
         self.running = False
         self._view.want_print_pages([], self._zoom)
@@ -162,4 +229,5 @@ class PrintRun(QObject):
             self._printer.abort()
         self._painter.end()
         self._ready.clear()
+        self._have.clear()
         self.finished.emit(list(self.failed), cancelled)

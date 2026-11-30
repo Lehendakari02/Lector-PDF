@@ -140,6 +140,7 @@ from app.core.ocr import OcrError
 from app.core.ocr_cache import FOLDER_NAME as OCR_CACHE_FOLDER
 from app.core.ocr_cache import OcrCache
 from app.core.paths import data_dir, is_portable
+from app.core.printing import BOOKLET
 from app.core.search import SearchHit
 from app.core.settings import Settings
 from app.core.signing import (
@@ -4739,14 +4740,26 @@ class MainWindow(QMainWindow):
         page = self.current_document
         printer.setDocName(page.title)
         printer.setCopyCount(choices.copies)
-        printer.setDuplex(
-            QPrinter.DuplexMode.DuplexAuto if choices.both_sides else QPrinter.DuplexMode.DuplexNone
-        )
+        duplex = QPrinter.DuplexMode.DuplexNone
+        if choices.both_sides:
+            duplex = QPrinter.DuplexMode.DuplexAuto
+        if choices.both_sides and choices.per_sheet == BOOKLET:
+            # A booklet's paper goes sideways: it turns over by its short side.
+            duplex = QPrinter.DuplexMode.DuplexShortSide
+        printer.setDuplex(duplex)
         printer.setColorMode(
             QPrinter.ColorMode.GrayScale if choices.grey else QPrinter.ColorMode.Color
         )
         run = PrintRun(
-            page.view, printer, choices.pages, choices.scaling, self, choices.annotations
+            page.view,
+            printer,
+            choices.pages,
+            choices.scaling,
+            self,
+            choices.annotations,
+            per_sheet=choices.per_sheet,
+            sides=choices.sides,
+            reverse_sides=choices.reverse_sides,
         )
         progress = QProgressDialog(self)
         progress.setWindowTitle(self.tr("Imprimiendo"))
