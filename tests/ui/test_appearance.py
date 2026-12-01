@@ -319,3 +319,10 @@ def test_qt_s_own_buttons_are_in_spanish(qt_app):
     }
     assert texts == {"Sí", "No"}
     box.deleteLater()
+    # The names of the keys and the program's own words stay as they were.
+    from PySide6.QtCore import QCoreApplication
+    from PySide6.QtGui import QKeySequence
+
+    shown = QKeySequence("Ctrl+S").toString(QKeySequence.SequenceFormat.NativeText)
+    assert shown == "Ctrl+S"
+    assert QCoreApplication.translate("MainWindow", "&Deshacer") == "&Deshacer"

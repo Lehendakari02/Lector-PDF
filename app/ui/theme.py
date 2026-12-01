@@ -515,10 +515,21 @@ def prepare_application(app: QApplication) -> None:
     install_qt_spanish(app)
 
 
+class _QtSpanish(QTranslator):
+    """Qt's Spanish words, except the names of the keys: Qt would write
+    «Control+Mayúsculas+S» where Windows and the program say «Ctrl+Mayús+S»
+    (and the key list is searched by «ctrl+s»), so those stay as they were."""
+
+    def translate(self, context, source_text, disambiguation=None, n=-1):
+        if context == "QShortcut":
+            return None  # None, not "": an empty text would be shown as it is
+        return super().translate(context, source_text, disambiguation, n) or None
+
+
 def install_qt_spanish(app: QApplication) -> bool:
     """Load Qt's Spanish words. Without them its standard buttons say
     «Yes», «No» and «OK» whatever language Windows is in."""
-    translator = QTranslator(app)  # kept alive by its parent
+    translator = _QtSpanish(app)  # kept alive by its parent
     folder = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
     if not translator.load(QLocale(QLocale.Language.Spanish), "qtbase", "_", folder):
         return False
