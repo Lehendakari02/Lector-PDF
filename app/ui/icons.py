@@ -238,6 +238,7 @@ ICONS: dict[str, str] = {
         '<rect x="8" y="3.5" width="12" height="14" rx="2"/>'
         '<path d="M5 7.5a2 2 0 0 0-1 1.7v9.3a2 2 0 0 0 2 2h8.5a2 2 0 0 0 1.7-1"/>'
     ),
+    "remove_blank_pages": ('<path d="M6 3h9l3 3v15H6z"/><path d="M9.5 11.5l5 5M14.5 11.5l-5 5"/>'),
     "interleave_pages": (
         '<path d="M4 6h7M4 12h7M4 18h7"/><path d="M14 9h6M14 15h6"/><path d="M11 6l3 3M11 12l3 3"/>'
     ),

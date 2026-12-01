@@ -419,6 +419,8 @@ class PdfView(QAbstractScrollArea):
     _attachments_ready = Signal(int, object)
     _properties_ready = Signal(int, object)
     _crop_ready = Signal(int, object)
+    _blank_ready = Signal(int, object)
+    blank_pages_found = Signal(object)  # the blank pages (from 0), or None if not known
     cropped = Signal(int)  # «Recortar páginas»: how many pages were cut (0: none could be)
     two_pages_changed = Signal(bool)  # «Dos páginas» on or off
     area_captured = Signal(object)  # «Capturar zona»: the QImage of the box dragged
@@ -535,12 +537,15 @@ class PdfView(QAbstractScrollArea):
             on_attachments=self._attachments_ready.emit,
             on_properties=self._properties_ready.emit,
             on_crop_boxes=self._crop_ready.emit,
+            on_blank_pages=self._blank_ready.emit,
             on_attachments_exported=self.attachments_exported.emit,
         )
         self._attachments_id = 0
         self._attachments_ready.connect(self._attachments_came)
         self._properties_ready.connect(self._properties_came)
         self._crop_ready.connect(self._crop_came)
+        self._blank_ready.connect(self._blank_came)
+        self._blank_id = 0
         self._crop_id = 0
         self._properties_id = 0
         self._list_id = 0
@@ -1386,6 +1391,17 @@ class PdfView(QAbstractScrollArea):
     def _properties_came(self, ask_id: int, found: object) -> None:
         if self._document is not None and ask_id == self._properties_id:
             self.properties_listed.emit(found)
+
+    def want_blank_pages(self) -> None:
+        """Ask which pages are blank, as the document is now: ``blank_pages_found``."""
+        if self._document is None:
+            self.blank_pages_found.emit(None)
+            return
+        self._blank_id = self.service.ask_blank_pages()
+
+    def _blank_came(self, ask_id: int, found: object) -> None:
+        if self._document is not None and ask_id == self._blank_id:
+            self.blank_pages_found.emit(found)
 
     def crop_pages(self, pages: list[int], how: tuple) -> None:
         """«Recortar páginas» (see ``app.core.crop``): the helper works out

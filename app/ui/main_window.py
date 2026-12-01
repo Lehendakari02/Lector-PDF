@@ -541,6 +541,7 @@ class MainWindow(QMainWindow):
         # The tests answer «Sustituir páginas» without asking: (file, first, last, theirs).
         self.replace_answer: tuple | None = None
         self.reorder_answer: tuple[str, bool] | None = None  # (way, backs reversed)
+        self.blank_answer: bool | None = None  # the tests answer «¿Las quito?»
         self.photo_files_answer: list[Path] | None = None
         # Instead of the «Exportar» window: takes it and says whether to go on;
         # and instead of asking where: takes the proposal, gives the file or folder.
@@ -657,6 +658,7 @@ class MainWindow(QMainWindow):
             "rotate": lambda: self.rotate_pages(90),
             "replace_pages": self.replace_pages,
             "interleave_pages": self.interleave_pages,
+            "remove_blank_pages": self.remove_blank_pages,
             "crop_pages": self.crop_pages,
             "delete_pages": lambda: self.delete_pages(),
             "merge": self.merge_documents,
@@ -1669,6 +1671,65 @@ class MainWindow(QMainWindow):
             if box.clickedButton() is show:
                 QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
         return True
+
+    def remove_blank_pages(self) -> bool:
+        """«Quitar páginas en blanco»: look for them, say which, and take
+        them away when asked (Deshacer brings them back)."""
+        view = self.pdf_view
+        if view.page_count < 2:
+            self.statusBar().showMessage(
+                self.tr("Abre primero un documento de varias páginas."), STATUS_MESSAGE_MS
+            )
+            return False
+        self.statusBar().showMessage(self.tr("Buscando páginas en blanco…"))
+        view.want_blank_pages()
+        return True
+
+    def _blank_pages_found(self, view: PdfView, found: object) -> None:
+        if view is not self.pdf_view:
+            return
+        if found is None:
+            self.statusBar().showMessage(
+                self.tr("No se han podido mirar las páginas."), STATUS_MESSAGE_MS
+            )
+            return
+        pages = [page for page in found if 0 <= page < view.page_count]
+        if not pages:
+            self.statusBar().showMessage(
+                self.tr("No hay ninguna página en blanco."), STATUS_MESSAGE_MS
+            )
+            return
+        if len(pages) >= view.page_count:
+            self.statusBar().showMessage(
+                self.tr("Todas las páginas están en blanco: no se quita ninguna."),
+                STATUS_MESSAGE_MS,
+            )
+            return
+        listed = pages_text(pages, self.tr)
+        if self.blank_answer is None:
+            asked = QMessageBox.question(
+                self,
+                self.tr("Quitar páginas en blanco"),
+                self.tr(
+                    "Hay {0} en blanco: {1}.\n\n¿Las quito? Deshacer (Ctrl+Z) las devuelve."
+                ).format(
+                    self.tr("1 página")
+                    if len(pages) == 1
+                    else self.tr("{0} páginas").format(len(pages)),
+                    listed,
+                ),
+            )
+            if asked != QMessageBox.StandardButton.Yes:
+                return
+        elif not self.blank_answer:
+            return
+        if view.delete_pages(pages):
+            self.statusBar().showMessage(
+                self.tr(
+                    "Quitadas las páginas en blanco ({0}). Deshacer (Ctrl+Z) las devuelve."
+                ).format(listed),
+                STATUS_MESSAGE_MS,
+            )
 
     def interleave_pages(self) -> bool:
         """«Intercalar caras escaneadas»: fronts and backs of a one-sided
@@ -5285,6 +5346,7 @@ class MainWindow(QMainWindow):
         view.markup_tool_changed.connect(lambda _kind, p=page: self._edit_state_changed(p))
         view.area_captured.connect(self._area_captured)
         view.cropped.connect(self._cropped)
+        view.blank_pages_found.connect(lambda found, v=view: self._blank_pages_found(v, found))
         view.certificate_place.connect(
             lambda number, rect, p=page: self._certificate_placed(p, number, rect)
         )

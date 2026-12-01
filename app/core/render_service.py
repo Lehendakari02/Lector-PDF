@@ -27,6 +27,7 @@ from pathlib import Path
 
 from app.core import attachments
 from app.core.annotation_list import Entry, document_entries
+from app.core.blank_pages import blank_pages
 from app.core.bookmarks import changes_outline
 from app.core.commands import Color, Command, CommandError, markup_for_selection
 from app.core.crop import crop_boxes
@@ -557,6 +558,14 @@ def _worker_main(connection: Connection) -> None:
                     except Exception:
                         found = []
                     connection.send(("attachments", token, list_id, found))
+            elif kind == "blank_pages":
+                _, ask_token, ask_id = message
+                if ask_token == token and doc is not None:
+                    try:
+                        found = blank_pages(doc)
+                    except Exception:
+                        found = None
+                    connection.send(("blank_pages", token, ask_id, found))
             elif kind == "crop_boxes":
                 _, ask_token, ask_id, pages, how = message
                 if ask_token == token and doc is not None:
@@ -761,7 +770,10 @@ class RenderService:
         on_attachments_exported: Callable[[int, list, str], None] | None = None,
         on_properties: Callable[[int, object], None] | None = None,
         on_crop_boxes: Callable[[int, object], None] | None = None,
+        on_blank_pages: Callable[[int, object], None] | None = None,
     ) -> None:
+        self._on_blank_pages = on_blank_pages or (lambda ask_id, found: None)
+        self._blank_id = 0
         self._on_crop_boxes = on_crop_boxes or (lambda ask_id, found: None)
         self._crop_id = 0
         self._on_properties = on_properties or (lambda ask_id, found: None)
@@ -1018,6 +1030,19 @@ class RenderService:
                 self._reopen()
             self._send(("properties", self._token, self._properties_id))
             return self._properties_id
+
+    def ask_blank_pages(self) -> int:
+        """Ask which pages are blank (``app.core.blank_pages``; None if it
+        cannot be worked out). It arrives in ``on_blank_pages``."""
+        with self._lock:
+            self._blank_id += 1
+            if self._path is None:
+                self._tell(self._on_blank_pages, self._blank_id, None)
+                return self._blank_id
+            if self._ensure_started():
+                self._reopen()
+            self._send(("blank_pages", self._token, self._blank_id))
+            return self._blank_id
 
     def ask_crop_boxes(self, pages: list[int], how: tuple) -> int:
         """Ask what cutting ``pages`` would do (``app.core.crop.crop_boxes``;
@@ -1382,6 +1407,8 @@ class RenderService:
                 self._tell(self._on_properties, message[2], message[3])
             elif kind == "crop_boxes":
                 self._tell(self._on_crop_boxes, message[2], message[3])
+            elif kind == "blank_pages":
+                self._tell(self._on_blank_pages, message[2], message[3])
             elif kind == "attachments_exported":
                 self._exporting.discard(message[2])
                 self._tell(self._on_attachments_exported, message[2], message[3], message[4])

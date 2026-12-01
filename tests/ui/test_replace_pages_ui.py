@@ -36,3 +36,23 @@ def test_fronts_and_backs_are_interleaved_and_undone(window, sample, wait_until)
     assert view.can_undo
     view.undo()
     wait_until(lambda: not view.modified)
+
+
+def test_blank_pages_are_found_and_taken_away(window, wait_until, tmp_path):
+    import pymupdf
+
+    path = tmp_path / "escaneo.pdf"
+    with pymupdf.open() as doc:
+        for number in range(4):
+            page = doc.new_page()
+            if number != 2:
+                page.insert_text((72, 72), f"Hoja {number + 1}")
+        doc.save(path)
+    window.show_problem_dialogs = False
+    assert window.open_document(path)
+    view = window.pdf_view
+    window.blank_answer = True
+    assert window.remove_blank_pages()
+    wait_until(lambda: view.page_count == 3)
+    view.undo()
+    wait_until(lambda: view.page_count == 4)
