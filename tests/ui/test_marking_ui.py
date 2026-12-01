@@ -231,6 +231,26 @@ def test_ctrl_z_in_the_document_undoes_and_in_the_search_box_does_not(window, op
     assert not view.can_undo
 
 
+def test_ctrl_z_and_ctrl_y_work_after_a_toolbar_button_took_the_keyboard(
+    window, opened, wait_until
+):
+    # Review R.4: after a toolbar menu (Ordenar ▸ Duplicar…) the keyboard was
+    # on a button and Ctrl+Z did nothing until the page was clicked.
+    from PySide6.QtWidgets import QToolButton
+
+    view, _path = opened()
+    select_words(view, "españoles son")
+    view.mark_selection("highlight")
+    settle(view, wait_until, 1)
+    button = window.findChildren(QToolButton)[0]
+    QTest.keyClick(button, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+    settle(view, wait_until, 2)
+    assert not view.can_undo and view.can_redo
+    QTest.keyClick(button, Qt.Key.Key_Y, Qt.KeyboardModifier.ControlModifier)
+    settle(view, wait_until, 3)
+    assert view.can_undo and not view.can_redo
+
+
 def test_each_tab_has_its_own_marker_and_history(window, opened, wait_until):
     first, _ = opened("texto-partido.pdf")
     select_words(first, "españoles son")

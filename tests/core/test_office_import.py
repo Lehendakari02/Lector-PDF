@@ -455,3 +455,25 @@ def test_empty_rows_and_columns_up_to_a_gap_are_kept():
     far = sheet_import.GAP + 10
     assert sheet_import._kept({0, far}) == [0, far]
     assert sheet_import._kept({far}) == [far]
+
+
+def test_office_is_given_a_name_ending_in_pdf(tmp_path, monkeypatch):
+    # Review R.4: Excel adds «.pdf» to a name ending in «.tmp», so the PDF it
+    # wrote was never found and Office was never used.
+    names = []
+
+    def excel(program, source, target):
+        names.append(target.name)
+        if not target.name.endswith(".pdf"):
+            target = target.with_name(target.name + ".pdf")
+        with pymupdf.open() as doc:
+            doc.new_page()
+            doc.save(target)
+
+    monkeypatch.setattr(office_apps, "has_office_app", lambda program: True)
+    monkeypatch.setattr(office_apps, "_with_office", excel)
+    target = tmp_path / "gastos.pdf"
+    assert other_formats.convert(SAMPLES / "gastos.xls", target) == 1
+    assert names and all(name.endswith(".pdf") for name in names)
+    assert target.is_file()
+    assert [p.name for p in tmp_path.iterdir()] == ["gastos.pdf"], "nothing left behind"

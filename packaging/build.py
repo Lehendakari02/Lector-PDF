@@ -64,6 +64,13 @@ def write_build_info(label: str) -> None:
 UNUSED_FOLDERS = ["_internal/pymupdf/layout", "_internal/pymupdf/mupdf-devel"]
 
 
+def check_qt_spanish() -> None:
+    """Qt's Spanish words (Sí/No/Aceptar on its own buttons) must be inside."""
+    found = list((ROOT / "dist" / PROGRAM_NAME).rglob("qtbase_es.qm"))
+    if not found:
+        raise SystemExit("qtbase_es.qm is missing: Qt's buttons would be in English")
+
+
 def remove_unused_folders() -> None:
     for folder in UNUSED_FOLDERS:
         shutil.rmtree(ROOT / "dist" / PROGRAM_NAME / folder, ignore_errors=True)
@@ -164,6 +171,7 @@ def main() -> int:
         run_pyinstaller(options.onefile)
         if not options.onefile:
             remove_unused_folders()
+            check_qt_spanish()
             copy_licences(ROOT / "dist" / PROGRAM_NAME / LICENCE_FOLDER)
     finally:
         # Never leave the generated file behind in a working copy.

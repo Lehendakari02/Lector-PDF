@@ -2520,9 +2520,39 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3m | E5 Cambiar el tamaño de las páginas | Un PDF en A3 y Carta queda todo en A4 | ✅ |
 | R.3n | E6 Editar las imágenes del original (mover, borrar, cambiar) | Cambio el logotipo de un documento | ✅ |
 | R.3o | «Copia sin anotaciones» (pedido por Julen el 01/12/2026: pasar un temario sin sus subrayados; «Ocultar anotaciones» solo cambia la vista). Una copia aparte sin lo suyo; el documento no cambia | Mando a alguien mi temario limpio y en Edge no se ve nada mío | ✅ |
-| R.3p | Versión 1.1.0 (01/12/2026): reúne la Fase 6, el trabajo de oficina, la revisión final y la copia sin anotaciones, para instalarla en el ordenador de Julen antes de las pruebas R.4 | Actualizo con un clic a la 1.1.0 | 🔶 falta crear la Release v1.1.0 |
-| R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | ⬜ |
+| R.3p | Versión 1.1.0 (01/12/2026): reúne la Fase 6, el trabajo de oficina, la revisión final y la copia sin anotaciones, para instalarla en el ordenador de Julen antes de las pruebas R.4 | Actualizo con un clic a la 1.1.0 | ✅ (Release v1.1.0 publicada el 01/12/2026; actualizada con un clic en el ordenador de Julen) |
+| R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | 🔄 las de Claude, hechas el 01/12/2026 (resultados debajo); faltan las de las manos de Julen |
+| R.4a | Arreglos de las pruebas R.4: los Word en Cambria salían en negrita; Excel, Word (.doc) y PowerPoint nunca se pasaban con Office (Office añadía «.pdf» al nombre temporal y no se encontraba); Ctrl+Z y Ctrl+Y no hacían nada tras un menú de la barra o una ventana hasta hacer clic en la página; los botones propios de Qt salían en inglés («Yes», «No», «OK») | Abro un Word en Cambria y se ve como en Word; abro un Excel y lo pasa Excel; Ordenar ▸ Duplicar y Ctrl+Z lo deshace; «Quitar páginas en blanco» pregunta «Sí / No» | ✅ |
 | R.5 | Preparar la publicación (decidido por Julen el 30/11, sin promoción personal y sin ánimo de lucro): página de GitHub con capturas, GitHub Sponsors y Ko-fi en la página y en «Acerca de», y subirlo a winget, AlternativeTo y Uptodown | Busco «Lector-PDF» en winget y en Uptodown y lo instalo desde allí | ⬜ |
+
+### Resultados de las pruebas R.4 (01/12/2026, Claude en el ordenador de Julen)
+Versión 1.1.0 instalada con «Actualizar ahora»: volvieron las pestañas y la
+página. Todo lo de la lista «lo que puede hacer Claude» funciona, salvo los
+cuatro fallos arreglados en R.4a:
+- Archivos raros: foto, PNG y página web con nombre `.pdf`, adjuntos dañados,
+  PDF cortado y archivo vacío → aviso o se abre; el programa nunca se cierra.
+- Word con nombre `.docx.pdf` y los formatos doc, docx, xls, xlsx, ppt, odt,
+  rtf, txt y epub se abren.
+- Carpeta de red (`\\localhost\c$\…`) y ruta de más de 260 letras: abrir,
+  subrayar y guardar.
+- Barras en su pantalla (M28U al 125 %): en Leer y Rellenar y firmar no queda
+  nada detrás de «Más»; en Anotar, Reconocer texto, Ver al lado, Enlazar a,
+  Carpeta de documentos, Añadir margen e Insertar hoja; en Organizar,
+  Adjuntos, Comprimir y Contraseña.
+- Adjuntos, Rellenar en serie desde Excel («08001»), oficina (XFA, factura,
+  perfiles con CIF, sellos, OCR en inglés, números y «COPIA», PDF/A-2b), las
+  mejoras R.3 (dos páginas, 4 por hoja, folleto, recortar, duplicar, copiar y
+  pegar entre pestañas, sustituir, intercalar, quitar blancas, A4, logotipo y
+  Ctrl+Z de cada una), la copia sin anotaciones y «Copiar informe de error»
+  (sin el nombre de usuario).
+- En lugar de mirar en Edge (Claude solo puede verlo), se comprobaron los
+  archivos guardados con PyMuPDF.
+- Sin hacer: VALIDe (el documento sale del ordenador; necesita el permiso de
+  Julen).
+- Detalles menores, sin arreglar: «Recortar márgenes blancos» deja el recorte
+  muy pegado al texto; un logotipo se puede agrandar más allá del borde de la
+  página; un .doc y un .docx con el mismo nombre dan dos pestañas iguales; el
+  aviso de un archivo vacío es el general.
 
 Notas:
 - **R.2 otros formatos:** los conversores (Word, LibreOffice, RTF, Word 97,
