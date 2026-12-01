@@ -371,3 +371,25 @@ def test_a_phone_photo_is_put_upright(doc, tmp_path):
         bottom = seen.pixel(seen.width // 2, seen.height * 3 // 4)
         assert top[0] > 200 and top[2] < 60, "red on top"
         assert bottom[2] > 200 and bottom[0] < 60, "blue below"
+
+
+def test_a_duplicate_is_made_from_the_document_as_it_is():
+    import pymupdf
+
+    from app.core import page_orders
+
+    with pymupdf.open() as doc:
+        for number in range(3):
+            page = doc.new_page(width=300 + number * 10, height=500)
+            page.add_text_annot((20, 20), f"nota {number}")
+        order = page_orders.duplicate_pages([0, 2])
+        assert order.pages() == [3, 4]
+        made = order.prepared(doc)
+        assert isinstance(made, page_orders.InsertPages)
+        made.apply(doc)
+        assert [round(page.rect.width) for page in doc] == [300, 310, 320, 300, 320]
+        assert len(list(doc[4].annots())) == 1  # the note goes with the copy
+        made.undo(doc)
+        assert doc.page_count == 3
+        mapping, sizes = order.layout([(300, 500), (310, 500), (320, 500)], False)
+        assert mapping == [0, 1, 2] and sizes[3:] == [(300, 500), (320, 500)]

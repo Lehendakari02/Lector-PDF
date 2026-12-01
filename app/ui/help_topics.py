@@ -793,6 +793,39 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "anverso reverso escáner",
     ),
+    "duplicate_pages": (
+        (
+            "Elige las páginas en las miniaturas (o lee la que quieras) y pulsa "
+            "«Duplicar páginas»: la copia queda justo detrás.",
+        ),
+        (
+            "La copia lleva también tus notas y subrayados.",
+            "En las miniaturas también está con el clic derecho. Deshacer quita la copia.",
+        ),
+        "copia repetir",
+    ),
+    "copy_pages": (
+        (
+            "Elige las páginas en las miniaturas y pulsa «Copiar páginas» (o Ctrl+C "
+            "en las miniaturas).",
+            "Ve a la pestaña del otro documento, elige dónde y pulsa «Pegar páginas» "
+            "(o Ctrl+V en las miniaturas): quedan detrás de la página elegida.",
+        ),
+        (
+            "Las páginas se copian con sus notas y subrayados, tal como están ahora, "
+            "aunque no hayas guardado.",
+            "Puedes pegarlas varias veces. Deshacer las quita del documento donde las pegaste.",
+        ),
+        "pasar mover otro documento pestaña",
+    ),
+    "paste_pages": (
+        (
+            "Primero copia páginas con «Copiar páginas», en este documento o en otro.",
+            "Elige la página detrás de la que van y pulsa «Pegar páginas».",
+        ),
+        ("Deshacer (Ctrl+Z) las quita.",),
+        "pegar traer",
+    ),
     "replace_pages": (
         (
             "Elige el PDF con las páginas nuevas.",

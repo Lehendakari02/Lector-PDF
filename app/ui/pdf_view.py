@@ -422,6 +422,8 @@ class PdfView(QAbstractScrollArea):
     _crop_ready = Signal(int, object)
     _blank_ready = Signal(int, object)
     blank_pages_found = Signal(object)  # the blank pages (from 0), or None if not known
+    _copy_ready = Signal(int, object)
+    pages_copied = Signal(object)  # «Copiar páginas»: (PDF bytes, sizes), or None
     cropped = Signal(int)  # «Recortar páginas»: how many pages were cut (0: none could be)
     two_pages_changed = Signal(bool)  # «Dos páginas» on or off
     area_captured = Signal(object)  # «Capturar zona»: the QImage of the box dragged
@@ -539,6 +541,7 @@ class PdfView(QAbstractScrollArea):
             on_properties=self._properties_ready.emit,
             on_crop_boxes=self._crop_ready.emit,
             on_blank_pages=self._blank_ready.emit,
+            on_page_copy=self._copy_ready.emit,
             on_attachments_exported=self.attachments_exported.emit,
         )
         self._attachments_id = 0
@@ -547,6 +550,8 @@ class PdfView(QAbstractScrollArea):
         self._crop_ready.connect(self._crop_came)
         self._blank_ready.connect(self._blank_came)
         self._blank_id = 0
+        self._copy_ready.connect(self._copy_came)
+        self._copy_id = 0
         self._crop_id = 0
         self._properties_id = 0
         self._list_id = 0
@@ -1403,6 +1408,19 @@ class PdfView(QAbstractScrollArea):
     def _blank_came(self, ask_id: int, found: object) -> None:
         if self._document is not None and ask_id == self._blank_id:
             self.blank_pages_found.emit(found)
+
+    def want_page_copy(self, pages) -> None:
+        """Ask for a copy of those pages, as they are now (with their notes):
+        ``pages_copied``."""
+        pages = sorted({page for page in pages if 0 <= page < self.page_count})
+        if self._document is None or not pages:
+            self.pages_copied.emit(None)
+            return
+        self._copy_id = self.service.ask_page_copy(pages)
+
+    def _copy_came(self, ask_id: int, found: object) -> None:
+        if self._document is not None and ask_id == self._copy_id:
+            self.pages_copied.emit(found)
 
     def crop_pages(self, pages: list[int], how: tuple) -> None:
         """«Recortar páginas» (see ``app.core.crop``): the helper works out
@@ -3286,6 +3304,22 @@ class PdfView(QAbstractScrollArea):
             return False
         at = max(0, min(at, self.page_count))
         return self._do(page_orders.insert_pages(at, sources))
+
+    def duplicate_pages(self, pages) -> bool:
+        """A copy of those pages right after the last of them."""
+        pages = sorted({page for page in pages if 0 <= page < self.page_count})
+        if self._document is None or not pages:
+            return False
+        return self._do(page_orders.duplicate_pages(pages))
+
+    def paste_pages(self, at: int, kept: bytes, sizes) -> bool:
+        """Put at ``at`` the pages copied (``pages_copied``), maybe from
+        another document."""
+        if self._document is None or not kept or not sizes:
+            return False
+        at = max(0, min(at, self.page_count))
+        sizes = tuple((float(width), float(height)) for width, height in sizes)
+        return self._do(page_orders.InsertPages(at, kept, sizes))
 
     def resize_pages(self, pages, size: tuple[float, float]) -> bool:
         """Pages to a paper ``size`` (points, upright), content scaled and

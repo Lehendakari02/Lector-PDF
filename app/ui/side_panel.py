@@ -3,8 +3,8 @@ and the list of what was put on it."""
 
 from enum import Enum
 
-from PySide6.QtCore import QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPen, QPixmap
+from PySide6.QtCore import QEvent, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QIcon, QImage, QKeySequence, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QButtonGroup,
     QHBoxLayout,
@@ -60,6 +60,9 @@ class ThumbnailList(QListWidget):
     delete_wanted = Signal(object)  # the pages to take away, if the user agrees
     extract_wanted = Signal(object)  # the pages to put in a new document
     insert_wanted = Signal(int)  # put pages of other documents at that place
+    duplicate_wanted = Signal(object)  # a copy of those pages after them
+    copy_wanted = Signal(object)  # keep a copy of those pages to paste them
+    paste_wanted = Signal(int)  # put the pages copied at that place
 
     def __init__(self, view: PdfView, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -87,6 +90,7 @@ class ThumbnailList(QListWidget):
 
         self._drawn: set[int] = set()
         self._picked_after: list[int] = []  # picked again once the list is made again
+        self.can_paste = lambda: False  # whether there are pages copied (the window says)
         self._blank: dict[tuple[int, int], QIcon] = {}
         self._pause = QTimer(self)
         self._pause.setSingleShot(True)
@@ -236,7 +240,24 @@ class ThumbnailList(QListWidget):
         if key == Qt.Key.Key_Delete and self.picked_pages():
             self.delete_wanted.emit(self.picked_pages())
             return
+        if event.matches(QKeySequence.StandardKey.Copy) and self.picked_pages():
+            self.copy_wanted.emit(self.picked_pages())
+            return
+        if event.matches(QKeySequence.StandardKey.Paste) and self.can_paste():
+            pages = self.picked_pages()
+            self.paste_wanted.emit(pages[-1] + 1 if pages else self.count())
+            return
         super().keyPressEvent(event)
+
+    def event(self, event) -> bool:  # noqa: D102
+        # Ctrl+C and Ctrl+V copy and paste pages here, not the text of the page.
+        if event.type() == QEvent.Type.ShortcutOverride and (
+            event.matches(QKeySequence.StandardKey.Copy)
+            or event.matches(QKeySequence.StandardKey.Paste)
+        ):
+            event.accept()
+            return True
+        return super().event(event)
 
     def _menu(self, position) -> None:
         item = self.itemAt(position)
@@ -260,6 +281,22 @@ class ThumbnailList(QListWidget):
         menu.addAction(
             self.tr("Insertar páginas después…"), lambda: self.insert_wanted.emit(pages[-1] + 1)
         )
+        menu.addSeparator()
+        menu.addAction(
+            self.tr("Duplicar páginas") if several else self.tr("Duplicar página"),
+            lambda: self.duplicate_wanted.emit(pages),
+        )
+        copy = menu.addAction(
+            self.tr("Copiar páginas") if several else self.tr("Copiar página"),
+            lambda: self.copy_wanted.emit(pages),
+        )
+        copy.setShortcut(QKeySequence(QKeySequence.StandardKey.Copy))
+        paste = menu.addAction(
+            self.tr("Pegar páginas después"), lambda: self.paste_wanted.emit(pages[-1] + 1)
+        )
+        paste.setShortcut(QKeySequence(QKeySequence.StandardKey.Paste))
+        paste.setEnabled(self.can_paste())
+        menu.addSeparator()
         delete = menu.addAction(
             self.tr("Eliminar páginas…") if several else self.tr("Eliminar página…"),
             lambda: self.delete_wanted.emit(pages),

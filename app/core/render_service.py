@@ -37,6 +37,7 @@ from app.core.forms import page_fields
 from app.core.notes import PageNote, page_notes
 from app.core.ocr import looks_recognised, looks_scanned, page_picture
 from app.core.outline import OutlineEntry, read_outline
+from app.core.page_orders import kept_pages
 from app.core.places import Place, PlaceSearch, Wanted
 from app.core.properties import read_properties
 from app.core.saving import FAILED as SAVE_FAILED
@@ -566,6 +567,14 @@ def _worker_main(connection: Connection) -> None:
                     except Exception:
                         found = None
                     connection.send(("blank_pages", token, ask_id, found))
+            elif kind == "page_copy":
+                _, ask_token, ask_id, pages = message
+                if ask_token == token and doc is not None:
+                    try:
+                        found = kept_pages(doc, list(pages))
+                    except Exception:
+                        found = None
+                    connection.send(("page_copy", token, ask_id, found))
             elif kind == "crop_boxes":
                 _, ask_token, ask_id, pages, how = message
                 if ask_token == token and doc is not None:
@@ -771,7 +780,10 @@ class RenderService:
         on_properties: Callable[[int, object], None] | None = None,
         on_crop_boxes: Callable[[int, object], None] | None = None,
         on_blank_pages: Callable[[int, object], None] | None = None,
+        on_page_copy: Callable[[int, object], None] | None = None,
     ) -> None:
+        self._on_page_copy = on_page_copy or (lambda ask_id, found: None)
+        self._copy_id = 0
         self._on_blank_pages = on_blank_pages or (lambda ask_id, found: None)
         self._blank_id = 0
         self._on_crop_boxes = on_crop_boxes or (lambda ask_id, found: None)
@@ -1043,6 +1055,19 @@ class RenderService:
                 self._reopen()
             self._send(("blank_pages", self._token, self._blank_id))
             return self._blank_id
+
+    def ask_page_copy(self, pages: list[int]) -> int:
+        """Ask for a copy of those pages (``page_orders.kept_pages``: the PDF
+        and the sizes; None if it cannot be made). It arrives in ``on_page_copy``."""
+        with self._lock:
+            self._copy_id += 1
+            if self._path is None:
+                self._tell(self._on_page_copy, self._copy_id, None)
+                return self._copy_id
+            if self._ensure_started():
+                self._reopen()
+            self._send(("page_copy", self._token, self._copy_id, list(pages)))
+            return self._copy_id
 
     def ask_crop_boxes(self, pages: list[int], how: tuple) -> int:
         """Ask what cutting ``pages`` would do (``app.core.crop.crop_boxes``;
@@ -1409,6 +1434,8 @@ class RenderService:
                 self._tell(self._on_crop_boxes, message[2], message[3])
             elif kind == "blank_pages":
                 self._tell(self._on_blank_pages, message[2], message[3])
+            elif kind == "page_copy":
+                self._tell(self._on_page_copy, message[2], message[3])
             elif kind == "attachments_exported":
                 self._exporting.discard(message[2])
                 self._tell(self._on_attachments_exported, message[2], message[3], message[4])
