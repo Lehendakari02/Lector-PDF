@@ -65,6 +65,7 @@ from app.core import (
     notes,
     page_marks,
     page_orders,
+    page_size,
     pen,
     pictures,
     places,
@@ -3286,6 +3287,14 @@ class PdfView(QAbstractScrollArea):
         at = max(0, min(at, self.page_count))
         return self._do(page_orders.insert_pages(at, sources))
 
+    def resize_pages(self, pages, size: tuple[float, float]) -> bool:
+        """Pages to a paper ``size`` (points, upright), content scaled and
+        centred (see ``app.core.page_size``). Deshacer puts them back."""
+        pages = [page for page in pages if 0 <= page < self.page_count]
+        if self._document is None or not pages:
+            return False
+        return self._do(page_size.resize_pages(pages, size))
+
     def reorder_pages(self, order: list[int]) -> bool:
         """Every page to a new place: ``order`` has, for each place, the page
         that goes there. Deshacer puts them back."""
@@ -5063,6 +5072,7 @@ def _breaks_signatures(order) -> bool:
             text_edit.ChangeText,
             properties.SetInfo,
             crop.CropPages,
+            page_size.ResizePages,
         ),
     )
 

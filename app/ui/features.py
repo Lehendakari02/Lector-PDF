@@ -450,6 +450,13 @@ FEATURES: list[Feature] = [
         "reemplazar cambiar cambio sustituir página firmada escaneada anexo nueva versión",
     ),
     _f(
+        "resize_pages",
+        ORGANIZE,
+        "Cambiar el tamaño de las páginas",
+        "Dejar todas las páginas en A4 (o A3, A5, Carta, Legal), sin deformarlas",
+        "tamaño papel a4 a3 a5 carta legal escalar ajustar reducir ampliar hoja igual",
+    ),
+    _f(
         "delete_pages",
         ORGANIZE,
         "Eliminar páginas",
@@ -625,6 +632,7 @@ GROUPS = {
 }
 
 IN_MENU = {
+    "resize_pages": "crop_pages",
     "remove_blank_pages": "delete_pages",
     "interleave_pages": "pages",
     "replace_pages": "insert_pages",

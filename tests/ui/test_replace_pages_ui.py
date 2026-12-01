@@ -56,3 +56,24 @@ def test_blank_pages_are_found_and_taken_away(window, wait_until, tmp_path):
     wait_until(lambda: view.page_count == 3)
     view.undo()
     wait_until(lambda: view.page_count == 4)
+
+
+def test_pages_become_a4_and_back(window, wait_until, tmp_path):
+    import pymupdf
+
+    path = tmp_path / "mezcla.pdf"
+    with pymupdf.open() as doc:
+        doc.new_page(width=842, height=1191).insert_text((72, 72), "A3")
+        doc.new_page(width=595, height=842).insert_text((72, 72), "A4")
+        doc.save(path)
+    window.show_problem_dialogs = False
+    assert window.open_document(path)
+    view = window.pdf_view
+    window.resize_answer = ((595.0, 842.0), [0, 1])
+    assert window.resize_pages()
+    wait_until(lambda: abs(view._sizes[0].width - 595) < 1)
+    assert abs(view._sizes[1].width - 595) < 1
+    view.undo()
+    wait_until(lambda: abs(view._sizes[0].width - 842) < 1)
+    window.resize_answer = ((595.0, 842.0), [1])
+    assert not window.resize_pages(), "already that size"

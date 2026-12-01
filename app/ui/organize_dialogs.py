@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QFileDialog,
+    QFormLayout,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -854,3 +855,54 @@ class ReorderDialog(QDialog):
     @property
     def way(self) -> str:
         return INTERLEAVE if self.interleave.isChecked() else REVERSE
+
+
+class ResizeDialog(QDialog):
+    """«Cambiar el tamaño de las páginas»: which paper and which pages. After
+    ``exec()`` returns ``Accepted``: ``size`` (points, upright) and ``pages``."""
+
+    def __init__(self, parent: QWidget | None, count: int, current: int) -> None:
+        from app.core.properties import PAPER
+
+        super().__init__(parent)
+        self.setWindowTitle(self.tr("Cambiar el tamaño de las páginas"))
+        self.count, self.current = count, current
+        self.paper_box = QComboBox()
+        self.paper_box.setAccessibleName(self.tr("Tamaño del papel"))
+        for name in ("A4", "A3", "A5", "Carta", "Legal"):
+            width, height = PAPER[name]
+            millimetres = f"{round(width * 25.4 / 72)} × {round(height * 25.4 / 72)} mm"
+            self.paper_box.addItem(f"{name} ({millimetres})", (float(width), float(height)))
+        self.all_pages = QRadioButton(self.tr("&Todas las páginas ({0})").format(count))
+        self.this_page = QRadioButton(self.tr("Solo es&ta página ({0})").format(current + 1))
+        self.all_pages.setChecked(True)
+        note = QLabel(
+            self.tr(
+                "Cada página se hace más grande o más pequeña, sin deformarse, y se centra "
+                "en el papel nuevo; las tumbadas siguen tumbadas. Notas, enlaces y campos "
+                "van con ella, y el texto se sigue pudiendo buscar."
+            )
+        )
+        note.setObjectName("dialogNote")
+        note.setWordWrap(True)
+        form = QFormLayout()
+        form.addRow(self.tr("&Papel:"), self.paper_box)
+        buttons = QDialogButtonBox()
+        buttons.addButton(self.tr("Cambiar"), QDialogButtonBox.ButtonRole.AcceptRole)
+        buttons.addButton(self.tr("Cancelar"), QDialogButtonBox.ButtonRole.RejectRole)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.addLayout(form)
+        layout.addWidget(self.all_pages)
+        layout.addWidget(self.this_page)
+        layout.addWidget(note)
+        layout.addWidget(buttons)
+
+    @property
+    def size(self) -> tuple[float, float]:
+        return self.paper_box.currentData()
+
+    @property
+    def pages(self) -> list[int]:
+        return list(range(self.count)) if self.all_pages.isChecked() else [self.current]
