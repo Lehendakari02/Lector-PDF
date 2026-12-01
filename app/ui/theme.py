@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QLibraryInfo, QLocale, Qt, QTranslator
 from PySide6.QtGui import QColor, QGuiApplication, QPalette
 from PySide6.QtWidgets import QApplication
 
@@ -509,8 +509,20 @@ def is_dark(theme: Theme) -> bool:
 
 
 def prepare_application(app: QApplication) -> None:
-    """Use the same look on every Windows version."""
+    """Use the same look on every Windows version, and Qt's own words
+    (the Sí/No/Aceptar/Cancelar buttons of its windows) in Spanish."""
     app.setStyle("Fusion")
+    install_qt_spanish(app)
+
+
+def install_qt_spanish(app: QApplication) -> bool:
+    """Load Qt's Spanish words. Without them its standard buttons say
+    «Yes», «No» and «OK» whatever language Windows is in."""
+    translator = QTranslator(app)  # kept alive by its parent
+    folder = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
+    if not translator.load(QLocale(QLocale.Language.Spanish), "qtbase", "_", folder):
+        return False
+    return app.installTranslator(translator)
 
 
 def apply_theme(theme: Theme) -> None:

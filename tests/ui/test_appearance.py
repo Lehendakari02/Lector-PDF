@@ -301,3 +301,21 @@ def test_every_bar_fits_on_a_laptop_and_grouped_tools_are_in_menus(window):
         bar = window.mode_toolbars[feature.mode]
         menu = host.menu() or bar.widgetForAction(host).menu()
         assert window.feature_actions[feature.id] in menu.actions(), feature.id
+
+
+def test_qt_s_own_buttons_are_in_spanish(qt_app):
+    # Review R.4: «Quitar páginas en blanco» asked with «Yes» and «No».
+    from PySide6.QtWidgets import QMessageBox
+
+    box = QMessageBox(
+        QMessageBox.Icon.Question,
+        "Prueba",
+        "¿Seguro?",
+        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+    )
+    texts = {
+        box.button(b).text().replace("&", "")
+        for b in (box.StandardButton.Yes, box.StandardButton.No)
+    }
+    assert texts == {"Sí", "No"}
+    box.deleteLater()
