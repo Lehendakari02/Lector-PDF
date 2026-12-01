@@ -23,12 +23,13 @@ from app.core.printing import PageRangeError, parse_pages
 SETTING = "recortar"  # the way and the measures chosen last time
 POINTS_PER_MM = 72 / 25.4
 AUTO, ROOM, WHOLE = "auto", "room", "whole"
+AIR_MM = 6  # paper left around what is printed, unless chosen otherwise
 
 
 @dataclass(frozen=True)
 class CropChoice:
     pages: list[int]  # counting from 0
-    how: tuple  # ("auto",), ("room", left, top, right, bottom) in points, or ("whole",)
+    how: tuple  # ("auto", room), ("room", left, top, right, bottom) in points, or ("whole",)
 
 
 class CropDialog(QDialog):
@@ -59,6 +60,8 @@ class CropDialog(QDialog):
         for button in (self.auto_button, self.room_button, self.whole_button):
             self.way_group.addButton(button)
             layout.addWidget(button)
+            if button is self.auto_button:
+                layout.addLayout(self._air(stored))
             if button is self.room_button:
                 layout.addLayout(self._measures(stored))
         way = stored.get("modo")
@@ -108,6 +111,28 @@ class CropDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
 
+    def _air(self, stored: dict) -> QHBoxLayout:
+        """How much paper stays around what is printed (6 mm unless changed)."""
+        row = QHBoxLayout()
+        row.setContentsMargins(28, 0, 0, 4)
+        label = QLabel(self.tr("Dejar alrededor:"))
+        self.air_box = QDoubleSpinBox()
+        self.air_box.setRange(0, 100)
+        self.air_box.setDecimals(0)
+        self.air_box.setSuffix(" mm")
+        self.air_box.setAccessibleName(self.tr("Margen que se deja alrededor de lo impreso"))
+        self.air_box.setToolTip(
+            self.tr("Papel blanco que queda alrededor del texto. 0 lo deja pegado al texto.")
+        )
+        value = stored.get("aire", AIR_MM)
+        self.air_box.setValue(float(value) if isinstance(value, int | float) else AIR_MM)
+        self.air_box.valueChanged.connect(lambda _value: self.auto_button.setChecked(True))
+        label.setBuddy(self.air_box)
+        row.addWidget(label)
+        row.addWidget(self.air_box)
+        row.addStretch(1)
+        return row
+
     def _measures(self, stored: dict) -> QGridLayout:
         grid = QGridLayout()
         grid.setContentsMargins(28, 0, 0, 4)
@@ -137,6 +162,7 @@ class CropDialog(QDialog):
         """What to keep for the next time: the way and the measures."""
         kept = {key: box.value() for key, box in self.measure_boxes.items()}
         kept["modo"] = ROOM if self.room_button.isChecked() else AUTO
+        kept["aire"] = self.air_box.value()
         return kept
 
     def pages(self) -> list[int]:
@@ -158,7 +184,7 @@ class CropDialog(QDialog):
         if self.whole_button.isChecked():
             how: tuple = (WHOLE,)
         elif self.auto_button.isChecked():
-            how = (AUTO,)
+            how = (AUTO, self.air_box.value() * POINTS_PER_MM)
         else:
             sizes = [
                 self.measure_boxes[key].value() * POINTS_PER_MM

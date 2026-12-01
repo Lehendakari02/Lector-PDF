@@ -5733,6 +5733,16 @@ class MainWindow(QMainWindow):
             self.document_tabs.setCurrentIndex(already)  # it is open: go to its tab
             self.pdf_view.setFocus()
             return True
+        if other_formats.is_empty(path):
+            self._show_problem(
+                self.tr("El archivo está vacío"),
+                self.tr(
+                    "«{0}» está vacío: mide 0 bytes y no tiene nada dentro que enseñar. "
+                    "Suele pasar cuando una descarga o una copia no terminó bien: vuelve a "
+                    "descargarlo o a copiarlo."
+                ).format(Path(path).name),
+            )
+            return False
         kind = other_formats.kind_of(path)
         if kind not in (other_formats.PDF, other_formats.UNKNOWN):
             return self._open_converted(Path(path), kind, remember)
@@ -5852,6 +5862,8 @@ class MainWindow(QMainWindow):
         if remember:
             self.history.add_recent(page.converted_from)  # opening it again converts it again
         index = self.documents.index(page)
+        self.document_tabs.setTabText(index, self._tab_title(page))  # its own name
+        self.setWindowTitle(f"{page.title} – {APP_NAME}")
         self.document_tabs.setTabToolTip(
             index,
             self.tr("{0}\nCopia en PDF. Para conservarla: «Guardar como».").format(original),
@@ -5936,6 +5948,23 @@ class MainWindow(QMainWindow):
             self._remember_place(self.current_document)
 
     # ---- recovering changes that were never saved --------------------------
+
+    def forget_old_temporary(self) -> None:
+        """Empty what the program leaves in the temporary folder of Windows
+        (R.6): the PDFs made from Word documents and the attached files opened,
+        once unused for a day. A PDF with changes still in the recovery journal
+        stays. Run at start, in a thread of its own: it never slows opening."""
+        journal = self.journal
+
+        def job() -> None:
+            try:
+                waiting = [found.path for found in journal.pending() + journal.discarded()]
+            except Exception:  # noqa: BLE001 - an odd journal: keep every PDF
+                return
+            other_formats.forget_converted(keep=waiting)
+            attachments.forget_opened()
+
+        threading.Thread(target=job, name="forget-temporary", daemon=True).start()
 
     def offer_recovery(self) -> int:
         """After a power cut, a hang or a forced close: offer the changes back.

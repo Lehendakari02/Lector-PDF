@@ -91,3 +91,37 @@ def test_too_small_is_not_asked():
     with _doc() as doc:
         image = page_images.page_images(doc, 0)[0]
         assert page_images.move_image(image, 0, (10, 10, 11, 11)) is None
+
+
+PAGE = (600.0, 800.0)
+
+
+def test_a_picture_moved_stays_on_the_page():
+    box = (100.0, 100.0, 200.0, 150.0)
+    assert page_images.moved_box(box, 50, 20, PAGE) == (150, 120, 250, 170)
+    assert page_images.moved_box(box, 900, -900, PAGE) == (500, 0, 600, 50)
+    # A scanned page wider than the page moves freely sideways.
+    wide = (-10.0, 0.0, 700.0, 100.0)
+    assert page_images.moved_box(wide, -40, 0, PAGE)[0] == -50
+
+
+def test_a_picture_grown_stops_at_the_edge_of_the_page():
+    box = (400.0, 100.0, 500.0, 150.0)  # 100 x 50
+    grown = page_images.resized_box(box, (400, 100), (900, 400), PAGE)
+    assert grown[2] == 600, "the right edge of the page"
+    assert grown == (400, 100, 600, 200), "without being deformed"
+    # Pulling up and left from the bottom right corner stops at the top.
+    grown = page_images.resized_box(box, (500, 150), (-300, -300), PAGE)
+    assert grown[1] == 0 and grown[3] == 150
+    assert abs((grown[2] - grown[0]) / (grown[3] - grown[1]) - 2) < 1e-9
+    # Deformed with Mayús: each side stops at its own edge.
+    stretched = page_images.resized_box(box, (400, 100), (900, 400), PAGE, keep_shape=False)
+    assert stretched == (400, 100, 600, 400)
+    # Made smaller freely.
+    assert page_images.resized_box(box, (400, 100), (450, 125), PAGE) == (400, 100, 450, 125)
+
+
+def test_a_picture_already_past_the_edge_keeps_its_size_but_does_not_grow():
+    box = (500.0, 100.0, 700.0, 200.0)  # sticks out on the right
+    same = page_images.resized_box(box, (500, 100), (800, 200), PAGE)
+    assert same == (500, 100, 700, 200)

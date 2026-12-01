@@ -82,12 +82,19 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "diapositiva como una página (de un .ppt antiguo, solo su texto).",
             "Ese PDF es una copia: para conservarlo con tus cambios, «Guardar» o "
             "«Guardar como» lo guarda junto al original, con el mismo nombre y «.pdf».",
+            "La pestaña lleva el nombre del original («Tema.doc», «Tema.docx»), para "
+            "distinguirlos aunque se llamen igual.",
+            "Esas copias se hacen en la carpeta temporal de Windows y el programa las borra "
+            "solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin "
+            "guardar que se pueden recuperar).",
             "Lo que es cada archivo se mira por dentro, no por el nombre: un Word que "
             "alguien ha llamado «.pdf» se abre igual.",
+            "Si un archivo está vacío (0 bytes), el programa lo dice: suele ser una "
+            "descarga o una copia que no terminó. Vuelve a descargarlo.",
         ),
         "doble clic arrastrar soltar predeterminado contraseña recientes word docx doc "
         "excel xls xlsx hoja cálculo powerpoint ppt pptx presentación diapositivas office "
-        "convertir epub libro electrónico xps txt texto imagen dañado",
+        "convertir epub libro electrónico xps txt texto imagen dañado vacío temporal",
     ),
     "search": (
         (
@@ -779,8 +786,10 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     "crop_pages": (
         (
             "Pulsa «Recortar páginas».",
-            "Elige «Los márgenes blancos» para que quede solo lo impreso, o pon cuántos "
-            "milímetros quitar de cada lado (para el borde negro de un escaneo).",
+            "Elige «Los márgenes blancos» para que quede solo lo impreso, con 6 mm de "
+            "papel alrededor (cámbialo en «Dejar alrededor»; 0 lo deja pegado al texto), "
+            "o pon cuántos milímetros quitar de cada lado (para el borde negro de un "
+            "escaneo). La próxima vez recuerda lo que elegiste.",
             "Elige las páginas: la que lees, todas o unas concretas.",
         ),
         (
@@ -972,7 +981,8 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         (
             "Elige «Editar imágenes»: cada imagen del documento sale con un marco.",
             "Haz clic en una para elegirla. Arrástrala para moverla, o tira de una esquina "
-            "para hacerla más grande o más pequeña (con Mayús, sin guardar la proporción).",
+            "para hacerla más grande o más pequeña (con Mayús, sin guardar la proporción). "
+            "No se sale de la página: se para en el borde.",
             "Para quitarla, pulsa Supr. Para poner otra en su lugar, clic derecho y "
             "«Sustituir la imagen…»: la nueva se pone derecha y del mismo tamaño, sin "
             "deformarse.",
@@ -1102,7 +1112,8 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Las facturas electrónicas en PDF (Factur-X, ZUGFeRD) llevan dentro su XML: es lo "
             "que piden algunos programas de contabilidad.",
             "Lo que abres es una copia: si la cambias, el PDF no cambia. Para cambiar un "
-            "adjunto, guárdalo, cámbialo y vuelve a añadirlo.",
+            "adjunto, guárdalo, cámbialo y vuelve a añadirlo. Esas copias se borran solas "
+            "al día siguiente, al abrir el programa.",
             "Por seguridad, los programas (.exe, .js, .bat…) no se abren desde un PDF, igual "
             "que en Adobe Reader. Se pueden guardar: pásales el antivirus antes de abrirlos.",
             "«Quitar» saca el archivo del PDF; Deshacer (Ctrl+Z) lo devuelve. Un clip de una "

@@ -2526,7 +2526,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | 🔄 las de Claude, hechas el 01/12/2026 (resultados debajo); faltan las de las manos de Julen |
 | R.4a | Arreglos de las pruebas R.4: los Word en Cambria salían en negrita; Excel, Word (.doc) y PowerPoint nunca se pasaban con Office (Office añadía «.pdf» al nombre temporal y no se encontraba); Ctrl+Z y Ctrl+Y no hacían nada tras un menú de la barra o una ventana hasta hacer clic en la página; los botones propios de Qt salían en inglés («Yes», «No», «OK») | Abro un Word en Cambria y se ve como en Word; abro un Excel y lo pasa Excel; Ordenar ▸ Duplicar y Ctrl+Z lo deshace; «Quitar páginas en blanco» pregunta «Sí / No» | ✅ |
 | R.4b | Versión 1.1.1 (01/12/2026): lleva a Julen los arreglos de R.4a con «Actualizar ahora» | Actualizo con un clic a la 1.1.1 y un Word en Cambria se ve normal | 🔶 fusionada (PR 154); falta crear la Release v1.1.1 |
-| R.6 | Detalles de las pruebas R.4: el programa vacía solo las carpetas temporales «Lector-PDF convertidos» y «Lector-PDF adjuntos abiertos» (lo que tenga más de unos días); «Recortar márgenes blancos» deja un poco de aire; un logotipo no se sale de la página al agrandarlo; un .doc y un .docx con el mismo nombre no dan dos pestañas iguales; un archivo vacío dice que está vacío | Abro los mismos archivos de la prueba R.4 y todo se ve bien; las carpetas temporales no crecen | ⬜ |
+| R.6 | Detalles de las pruebas R.4: el programa vacía solo las carpetas temporales «Lector-PDF convertidos» y «Lector-PDF adjuntos abiertos» (lo que tenga más de unos días); «Recortar márgenes blancos» deja un poco de aire; un logotipo no se sale de la página al agrandarlo; un .doc y un .docx con el mismo nombre no dan dos pestañas iguales; un archivo vacío dice que está vacío | Abro los mismos archivos de la prueba R.4 y todo se ve bien; las carpetas temporales no crecen | ✅ (ver notas de R.6) |
 | R.7 | Interfaz en inglés (G8), y después catalán, euskera y gallego (revisados por alguien que los hable antes de publicarlos). Ajuste del idioma; por defecto, el de Windows | Pongo Windows en inglés y todo el programa, la ayuda y los consejos salen en inglés | ⬜ |
 | R.8 | Pasar un PDF a Word editable (G11, aprobado por Julen el 01/12/2026: «mucha gente lo usa»): párrafos, tablas, imágenes, negritas y columnas. Antes de elegir la pieza, comparar tamaño y resultado de las opciones; puede descargarse la primera vez que se usa | Paso un tema del BOE y un contrato a Word y los edito en Word sin rehacerlos | ⬜ |
 | R.9 | Crear formularios (G12): añadir campos de texto, casillas, opciones, listas, fecha y hueco de firma a un PDF; detectar los huecos de un PDF plano | Convierto un impreso escaneado en un formulario que se rellena en Adobe y en Edge | ⬜ |
@@ -2559,10 +2559,28 @@ cuatro fallos arreglados en R.4a:
 - VALIDe (con permiso de Julen): un PDF firmado con su certificado FNMT del
   almacén de Windows, sin pedir PIN, da «Firma válida» (firmante JULEN URIA
   ABASOLO). VALIDe pide un código de seguridad que tiene que escribir Julen.
-- Detalles menores, sin arreglar: «Recortar márgenes blancos» deja el recorte
-  muy pegado al texto; un logotipo se puede agrandar más allá del borde de la
-  página; un .doc y un .docx con el mismo nombre dan dos pestañas iguales; el
-  aviso de un archivo vacío es el general.
+- Detalles menores: «Recortar márgenes blancos» deja el recorte muy pegado al
+  texto; un logotipo se puede agrandar más allá del borde de la página; un .doc
+  y un .docx con el mismo nombre dan dos pestañas iguales; el aviso de un
+  archivo vacío es el general. Arreglados en R.6.
+
+Notas de R.6 (decisiones de detalle de Claude):
+- Carpetas temporales: al abrir el programa, en segundo plano, se borra lo que
+  lleva más de un día sin usarse en «Lector-PDF convertidos» y «Lector-PDF
+  adjuntos abiertos» (antes la segunda solo se vaciaba al abrir «Adjuntos» y
+  la primera nunca). Un PDF convertido con cambios en el diario de recuperación
+  (pendientes o descartados) no se borra. Lo que otro programa tiene abierto se
+  queda hasta la próxima vez.
+- «Los márgenes blancos» deja ahora 6 mm de papel alrededor (antes 3 mm), y la
+  ventana tiene «Dejar alrededor» para elegirlo (0 = pegado al texto); se
+  recuerda.
+- Las imágenes del documento (E6) se paran en el borde de la página al moverlas
+  y al agrandarlas, como las notas y las formas. Una que ya se salía (una
+  página escaneada más grande) puede seguir igual de grande, pero no crecer.
+- Un documento convertido (Word, RTF…) muestra en la pestaña y en el título de
+  la ventana el nombre del original («Tema.doc», «Tema.docx»).
+- Un archivo de 0 bytes dice «El archivo está vacío» y sugiere volver a
+  descargarlo, en vez del aviso general.
 
 Notas:
 - **R.2 otros formatos:** los conversores (Word, LibreOffice, RTF, Word 97,

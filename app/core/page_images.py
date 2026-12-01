@@ -269,6 +269,49 @@ class ChangeImage:
 register_reader("change_image", ChangeImage.from_dict)
 
 
+def moved_box(box: Box, dx: float, dy: float, page: tuple[float, float]) -> Box:
+    """``box`` moved by ``dx``, ``dy`` but kept on the page (as seen). A picture
+    wider or taller than the page (a scanned page) moves freely that way."""
+    x0, y0, x1, y1 = box
+    width, height = page
+    if x1 - x0 <= width:
+        dx = max(-x0, min(width - x1, dx))
+    if y1 - y0 <= height:
+        dy = max(-y0, min(height - y1, dy))
+    return (x0 + dx, y0 + dy, x1 + dx, y1 + dy)
+
+
+def resized_box(
+    box: Box,
+    fixed: tuple[float, float],
+    point: tuple[float, float],
+    page: tuple[float, float],
+    keep_shape: bool = True,
+) -> Box:
+    """``box`` with the corner opposite ``fixed`` taken to ``point``, never
+    beyond the edge of the page (as seen). With ``keep_shape`` it is not
+    deformed, as in Word. A picture that already went past the edge may keep
+    its size, but not grow further."""
+    x0, y0, x1, y1 = box
+    width, height = max(x1 - x0, 1e-6), max(y1 - y0, 1e-6)
+    fixed_x, fixed_y = fixed
+    x, y = point
+    right, down = x >= fixed_x, y >= fixed_y
+    room_w = max(page[0] - fixed_x if right else fixed_x, width)
+    room_h = max(page[1] - fixed_y if down else fixed_y, height)
+    new_w, new_h = min(abs(x - fixed_x), room_w), min(abs(y - fixed_y), room_h)
+    if keep_shape:
+        scale = max(new_w / width, new_h / height)
+        scale = min(scale, room_w / width, room_h / height)
+        new_w, new_h = width * scale, height * scale
+    return (
+        fixed_x if right else fixed_x - new_w,
+        fixed_y if down else fixed_y - new_h,
+        fixed_x + new_w if right else fixed_x,
+        fixed_y + new_h if down else fixed_y,
+    )
+
+
 def move_image(image: PageImage, page: int, box: Box) -> ChangeImage | None:
     """``image`` to ``box`` (as seen). None if it would be too small."""
     x0, y0, x1, y1 = box

@@ -85,6 +85,10 @@ class DocumentPage(QWidget):
 
     @property
     def title(self) -> str:
+        # A Word document (or another) shown as a PDF keeps its own name, so
+        # «Tema.doc» and «Tema.docx» are two different tabs (R.6).
+        if self.converted_from is not None:
+            return self.converted_from.name
         return self.path.name if self.path is not None else ""
 
     def show_side_panel(self) -> None:

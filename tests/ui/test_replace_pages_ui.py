@@ -174,6 +174,41 @@ def test_a_picture_of_the_document_is_dragged_and_taken_away(window, wait_until,
     assert view.markup_tool == ""
 
 
+def test_a_picture_of_the_document_does_not_leave_the_page(window, wait_until, tmp_path):
+    """R.6: a logo could be made bigger than the page, or dragged off it."""
+    from PySide6.QtCore import QPoint
+
+    path = tmp_path / "logo.pdf"
+    _picture_pdf(path)  # a 100 x 50 picture at (50, 60) on a 400 x 600 page
+    window.show_problem_dialogs = False
+    assert window.open_document(path)
+    view = window.pdf_view
+    wait_until(lambda: 0 in view.cached_pages())
+    assert window.take_image_tool()
+    wait_until(lambda: view.page_images_of(0))
+    zoom = view._render_zoom() / view._scale()
+    left = view._page_left(0) / view._scale()
+    top = (view._tops[0] - view._scroll_y()) / view._scale()
+
+    def at(x, y):
+        return QPoint(round(left + x * zoom), round(top + y * zoom))
+
+    view._press_image(at(100, 85))
+    view._drag_image(at(-300, -300))  # far off the top left
+    assert view._image_grab["box"] == (0, 0, 100, 50)
+    view._image_grab = None
+    view.pick_image((0, view.page_images_of(0)[0]))
+    corner = view._corners(view.page_images_of(0)[0].box)[2]  # the bottom right one
+    view._press_image(at(*corner))
+    assert view._image_grab["corner"] is not None
+    view._drag_image(at(2000, 2000))  # far past the bottom right
+    x0, y0, x1, y1 = view._image_grab["box"]
+    assert (x0, y0) == (50, 60)
+    assert abs(x1 - 400) < 0.01, "it stops at the right edge"
+    assert abs((x1 - x0) / (y1 - y0) - 2) < 0.01, "without being deformed"
+    view._image_grab = None
+
+
 def test_a_picture_is_swapped_for_a_file(window, wait_until, tmp_path):
     from PySide6.QtGui import QColor, QImage
 

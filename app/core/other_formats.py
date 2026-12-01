@@ -15,8 +15,11 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import re
+import shutil
 import tempfile
+import time
 import zipfile
+from collections.abc import Iterable
 from pathlib import Path
 
 import pymupdf
@@ -36,6 +39,9 @@ COMICS = "comics"  # .cbz: pictures in a zip, a page each
 TEXT = "text"  # .txt
 PICTURE = "picture"  # .jpg, .png, .tif, .bmp, .gif, .webp…
 UNKNOWN = "unknown"
+
+CONVERTED_FOLDER = "Lector-PDF convertidos"  # in the temporary folder of Windows
+FORGET_CONVERTED_HOURS = 24.0  # unused for a day: deleted when the program starts
 
 # How each is called to the user, in a sentence such as «Abierto un {0}».
 NAMES = {
@@ -85,6 +91,15 @@ def open_suffixes() -> tuple[str, ...]:
 def open_filter() -> str:
     """The patterns for the open window, as «*.pdf *.docx …»."""
     return " ".join(f"*{suffix}" for suffix in open_suffixes())
+
+
+def is_empty(path: str | Path) -> bool:
+    """True for a file that exists but has nothing inside (0 bytes): a download
+    or a copy that did not finish. It deserves its own message (R.6)."""
+    try:
+        return Path(path).is_file() and Path(path).stat().st_size == 0
+    except OSError:
+        return False
 
 
 def kind_of(path: str | Path) -> str:
@@ -203,9 +218,38 @@ def suggested_pdf_name(original: str | Path) -> str:
 def converted_folder() -> Path:
     """Where the PDFs made from other documents are written: a temporary folder
     (they are copies; the user keeps one with «Guardar como»)."""
-    folder = Path(tempfile.gettempdir()) / "Lector-PDF convertidos"
+    folder = Path(tempfile.gettempdir()) / CONVERTED_FOLDER
     folder.mkdir(parents=True, exist_ok=True)
     return folder
+
+
+def forget_converted(
+    hours: float = FORGET_CONVERTED_HOURS,
+    keep: Iterable[str | Path] = (),
+    now: float | None = None,
+) -> int:
+    """Delete the PDFs made from other documents that nobody has used for
+    ``hours`` (task R.6: the temporary folder grew for ever). A folder holding
+    one of ``keep`` (a PDF with changes waiting in the recovery journal) stays.
+    Returns how many folders went. One still open in another program stays
+    until the next time."""
+    root = Path(tempfile.gettempdir()) / CONVERTED_FOLDER
+    now = time.time() if now is None else now
+    kept = {Path(path).absolute().parent for path in keep}
+    gone = 0
+    try:
+        folders = [folder for folder in root.iterdir() if folder.is_dir()]
+    except OSError:
+        return 0
+    for folder in folders:
+        try:
+            if folder.absolute() in kept or now - folder.stat().st_mtime < hours * 3600:
+                continue
+            shutil.rmtree(folder)
+            gone += 1
+        except OSError:
+            continue  # still open somewhere: next time
+    return gone
 
 
 def converted_path(original: str | Path) -> Path:
