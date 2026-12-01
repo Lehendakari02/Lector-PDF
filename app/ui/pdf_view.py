@@ -63,6 +63,7 @@ from app.core import (
     form_calc,
     margins,
     notes,
+    page_images,
     page_marks,
     page_orders,
     page_size,
@@ -186,6 +187,9 @@ REDACT_TOOL = "redact"
 REDACT_COLOR = (0.0, 0.0, 0.0)
 # «Capturar zona»: a box dragged on the page is copied as a picture.
 SNAPSHOT_TOOL = "snapshot"
+# «Editar imágenes»: the pictures of the document itself are picked, dragged,
+# resized by a corner, taken away or swapped.
+IMAGE_TOOL = "images"
 TOOLS = (
     *MARKUP_KINDS,
     NOTE,
@@ -198,6 +202,7 @@ TOOLS = (
     PLACE_TOOL,
     REDACT_TOOL,
     SNAPSHOT_TOOL,
+    IMAGE_TOOL,
 )
 DATE_SIZE = 10.0  # points: the date put under a signature
 ERASER_REACH = 5.0  # screen units around the pointer that the eraser takes
@@ -409,6 +414,10 @@ class PdfView(QAbstractScrollArea):
     # document's own font lacks ("" if none was needed).
     text_corrected = Signal(str)
     picked_changed = Signal()  # an annotation is picked, or not any more
+    _images_ready = Signal(int, object)
+    image_picked_changed = Signal()  # «Editar imágenes»: a picture is picked, or not
+    image_swap_wanted = Signal()  # the picked picture: choose another to put in its place
+    no_image_here = Signal()  # «Editar imágenes»: a click on a page with no pictures to change
     item_copied = Signal()  # the picked annotation was copied, to paste it
     pen_seen_changed = Signal()  # a pen touched a page for the first time
     annotations_listed = Signal(object)  # every annotation of the document (list of Entry)
@@ -542,6 +551,7 @@ class PdfView(QAbstractScrollArea):
             on_crop_boxes=self._crop_ready.emit,
             on_blank_pages=self._blank_ready.emit,
             on_page_copy=self._copy_ready.emit,
+            on_page_images=self._images_ready.emit,
             on_attachments_exported=self.attachments_exported.emit,
         )
         self._attachments_id = 0
@@ -551,6 +561,11 @@ class PdfView(QAbstractScrollArea):
         self._blank_ready.connect(self._blank_came)
         self._blank_id = 0
         self._copy_ready.connect(self._copy_came)
+        self._images_ready.connect(self._images_came)
+        self._images: dict[int, list] = {}  # the pictures each page draws (page_images)
+        self._asked_images: set[int] = set()
+        self._image_picked: tuple[int, int] | None = None  # (page, index)
+        self._image_grab: dict | None = None
         self._copy_id = 0
         self._crop_id = 0
         self._properties_id = 0
@@ -765,6 +780,9 @@ class PdfView(QAbstractScrollArea):
             self._sketch = None
             self._erasing = False
             self._grab = None
+            self._image_grab = None
+            if self._image_picked is not None:
+                self.pick_image(None)
             if kind:
                 self.pick(None)
             self._markup_tool = kind
@@ -890,6 +908,9 @@ class PdfView(QAbstractScrollArea):
         grown = margins.size_change(order, undone)
         if grown:
             self._resize(grown)
+        if self._images or self._asked_images:
+            self._images.clear()  # where the pictures are is asked again
+            self._asked_images.clear()
         # The pictures of those pages are old: they stay on screen until the
         # new ones arrive, so nothing blinks.
         self._mark_stale(page for page in pages if 0 <= page < self.page_count)
@@ -2222,6 +2243,8 @@ class PdfView(QAbstractScrollArea):
             if self._review:
                 self._paint_covers(painter, page, target, zoom)
             self._paint_sketches(painter, page, target, zoom)
+            if self._markup_tool == IMAGE_TOOL:
+                self._paint_images(painter, page, target, zoom)
             if self._markup_tool == PLACE_TOOL:
                 # The empty signature fields: a place ready for the signature.
                 for _name, field in self.signature_fields.get(page, ()):
@@ -4039,6 +4062,242 @@ class PdfView(QAbstractScrollArea):
                 return self._do(notes.Remove(item.order()))
         return False
 
+    # ---- the pictures of the document itself («Editar imágenes») -------------
+
+    def _want_images(self, page: int) -> None:
+        if page not in self._images and page not in self._asked_images:
+            self._asked_images.add(page)
+            self.service.ask_page_images(page)
+
+    def _images_came(self, _ask_id: int, found: object) -> None:
+        if self._document is None or not isinstance(found, tuple):
+            return
+        page, images = found
+        if page not in self._asked_images:
+            return  # asked before a change: it is asked again
+        self._asked_images.discard(page)
+        self._images[page] = list(images)
+        picked = self._image_picked
+        if picked is not None and picked[0] == page and picked[1] >= len(images):
+            self.pick_image(None)
+        self.viewport().update()
+
+    def page_images_of(self, page: int) -> list | None:
+        """The pictures a page draws, if they are known (None: asked)."""
+        images = self._images.get(page)
+        if images is None:
+            self._want_images(page)
+        return images
+
+    def picked_image(self):
+        """The picture picked with «Editar imágenes»: (page, PageImage), or None."""
+        if self._image_picked is None:
+            return None
+        page, index = self._image_picked
+        images = self._images.get(page) or ()
+        return (page, images[index]) if index < len(images) else None
+
+    def pick_image(self, found) -> None:
+        """Pick a picture ((page, PageImage)), or none."""
+        chosen = (found[0], found[1].index) if found is not None else None
+        if chosen != self._image_picked:
+            self._image_picked = chosen
+            self.image_picked_changed.emit()
+            self.viewport().update()
+
+    def _image_under(self, position: QPoint):
+        """The picture of the document under a place of the window (the one
+        drawn last, on top), as (page, PageImage)."""
+        point = self._point_on_page(position)
+        if point is None:
+            return None
+        page, x, y = point
+        images = self.page_images_of(page) or ()
+        for image in reversed(images):
+            x0, y0, x1, y1 = image.box
+            if x0 <= x <= x1 and y0 <= y <= y1:
+                return page, image
+        return None
+
+    @staticmethod
+    def _corners(box) -> list[tuple[float, float]]:
+        x0, y0, x1, y1 = box
+        return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+    def _image_corner_under(self, position: QPoint) -> int | None:
+        found = self.picked_image()
+        if found is None:
+            return None
+        page, image = found
+        _, x, y = self._page_point(position, page)
+        reach = HANDLE_REACH / self._zoom
+        for index, (cx, cy) in enumerate(self._corners(image.box)):
+            if abs(x - cx) <= reach and abs(y - cy) <= reach:
+                return index
+        return None
+
+    def _image_cursor(self, position: QPoint):
+        corner = self._image_corner_under(position)
+        if corner is not None:
+            falling = (corner in (0, 2)) != (self._rotation in (90, 270))
+            return Qt.CursorShape.SizeFDiagCursor if falling else Qt.CursorShape.SizeBDiagCursor
+        if self._image_under(position) is not None:
+            return Qt.CursorShape.SizeAllCursor
+        return Qt.CursorShape.ArrowCursor
+
+    def _press_image(self, position: QPoint) -> None:
+        self.clear_selection()
+        corner = self._image_corner_under(position)
+        found = self.picked_image() if corner is not None else self._image_under(position)
+        if found is None:
+            self.pick_image(None)
+            point = self._point_on_page(position)
+            if point is not None and self._images.get(point[0]) == []:
+                self.no_image_here.emit()
+            return
+        self.pick_image(found)
+        page, image = found
+        _, x, y = self._page_point(position, page)
+        self._image_grab = {
+            "page": page,
+            "image": image,
+            "corner": corner,
+            "from": (x, y),
+            "box": image.box,
+            "moved": False,
+        }
+
+    def _drag_image(self, position: QPoint, modifiers=Qt.KeyboardModifier.NoModifier) -> None:
+        grab = self._image_grab
+        page, image = grab["page"], grab["image"]
+        _, x, y = self._page_point(position, page)
+        from_x, from_y = grab["from"]
+        if not grab["moved"]:
+            if math.hypot(x - from_x, y - from_y) * self._zoom < DRAG_START:
+                return
+            grab["moved"] = True
+        x0, y0, x1, y1 = image.box
+        if grab["corner"] is None:
+            dx, dy = x - from_x, y - from_y
+            grab["box"] = (x0 + dx, y0 + dy, x1 + dx, y1 + dy)
+        else:
+            corners = self._corners(image.box)
+            fixed_x, fixed_y = corners[(grab["corner"] + 2) % 4]
+            width, height = max(x1 - x0, 1e-6), max(y1 - y0, 1e-6)
+            new_w, new_h = abs(x - fixed_x), abs(y - fixed_y)
+            if not modifiers & Qt.KeyboardModifier.ShiftModifier:
+                # Not deformed, as in Word: Mayús lets it stretch.
+                scale = max(new_w / width, new_h / height)
+                new_w, new_h = width * scale, height * scale
+            grab["box"] = (
+                fixed_x if x >= fixed_x else fixed_x - new_w,
+                fixed_y if y >= fixed_y else fixed_y - new_h,
+                fixed_x + new_w if x >= fixed_x else fixed_x,
+                fixed_y + new_h if y >= fixed_y else fixed_y,
+            )
+        self.viewport().update()
+
+    def _end_image_grab(self) -> None:
+        grab, self._image_grab = self._image_grab, None
+        if grab["moved"]:
+            self.move_picked_image(grab["box"])
+        self.viewport().update()
+
+    def move_picked_image(self, box) -> bool:
+        """Put the picked picture in ``box`` (as seen on its page)."""
+        found = self.picked_image()
+        if found is None:
+            return False
+        page, image = found
+        order = page_images.move_image(image, page, box)
+        return order is not None and self._do(order)
+
+    def remove_picked_image(self) -> bool:
+        """Take the picked picture away from its page (Deshacer brings it back)."""
+        found = self.picked_image()
+        if found is None:
+            return False
+        page, image = found
+        self.pick_image(None)
+        return self._do(page_images.remove_image(image, page))
+
+    def swap_picked_image(self, picture: bytes) -> bool:
+        """Draw ``picture`` (a file's bytes) where the picked one is, upright
+        and keeping its proportions."""
+        found = self.picked_image()
+        if found is None or not picture:
+            return False
+        page, image = found
+        return self._do(page_images.swap_image(image, page, picture))
+
+    def _image_key(self, event) -> bool:
+        key = event.key()
+        if key in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
+            self.remove_picked_image()
+            return True
+        if key == Qt.Key.Key_Escape:
+            self._image_grab = None
+            self.pick_image(None)
+            return True
+        step = BIG_NUDGE if event.modifiers() & Qt.KeyboardModifier.ShiftModifier else NUDGE
+        seen = {
+            Qt.Key.Key_Left: (-step, 0.0),
+            Qt.Key.Key_Right: (step, 0.0),
+            Qt.Key.Key_Up: (0.0, -step),
+            Qt.Key.Key_Down: (0.0, step),
+        }
+        if key not in seen:
+            return False
+        turn = {0: lambda x, y: (x, y), 90: lambda x, y: (y, -x)}
+        turn |= {180: lambda x, y: (-x, -y), 270: lambda x, y: (-y, x)}
+        dx, dy = turn[self._rotation](*seen[key])
+        x0, y0, x1, y1 = self.picked_image()[1].box
+        self.move_picked_image((x0 + dx, y0 + dy, x1 + dx, y1 + dy))
+        return True
+
+    def _paint_images(self, painter: QPainter, page: int, target: QRect, zoom: float) -> None:
+        """With «Editar imágenes»: a thin frame round each picture of the
+        page, and the picked one (or the one being dragged) with its corners."""
+        images = self.page_images_of(page)
+        if not images:
+            return
+        scale = self._scale()
+        accent = QColor(theme.colours().accent)
+        picked = self.picked_image()
+        grab = self._image_grab
+        painter.save()
+        painter.setClipRect(target)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+
+        def frame(box) -> QRectF:
+            x0, y0, x1, y1 = box
+            return QRectF(
+                self._on_screen(page, (x0, y0), target, zoom),
+                self._on_screen(page, (x1, y1), target, zoom),
+            ).normalized()
+
+        faint = QColor(accent)
+        faint.setAlpha(140)
+        painter.setPen(QPen(faint, max(1.0, scale), Qt.PenStyle.DashLine))
+        for image in images:
+            painter.drawRect(frame(image.box))
+        if picked is not None and picked[0] == page:
+            box = grab["box"] if grab is not None and grab["moved"] else picked[1].box
+            shown = frame(box)
+            painter.setPen(QPen(accent, max(1.0, 2 * scale)))
+            if grab is not None and grab["moved"]:
+                fill = QColor(accent)
+                fill.setAlpha(40)
+                painter.setBrush(fill)
+            painter.drawRect(shown)
+            half = HANDLE_SIZE * scale / 2
+            painter.setPen(QPen(accent, max(1.0, 1.5 * scale)))
+            painter.setBrush(QColor("white"))
+            for corner in self._corners(box):
+                centre = self._on_screen(page, corner, target, zoom)
+                painter.drawRect(QRectF(centre.x() - half, centre.y() - half, 2 * half, 2 * half))
+        painter.restore()
+
     # ---- picking, moving, resizing and copying -------------------------------
 
     def _item(self, page: int, name: str):
@@ -4366,6 +4625,9 @@ class PdfView(QAbstractScrollArea):
                 self._start_grab(item, handle, position)
                 return
             self.pick(None)
+        if self._markup_tool == IMAGE_TOOL:
+            self._press_image(position)
+            return
         if self._markup_tool == STAMP_TOOL:
             point = self._point_on_page(position)
             if point is not None and self.stamp is not None:
@@ -4467,6 +4729,9 @@ class PdfView(QAbstractScrollArea):
         if self._grab is not None:
             self._drag_grab(position)
             return
+        if self._image_grab is not None:
+            self._drag_image(position, modifiers)
+            return
         if not self._selecting:
             self._update_pointer(position)
             return
@@ -4495,6 +4760,9 @@ class PdfView(QAbstractScrollArea):
         if self._grab is not None:
             self._drag_grab(position)
             self._end_grab(position)
+        if self._image_grab is not None:
+            self._drag_image(position, modifiers)
+            self._end_image_grab()
         was_selecting, self._selecting = self._selecting, False
         pressed_link, self._link_pressed = self._link_pressed, None
         self._autoscroll.stop()
@@ -4521,6 +4789,7 @@ class PdfView(QAbstractScrollArea):
         self._sketch_pressures = None
         self._erasing = False
         self._grab = None
+        self._image_grab = None
         self._link_pressed = None
         if self._selecting:
             self._selecting = False
@@ -4802,6 +5071,9 @@ class PdfView(QAbstractScrollArea):
             if hover != self._place_hover:
                 self._place_hover = hover
                 self.viewport().update()
+        if self._markup_tool == IMAGE_TOOL:
+            self.viewport().setCursor(self._image_cursor(position))
+            return
         if self._markup_tool in (STAMP_TOOL, SIGN_TOOL, PLACE_TOOL):
             on_page = self._point_on_page(position) is not None
             shape = Qt.CursorShape.CrossCursor if on_page else Qt.CursorShape.ArrowCursor
@@ -4881,6 +5153,17 @@ class PdfView(QAbstractScrollArea):
     def context_menu(self, where: QPoint) -> QMenu:
         """What the right button offers at a place of the window."""
         menu = QMenu(self)
+        if self._markup_tool == IMAGE_TOOL:
+            found = self._image_under(where)
+            if found is not None:
+                self.pick_image(found)
+                menu.addAction(self.tr("Sustituir la imagen…")).triggered.connect(
+                    lambda _checked=False: self.image_swap_wanted.emit()
+                )
+                menu.addAction(self.tr("Quitar la imagen")).triggered.connect(
+                    lambda _checked=False: self.remove_picked_image()
+                )
+                menu.addSeparator()
         field = self.field_under(where) if not self._markup_tool else None
         if field is not None and not field.read_only and field.kind in (TEXT, COMBO):
             profiles = self.my_data_items()
@@ -5013,6 +5296,8 @@ class PdfView(QAbstractScrollArea):
             return
         if self.picked_item() is not None and self._picked_key(event):
             return
+        if self.picked_image() is not None and self._image_key(event):
+            return
         if key in (Qt.Key.Key_PageDown, Qt.Key.Key_Space, Qt.Key.Key_PageUp) and (
             self._fit is Fit.PAGE and self._tops
         ):
@@ -5107,6 +5392,7 @@ def _breaks_signatures(order) -> bool:
             properties.SetInfo,
             crop.CropPages,
             page_size.ResizePages,
+            page_images.ChangeImage,
         ),
     )
 

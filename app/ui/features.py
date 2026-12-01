@@ -542,6 +542,14 @@ FEATURES: list[Feature] = [
         "editar cambiar texto original palabra errata error modificar sustituir reemplazar",
     ),
     _f(
+        "edit_images",
+        ORGANIZE,
+        "Editar imágenes",
+        "Mover, cambiar de tamaño, quitar o sustituir una imagen del propio documento",
+        "imagen imágenes foto logotipo logo mover quitar borrar sustituir reemplazar cambiar "
+        "tamaño editar",
+    ),
+    _f(
         "redact",
         ORGANIZE,
         "Tapar datos",
@@ -612,6 +620,7 @@ SHORT_NAMES = {
     "delete_pages": QT_TRANSLATE_NOOP("Features", "Eliminar"),
     "insert_pages": QT_TRANSLATE_NOOP("Features", "Insertar"),
     "page_marks": QT_TRANSLATE_NOOP("Features", "Números"),
+    "edit_text": QT_TRANSLATE_NOOP("Features", "Corregir"),
 }
 
 
@@ -653,6 +662,7 @@ GROUPS = {
 }
 
 IN_MENU = {
+    "edit_images": "edit_text",
     "resize_pages": "crop_pages",
     "remove_blank_pages": "delete_pages",
     "interleave_pages": "pages",

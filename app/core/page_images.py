@@ -1,0 +1,286 @@
+"""Las imágenes del propio documento (task E6): move, resize, take away or
+swap a picture that is part of a page (a logo, a photo, a scanned page).
+
+A page draws a picture with an order ``/Name Do`` in its content, under a
+drawing matrix that says where it goes. Here the order itself is changed, in
+its place among the others, so whatever was drawn over the picture stays over
+it:
+- moving or resizing wraps the order in ``q … cm … Q`` with the change;
+- taking it away removes the order (the picture stays in the file only while
+  Deshacer can bring it back: saving drops what no page draws);
+- swapping draws another picture in the same place, upright and inside the
+  same box, keeping its proportions.
+
+Only pictures drawn by the page's own content are offered. One inside a
+drawing of its own (a form XObject) or written inside the content
+(``BI``…``EI``) is left as it is.
+
+Boxes are given as seen on the page (turned if the page is turned), like the
+rest of what the window sends. Before changing, the order keeps the page's
+/Contents as it was, so Deshacer puts back exactly that.
+"""
+
+from __future__ import annotations
+
+import base64
+from dataclasses import dataclass, replace
+
+from app.core import pdf_content
+from app.core.commands import CommandError, register_reader
+from app.core.pdf_content import Matrix, inverse, matrix_text, multiply
+
+Box = tuple[float, float, float, float]  # x0, y0, x1, y1 as seen (y down)
+SMALLEST = 4.0  # points: a picture is never made smaller than this
+
+
+@dataclass(frozen=True)
+class PageImage:
+    """A picture drawn by a page: the ``index``-th one in its content."""
+
+    index: int
+    xref: int
+    box: Box  # as seen on the page
+    pixels: tuple[int, int]  # width and height of the picture itself
+
+
+@dataclass(frozen=True)
+class _Drawn:
+    start: int  # where ``/Name Do`` begins in the content
+    end: int
+    xref: int
+    ctm: Matrix  # unit square of the picture to PDF space
+    name: bytes
+
+
+def _contents(doc, page) -> bytes:
+    parts = []
+    for xref in page.get_contents():
+        parts.append(doc.xref_stream(xref) or b"")
+    return b"\n".join(parts)
+
+
+def _to_seen(page) -> Matrix:
+    """PDF space (y up) to the page as seen (turned, y down)."""
+    return multiply(tuple(page.transformation_matrix), tuple(page.rotation_matrix))
+
+
+def _box_of(ctm: Matrix, seen: Matrix) -> Box:
+    whole = multiply(ctm, seen)
+    corners = [
+        (u * whole[0] + v * whole[2] + whole[4], u * whole[1] + v * whole[3] + whole[5])
+        for u, v in ((0, 0), (1, 0), (0, 1), (1, 1))
+    ]
+    xs, ys = [x for x, _ in corners], [y for _, y in corners]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def _drawn(doc, page) -> list[_Drawn]:
+    names = {}
+    sizes = {}
+    for item in page.get_images(full=True):
+        xref, width, height, name, referencer = item[0], item[2], item[3], item[7], item[-1]
+        if referencer == 0 and name:
+            names[b"/" + name.encode("latin-1", "replace")] = xref
+            sizes[xref] = (int(width), int(height))
+    if not names:
+        return []
+    data = _contents(doc, page)
+    try:
+        _shown, ops = pdf_content.read(data)
+    except pdf_content.ContentError:
+        return []
+    found = []
+    for start, end, op, ctm, *_rest in ops:
+        if op != b"Do":
+            continue
+        words = data[start:end].split()
+        if len(words) == 2 and words[0] in names:
+            found.append(_Drawn(start, end, names[words[0]], ctm, words[0]))
+    return found
+
+
+def page_images(doc, number: int) -> list[PageImage]:
+    """The pictures that page ``number`` draws by itself, in drawing order."""
+    if not 0 <= number < doc.page_count:
+        return []
+    page = doc[number]
+    seen = _to_seen(page)
+    sizes = {item[0]: (int(item[2]), int(item[3])) for item in page.get_images(full=True)}
+    return [
+        PageImage(index, drawn.xref, _box_of(drawn.ctm, seen), sizes.get(drawn.xref, (0, 0)))
+        for index, drawn in enumerate(_drawn(doc, page))
+    ]
+
+
+def _box_matrix(box: Box) -> Matrix:
+    """The unit square onto ``box`` (seen), the picture upright."""
+    x0, y0, x1, y1 = box
+    return (x1 - x0, 0.0, 0.0, -(y1 - y0), x0, y1)
+
+
+def _box_to_box(old: Box, new: Box) -> Matrix:
+    """The change (seen) that takes box ``old`` to ``new``."""
+    sx = (new[2] - new[0]) / max(old[2] - old[0], 1e-6)
+    sy = (new[3] - new[1]) / max(old[3] - old[1], 1e-6)
+    return (sx, 0.0, 0.0, sy, new[0] - old[0] * sx, new[1] - old[1] * sy)
+
+
+def fitted(box: Box, pixels: tuple[int, int]) -> Box:
+    """A picture of ``pixels`` inside ``box``, centred, keeping its proportions."""
+    x0, y0, x1, y1 = box
+    width, height = x1 - x0, y1 - y0
+    ratio = pixels[0] / pixels[1] if pixels[0] > 0 and pixels[1] > 0 else width / height
+    if width / height > ratio:
+        new_width = height * ratio
+        return (x0 + (width - new_width) / 2, y0, x0 + (width + new_width) / 2, y1)
+    new_height = width / ratio
+    return (x0, y0 + (height - new_height) / 2, x1, y0 + (height + new_height) / 2)
+
+
+MOVE, REMOVE, SWAP = "move", "remove", "swap"
+
+
+@dataclass(frozen=True)
+class ChangeImage:
+    """Move, resize (``box``), take away or swap (``picture``, the file's
+    bytes) the ``index``-th picture of a page. ``contents`` keeps the page's
+    /Contents as the PDF wrote it before (None until prepared)."""
+
+    page: int
+    index: int
+    xref: int
+    how: str
+    box: Box | None = None
+    picture: bytes = b""
+    contents: str | None = None
+
+    def pages(self) -> list[int]:
+        return [self.page]
+
+    def prepared(self, doc) -> ChangeImage:
+        if self.contents is not None:
+            return self
+        if not 0 <= self.page < doc.page_count:
+            raise CommandError(f"no page {self.page}")
+        kind, value = doc.xref_get_key(doc[self.page].xref, "Contents")
+        return replace(self, contents=value if kind != "null" else "null")
+
+    def apply(self, doc) -> list[int]:
+        if not 0 <= self.page < doc.page_count:
+            raise CommandError(f"no page {self.page}")
+        page = doc[self.page]
+        drawn = _drawn(doc, page)
+        if not 0 <= self.index < len(drawn) or drawn[self.index].xref != self.xref:
+            raise CommandError("the picture is not there any more")
+        target = drawn[self.index]
+        data = _contents(doc, page)
+        seen = _to_seen(page)
+        try:
+            if self.how == REMOVE:
+                middle = b""
+            elif self.how == MOVE:
+                if self.box is None:
+                    raise CommandError("no place to move the picture to")
+                old = _box_of(target.ctm, seen)
+                change = multiply(multiply(seen, _box_to_box(old, self.box)), inverse(seen))
+                extra = multiply(multiply(target.ctm, change), inverse(target.ctm))
+                middle = (
+                    b"q "
+                    + matrix_text(extra).encode()
+                    + b" cm "
+                    + data[target.start : target.end]
+                    + b" Q"
+                )
+            elif self.how == SWAP:
+                middle = self._swap(doc, page, target, seen)
+            else:
+                raise CommandError(f"unknown change of a picture: {self.how}")
+        except pdf_content.ContentError as error:
+            raise CommandError(f"cannot change the picture: {error}") from error
+        new = data[: target.start] + middle + data[target.end :]
+        xref = doc.get_new_xref()
+        doc.update_object(xref, "<<>>")
+        doc.update_stream(xref, new)
+        doc.xref_set_key(page.xref, "Contents", f"{xref} 0 R")
+        return [self.page]
+
+    def _swap(self, doc, page, target: _Drawn, seen: Matrix) -> bytes:
+        import pymupdf
+
+        if not self.picture:
+            raise CommandError("no picture to put")
+        try:
+            with pymupdf.open(stream=self.picture) as picture:
+                rect = picture[0].rect
+        except Exception as error:
+            raise CommandError(f"the picture cannot be read: {error}") from error
+        old = _box_of(target.ctm, seen)
+        box = fitted(old, (rect.width, rect.height))
+        before = doc.xref_get_key(page.xref, "Contents")
+        try:
+            xref = page.insert_image(pymupdf.Rect(0, 0, 10, 10), stream=self.picture)
+        except Exception as error:
+            raise CommandError(f"the picture cannot be put: {error}") from error
+        doc.xref_set_key(page.xref, "Contents", before[1] if before[0] != "null" else "null")
+        name = next(
+            (item[7] for item in page.get_images(full=True) if item[0] == xref and item[-1] == 0),
+            None,
+        )
+        if not name:
+            raise CommandError("the picture put has no name")
+        # The new picture, upright in the box as seen, under the matrix in
+        # force where the old one was drawn.
+        wanted = multiply(_box_matrix(box), inverse(seen))
+        extra = multiply(wanted, inverse(target.ctm))
+        return b"q " + matrix_text(extra).encode() + b" cm /" + name.encode("latin-1") + b" Do Q"
+
+    def undo(self, doc) -> list[int]:
+        if self.contents is None or not 0 <= self.page < doc.page_count:
+            raise CommandError("the page as it was is not known")
+        doc.xref_set_key(doc[self.page].xref, "Contents", self.contents)
+        return [self.page]
+
+    def to_dict(self) -> dict:
+        return {
+            "what": "change_image",
+            "page": self.page,
+            "index": self.index,
+            "xref": self.xref,
+            "how": self.how,
+            "box": list(self.box) if self.box is not None else None,
+            "picture": base64.b64encode(self.picture).decode("ascii"),
+            "contents": self.contents,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> ChangeImage:
+        box = data.get("box")
+        return cls(
+            int(data["page"]),
+            int(data["index"]),
+            int(data["xref"]),
+            str(data["how"]),
+            tuple(float(value) for value in box) if box else None,
+            base64.b64decode(data.get("picture") or ""),
+            data.get("contents"),
+        )
+
+
+register_reader("change_image", ChangeImage.from_dict)
+
+
+def move_image(image: PageImage, page: int, box: Box) -> ChangeImage | None:
+    """``image`` to ``box`` (as seen). None if it would be too small."""
+    x0, y0, x1, y1 = box
+    box = (min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
+    if box[2] - box[0] < SMALLEST or box[3] - box[1] < SMALLEST:
+        return None
+    return ChangeImage(page, image.index, image.xref, MOVE, box)
+
+
+def remove_image(image: PageImage, page: int) -> ChangeImage:
+    return ChangeImage(page, image.index, image.xref, REMOVE)
+
+
+def swap_image(image: PageImage, page: int, picture: bytes) -> ChangeImage:
+    return ChangeImage(page, image.index, image.xref, SWAP, picture=picture)

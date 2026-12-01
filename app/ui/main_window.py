@@ -208,7 +208,7 @@ from app.ui.page_box import PageBox
 from app.ui.page_marks_dialog import SETTING as PAGE_MARKS_SETTING
 from app.ui.page_marks_dialog import PageMarksDialog
 from app.ui.password_dialog import PasswordDialog
-from app.ui.pdf_view import REDACT_TOOL, SIGN_TOOL, SNAPSHOT_TOOL, PdfView
+from app.ui.pdf_view import IMAGE_TOOL, REDACT_TOOL, SIGN_TOOL, SNAPSHOT_TOOL, PdfView
 from app.ui.photo_scan_dialog import LOOK_SETTING, PhotoScanDialog, photo_types
 from app.ui.prepare_dialog import PrepareDialog
 from app.ui.print_dialog import PrintChoices, PrintDialog
@@ -298,6 +298,30 @@ def _portal_name_beside(path: Path) -> Path:
         found = found.with_name(f"{stem}_{number}.pdf")
         number += 1
     return found
+
+
+def picture_file_bytes(path) -> bytes | None:
+    """The bytes of a picture file to put in a PDF, as it is seen: a JPEG or
+    PNG as it is, unless its note (EXIF) says to turn it; anything else (or a
+    turned photo) as PNG. None if it cannot be read."""
+    from PySide6.QtCore import QBuffer, QIODevice
+    from PySide6.QtGui import QImageIOHandler, QImageReader
+
+    reader = QImageReader(str(path))
+    reader.setAutoTransform(True)
+    image = reader.read()
+    if image.isNull():
+        return None
+    plain = reader.transformation() == QImageIOHandler.Transformation.TransformationNone
+    if plain and Path(path).suffix.lower() in (".jpg", ".jpeg", ".png"):
+        try:
+            return Path(path).read_bytes()
+        except OSError:
+            return None
+    buffer = QBuffer()
+    buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+    image.save(buffer, "PNG")
+    return bytes(buffer.data())
 
 
 def pages_text(pages: list[int], tr=lambda text: text) -> str:
@@ -547,6 +571,7 @@ class MainWindow(QMainWindow):
         # «Copiar páginas»: (PDF bytes, sizes, how many) to paste in any tab.
         self.copied_pages: tuple[bytes, tuple, int] | None = None
         self._copying_pages: list[int] = []
+        self.swap_image_answer = None  # the tests give the picture's path
         self.photo_files_answer: list[Path] | None = None
         # Instead of the «Exportar» window: takes it and says whether to go on;
         # and instead of asking where: takes the proposal, gives the file or folder.
@@ -678,6 +703,7 @@ class MainWindow(QMainWindow):
             "scan": lambda: self.scan_document(),
             "export": lambda: self.export_pages(),
             "edit_text": lambda: self.correct_text(),
+            "edit_images": self.take_image_tool,
             "redact": lambda: self.cover_data(),
             "snapshot": self.take_snapshot_tool,
             "prepare_send": lambda: self.prepare_to_send(),
@@ -4106,6 +4132,9 @@ class MainWindow(QMainWindow):
         snapping = self.feature_actions["snapshot"]
         snapping.setCheckable(True)
         snapping.setChecked(view.markup_tool == SNAPSHOT_TOOL)
+        imaging = self.feature_actions["edit_images"]
+        imaging.setCheckable(True)
+        imaging.setChecked(view.markup_tool == IMAGE_TOOL)
         typing = self.feature_actions["type_text"]
         typing.setCheckable(True)
         typing.setChecked(view.markup_tool == TEXT_BOX)
@@ -4141,6 +4170,73 @@ class MainWindow(QMainWindow):
         )
         self._refresh_edit_actions()
         return True
+
+    def take_image_tool(self) -> bool:
+        """«Editar imágenes»: the pictures of the document get a frame; one
+        is picked with a click, dragged, resized by a corner, taken away
+        (Supr) or swapped (right button). The button again (or Esc) leaves it."""
+        view = self.pdf_view
+        if view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        if view.markup_tool == IMAGE_TOOL:
+            view.set_markup_tool("")
+            self._refresh_edit_actions()
+            return False
+        view.clear_selection()
+        view.set_markup_tool(IMAGE_TOOL)
+        self.statusBar().showMessage(
+            self.tr(
+                "Haz clic en una imagen para elegirla: arrástrala, tira de una esquina, Supr "
+                "la quita y el botón derecho la sustituye (Esc: dejarlo)."
+            ),
+            STATUS_MESSAGE_MS * 2,
+        )
+        self._refresh_edit_actions()
+        return True
+
+    def swap_picked_image(self, path=None) -> bool:
+        """«Sustituir la imagen…»: choose a picture file and put it where the
+        picked one is. A phone photo is put as it is seen (turned by its
+        note, EXIF)."""
+        view = self.pdf_view
+        if view.picked_image() is None:
+            return False
+        if path is None:
+            path = self.swap_image_answer
+        if path is None:
+            folder = str(self.current_document.path.parent) if self.current_document.path else ""
+            chosen, _filter = QFileDialog.getOpenFileName(
+                self,
+                self.tr("Elegir la imagen nueva"),
+                folder,
+                self.tr("Imágenes (*.png *.jpg *.jpeg *.tif *.tiff *.bmp *.gif *.webp)"),
+            )
+            if not chosen:
+                return False
+            path = chosen
+        picture = picture_file_bytes(path)
+        if picture is None:
+            self.statusBar().showMessage(
+                self.tr("No se ha podido leer esa imagen."), STATUS_MESSAGE_MS
+            )
+            return False
+        if not view.swap_picked_image(picture):
+            return False
+        self.statusBar().showMessage(
+            self.tr("Imagen sustituida. Deshacer (Ctrl+Z) la deja como estaba."),
+            STATUS_MESSAGE_MS,
+        )
+        return True
+
+    def _no_image_here(self) -> None:
+        self.statusBar().showMessage(
+            self.tr(
+                "En esta página no hay imágenes que se puedan cambiar (puede que formen "
+                "parte de un dibujo)."
+            ),
+            STATUS_MESSAGE_MS,
+        )
 
     def _area_captured(self, picture) -> None:
         QApplication.clipboard().setImage(picture)
@@ -5497,6 +5593,8 @@ class MainWindow(QMainWindow):
         view.cropped.connect(self._cropped)
         view.blank_pages_found.connect(lambda found, v=view: self._blank_pages_found(v, found))
         view.pages_copied.connect(lambda found, v=view: self._pages_copied(v, found))
+        view.image_swap_wanted.connect(lambda: self.swap_picked_image())
+        view.no_image_here.connect(self._no_image_here)
         view.certificate_place.connect(
             lambda number, rect, p=page: self._certificate_placed(p, number, rect)
         )
