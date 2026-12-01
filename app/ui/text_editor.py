@@ -18,7 +18,9 @@ from PySide6.QtGui import (
     QRegion,
     QShortcut,
     QTextBlockFormat,
+    QTextCharFormat,
     QTextCursor,
+    QTextFormat,
     QTextOption,
 )
 from PySide6.QtWidgets import (
@@ -36,6 +38,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.core import notes, symbols
+from app.core.commands import DEFAULT_COLORS, HIGHLIGHT, MARKUP_KINDS, STRIKEOUT, UNDERLINE
 from app.core.marker_styles import QUICK_COLORS, TEXT_SIZES, clamp_size, same_color
 from app.core.notes import MONO, SANS, SERIF
 from app.ui import spelling as spell_marks
@@ -61,6 +64,12 @@ BAR_GAP = 6
 MIN_SHOWN_WIDTH = 60  # of an empty text, so that there is somewhere to see the caret
 # The colours to write with that are one click away: black, blue, red, green.
 INKS: tuple[Color, ...] = (QUICK_COLORS[9], QUICK_COLORS[7], QUICK_COLORS[6], QUICK_COLORS[8])
+# Where the letters being written keep the colour of each kind of mark.
+MARK_PROPERTIES = {
+    HIGHLIGHT: QTextFormat.Property.UserProperty + 1,
+    UNDERLINE: QTextFormat.Property.UserProperty + 2,
+    STRIKEOUT: QTextFormat.Property.UserProperty + 3,
+}
 
 
 def on_paper(color: Color) -> QColor:
@@ -230,9 +239,15 @@ class TextEditor(QWidget):
         width: float = 0.0,
         parent: QWidget | None = None,
         typed_arrows: bool = True,
+        marks: tuple = (),
+        mark_colors: dict | None = None,
     ) -> None:
         super().__init__(parent)
         self.typed_arrows = typed_arrows
+        # The colours of the marker, the underline and the strike, as their tools have them.
+        self.mark_colors = {kind: DEFAULT_COLORS[kind] for kind in MARKUP_KINDS} | {
+            kind: tuple(color) for kind, color in (mark_colors or {}).items() if color
+        }
         self._changing_text = False
         self._one_typed = False
         load_symbol_font()
@@ -242,7 +257,15 @@ class TextEditor(QWidget):
         self.color = tuple(color)
         self.bold = bool(bold)
         self.width_chosen = notes.clamp_box_width(width)  # in points; 0: as wide as the text
-        self._original = (text, font, self.size, self.color, self.bold, self.width_chosen)
+        self._original = (
+            text,
+            font,
+            self.size,
+            self.color,
+            self.bold,
+            self.width_chosen,
+            notes.tidy_marks(marks, len(text.strip())),
+        )
         self._done = False
         self._zoom = 1.0  # screen units per point of the page
         self._room = notes.MAX_BOX_WIDTH  # points up to the right edge of the page
@@ -271,6 +294,7 @@ class TextEditor(QWidget):
             self.tr("Intro: otra línea. Ctrl+Intro: dejar el texto. Esc: cancelar.")
         )
         self.edit.setPlainText(text)
+        self._show_marks(marks, len(text) - len(text.lstrip()))
         self.edit.document().contentsChange.connect(self._text_changed)
         self.spelling = spell_marks.attach(self.edit)
         self.edit.textChanged.connect(self._typed)
@@ -303,6 +327,17 @@ class TextEditor(QWidget):
         self.bold_button.setCheckable(True)
         self.bold_button.setObjectName("textEditorBold")
         row.addWidget(self.bold_button)
+        self.mark_buttons: dict[str, QToolButton] = {}
+        for kind, label, tip in (
+            (HIGHLIGHT, "ab", self.tr("Resaltar lo seleccionado")),
+            (UNDERLINE, "S", self.tr("Subrayar lo seleccionado")),
+            (STRIKEOUT, "T", self.tr("Tachar lo seleccionado")),
+        ):
+            button = self._button(label, tip, lambda _c=False, k=kind: self.toggle_mark(k))
+            button.setObjectName(f"textEditorMark{kind.capitalize()}")
+            self._style_mark_button(button, kind)
+            row.addWidget(button)
+            self.mark_buttons[kind] = button
         row.addSpacing(4)
         self.ink_buttons: list[QToolButton] = []
         names = (self.tr("Negro"), self.tr("Azul"), self.tr("Rojo"), self.tr("Verde"))
@@ -350,6 +385,120 @@ class TextEditor(QWidget):
         if action is not None:
             button.clicked.connect(action)
         return button
+
+    def _style_mark_button(self, button: QToolButton, kind: str) -> None:
+        tone = QColor.fromRgbF(*self.mark_colors[kind]).name()
+        if kind == HIGHLIGHT:
+            look = f"background: {tone}; color: black; padding: 0 4px;"
+        elif kind == UNDERLINE:
+            look = f"text-decoration: underline; color: {tone};"
+        else:
+            look = f"text-decoration: line-through; color: {tone};"
+        button.setStyleSheet(f"QToolButton {{ {look} font-weight: bold; }}")
+
+    # ---- marks on one's own text ------------------------------------------------
+
+    def _mark_format(self, kind: str, color: Color | None) -> QTextCharFormat:
+        """How a kind of mark looks while writing (``color`` None: without it)."""
+        look = QTextCharFormat()
+        if color is None:
+            look.setProperty(MARK_PROPERTIES[kind], None)
+            if kind == HIGHLIGHT:
+                look.setBackground(Qt.BrushStyle.NoBrush)
+            elif kind == UNDERLINE:
+                look.setFontUnderline(False)
+            else:
+                look.setFontStrikeOut(False)
+            return look
+        tone = QColor.fromRgbF(*color)
+        look.setProperty(MARK_PROPERTIES[kind], tone)
+        if kind == HIGHLIGHT:
+            look.setBackground(tone)
+        elif kind == UNDERLINE:
+            look.setFontUnderline(True)
+            look.setUnderlineColor(tone)
+        else:
+            look.setFontStrikeOut(True)
+        return look
+
+    def _show_marks(self, marks, lead: int = 0) -> None:
+        """Show marks (on the text without the spaces before it) as formats."""
+        length = len(self.edit.toPlainText())
+        for mark in marks:
+            start, end = mark.start + lead, min(mark.end + lead, length)
+            if start >= end:
+                continue
+            cursor = QTextCursor(self.edit.document())
+            cursor.setPosition(start)
+            cursor.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+            cursor.mergeCharFormat(self._mark_format(mark.kind, mark.color))
+
+    @property
+    def marks(self) -> tuple:
+        """The marks of the text as it is kept (without the spaces around it)."""
+        raw = self.edit.toPlainText()
+        lead = len(raw) - len(raw.lstrip())
+        found = []
+        block = self.edit.document().begin()
+        while block.isValid():
+            it = block.begin()
+            while not it.atEnd():
+                piece = it.fragment()
+                look = piece.charFormat()
+                for kind, key in MARK_PROPERTIES.items():
+                    tone = look.property(key)
+                    if isinstance(tone, QColor) and tone.isValid():
+                        color = (
+                            round(tone.redF(), 4),
+                            round(tone.greenF(), 4),
+                            round(tone.blueF(), 4),
+                        )
+                        start = piece.position() - lead
+                        found.append(notes.BoxMark(start, start + piece.length(), kind, color))
+                it += 1
+            block = block.next()
+        written = raw[lead:]
+        joined: list = []
+        for mark in sorted(found, key=lambda m: (m.kind, m.start)):
+            last = joined[-1] if joined else None
+            touching = (
+                last is not None
+                and (
+                    last.end >= mark.start
+                    # also across the end of a line
+                    or (last.end == mark.start - 1 and written[last.end : last.end + 1] == "\n")
+                )
+            )
+            if touching and last.kind == mark.kind and last.color == mark.color:
+                end = max(last.end, mark.end)
+                joined[-1] = notes.BoxMark(last.start, end, mark.kind, mark.color)
+            else:
+                joined.append(mark)
+        return notes.tidy_marks(joined, len(raw.strip()))
+
+    def toggle_mark(self, kind: str) -> None:
+        """Mark the selection (or the word at the caret) with ``kind``; if it all
+        has it already, take it away."""
+        cursor = self.edit.textCursor()
+        if not cursor.hasSelection():
+            cursor.select(QTextCursor.SelectionType.WordUnderCursor)
+        if not cursor.hasSelection():
+            self.edit.setFocus()
+            return
+        start, end = cursor.selectionStart(), cursor.selectionEnd()
+        has_all = True
+        probe = QTextCursor(self.edit.document())
+        for place in range(start, end):
+            probe.setPosition(place + 1)  # the format of the letter before
+            if self.edit.toPlainText()[place].isspace():
+                continue
+            tone = probe.charFormat().property(MARK_PROPERTIES[kind])
+            if not (isinstance(tone, QColor) and tone.isValid()):
+                has_all = False
+                break
+        color = None if has_all else self.mark_colors[kind]
+        cursor.mergeCharFormat(self._mark_format(kind, color))
+        self.edit.setFocus()
 
     def _symbols_menu(self) -> QMenu:
         """Every arrow and symbol, by groups: a click writes it where the caret is."""
@@ -641,7 +790,15 @@ class TextEditor(QWidget):
         return self.edit.toPlainText().strip()
 
     def _look(self) -> tuple:
-        return (self.text, self.font_name, self.size, self.color, self.bold, self.width_chosen)
+        return (
+            self.text,
+            self.font_name,
+            self.size,
+            self.color,
+            self.bold,
+            self.width_chosen,
+            self.marks,
+        )
 
     @property
     def was_moved(self) -> bool:

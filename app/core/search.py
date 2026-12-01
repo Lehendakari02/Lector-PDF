@@ -82,6 +82,9 @@ class PageText:
     split_hyphens: set[int] = field(default_factory=set)
     # Paragraph (block of the page) every line belongs to, by line number.
     line_blocks: array = field(default_factory=lambda: array("I"))
+    # The lines of the text boxes this program wrote, after those of the page:
+    # (first letter, one past the last, name of the box, where in its text).
+    own: list = field(default_factory=list)
     _streams: dict = field(default_factory=dict, repr=False)
     _line_spans: list | None = field(default=None, repr=False)
     _line_keys: list | None = field(default=None, repr=False)
@@ -112,8 +115,30 @@ class PageText:
     def without_caches(self) -> "PageText":
         """A copy with only the letters, to send to another process."""
         return PageText(
-            self.chars, self.boxes, self.lines, set(self.split_hyphens), self.line_blocks
+            self.chars,
+            self.boxes,
+            self.lines,
+            set(self.split_hyphens),
+            self.line_blocks,
+            list(self.own),
         )
+
+    @property
+    def page_end(self) -> int:
+        """One past the last letter of the page itself (the text boxes come after)."""
+        return self.own[0][0] if self.own else len(self.chars)
+
+    def own_place(self, letter: int) -> tuple[str, int] | None:
+        """For a letter of a text box: the name of the box and where it is in its text."""
+        for first, stop, name, start in self.own:
+            if first <= letter < stop:
+                return name, start + letter - first
+        return None
+
+    def page_line_spans(self) -> list[tuple[int, int]]:
+        """``line_spans`` of the page itself, without the text boxes."""
+        end = self.page_end
+        return [span for span in self.line_spans() if span[0] < end]
 
     def line_spans(self) -> list[tuple[int, int]]:
         """First letter and one past the last letter of every line, in order."""
@@ -169,15 +194,46 @@ TALL_FONT = 1.6  # ascender to descender, in font sizes: more is a font with wro
 ASCENT, DESCENT = 0.9, 0.25  # of a usual font, in font sizes, for those
 
 
-def read_page_text(page) -> PageText:
+def read_page_text(page, own: bool = True) -> PageText:
     """Collect the letters of a PyMuPDF page with their position.
 
     Positions are on the page as it is shown: PyMuPDF gives them on the page
     before its saved turn (``/Rotate``), so on a turned page they are turned too.
+
+    With ``own``, the letters of the text boxes this program wrote come after
+    those of the page, so they are searched and selected like them; without
+    it, they are left out.
     """
     import pymupdf
 
     turn = page.rotation_matrix if page.rotation % 360 else None
+
+    # The engine reads the text of the boxes drawn on the page too. Those of
+    # this program are left for the end, read from the box with where each
+    # letter is in its text; here they are known by their place.
+    from app.core.notes import own_box_lines
+
+    try:
+        written = own_box_lines(page)
+    except Exception:  # noqa: BLE001 - a box that cannot be read is not text
+        written = []
+    own_places: dict[tuple[str, int, int], int] = {}
+    for _name, _start, letters in written:
+        for letter, (x0, y0, x1, y1) in letters:
+            key = (letter, round((x0 + x1) / 2), round((y0 + y1) / 2))
+            own_places[key] = own_places.get(key, 0) + 1
+
+    def is_own(letter: str, box) -> bool:
+        if not own_places:
+            return False
+        x, y = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+        for dx in (0, -1, 1):
+            for dy in (0, -1, 1, -2, 2):
+                key = (letter, round(x) + dx, round(y) + dy)
+                if own_places.get(key):
+                    own_places[key] -= 1
+                    return True
+        return False
 
     chars: list[str] = []
     boxes = array("f")
@@ -205,6 +261,8 @@ def read_page_text(page) -> PageText:
                         box = (box[0], base - size * ASCENT, box[2], base + size * DESCENT)
                     if turn is not None:
                         box = tuple((pymupdf.Rect(box) * turn).normalize())
+                    if is_own(letter, box):
+                        continue
                     if unicodedata.combining(letter):
                         # An accent written as a separate piece ("n" + "~"): make it
                         # one letter with the one before, as if it had been typed "ñ".
@@ -219,7 +277,20 @@ def read_page_text(page) -> PageText:
             if len(chars) > before:
                 line_number += 1
                 line_blocks.append(block_number)
-    text = PageText("".join(chars), boxes, lines, line_blocks=line_blocks)
+    own_lines = []
+    if own and written:
+        blocks_seen: dict[str, int] = {}
+        for name, start, letters in written:
+            first = len(chars)
+            for letter, box in letters:
+                chars.append(letter)
+                boxes.extend(box)
+                lines.append(line_number)
+            line_number += 1
+            # Each box is a paragraph of its own, after those of the page.
+            line_blocks.append(blocks_seen.setdefault(name, 1_000_000 + len(blocks_seen)))
+            own_lines.append((first, len(chars), name, start))
+    text = PageText("".join(chars), boxes, lines, line_blocks=line_blocks, own=own_lines)
     _mark_split_hyphens(text)
     return text
 
@@ -501,10 +572,12 @@ def _boundary(
         known = before is not None and len(before) > 0
         tail = _reading_lines(first, [(second, 1)] + ([(before, -1)] if known else []))
         head = _reading_lines(second, [(first, -1)] + ([(before, -2)] if known else []))
+        tail = [span for span in tail if span[0] < first.page_end]
+        head = [span for span in head if span[0] < second.page_end]
         tail, head = tail[-line_count:], head[:line_count]
     else:
-        tail = first.line_spans()[-line_count:]
-        head = second.line_spans()[:line_count]
+        tail = first.page_line_spans()[-line_count:]
+        head = second.page_line_spans()[:line_count]
     made = None
     if tail and head:
         chars: list[str] = []

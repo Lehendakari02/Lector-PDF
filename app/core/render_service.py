@@ -29,12 +29,19 @@ from app.core import attachments
 from app.core.annotation_list import Entry, document_entries
 from app.core.blank_pages import blank_pages
 from app.core.bookmarks import changes_outline
-from app.core.commands import Color, Command, CommandError, markup_for_selection
+from app.core.commands import (
+    DEFAULT_COLORS,
+    Color,
+    Command,
+    CommandError,
+    Together,
+    markup_for_selection,
+)
 from app.core.crop import crop_boxes
 from app.core.doc_links import page_doc_links
 from app.core.drawing import PageDrawing, page_drawings
 from app.core.forms import page_fields
-from app.core.notes import PageNote, page_notes
+from app.core.notes import PageNote, box_marks_for_selection, page_notes
 from app.core.ocr import looks_recognised, looks_scanned, page_picture
 from app.core.outline import OutlineEntry, read_outline
 from app.core.page_images import page_images
@@ -231,6 +238,23 @@ def _page_text(doc, number: int, page_texts: dict[int, PageText]) -> PageText:
             page_texts.clear()
         text = page_texts[number] = read_page_text(doc[number])
     return text
+
+
+def _marks_for_selection(doc, page_texts, kind, start, stop, color, opacity) -> Command:
+    """The order that marks the text selected: on the page, and inside this
+    program's text boxes (as one order if both, so one undo takes it away)."""
+
+    def text_of(number: int) -> PageText:
+        return _page_text(doc, number, page_texts)
+
+    orders = [markup_for_selection(kind, start, stop, text_of, color, opacity)]
+    orders += box_marks_for_selection(
+        kind, start, stop, text_of, color or DEFAULT_COLORS[kind], doc
+    )
+    orders = [order for order in orders if order is not None]
+    if not orders:
+        raise CommandError("there is no text there")
+    return orders[0] if len(orders) == 1 else Together(tuple(orders))
 
 
 def _text_between(doc, start: tuple[int, int], stop: tuple[int, int], page_texts) -> str:
@@ -633,18 +657,11 @@ def _worker_main(connection: Connection) -> None:
                         if kind == "mark":
                             _, _, _, mark_kind, start, stop, color, opacity = message
                             order, undo = (
-                                markup_for_selection(
-                                    mark_kind,
-                                    start,
-                                    stop,
-                                    lambda number, doc=doc: _page_text(doc, number, page_texts),
-                                    color,
-                                    opacity,
+                                _marks_for_selection(
+                                    doc, page_texts, mark_kind, start, stop, color, opacity
                                 ),
                                 False,
                             )
-                            if order is None:
-                                raise CommandError("there is no text there")
                         else:
                             _, _, _, order, undo = message
                             prepared = getattr(order, "prepared", None)
@@ -664,6 +681,9 @@ def _worker_main(connection: Connection) -> None:
                             for page_index in pages:  # their letters are different now
                                 page_texts.pop(page_index, None)
                             checking, scanned, recognised = 0, [], []  # looked at again
+                        elif getattr(order, "own_text_change", False):
+                            for page_index in pages:  # a text box of theirs changed
+                                page_texts.pop(page_index, None)
                         if hasattr(order, "page_change") or hasattr(order, "layout"):
                             # Pages were put or taken away: the letters read so
                             # far belong to other places now, and the index

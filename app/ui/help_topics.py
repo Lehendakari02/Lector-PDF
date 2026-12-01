@@ -328,6 +328,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         (
             "Con el rotulador en la mano, doble clic resalta una palabra.",
+            "También resalta lo que tú has escrito en la página, como si fuera del documento.",
             "Para cambiar el color de algo ya resaltado, haz clic en él y elige otro en "
             "la barra pequeña que sale.",
             "En la flecha también está «Guardar en favoritas».",
@@ -368,16 +369,18 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Pulsa «Cuadro de texto» y haz clic donde quieras escribir: se escribe en "
             "la propia página.",
             "Encima sale una barra pequeña: letra más grande o más pequeña (A+, A−), "
-            "negrita y colores.",
+            "negrita, resaltar (ab), subrayar (S), tachar (T) y colores.",
             "Ctrl+Intro, «Hecho» o un clic fuera lo dejan puesto. Esc lo deja todo como estaba.",
         ),
         (
             "Al escribir -> sale →, y => sale ⇒. El botón «→ ✓» tiene muchos más símbolos.",
             "Arrastrando el borde derecho del marco cambias el ancho.",
             "Para cambiar un texto ya puesto, haz doble clic en él.",
+            "Con el rotulador, el subrayado o el tachado en la mano marcas palabras de tu "
+            "texto; el buscador también lo encuentra.",
             "La flecha del botón elige el tipo de letra, el tamaño y el color.",
         ),
-        "escribir encima símbolos flecha negrita letra",
+        "escribir encima símbolos flecha negrita letra resaltar subrayar mis apuntes",
     ),
     "draw": (
         (

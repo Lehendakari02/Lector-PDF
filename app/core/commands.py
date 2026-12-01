@@ -172,6 +172,10 @@ class Together:
 
     orders: tuple
 
+    @property
+    def own_text_change(self) -> bool:
+        return any(getattr(order, "own_text_change", False) for order in self.orders)
+
     def pages(self) -> list[int]:
         return sorted({page for order in self.orders for page in order.pages()})
 
@@ -249,7 +253,9 @@ def markup_for_selection(
     """The order that marks the text between two places, each (page, caret).
 
     ``page_text(number)`` gives the ``PageText`` of a page. Returns None when
-    there is no text between the two places.
+    there is no text between the two places. The letters of the text boxes of
+    this program are left out: they are marked inside the box
+    (``notes.box_marks_for_selection``).
     """
     if kind not in MARKUP_KINDS:
         raise CommandError(f"unknown kind of mark: {kind}")
@@ -259,7 +265,7 @@ def markup_for_selection(
     for number in range(start[0], stop[0] + 1):
         text: PageText = page_text(number)
         first = start[1] if number == start[0] else 0
-        last = stop[1] if number == stop[0] else len(text)
+        last = min(stop[1] if number == stop[0] else len(text), text.page_end)
         rects = tuple(_solid(rect) for rect in selection_rects(text, first, last))
         rects = tuple(rect for rect in rects if rect is not None)
         if rects:
