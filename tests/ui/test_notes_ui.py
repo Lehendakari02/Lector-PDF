@@ -8,7 +8,6 @@ from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QLabel
 
-from app.core.commands import HIGHLIGHT
 from app.core.notes import MONO, NOTE, SERIF, TEXT_BOX
 from app.ui.features import Mode
 from app.ui.main_window import MainWindow
@@ -451,7 +450,9 @@ def test_the_draft_is_written_again_only_when_what_is_written_changes(window, op
     view.close_note_panel(keep=False)
 
 
-@pytest.mark.parametrize("tool", [HIGHLIGHT, TEXT_BOX])
+# With the marker in hand one's own text is marked, not moved (R.3r): see
+# test_own_text_ui.py.
+@pytest.mark.parametrize("tool", [TEXT_BOX])
 def test_with_a_tool_in_hand_one_click_picks_a_text_and_dragging_moves_it(
     window, opened, wait_until, tool
 ):

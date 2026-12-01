@@ -25,12 +25,16 @@ document; so only the notes and boxes made by this program can be changed
 """
 
 import functools
+import json
 import re
 from dataclasses import dataclass
 
 from app.core import symbols
 from app.core.commands import (
+    HIGHLIGHT,
+    MARKUP_KINDS,
     NAME_PREFIX,
+    UNDERLINE,
     Color,
     Command,
     CommandError,
@@ -66,6 +70,8 @@ SYMBOL_FONT_KEYS = {False: "LectorPDFSymbols2", True: "LectorPDFSymbols2Bold"}
 SYMBOL_FONT_KEY = SYMBOL_FONT_KEYS[False]
 WIDTH_KEY = "LectorPDFWidth"  # where the annotation keeps a width chosen by hand
 BOLD_KEY = "LectorPDFBold"
+MARKS_KEY = "LectorPDFMarks"  # what is highlighted, underlined or struck out inside
+MULTIPLY = "LectorPDFMultiply"  # how a highlight is laid under the letters
 TEXT_COLOR: Color = (0.1, 0.1, 0.1)
 TEXT_SIZE = 12.0
 MIN_SIZE, MAX_SIZE = 6.0, 72.0
@@ -77,6 +83,102 @@ WIDTH_SLACK = 1.02
 MIN_BOX_WIDTH = 40.0
 MAX_BOX_WIDTH = 5000.0
 PAGE_MARGIN = 4.0
+
+
+@dataclass(frozen=True)
+class BoxMark:
+    """Part of the text of a text box highlighted, underlined or struck out:
+    the letters from ``start`` to ``end`` (as in the text it keeps)."""
+
+    start: int
+    end: int
+    kind: str  # one of MARKUP_KINDS
+    color: Color
+
+    def to_list(self) -> list:
+        return [self.start, self.end, self.kind, *(round(c, 4) for c in self.color)]
+
+    @classmethod
+    def from_list(cls, values) -> "BoxMark":
+        start, end, kind, *color = values
+        if kind not in MARKUP_KINDS or len(color) != 3:
+            raise ValueError(f"not a mark: {values}")
+        return cls(int(start), int(end), str(kind), _color(color))
+
+
+def tidy_marks(marks, length: int) -> tuple[BoxMark, ...]:
+    """The marks inside a text of ``length`` letters, in order, the empty ones out."""
+    kept = []
+    for mark in marks:
+        start, end = max(0, mark.start), min(length, mark.end)
+        if start < end and mark.kind in MARKUP_KINDS:
+            kept.append(BoxMark(start, end, mark.kind, mark.color))
+    return tuple(sorted(kept, key=lambda m: (m.start, m.end, m.kind)))
+
+
+def marks_after_edit(old: str, new: str, marks) -> tuple[BoxMark, ...]:
+    """The marks of ``old`` moved to where their letters are in ``new``.
+
+    What was written before and after the part that changed keeps its marks;
+    a mark inside the part that changed shrinks to what is left of it.
+    """
+    if old == new or not marks:
+        return tidy_marks(marks, len(new))
+    same_start = 0
+    while same_start < min(len(old), len(new)) and old[same_start] == new[same_start]:
+        same_start += 1
+    same_end = 0
+    while (
+        same_end < min(len(old), len(new)) - same_start
+        and old[len(old) - 1 - same_end] == new[len(new) - 1 - same_end]
+    ):
+        same_end += 1
+    old_stop, new_stop = len(old) - same_end, len(new) - same_end
+
+    def moved(place: int, is_end: bool) -> int:
+        if place <= same_start:
+            return place
+        if place >= old_stop:
+            return place + new_stop - old_stop
+        return new_stop if is_end else same_start  # inside the part that changed
+
+    kept = [
+        BoxMark(moved(mark.start, False), moved(mark.end, True), mark.kind, mark.color)
+        for mark in marks
+    ]
+    return tidy_marks(kept, len(new))
+
+
+def without_mark(marks, start: int, end: int, kind: str) -> tuple[BoxMark, ...]:
+    """The marks with no ``kind`` left between ``start`` and ``end``."""
+    kept: list[BoxMark] = []
+    for mark in marks:
+        if mark.kind != kind or mark.end <= start or mark.start >= end:
+            kept.append(mark)
+            continue
+        if mark.start < start:
+            kept.append(BoxMark(mark.start, start, kind, mark.color))
+        if mark.end > end:
+            kept.append(BoxMark(end, mark.end, kind, mark.color))
+    return tuple(sorted(kept, key=lambda m: (m.start, m.end, m.kind)))
+
+
+def with_mark(marks, start: int, end: int, kind: str, color: Color) -> tuple[BoxMark, ...]:
+    """The marks with ``start`` to ``end`` marked with ``kind`` in ``color``
+    (taking the place of an earlier mark of that kind there)."""
+    kept = list(without_mark(marks, start, end, kind))
+    # Joined to a neighbour of the same kind and colour: one mark, not pieces.
+    for mark in list(kept):
+        if (
+            mark.kind == kind
+            and mark.color == tuple(color)
+            and mark.start <= end
+            and start <= mark.end
+        ):
+            kept.remove(mark)
+            start, end = min(start, mark.start), max(end, mark.end)
+    kept.append(BoxMark(start, end, kind, tuple(color)))
+    return tuple(sorted(kept, key=lambda m: (m.start, m.end, m.kind)))
 
 
 @dataclass(frozen=True)
@@ -149,6 +251,10 @@ class AddTextBox:
     name: str
     width: float = 0.0  # of the box, chosen by hand; 0: as wide as its longest line
     bold: bool = False
+    marks: tuple[BoxMark, ...] = ()
+
+    # Its letters are searched and selected like those of the page.
+    own_text_change = True
 
     def pages(self) -> list[int]:
         return [self.page]
@@ -162,8 +268,8 @@ class AddTextBox:
             page = doc[self.page]
             if find_annotation(page, self.name) is None:
                 shown_page = page.rect  # as shown: turned pages already count
-                text = symbols.tidy(self.text)
-                lines, shown = box_layout(
+                text = one_kind_of_line_end(symbols.tidy(self.text))
+                spans, shown = box_spans(
                     text,
                     self.font,
                     self.size,
@@ -172,6 +278,7 @@ class AddTextBox:
                     self.width,
                     self.bold,
                 )
+                lines = [line for _start, line in spans]
                 rect = (pymupdf.Rect(shown) * page.derotation_matrix).normalize()
                 # A text with letters no font of ours has (Chinese, Arabic…) is
                 # written as the engine can, whole: better than a "?" for them.
@@ -195,6 +302,14 @@ class AddTextBox:
                 doc.xref_set_key(xref, "Contents", pymupdf.get_pdf_str(text))
                 if self.width > 0:
                     doc.xref_set_key(xref, WIDTH_KEY, f"{self.width:.2f}")
+                marks = tidy_marks(self.marks, len(text))
+                if marks:
+                    doc.xref_set_key(
+                        xref,
+                        MARKS_KEY,
+                        pymupdf.get_pdf_str(json.dumps([mark.to_list() for mark in marks])),
+                    )
+                    _draw_marks(doc, xref, spans, marks, self.font, self.size, self.bold)
                 if self.bold:
                     _make_bold(doc, xref, self.font)
                 if special:
@@ -222,6 +337,7 @@ class AddTextBox:
             }
             | ({"width": self.width} if self.width > 0 else {})
             | ({"bold": True} if self.bold else {})
+            | ({"marks": [mark.to_list() for mark in self.marks]} if self.marks else {})
         )
 
     @classmethod
@@ -237,6 +353,7 @@ class AddTextBox:
             str(data["name"]),
             clamp_box_width(data.get("width", 0.0)),
             data.get("bold") is True,
+            tuple(BoxMark.from_list(mark) for mark in data.get("marks", ())),
         )
 
 
@@ -339,6 +456,10 @@ class Remove:
 
     order: Command
 
+    @property
+    def own_text_change(self) -> bool:
+        return getattr(self.order, "own_text_change", False)
+
     def pages(self) -> list[int]:
         return self.order.pages()
 
@@ -368,6 +489,10 @@ class Replace:
 
     old: Command
     new: Command
+
+    @property
+    def own_text_change(self) -> bool:
+        return any(getattr(order, "own_text_change", False) for order in (self.old, self.new))
 
     def pages(self) -> list[int]:
         return sorted({*self.old.pages(), *self.new.pages()})
@@ -443,23 +568,42 @@ def wrap_text(text: str, font: str, size: float, width: float, bold: bool = Fals
 
     A word wider than the whole width is cut wherever it has to be.
     """
-    lines: list[str] = []
-    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
-        current = ""
+    return [line for _start, line in wrap_spans(text, font, size, width, bold)]
+
+
+def one_kind_of_line_end(text: str) -> str:
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def wrap_spans(
+    text: str, font: str, size: float, width: float, bold: bool = False
+) -> list[tuple[int, str]]:
+    """Like ``wrap_text``, with where each line starts in ``text`` (after
+    ``one_kind_of_line_end``): the space where a line is cut is not in any."""
+    lines: list[tuple[int, str]] = []
+    base = 0
+    for line in one_kind_of_line_end(text).split("\n"):
+        current, current_start = "", base
+        place = base
         for word in line.split(" "):
+            word_start = place
+            place += len(word) + 1
             candidate = word if not current else f"{current} {word}"
             if not current or text_width(candidate, font, size, bold) <= width:
+                if not current:
+                    current_start = word_start
                 current = candidate
             else:
-                lines.append(current)
-                current = word
+                lines.append((current_start, current))
+                current, current_start = word, word_start
             while text_width(current, font, size, bold) > width and len(current) > 1:
                 cut = len(current) - 1
                 while cut > 1 and text_width(current[:cut], font, size, bold) > width:
                     cut -= 1
-                lines.append(current[:cut])
-                current = current[cut:]
-        lines.append(current)
+                lines.append((current_start, current[:cut]))
+                current, current_start = current[cut:], current_start + cut
+        lines.append((current_start, current))
+        base += len(line) + 1
     return lines
 
 
@@ -478,18 +622,185 @@ def box_layout(
     is that wide and its text is cut into lines to fit. Either way it never
     goes past the right edge of the page: lines that would are cut at a space.
     """
+    spans, rect = box_spans(text, font, size, origin, page_width, width, bold)
+    return [line for _start, line in spans], rect
+
+
+def box_spans(
+    text: str,
+    font: str,
+    size: float,
+    origin: tuple[float, float],
+    page_width: float,
+    width: float = 0.0,
+    bold: bool = False,
+) -> tuple[list[tuple[int, str]], Rect]:
+    """``box_layout`` with where each line starts in the text."""
     x, y = origin
     outer = max(MIN_BOX_WIDTH, page_width - PAGE_MARGIN - x)
     if width > 0:
         outer = min(outer, max(MIN_BOX_WIDTH, width))
-    lines = wrap_text(text, font, size, (outer - 2 * PADDING - 2) / WIDTH_SLACK, bold)
+    spans = wrap_spans(text, font, size, (outer - 2 * PADDING - 2) / WIDTH_SLACK, bold)
+    lines = [line for _start, line in spans]
     if width > 0:
         wide = outer
     else:
         widest = max(text_width(line, font, size, bold) for line in lines)
         wide = widest * WIDTH_SLACK + 2 * PADDING + 2
     height = len(lines) * size * LINE_HEIGHT + 2 * PADDING
-    return lines, (x, y, x + wide, y + height)
+    return spans, (x, y, x + wide, y + height)
+
+
+# ---- marks inside a text box ----------------------------------------------------
+
+# Where the marks go, in sizes of the letter from the line the letters sit on.
+HIGHLIGHT_TOP, HIGHLIGHT_BOTTOM = 0.95, 0.27
+UNDERLINE_AT, STRIKE_AT = -0.13, 0.30
+MARK_LINE = 0.07  # thickness of an underline or a strike, in sizes of the letter
+_TD = re.compile(r"(-?[\d.]+)\s+(-?[\d.]+)\s+Td")
+
+
+def _look_of(doc, xref: int) -> int | None:
+    look = doc.xref_get_key(xref, "AP/N")
+    return int(look[1].split()[0]) if look[0] == "xref" else None
+
+
+def line_places(rows: list[str]) -> list[tuple[float, float]]:
+    """Where each line of a text box starts (x, and the line its letters sit
+    on), in the look the engine made: one per line it writes."""
+    x = y = 0.0
+    places = []
+    for row in rows:
+        moved = _TD.fullmatch(row.strip())
+        if moved:
+            x += float(moved.group(1))
+            y += float(moved.group(2))
+        elif row.endswith(") Tj"):
+            places.append((x, y))
+    return places
+
+
+def _pieces(spans, marks, font: str, size: float, bold: bool, places):
+    """For every mark, the stretch of each line it covers: (mark, x0, x1, y)."""
+    for mark in marks:
+        for (start, line), (x, y) in zip(spans, places, strict=True):
+            first, last = max(mark.start, start), min(mark.end, start + len(line))
+            if first >= last:
+                continue
+            x0 = x + text_width(line[: first - start], font, size, bold)
+            x1 = x + text_width(line[: last - start], font, size, bold)
+            if x1 - x0 > 0.1:
+                yield mark, x0, x1, y
+
+
+def _draw_marks(doc, xref: int, spans, marks, font: str, size: float, bold: bool) -> None:
+    """Draw the marks in the look of a text box, under its letters.
+
+    Highlights are laid with "multiply", as a marker on paper: the letters
+    and whatever is under the box show through.
+    """
+    look_xref = _look_of(doc, xref)
+    if look_xref is None:
+        return
+    rows = doc.xref_stream(look_xref).decode("latin-1").split("\n")
+    places = line_places(rows)
+    moved = [i for i, row in enumerate(rows) if row.endswith(" cm")]
+    if len(places) != len(spans) or not moved:
+        return  # not the look that is known: the text stays without them
+    drawing = ["q"]
+    for mark, x0, x1, y in _pieces(spans, marks, font, size, bold, places):
+        red, green, blue = mark.color
+        if mark.kind == HIGHLIGHT:
+            drawing += [
+                "q",
+                f"/{MULTIPLY} gs",
+                f"{red:.4f} {green:.4f} {blue:.4f} rg",
+                f"{x0:.2f} {y - HIGHLIGHT_BOTTOM * size:.2f} {x1 - x0:.2f} "
+                f"{(HIGHLIGHT_TOP + HIGHLIGHT_BOTTOM) * size:.2f} re f",
+                "Q",
+            ]
+        else:
+            at = y + (UNDERLINE_AT if mark.kind == UNDERLINE else STRIKE_AT) * size
+            drawing += [
+                f"{red:.4f} {green:.4f} {blue:.4f} RG",
+                f"{max(0.5, MARK_LINE * size):.2f} w",
+                f"{x0:.2f} {at:.2f} m {x1:.2f} {at:.2f} l S",
+            ]
+    drawing.append("Q")
+    if len(drawing) == 2:
+        return
+    place = moved[0] + 1
+    rows[place:place] = drawing
+    doc.update_stream(look_xref, "\n".join(rows).encode("latin-1"))
+    state = doc.get_new_xref()
+    doc.update_object(state, "<</Type/ExtGState/BM/Multiply>>")
+    doc.xref_set_key(look_xref, f"Resources/ExtGState/{MULTIPLY}", f"{state} 0 R")
+
+
+def own_box_lines(page) -> list[tuple[str, int, list[tuple[str, Rect]]]]:
+    """The lines of the text boxes this program wrote on ``page``, as
+    (name of the box, where the line starts in its text, its letters), each
+    letter with its box on the page as shown: to search and select them.
+    """
+    doc = page.parent
+    found = []
+    for annotation in page.annots() or ():
+        if annotation.type[1] != "FreeText":
+            continue
+        name = str(annotation.info.get("id") or "")
+        if not name.startswith(NAME_PREFIX):
+            continue
+        xref = annotation.xref
+        font, size, _color = _text_style(doc, xref)
+        wide = doc.xref_get_key(xref, WIDTH_KEY)
+        rect = (annotation.rect * page.rotation_matrix).normalize()
+        note = PageNote(
+            TEXT_BOX,
+            page.number,
+            name,
+            (rect.x0, rect.y0, rect.x1, rect.y1),
+            str(annotation.info.get("content") or ""),
+            TEXT_COLOR,
+            font,
+            size,
+            clamp_box_width(wide[1]) if wide[0] in ("int", "float") else 0.0,
+            doc.xref_get_key(xref, BOLD_KEY) == ("bool", "true"),
+        )
+        found += [(name, start, letters) for start, letters in box_letters(doc, page, xref, note)]
+    return found
+
+
+def box_letters(doc, page, xref: int, note: "PageNote") -> list[tuple[int, list[tuple[str, Rect]]]]:
+    """The letters of one of this program's text boxes, line by line (with
+    where the line starts in its text), each with its box on the page as shown.
+
+    Empty when the look of the box is not the one this program makes.
+    """
+    look_xref = _look_of(doc, xref)
+    if look_xref is None:
+        return []
+    text = one_kind_of_line_end(note.text)
+    rows = doc.xref_stream(look_xref).decode("latin-1").split("\n")
+    places = line_places(rows)
+    x0, _y0, _x1, y1 = note.rect
+    spans, _shown = box_spans(
+        text, note.font, note.size, (x0, note.rect[1]), page.rect.width, note.width, note.bold
+    )
+    if len(places) != len(spans):
+        return []
+    size = note.size
+    out = []
+    for (start, line), (x, y) in zip(spans, places, strict=True):
+        top, bottom = y1 - y - 0.9 * size, y1 - y + 0.25 * size
+        letters = []
+        left = x0 + x
+        for index, letter in enumerate(line):
+            right = x0 + x + text_width(line[: index + 1], note.font, size, note.bold)
+            letters.append((letter, (left, top, right, bottom)))
+            left = right
+        if letters:
+            out.append((start, letters))
+    return out
 
 
 # ---- reading them back ----------------------------------------------------------
@@ -510,6 +821,7 @@ class PageNote:
     width: float = 0.0  # text boxes only: chosen by hand, or 0
     bold: bool = False  # text boxes only
     foreign: Foreign | None = None  # made by another program: only taken away
+    marks: tuple[BoxMark, ...] = ()  # text boxes only
 
     @property
     def ours(self) -> bool:
@@ -538,6 +850,7 @@ class PageNote:
             self.name,
             self.width,
             self.bold,
+            self.marks,
         )
 
 
@@ -558,12 +871,13 @@ def page_notes(doc, page_number: int) -> list[PageNote]:
         info = annotation.info
         colors = annotation.colors or {}
         font, size, color = SANS, TEXT_SIZE, colors.get("stroke") or NOTE_COLOR
-        width, bold = 0.0, False
+        width, bold, marks = 0.0, False, ()
         if kind == TEXT_BOX:
             font, size, color = _text_style(doc, annotation.xref)
             wide = doc.xref_get_key(annotation.xref, WIDTH_KEY)
             width = clamp_box_width(wide[1]) if wide[0] in ("int", "float") else 0.0
             bold = doc.xref_get_key(annotation.xref, BOLD_KEY) == ("bool", "true")
+            marks = _marks_of(doc, annotation.xref)
         name = str(info.get("id") or "")
         box = (rect.x0, rect.y0, rect.x1, rect.y1)
         foreign = None
@@ -584,9 +898,20 @@ def page_notes(doc, page_number: int) -> list[PageNote]:
                 width,
                 bold,
                 foreign,
+                marks,
             )
         )
     return found
+
+
+def _marks_of(doc, xref: int) -> tuple[BoxMark, ...]:
+    kind, written = doc.xref_get_key(xref, MARKS_KEY)
+    if kind != "string":
+        return ()
+    try:
+        return tuple(BoxMark.from_list(values) for values in json.loads(written))
+    except (ValueError, TypeError):
+        return ()  # damaged: the text is still there, without them
 
 
 def _text_style(doc, xref: int) -> tuple[str, float, Color]:
@@ -641,3 +966,48 @@ def changed(note: PageNote, **changes) -> Replace:
     from dataclasses import replace
 
     return Replace(note.order(), replace(note, **changes).order())
+
+
+def box_marks_for_selection(
+    kind: str,
+    start: tuple[int, int],
+    stop: tuple[int, int],
+    page_text,
+    color: Color,
+    doc,
+) -> list[Replace]:
+    """The orders that mark, inside this program's text boxes, the letters of
+    theirs between two places, each (page, caret). One per box touched."""
+    if kind not in MARKUP_KINDS:
+        raise CommandError(f"unknown kind of mark: {kind}")
+    if stop < start:
+        start, stop = stop, start
+    orders: list[Replace] = []
+    for number in range(start[0], stop[0] + 1):
+        text = page_text(number)
+        first = max(start[1] if number == start[0] else 0, text.page_end)
+        last = stop[1] if number == stop[0] else len(text)
+        reach: dict[str, list[int]] = {}
+        for letter in range(first, min(last, len(text))):
+            if text.chars[letter].isspace():
+                continue
+            place = text.own_place(letter)
+            if place is not None:
+                reach.setdefault(place[0], []).append(place[1])
+        if not reach:
+            continue
+        boxes = {note.name: note for note in page_notes(doc, number) if note.kind == TEXT_BOX}
+        for name, places in reach.items():
+            note = boxes.get(name)
+            if note is None or not note.ours:
+                continue
+            old = note.order()
+            marks = with_mark(note.marks, min(places), max(places) + 1, kind, tuple(color))
+            orders.append(Replace(old, replace_order(old, marks=marks)))
+    return orders
+
+
+def replace_order(order: AddTextBox, **changes) -> AddTextBox:
+    from dataclasses import replace
+
+    return replace(order, **changes)

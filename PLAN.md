@@ -2521,8 +2521,8 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3n | E6 Editar las imágenes del original (mover, borrar, cambiar) | Cambio el logotipo de un documento | ✅ |
 | R.3o | «Copia sin anotaciones» (pedido por Julen el 01/12/2026: pasar un temario sin sus subrayados; «Ocultar anotaciones» solo cambia la vista). Una copia aparte sin lo suyo; el documento no cambia | Mando a alguien mi temario limpio y en Edge no se ve nada mío | ✅ |
 | R.3p | Versión 1.1.0 (01/12/2026): reúne la Fase 6, el trabajo de oficina, la revisión final y la copia sin anotaciones, para instalarla en el ordenador de Julen antes de las pruebas R.4 | Actualizo con un clic a la 1.1.0 | ✅ (Release v1.1.0 publicada el 01/12/2026; actualizada con un clic en el ordenador de Julen) |
-| R.3q | G9 Corrector ortográfico (pedido por Julen el 01/12/2026 al usar la 1.1.0; en la revisión del 30/11 se había dejado para más adelante) con el corrector de Windows, sin internet y sin dependencias: línea roja ondulada en los textos de la página, las notas, los campos de formulario y «Corregir texto»; botón derecho con sugerencias, «Añadir al diccionario» y «Omitir»; Ajustes → Ortografía | Escribo «artculo» en un texto y sale en rojo; con el botón derecho elijo «artículo» | 🔄 |
-| R.3r | Tratar los textos propios como parte del documento (pedido por Julen el 01/12/2026): resaltar, subrayar y tachar palabras de tus cuadros de texto con las mismas herramientas, y que el buscador los encuentre | Resalto en amarillo una palabra de mi propio texto y lo encuentro con Ctrl+F | ⬜ |
+| R.3q | G9 Corrector ortográfico (pedido por Julen el 01/12/2026 al usar la 1.1.0; en la revisión del 30/11 se había dejado para más adelante) con el corrector de Windows, sin internet y sin dependencias: línea roja ondulada en los textos de la página, las notas, los campos de formulario y «Corregir texto»; botón derecho con sugerencias, «Añadir al diccionario» y «Omitir»; Ajustes → Ortografía | Escribo «artculo» en un texto y sale en rojo; con el botón derecho elijo «artículo» | ✅ |
+| R.3r | Tratar los textos propios como parte del documento (pedido por Julen el 01/12/2026): resaltar, subrayar y tachar palabras de tus cuadros de texto con las mismas herramientas, y que el buscador los encuentre | Resalto en amarillo una palabra de mi propio texto y lo encuentro con Ctrl+F | 🔄 |
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | 🔄 las de Claude, hechas el 01/12/2026 (resultados debajo); faltan las de las manos de Julen |
 | R.4a | Arreglos de las pruebas R.4: los Word en Cambria salían en negrita; Excel, Word (.doc) y PowerPoint nunca se pasaban con Office (Office añadía «.pdf» al nombre temporal y no se encontraba); Ctrl+Z y Ctrl+Y no hacían nada tras un menú de la barra o una ventana hasta hacer clic en la página; los botones propios de Qt salían en inglés («Yes», «No», «OK») | Abro un Word en Cambria y se ve como en Word; abro un Excel y lo pasa Excel; Ordenar ▸ Duplicar y Ctrl+Z lo deshace; «Quitar páginas en blanco» pregunta «Sí / No» | ✅ |
 | R.4b | Versión 1.1.1 (01/12/2026): lleva a Julen los arreglos de R.4a con «Actualizar ahora» | Actualizo con un clic a la 1.1.1 y un Word en Cambria se ve normal | 🔶 falta crear la Release v1.1.1 |
@@ -2689,6 +2689,27 @@ Notas:
   (iPhone), ni lo que lleva números, arrobas o direcciones web. Si Windows no
   tiene el idioma, Ajustes dice dónde añadirlo. En Mac (Fase 7) toca hacer la
   pieza con el corrector del sistema (NSSpellChecker).
+- **Tus textos como parte del documento (R.3r):** las marcas van **dentro del
+  cuadro de texto** (`AddTextBox.marks`, lista de `BoxMark` con las letras de
+  su texto, guardada en `/LectorPDFMarks`) y se dibujan en su aspecto debajo
+  de las letras (el resaltado con «multiplicar», como un rotulador). Así se
+  mueven, cambian de tamaño y de ancho con el texto, y Adobe y Edge las ven.
+  Si alguien edita el texto **en Adobe**, Adobe rehace el aspecto y las
+  marcas se pierden (el texto no). `notes.wrap_spans` sabe dónde empieza cada
+  línea en el texto; `notes.line_places` lee del aspecto dónde la escribió el
+  motor. `read_page_text` quita las letras que el motor lee de nuestros
+  cuadros y las pone al final con su sitio en el texto (`PageText.own`,
+  `page_end`, `own_place`): el buscador y la selección los ven como texto, sin
+  duplicados, y «Comparar» y el salto de página de las frases no los mezclan
+  (`own=False`, `page_line_spans`). Con el rotulador, el subrayado o el
+  tachado en la mano, un clic en un texto propio ya no lo coge para moverlo:
+  se seleccionan sus palabras (`notes.box_marks_for_selection`, junto con
+  `markup_for_selection` en una sola orden). En la barra del texto, «ab», «S»
+  y «T» marcan o quitan lo seleccionado (o la palabra del cursor) con el color
+  de cada herramienta. Escribir en el panel (páginas giradas) mueve las
+  marcas con sus letras (`marks_after_edit`). Estas órdenes llevan
+  `own_text_change`: se vuelven a leer las letras de la página sin repetir el
+  aviso de escaneado.
 - **Marca de internet** (`attachments.mark_as_from_outside`): todo adjunto que
   sale del PDF lleva `:Zone.Identifier` con `ZoneId=3`, como en Outlook.
 

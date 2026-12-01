@@ -287,3 +287,17 @@ pasar.
 6. Ajustes → quitar «Marcar las faltas mientras escribo» → desaparecen las
    líneas al momento.
 7. Siglas («BOE», «DNI»), «art. 14» y un correo electrónico → no se marcan.
+
+## Tus textos como parte del documento (R.3r, 01/12/2026)
+
+1. Anotar → Texto, escribir «Mis apuntes del artículo 14» y dejarlo. Coger
+   Resaltar y hacer doble clic en «apuntes» → se resalta en amarillo dentro
+   del texto (el texto no se mueve ni se abre). Ctrl+Z lo quita.
+2. Con Subrayar en la mano, arrastrar sobre «artículo 14» → subrayado.
+3. Doble clic en el texto para abrirlo, seleccionar «Mis» y pulsar «ab», «S» y
+   «T» de su barra → resaltado, subrayado y tachado; pulsar «T» otra vez lo
+   quita. Escribir algo delante → las marcas siguen en sus palabras.
+4. Mover el texto, hacerlo más grande o más estrecho → las marcas van con él.
+5. Ctrl+F «apuntes» → lo encuentra.
+6. Guardar y abrir en Edge y en Adobe → las marcas se ven igual.
+

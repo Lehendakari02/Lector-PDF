@@ -91,7 +91,7 @@ def read_words(doc) -> Words:
     """Every word of the document, a word split at a line end taken as one."""
     words = Words([], [], [], doc.page_count)
     for number in range(doc.page_count):
-        text = read_page_text(doc[number])
+        text = read_page_text(doc[number], own=False)  # only what the document says
         chars, lines, hyphens = text.chars, text.lines, text.split_hyphens
         letters: list[str] = []
         rects: list[list[float]] = []

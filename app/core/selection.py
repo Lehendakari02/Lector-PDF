@@ -32,7 +32,9 @@ def _nearest_line(boxes: list[Rect], x: float, y: float) -> int:
     def up_or_down(box: Rect) -> float:
         return max(box[1] - y, 0.0, y - box[3])
 
-    return min(range(len(boxes)), key=lambda n: (up_or_down(boxes[n]), sideways(boxes[n])))
+    # On a tie the later line wins: a text box written on top of the page
+    # comes after the page's own lines.
+    return min(range(len(boxes)), key=lambda n: (up_or_down(boxes[n]), sideways(boxes[n]), -n))
 
 
 def caret_at(text: PageText, x: float, y: float) -> int | None:

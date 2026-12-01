@@ -916,7 +916,7 @@ class PdfView(QAbstractScrollArea):
         self._mark_stale(page for page in pages if 0 <= page < self.page_count)
         for page in pages:
             self._want_notes(page, again=True)  # what is on those pages may be different
-        if getattr(order, "text_change", False):
+        if getattr(order, "text_change", False) or getattr(order, "own_text_change", False):
             for page in pages:  # their letters are read again when needed
                 self._texts.pop(page, None)
                 self._asked_texts.discard(page)
@@ -3419,6 +3419,8 @@ class PdfView(QAbstractScrollArea):
             stop -= 1
         if start >= stop or len({text.lines[at] for at in range(start, stop)}) != 1:
             return None
+        if stop > text.page_end:
+            return None  # a text box of one's own: it is changed by writing in it
         boxes = tuple(tuple(map(float, box)) for box in selection_rects(text, start, stop))
         return first, boxes, text.chars[start:stop]
 
@@ -3462,6 +3464,9 @@ class PdfView(QAbstractScrollArea):
             width,
             look.get("bold", self.text_bold),
         )
+        marks = look.get("marks", ())
+        if marks:
+            order = replace(order, marks=notes.tidy_marks(marks, len(order.text)))
         return self._do(order)
 
     def _text_origin(self, page: int, x: float, y: float, size: float) -> tuple[float, float]:
@@ -3479,6 +3484,9 @@ class PdfView(QAbstractScrollArea):
         if not note.ours or not text.strip():
             return False
         old = self._order_of(note)
+        if isinstance(old, notes.AddTextBox) and "marks" not in look:
+            # Written in the panel, which does not show them: they follow their letters.
+            look["marks"] = notes.marks_after_edit(old.text, text.strip(), old.marks)
         new = replace(old, text=text.strip(), **look)
         if new == old:
             return False
@@ -3617,6 +3625,7 @@ class PdfView(QAbstractScrollArea):
                 bold=self.text_bold,
                 parent=self.viewport(),
                 typed_arrows=self.typed_arrows,
+                mark_colors=self.markup_colors,
             )
             editor.saved.connect(
                 lambda text: self.put_text_box(
@@ -3628,6 +3637,7 @@ class PdfView(QAbstractScrollArea):
                     size=editor.size,
                     color=editor.color,
                     bold=editor.bold,
+                    marks=editor.marks,
                 )
             )
             return self._show_editor(editor, page, x, y)
@@ -3654,6 +3664,8 @@ class PdfView(QAbstractScrollArea):
                 width=now.width,
                 parent=self.viewport(),
                 typed_arrows=self.typed_arrows,
+                marks=now.marks,
+                mark_colors=self.markup_colors,
             )
             editor.saved.connect(
                 lambda text: self.change_note(
@@ -3665,6 +3677,7 @@ class PdfView(QAbstractScrollArea):
                     bold=editor.bold,
                     width=editor.width_chosen,
                     origin=self._editor_origin(now.origin),
+                    marks=editor.marks,
                 )
             )
             editor.removed.connect(lambda: self.remove_note(note))
@@ -4586,7 +4599,7 @@ class PdfView(QAbstractScrollArea):
     def _is_picture_page(self, position: QPoint) -> bool:
         point = self._page_point(position)
         text = self._texts.get(point[0]) if point else None
-        return text is not None and not len(text)
+        return text is not None and not text.page_end  # its own letters (not a text box)
 
     def mousePressEvent(self, event) -> None:  # noqa: N802
         if event.button() != Qt.MouseButton.LeftButton:
@@ -4679,8 +4692,9 @@ class PdfView(QAbstractScrollArea):
                 self.viewport().update()
         note = self.note_under(position)
         writing = self._markup_tool in (NOTE, TEXT_BOX)
-        marking = self._markup_tool in MARKUP_KINDS
-        if (writing or marking) and note is not None and note.ours and note.kind == TEXT_BOX:
+        # With a marker in hand, one's own text is marked like the page's: its
+        # words are selected (and marked inside the box), not the box moved.
+        if writing and note is not None and note.ours and note.kind == TEXT_BOX:
             # One's own text, as in PowerPoint: a click picks it (then the
             # arrows, Supr or its bar work on it) and dragged it moves; a
             # second click on it, a double click or Intro opens it to write.
@@ -5033,7 +5047,8 @@ class PdfView(QAbstractScrollArea):
                 self._press(position, modifiers)  # a quick second click ticks it again
             return
         note = self.note_under(position)
-        if note is not None and note.ours:
+        marking_text = self._markup_tool in MARKUP_KINDS and note is not None
+        if note is not None and note.ours and not (marking_text and note.kind == TEXT_BOX):
             self._grab = None
             self.open_note(note, position)  # a double click on a text opens it
             return
