@@ -114,3 +114,36 @@ def test_the_open_window_lists_every_kind():
     assert patterns[0] == "*.pdf"
     for wanted in ("*.docx", "*.epub", "*.xps", "*.txt", "*.jpg"):
         assert wanted in patterns
+
+
+def test_an_empty_file_is_told_apart(tmp_path):
+    empty = tmp_path / "vacio.pdf"
+    empty.write_bytes(b"")
+    assert of.is_empty(empty)
+    assert not of.is_empty(tmp_path / "no-existe.pdf")
+    (tmp_path / "lleno.pdf").write_bytes(b"%PDF-1.7")
+    assert not of.is_empty(tmp_path / "lleno.pdf")
+
+
+def test_the_pdfs_made_from_other_documents_are_forgotten_a_day_later(tmp_path, monkeypatch):
+    import os
+
+    monkeypatch.setattr(of.tempfile, "gettempdir", lambda: str(tmp_path))
+    root = tmp_path / of.CONVERTED_FOLDER
+    old, recent, waiting = root / "old", root / "recent", root / "waiting"
+    for folder in (old, recent, waiting):
+        folder.mkdir(parents=True)
+        (folder / "Tema.pdf").write_bytes(b"%PDF-1.7")
+    now = 1_000_000_000.0
+    for folder in (old, waiting):
+        os.utime(folder, (now - 25 * 3600, now - 25 * 3600))
+    os.utime(recent, (now - 3600, now - 3600))
+    gone = of.forget_converted(keep=[waiting / "Tema.pdf"], now=now)
+    assert gone == 1
+    assert not old.exists()
+    assert recent.exists(), "used today"
+    assert waiting.exists(), "its changes wait in the recovery journal"
+    assert of.forget_converted(now=now) == 1
+    # Nothing there yet: nothing to do.
+    monkeypatch.setattr(of.tempfile, "gettempdir", lambda: str(tmp_path / "none"))
+    assert of.forget_converted() == 0

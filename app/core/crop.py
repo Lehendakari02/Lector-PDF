@@ -8,8 +8,9 @@ That is why cutting is not a way to hide data: «Tapar datos» is.
 Three ways to choose what stays:
 - ``("room", left, top, right, bottom)``: so many points off each side of the
   page as it is shown;
-- ``("auto",)``: down to what is printed on the page, with a little room
-  (the white margins go), page by page;
+- ``("auto", room)``: down to what is printed on the page, leaving ``room``
+  points of paper around it (the white margins go), page by page; without
+  ``room``, ``AUTO_ROOM``;
 - ``("whole",)``: the whole page again.
 
 The window asks the helper for the boxes (``crop_boxes``) and then makes an
@@ -25,7 +26,9 @@ from app.core.commands import CommandError, register_reader
 from app.core.margins import _box, unturned
 
 SMALLEST = 36.0  # points: a page is never cut smaller than half an inch
-AUTO_ROOM = 8.0  # points left around what is printed, when cutting it out
+# Points of paper left around what is printed, when cutting it out: 6 mm, as
+# a printed page keeps (8 points, about 3 mm, looked glued to the text).
+AUTO_ROOM = 17.0
 AUTO_DPI = 36  # how sharp the page is looked at to find what is printed
 LIGHT = 240  # grey from which a dot counts as paper (scans are rarely pure white)
 
@@ -66,9 +69,9 @@ def _less(box: Box, room: tuple[float, ...]) -> Box | None:
     return (x0, y0, x1, y1)
 
 
-def _printed_room(page) -> tuple[float, float, float, float] | None:
+def _printed_room(page, room: float = AUTO_ROOM) -> tuple[float, float, float, float] | None:
     """White room on each side of the page as shown (left, top, right,
-    bottom, in points), or None for a page with nothing printed."""
+    bottom, in points) less ``room``, or None for a page with nothing printed."""
     import pymupdf
 
     pixmap = page.get_pixmap(dpi=AUTO_DPI, colorspace=pymupdf.csGRAY, annots=False)
@@ -91,10 +94,10 @@ def _printed_room(page) -> tuple[float, float, float, float] | None:
         return None
     scale = 72 / AUTO_DPI
     return (
-        max(0.0, left * scale - AUTO_ROOM),
-        max(0.0, top * scale - AUTO_ROOM),
-        max(0.0, right * scale - AUTO_ROOM),
-        max(0.0, (height - 1 - bottom) * scale - AUTO_ROOM),
+        max(0.0, left * scale - room),
+        max(0.0, top * scale - room),
+        max(0.0, right * scale - room),
+        max(0.0, (height - 1 - bottom) * scale - room),
     )
 
 
@@ -122,7 +125,8 @@ def crop_boxes(doc, pages: list[int], how: tuple) -> list[PageCrop]:
         if how[0] == "whole":
             after: Box | None = _media(doc, page)
         elif how[0] == "auto":
-            shown = _printed_room(page)
+            room = float(how[1]) if len(how) > 1 else AUTO_ROOM
+            shown = _printed_room(page, max(0.0, room))
             after = None if shown is None else _less(before, unturned(page.rotation, shown))
         else:
             shown = tuple(max(0.0, float(value)) for value in how[1:5])

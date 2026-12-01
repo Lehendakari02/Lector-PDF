@@ -4189,24 +4189,19 @@ class PdfView(QAbstractScrollArea):
             if math.hypot(x - from_x, y - from_y) * self._zoom < DRAG_START:
                 return
             grab["moved"] = True
-        x0, y0, x1, y1 = image.box
+        # Never past the edge of the page (R.6), as the notes and shapes.
+        size = self._page_size(page)
         if grab["corner"] is None:
-            dx, dy = x - from_x, y - from_y
-            grab["box"] = (x0 + dx, y0 + dy, x1 + dx, y1 + dy)
+            grab["box"] = page_images.moved_box(image.box, x - from_x, y - from_y, size)
         else:
             corners = self._corners(image.box)
-            fixed_x, fixed_y = corners[(grab["corner"] + 2) % 4]
-            width, height = max(x1 - x0, 1e-6), max(y1 - y0, 1e-6)
-            new_w, new_h = abs(x - fixed_x), abs(y - fixed_y)
-            if not modifiers & Qt.KeyboardModifier.ShiftModifier:
+            grab["box"] = page_images.resized_box(
+                image.box,
+                corners[(grab["corner"] + 2) % 4],
+                (x, y),
+                size,
                 # Not deformed, as in Word: Mayús lets it stretch.
-                scale = max(new_w / width, new_h / height)
-                new_w, new_h = width * scale, height * scale
-            grab["box"] = (
-                fixed_x if x >= fixed_x else fixed_x - new_w,
-                fixed_y if y >= fixed_y else fixed_y - new_h,
-                fixed_x + new_w if x >= fixed_x else fixed_x,
-                fixed_y + new_h if y >= fixed_y else fixed_y,
+                keep_shape=not modifiers & Qt.KeyboardModifier.ShiftModifier,
             )
         self.viewport().update()
 

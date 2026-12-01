@@ -37,8 +37,21 @@ def test_white_margins_go_down_to_what_is_printed():
     assert order.pages() == [0, 1]
     order.apply(doc)
     width, height = doc[0].rect.width, doc[0].rect.height
-    assert 400 <= width <= 400 + 2 * 8 + 6
-    assert 500 <= height <= 500 + 2 * 8 + 6
+    # About 6 mm of paper is left around it (R.6: 3 mm looked glued to the text).
+    assert 400 + 2 * 15 <= width <= 400 + 2 * 17 + 6
+    assert 500 + 2 * 15 <= height <= 500 + 2 * 17 + 6
+
+
+def test_the_room_left_around_what_is_printed_can_be_chosen():
+    doc = _doc()
+    CropPages(tuple(crop_boxes(doc, [0], ("auto", 0.0)))).apply(doc)
+    assert 400 <= doc[0].rect.width <= 406
+    doc = _doc()
+    CropPages(tuple(crop_boxes(doc, [0], ("auto", 50.0)))).apply(doc)
+    assert 500 <= doc[0].rect.width <= 506
+    doc = _doc()
+    # More room than there is white: nothing changes.
+    assert crop_boxes(doc, [0], ("auto", 200.0)) == []
 
 
 def test_a_blank_page_and_a_page_that_would_vanish_are_left_alone():

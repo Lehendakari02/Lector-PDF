@@ -276,6 +276,7 @@ def main(argv: list[str] | None = None) -> int:
     if not autoclose:
         window.warm_up()  # the next document will open without waiting
         threading.Thread(target=clean_leftovers, args=(data_dir(),), daemon=True).start()
+        window.forget_old_temporary()  # Word documents opened and attachments, a day later
         QTimer.singleShot(UPDATE_CHECK_DELAY_MS, window.updater.check)
         QTimer.singleShot(TIP_DELAY_MS, window.offer_tip)  # "¿Sabías que…?"
 
