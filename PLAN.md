@@ -2521,6 +2521,8 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3n | E6 Editar las imágenes del original (mover, borrar, cambiar) | Cambio el logotipo de un documento | ✅ |
 | R.3o | «Copia sin anotaciones» (pedido por Julen el 01/12/2026: pasar un temario sin sus subrayados; «Ocultar anotaciones» solo cambia la vista). Una copia aparte sin lo suyo; el documento no cambia | Mando a alguien mi temario limpio y en Edge no se ve nada mío | ✅ |
 | R.3p | Versión 1.1.0 (01/12/2026): reúne la Fase 6, el trabajo de oficina, la revisión final y la copia sin anotaciones, para instalarla en el ordenador de Julen antes de las pruebas R.4 | Actualizo con un clic a la 1.1.0 | ✅ (Release v1.1.0 publicada el 01/12/2026; actualizada con un clic en el ordenador de Julen) |
+| R.3q | G9 Corrector ortográfico (pedido por Julen el 01/12/2026 al usar la 1.1.0; en la revisión del 30/11 se había dejado para más adelante) con el corrector de Windows, sin internet y sin dependencias: línea roja ondulada en los textos de la página, las notas, los campos de formulario y «Corregir texto»; botón derecho con sugerencias, «Añadir al diccionario» y «Omitir»; Ajustes → Ortografía | Escribo «artculo» en un texto y sale en rojo; con el botón derecho elijo «artículo» | 🔄 |
+| R.3r | Tratar los textos propios como parte del documento (pedido por Julen el 01/12/2026): resaltar, subrayar y tachar palabras de tus cuadros de texto con las mismas herramientas, y que el buscador los encuentre | Resalto en amarillo una palabra de mi propio texto y lo encuentro con Ctrl+F | ⬜ |
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | 🔄 las de Claude, hechas el 01/12/2026 (resultados debajo); faltan las de las manos de Julen |
 | R.4a | Arreglos de las pruebas R.4: los Word en Cambria salían en negrita; Excel, Word (.doc) y PowerPoint nunca se pasaban con Office (Office añadía «.pdf» al nombre temporal y no se encontraba); Ctrl+Z y Ctrl+Y no hacían nada tras un menú de la barra o una ventana hasta hacer clic en la página; los botones propios de Qt salían en inglés («Yes», «No», «OK») | Abro un Word en Cambria y se ve como en Word; abro un Excel y lo pasa Excel; Ordenar ▸ Duplicar y Ctrl+Z lo deshace; «Quitar páginas en blanco» pregunta «Sí / No» | ✅ |
 | R.5 | Preparar la publicación (decidido por Julen el 30/11, sin promoción personal y sin ánimo de lucro): página de GitHub con capturas, GitHub Sponsors y Ko-fi en la página y en «Acerca de», y subirlo a winget, AlternativeTo y Uptodown | Busco «Lector-PDF» en winget y en Uptodown y lo instalo desde allí | ⬜ |
@@ -2672,6 +2674,20 @@ Notas:
   Va por `file_work` (proceso aparte, como «Preparar para enviar»); con
   cambios sin guardar, pide guardar primero. Se recuerda lo elegido
   (`copia_sin_anotaciones`).
+- **Corrector ortográfico (R.3q):** `core/windows_spelling.py` habla con el
+  corrector de Windows (ISpellCheckerFactory/ISpellChecker por COM con ctypes,
+  como `windows_store.py`); `core/spelling.py` busca las palabras, elige el
+  idioma (con «Español o inglés», el que acepta más palabras del texto; si
+  empatan, español) y guarda las palabras propias en `diccionario.txt` de la
+  carpeta de datos, **nunca en Windows**: la portátil no deja rastro y las
+  palabras que se añadieron en Word o Edge valen igual porque Windows ya las
+  tiene. `ui/spelling.py` (`attach`) pone las líneas: `QSyntaxHighlighter` en
+  los cuadros de varias líneas y dibujadas encima en los de una (`QLineEdit`).
+  La palabra que se está escribiendo no se marca hasta salir de ella, como en
+  Word. No se miran siglas en mayúsculas, palabras con mayúsculas dentro
+  (iPhone), ni lo que lleva números, arrobas o direcciones web. Si Windows no
+  tiene el idioma, Ajustes dice dónde añadirlo. En Mac (Fase 7) toca hacer la
+  pieza con el corrector del sistema (NSSpellChecker).
 - **Marca de internet** (`attachments.mark_as_from_outside`): todo adjunto que
   sale del PDF lleva `:Zone.Identifier` con `ZoneId=3`, como en Outlook.
 
@@ -2691,8 +2707,8 @@ piezas que hablan con el sistema: el almacén de certificados, las fuentes del
 sistema, el instalador, la actualización con un clic, abrir con doble clic y
 «una sola ventana». Hoy esas piezas están en `core/windows_store.py`,
 `core/file_association.py`, `core/single_instance.py`, `core/updates.py`,
-`core/restart.py`, `core/paths.py`, `core/saving.py` y `core/text_edit.py`
-(fuentes de Windows).
+`core/restart.py`, `core/paths.py`, `core/saving.py`, `core/text_edit.py`
+(fuentes de Windows) y `core/windows_spelling.py` (corrector ortográfico).
 
 | # | Tarea | Terminado cuando… | Estado |
 |---|-------|-------------------|--------|

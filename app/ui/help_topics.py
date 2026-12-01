@@ -1450,6 +1450,24 @@ _EXTRA: list[Topic] = [
         command="settings",
     ),
     Topic(
+        "spelling",
+        COMFORT,
+        "Faltas de ortografía",
+        "Mientras escribes, las palabras mal escritas salen con una línea roja ondulada.",
+        (
+            "Escribe un texto en la página, una nota o un campo de un formulario.",
+            "Al terminar una palabra mal escrita, sale subrayada en rojo.",
+            "Botón derecho sobre ella: elige cómo se escribe, «Añadir al diccionario» u «Omitir».",
+        ),
+        (
+            "Usa el corrector de Windows, el mismo de Word, sin internet.",
+            "En Ajustes → Ortografía lo apagas, eliges el idioma y ves tus palabras.",
+            "Las siglas en mayúsculas (BOE, DNI) y lo que lleva números no se marcan.",
+        ),
+        "ortografía corrector faltas palabras diccionario escribir mal escrita",
+        command="settings",
+    ),
+    Topic(
         "pen_touch",
         COMFORT,
         "Lápiz y pantalla táctil",
