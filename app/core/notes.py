@@ -1011,3 +1011,83 @@ def replace_order(order: AddTextBox, **changes) -> AddTextBox:
     from dataclasses import replace
 
     return replace(order, **changes)
+
+
+# ---- marks of the page that lie on one's own text ------------------------------
+
+# Where the engine writes the letters of a text box, in sizes of the letter:
+# the middle of the first line below the top of the box, and from line to line.
+_LETTER_MIDDLE, _LINE_STEP = 0.475, 1.2
+
+
+def box_letter_places(order: AddTextBox, page_width: float) -> list[tuple[int, float, float]]:
+    """Where each letter of a text box is, worked out from the order alone:
+    (where it is in its text, x and y of its middle, as the page is shown).
+    Spaces are left out."""
+    text = one_kind_of_line_end(symbols.tidy(order.text))
+    spans, rect = box_spans(
+        text, order.font, order.size, order.origin, page_width, order.width, order.bold
+    )
+    size = order.size
+    places = []
+    for row, (start, line) in enumerate(spans):
+        y = rect[1] + (_LETTER_MIDDLE + _LINE_STEP * row) * size
+        left = rect[0]
+        for index, letter in enumerate(line):
+            right = rect[0] + text_width(line[: index + 1], order.font, size, order.bold)
+            if not letter.isspace():
+                places.append((start + index, (left + right) / 2, y))
+            left = right
+    return places
+
+
+def _mostly_inside(inner: Rect, outer: Rect) -> bool:
+    """At least half of ``inner`` is inside ``outer``."""
+    width = min(inner[2], outer[2]) - max(inner[0], outer[0])
+    height = min(inner[3], outer[3]) - max(inner[1], outer[1])
+    area = (inner[2] - inner[0]) * (inner[3] - inner[1])
+    return width > 0 and height > 0 and width * height >= 0.5 * area
+
+
+def adopt_page_marks(order: AddTextBox, page_width: float, items) -> tuple[AddTextBox, tuple]:
+    """Marks of the page that lie on the letters of one's own text box, taken
+    into the box.
+
+    Before task R.3r a marker on one's own text put a mark on the page, which
+    stayed behind when the text moved. ``items`` are what is drawn or marked
+    on its page (``drawing.PageDrawing``). Returns the box with those marks
+    inside and the marks of the page that are now in it (to take them away).
+    Only marks of this program lying wholly on the box are taken: one that
+    also covers the page's own letters stays where it is.
+    """
+    text = one_kind_of_line_end(symbols.tidy(order.text))
+    _spans, box = box_spans(
+        text, order.font, order.size, order.origin, page_width, order.width, order.bold
+    )
+    places = box_letter_places(order, page_width)
+    marks, taken = tuple(order.marks), []
+    for item in items:
+        if item.kind not in MARKUP_KINDS or not item.ours or item.page != order.page:
+            continue
+        rects = tuple(item.rects)
+        if not rects or not all(_mostly_inside(rect, box) for rect in rects):
+            continue
+        covered = sorted(
+            at
+            for at, x, y in places
+            if any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in rects)
+        )
+        if not covered:
+            continue
+        color = tuple(round(part, 4) for part in item.color)  # as a box keeps it
+        start = end = covered[0]
+        for at in covered[1:]:
+            if text[end + 1 : at].strip():  # letters not marked in between
+                marks = with_mark(marks, start, end + 1, item.kind, color)
+                start = at
+            end = at
+        marks = with_mark(marks, start, end + 1, item.kind, color)
+        taken.append(item)
+    if not taken:
+        return order, ()
+    return replace_order(order, marks=marks), tuple(taken)

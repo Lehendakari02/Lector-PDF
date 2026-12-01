@@ -2523,6 +2523,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3p | Versión 1.1.0 (01/12/2026): reúne la Fase 6, el trabajo de oficina, la revisión final y la copia sin anotaciones, para instalarla en el ordenador de Julen antes de las pruebas R.4 | Actualizo con un clic a la 1.1.0 | ✅ (Release v1.1.0 publicada el 01/12/2026; actualizada con un clic en el ordenador de Julen) |
 | R.3q | G9 Corrector ortográfico (pedido por Julen el 01/12/2026 al usar la 1.1.0; en la revisión del 30/11 se había dejado para más adelante) con el corrector de Windows, sin internet y sin dependencias: línea roja ondulada en los textos de la página, las notas, los campos de formulario y «Corregir texto»; botón derecho con sugerencias, «Añadir al diccionario» y «Omitir»; Ajustes → Ortografía | Escribo «artculo» en un texto y sale en rojo; con el botón derecho elijo «artículo» | ✅ |
 | R.3r | Tratar los textos propios como parte del documento (pedido por Julen el 01/12/2026): resaltar, subrayar y tachar palabras de tus cuadros de texto con las mismas herramientas, y que el buscador los encuentre | Resalto en amarillo una palabra de mi propio texto y lo encuentro con Ctrl+F | ✅ |
+| R.3s | Arreglo de R.3r (pedido por Julen el 01/12/2026): un resaltado o subrayado puesto en un texto propio con una versión anterior (sobre la página, no dentro del texto) se quedaba en su sitio al mover el texto. Ahora, al mover, cambiar o borrar el texto, se lo lleva dentro. Mover un texto con marcas dentro daba un error | Muevo un texto mío que resalté con la 1.1 y el resaltado va con él; Ctrl+Z lo deja todo como estaba | ✅ |
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | 🔄 las de Claude, hechas el 01/12/2026 (resultados debajo); faltan las de las manos de Julen |
 | R.4a | Arreglos de las pruebas R.4: los Word en Cambria salían en negrita; Excel, Word (.doc) y PowerPoint nunca se pasaban con Office (Office añadía «.pdf» al nombre temporal y no se encontraba); Ctrl+Z y Ctrl+Y no hacían nada tras un menú de la barra o una ventana hasta hacer clic en la página; los botones propios de Qt salían en inglés («Yes», «No», «OK») | Abro un Word en Cambria y se ve como en Word; abro un Excel y lo pasa Excel; Ordenar ▸ Duplicar y Ctrl+Z lo deshace; «Quitar páginas en blanco» pregunta «Sí / No» | ✅ |
 | R.4b | Versión 1.1.1 (01/12/2026): lleva a Julen los arreglos de R.4a con «Actualizar ahora» | Actualizo con un clic a la 1.1.1 y un Word en Cambria se ve normal | 🔶 fusionada (PR 154); falta crear la Release v1.1.1 |
@@ -2735,6 +2736,15 @@ Notas:
   marcas con sus letras (`marks_after_edit`). Estas órdenes llevan
   `own_text_change`: se vuelven a leer las letras de la página sin repetir el
   aviso de escaneado.
+- **Marcas viejas sobre los textos propios (R.3s):** antes de R.3r el
+  rotulador ponía sobre un texto propio una marca de la página, que se quedaba
+  atrás al moverlo. Al mover, cambiar o borrar un texto propio
+  (`PdfView._with_box_marks`), las marcas de la página hechas por el programa
+  que caen enteras sobre él pasan dentro (`notes.adopt_page_marks`, con las
+  letras situadas por `notes.box_letter_places` a partir de la orden, sin leer
+  la página) y se quitan de la página, todo en una orden (`Together`): un
+  Ctrl+Z lo deja como estaba. Una marca que también cubre letras de la página
+  se queda donde está. Nada cambia en el PDF hasta que se toca el texto.
 - **Marca de internet** (`attachments.mark_as_from_outside`): todo adjunto que
   sale del PDF lleva `:Zone.Identifier` con `ZoneId=3`, como en Outlook.
 
