@@ -2515,7 +2515,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3h | G10 Barras de Anotar y Organizar más cortas | En un portátil se ve todo sin deslizar la barra | ✅ |
 | R.3i | E1 Sustituir páginas por las de otro PDF | Cambio la última hoja por la misma firmada y escaneada | ✅ |
 | R.3j | E2 Duplicar páginas y pasar páginas de una pestaña a otra | Copio dos páginas de un PDF y las pego en otro | ⬜ |
-| R.3k | E3 Intercalar caras escaneadas (delante y detrás) | Escaneo las caras de delante y luego las de detrás y quedan en orden | ⬜ |
+| R.3k | E3 Intercalar caras escaneadas (delante y detrás) | Escaneo las caras de delante y luego las de detrás y quedan en orden | ✅ |
 | R.3l | E4 Quitar las páginas en blanco | Un escaneo pierde las hojas en blanco | ⬜ |
 | R.3m | E5 Cambiar el tamaño de las páginas | Un PDF en A3 y Carta queda todo en A4 | ⬜ |
 | R.3n | E6 Editar las imágenes del original (mover, borrar, cambiar) | Cambio el logotipo de un documento | ⬜ |
@@ -2565,7 +2565,9 @@ Notas:
   seis, una tarea y un pull request cada una. «Sustituir páginas» es la orden
   `ReplacePages` (quitar y poner como una sola, con Deshacer); no deja sustituir
   todas las páginas, porque un documento nunca se queda sin ninguna. Está en la
-  flecha de «Insertar».
+  flecha de «Insertar». «Intercalar caras escaneadas» (flecha de «Ordenar») es
+  la orden `ReorderPages` con el orden entero de las páginas; también da la
+  vuelta al orden.
 - **Archivos que no son PDF:** MuPDF mira lo que lleva el archivo y abre una
   imagen o una página web aunque se le pida un PDF (`doc.is_pdf` falso).
   Pedirle a ese documento piezas de PDF (`page_xref`) cierra el programa. Por

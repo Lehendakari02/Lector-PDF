@@ -3270,6 +3270,15 @@ class PdfView(QAbstractScrollArea):
         at = max(0, min(at, self.page_count))
         return self._do(page_orders.insert_pages(at, sources))
 
+    def reorder_pages(self, order: list[int]) -> bool:
+        """Every page to a new place: ``order`` has, for each place, the page
+        that goes there. Deshacer puts them back."""
+        if self._document is None or sorted(order) != list(range(self.page_count)):
+            return False
+        if list(order) == list(range(self.page_count)):
+            return False  # they are there already
+        return self._do(page_orders.reorder_pages(order))
+
     def replace_pages(self, first: int, last: int, sources) -> bool:
         """Swap pages ``first`` to ``last`` for those of ``sources`` (see
         ``page_orders.replace_pages``; never all the pages). Raises

@@ -427,6 +427,15 @@ FEATURES: list[Feature] = [
         "recortar márgenes bordes cortar cuadro escaneo blanco negro zona visible",
     ),
     _f(
+        "interleave_pages",
+        ORGANIZE,
+        "Intercalar caras escaneadas",
+        "Ordenar un escaneo hecho por una cara: las de delante y las de detrás en su sitio; "
+        "o dar la vuelta al orden",
+        "intercalar caras delante detrás anverso reverso escáner una cara invertir orden "
+        "al revés dar la vuelta",
+    ),
+    _f(
         "replace_pages",
         ORGANIZE,
         "Sustituir páginas",
@@ -609,6 +618,7 @@ GROUPS = {
 }
 
 IN_MENU = {
+    "interleave_pages": "pages",
     "replace_pages": "insert_pages",
     "hide_annotations": "annotations",
     "summary": "annotations",
