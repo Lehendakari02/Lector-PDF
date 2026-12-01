@@ -266,3 +266,24 @@ al momento y lo escrito sin guardar sigue ahí. Déjalo en 15 minutos.
    notas, formas, textos, hojas, márgenes, sellos y firmas).
 5. **Exportar resumen a Word:** se abre en Word, con colores, y se puede
    editar.
+
+## Corrector ortográfico (R.3q, 01/12/2026)
+
+Lo puede hacer Claude en tu ordenador. Cada paso: lo que haces → lo que debe
+pasar.
+
+1. Anotar → Texto, clic en la página y escribir «El artculo de la Constitucion
+   dice» → al pulsar espacio tras «artculo» sale con línea roja ondulada; la
+   palabra que estás escribiendo no se marca hasta que acabas.
+2. Botón derecho sobre «artculo» → arriba sale «artículo» en negrita; al
+   elegirla se cambia. «Constitucion» ofrece «Constitución».
+3. Escribir «Lehendakari», botón derecho → «Añadir al diccionario» → deja de
+   estar en rojo, también en otros textos. Ajustes → Ortografía →
+   «Mis palabras…» la lista y «Quitar» la quita.
+4. Un texto en inglés («The bill of lading says») → sin rojo con «Español o
+   inglés»; con «Solo español», todo en rojo.
+5. Lo mismo en una nota adhesiva, en un campo de un formulario (de una línea y
+   de varias) y en «Corregir texto» → la línea roja sale en todos.
+6. Ajustes → quitar «Marcar las faltas mientras escribo» → desaparecen las
+   líneas al momento.
+7. Siglas («BOE», «DNI»), «art. 14» y un correo electrónico → no se marcan.

@@ -163,6 +163,7 @@ from app.core.versions import Version, VersionError, Versions
 from app.core.windows_store import CardBlocked, NoCard, SigningCancelled, StoreError, WrongPin
 from app.core.xfa import XfaKind
 from app.ui import color_naming, help_topics, icons
+from app.ui import spelling as spell_marks
 from app.ui import theme as theme_module
 from app.ui.about_dialog import AboutDialog
 from app.ui.attachments_dialog import AttachmentsDialog
@@ -354,6 +355,7 @@ class MainWindow(QMainWindow):
     ) -> None:
         super().__init__()
         self.settings = settings if settings is not None else Settings()
+        spell_marks.configure(self.settings)
         color_naming.install(self.settings)  # the user's own names for colours
         self.reporter = reporter if reporter is not None else ErrorReporter(parent=self)
         # Tests turn this off so that message boxes do not block them.
@@ -1413,6 +1415,9 @@ class MainWindow(QMainWindow):
         dialog.setWindowTitle(self.tr("Corregir texto"))
         dialog.setLabelText(label)
         dialog.setTextValue(old)
+        typed = dialog.findChild(QLineEdit)
+        if typed is not None:
+            spell_marks.attach(typed)
         dialog.setOkButtonText(self.tr("Cambiar"))
         dialog.setCancelButtonText(self.tr("Cancelar"))
         dialog.resize(max(dialog.width(), 520), dialog.height())

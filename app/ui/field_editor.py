@@ -13,6 +13,7 @@ from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QCompleter, QFrame, QLineEdit, QPlainTextEdit, QVBoxLayout, QWidget
 
 from app.core.forms import COMBO, FormField
+from app.ui import spelling as spell_marks
 
 SMALLEST_LETTER_PX = 9
 
@@ -51,6 +52,7 @@ class FieldEditor(QFrame):
         self.box.setAccessibleName(field.title)
         self.box.setToolTip(field.title)
         self.box.installEventFilter(self)
+        self.spelling = spell_marks.attach(self.box) if field.kind != COMBO else None
         layout.addWidget(self.box)
 
     @property

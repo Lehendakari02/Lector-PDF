@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.core.notes import MONO, NOTE, SERIF
+from app.ui import spelling as spell_marks
 
 PANEL_WIDTH = 320
 EDIT_HEIGHT = 130
@@ -84,6 +85,7 @@ class NotePanel(QFrame):
         self.edit.setAccessibleName(title)
         self.edit.setPlainText(text)
         self.edit.setReadOnly(not editable)
+        self.spelling = spell_marks.attach(self.edit) if editable else None
         self.edit.setTabChangesFocus(True)
         self.edit.setFixedHeight(EDIT_HEIGHT)
         if editable:

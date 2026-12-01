@@ -38,6 +38,7 @@ from PySide6.QtWidgets import (
 from app.core import notes, symbols
 from app.core.marker_styles import QUICK_COLORS, TEXT_SIZES, clamp_size, same_color
 from app.core.notes import MONO, SANS, SERIF
+from app.ui import spelling as spell_marks
 from app.ui import theme
 
 Color = tuple[float, float, float]
@@ -271,6 +272,7 @@ class TextEditor(QWidget):
         )
         self.edit.setPlainText(text)
         self.edit.document().contentsChange.connect(self._text_changed)
+        self.spelling = spell_marks.attach(self.edit)
         self.edit.textChanged.connect(self._typed)
         self.edit.textChanged.connect(self._arrange)
 

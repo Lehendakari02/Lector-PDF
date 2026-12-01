@@ -5,8 +5,11 @@ only exception is the size of the interface, which needs a restart: the window
 says so and offers to do it.
 
 Several tabs, so that the window fits in a small screen: "General",
-"Guardado", "Lápiz y dedo", "Firma" and "Teclado" (the keys of every function).
+"Guardado", "Lápiz y dedo", "Firma", "Teclado" (the keys of every function) and
+"Ortografía".
 """
+
+import sys
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
@@ -18,6 +21,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QListWidget,
     QPushButton,
     QTabWidget,
     QVBoxLayout,
@@ -32,6 +36,7 @@ from app.core import (
     pen,
     reading,
     save_settings,
+    spelling,
     tab_sleep,
 )
 from app.core.history import RESTORE_SETTING
@@ -39,6 +44,7 @@ from app.core.interface_size import NORMAL_SIZE, SIZE_SETTING, SIZES, wanted_siz
 from app.core.paths import is_portable
 from app.core.updates import CHECK_SETTING
 from app.ui import help_topics
+from app.ui import spelling as spell_marks
 from app.ui.keys_tab import KeysTab
 from app.ui.theme import Paper, Theme
 from app.ui.when import days_text
@@ -64,6 +70,7 @@ class SettingsDialog(QDialog):
         self.tabs.addTab(self._build_signing(), self.tr("Firma"))
         self.keys_tab = KeysTab(window)
         self.tabs.addTab(self.keys_tab, self.tr("Teclado"))
+        self.tabs.addTab(self._build_spelling(), self.tr("Ortografía"))
         # The two boxes about the keyboard live in that tab.
         self.tool_keys_box = self.keys_tab.tool_keys_box
         self.typed_arrows_box = self.keys_tab.typed_arrows_box
@@ -333,6 +340,94 @@ class SettingsDialog(QDialog):
             + self.tabs.tabBar().sizeHint().height()
             + 8
         )
+
+    def _build_spelling(self) -> QWidget:
+        """Ortografía: on or off, the language, and the person's own words."""
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(16, 12, 16, 12)
+        layout.setSpacing(10)
+        layout.addWidget(self._heading(self.tr("Mientras escribes")))
+        speller = spelling.speller()
+        row = QHBoxLayout()
+        self.spelling_box = QCheckBox(self.tr("Marcar las &faltas mientras escribo"))
+        self.spelling_box.setToolTip(
+            self.tr(
+                "Una línea roja debajo de las palabras mal escritas en tus textos, notas "
+                "y formularios. Con el botón derecho ves cómo se escriben. Usa el "
+                "corrector de Windows, sin internet."
+            )
+        )
+        self.spelling_box.setChecked(spelling.wanted(self.settings))
+        self.spelling_box.toggled.connect(self._spelling_chosen)
+        row.addWidget(self.spelling_box, 1)
+        self.own_words_button = QPushButton(self.tr("&Mis palabras…"))
+        self.own_words_button.setToolTip(
+            self.tr("Las palabras que añadiste al diccionario, para quitar alguna")
+        )
+        self.own_words_button.clicked.connect(self._show_own_words)
+        row.addWidget(self.own_words_button)
+        layout.addLayout(row)
+        language_row = QHBoxLayout()
+        language_label = QLabel(self.tr("Idioma al e&scribir:"))
+        self.spelling_language_box = QComboBox()
+        self.spelling_language_box.setAccessibleName(self.tr("Idioma del corrector"))
+        for choice, name in (
+            (spelling.AUTOMATIC, self.tr("Español o inglés (lo averigua solo)")),
+            (spelling.SPANISH, self.tr("Solo español")),
+            (spelling.ENGLISH, self.tr("Solo inglés")),
+        ):
+            self.spelling_language_box.addItem(name, choice)
+        self._choose(self.spelling_language_box, spelling.language_choice(self.settings))
+        self.spelling_language_box.activated.connect(self._spelling_language_chosen)
+        self.spelling_language_box.setEnabled(self.spelling_box.isChecked())
+        language_label.setBuddy(self.spelling_language_box)
+        language_row.addWidget(language_label)
+        language_row.addWidget(self.spelling_language_box, 1)
+        layout.addLayout(language_row)
+        self.spelling_note = QLabel()
+        self.spelling_note.setObjectName("dialogNote")
+        self.spelling_note.setWordWrap(True)
+        missing = self._missing_spelling(speller)
+        self.spelling_note.setText(missing)
+        self.spelling_note.setVisible(bool(missing))
+        layout.addWidget(self.spelling_note)
+        about = QLabel(
+            self.tr(
+                "Vale para los textos que escribes en la página, las notas, los campos de "
+                "los formularios y «Corregir texto». Usa el corrector de Windows, el mismo "
+                "de Word: funciona sin internet y ya conoce las palabras que le añadiste "
+                "allí. Las que añadas aquí se guardan solo en este programa."
+            )
+        )
+        about.setObjectName("dialogNote")
+        about.setWordWrap(True)
+        layout.addWidget(about)
+        layout.addStretch(1)
+        return page
+
+    def _missing_spelling(self, speller) -> str:
+        """What to say if Windows lacks the checker of a language (or of both)."""
+        if sys.platform != "win32":
+            return ""
+        how = self.tr("Se añade en Configuración de Windows → Hora e idioma → Idioma.")
+        if not speller.available:
+            return self.tr("Windows no tiene corrector de español ni de inglés.") + " " + how
+        if not speller.has(spelling.SPANISH):
+            return self.tr("Windows no tiene el corrector de español.") + " " + how
+        return ""
+
+    def _spelling_chosen(self, on: bool) -> None:
+        self.settings.set(spelling.ON_SETTING, on)
+        self.spelling_language_box.setEnabled(on)
+        spell_marks.refresh_all()
+
+    def _spelling_language_chosen(self, _index: int) -> None:
+        self.settings.set(spelling.LANGUAGE_SETTING, self.spelling_language_box.currentData())
+        spell_marks.refresh_all()
+
+    def _show_own_words(self) -> None:
+        OwnWordsDialog(self).exec()
 
     def _reading_cursor_chosen(self, on: bool) -> None:
         self.settings.set(reading.CURSOR_SETTING, on)
@@ -770,3 +865,56 @@ class SettingsDialog(QDialog):
     def _restart(self) -> None:
         self.accept()
         self.window_.restart_program()
+
+
+class OwnWordsDialog(QDialog):
+    """The words the person added to the dictionary, to take some away."""
+
+    def __init__(self, parent: QWidget) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(self.tr("Mis palabras"))
+        self.setMinimumWidth(320)
+        layout = QVBoxLayout(self)
+        note = QLabel(
+            self.tr(
+                "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste "
+                "en Word o en Windows también valen, pero se quitan allí."
+            )
+        )
+        note.setObjectName("dialogNote")
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        self.words = QListWidget()
+        self.words.setAccessibleName(self.tr("Mis palabras"))
+        layout.addWidget(self.words, 1)
+        row = QHBoxLayout()
+        self.remove_button = QPushButton(self.tr("&Quitar"))
+        self.remove_button.clicked.connect(self._remove)
+        row.addWidget(self.remove_button)
+        row.addStretch(1)
+        close = QPushButton(self.tr("Cerrar"))
+        close.clicked.connect(self.accept)
+        row.addWidget(close)
+        layout.addLayout(row)
+        self._fill()
+
+    def _fill(self) -> None:
+        self.words.clear()
+        own = spelling.speller().own_words()
+        if own:
+            self.words.addItems(own)
+            self.words.setCurrentRow(0)
+        else:
+            self.words.addItem(self.tr("(Todavía ninguna)"))
+            self.words.item(0).setFlags(Qt.ItemFlag.NoItemFlags)
+        self.remove_button.setEnabled(bool(own))
+
+    def _remove(self) -> None:
+        item = self.words.currentItem()
+        if item is None or not spelling.speller().own_words():
+            return
+        row = self.words.currentRow()
+        spelling.speller().remove(item.text())
+        self._fill()
+        if self.words.count() and spelling.speller().own_words():
+            self.words.setCurrentRow(min(row, self.words.count() - 1))
