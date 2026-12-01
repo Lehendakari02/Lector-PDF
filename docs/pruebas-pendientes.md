@@ -42,12 +42,19 @@ hace → lo que debe pasar.
 8. **VALIDe:** subir a valide.redsara.es un PDF de prueba firmado con tu
    certificado (solo con tu permiso: el documento sale del ordenador) → válido.
 
+9. **Mejoras de la revisión** (R.3), una vez cada una y abriendo el resultado
+   en Edge: dos páginas y Av Pág; imprimir 4 por hoja y en folleto a «Microsoft
+   Print to PDF»; recortar márgenes blancos; sustituir, duplicar, copiar y pegar
+   páginas entre pestañas; intercalar caras; quitar páginas en blanco; pasar a
+   A4; mover, agrandar, quitar y sustituir un logotipo; y Ctrl+Z de cada una
+   → todo se ve igual en Edge y Deshacer lo deja como estaba.
+
 ## Revisión final de Windows: lo que necesita tus manos
 
 1. **Escanear** (O.8) con tu escáner o multifunción, si tienes: 5 hojas
    seguidas → un PDF en el que se puede buscar.
-2. **Imprimir** de verdad en tu impresora: por las dos caras y en blanco y
-   negro.
+2. **Imprimir** de verdad en tu impresora: por las dos caras, en blanco y
+   negro y un folleto doblado por la mitad.
 3. Lo que ya estaba abajo: PIN y contraseñas, DNIe, lápiz y pantalla táctil,
    NVDA y cerrar a la fuerza.
 
