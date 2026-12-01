@@ -13,7 +13,8 @@ que haces → lo que debe pasar.
 ## Revisión final de Windows (30/11/2026): lo que puede hacer Claude
 
 **Hechas por Claude el 01/12/2026** con la versión 1.1.0 (resultados en
-`PLAN.md`, tarea R.4). Solo falta la 8 (VALIDe), que necesita tu permiso.
+`PLAN.md`, tarea R.4). La 8 también: un PDF firmado con tu certificado FNMT
+desde Lector-PDF da «Firma válida» en VALIDe (01/12/2026).
 
 Julen da acceso a su ordenador y Claude lo hace con el programa instalado (la
 versión que salga de la revisión). Los archivos de prueba los copia Claude en

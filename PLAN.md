@@ -20,7 +20,7 @@ Al acabar cada fase se publica una versión descargable en *Releases*.
 | 0.5 | Registro de errores local y botón "Copiar informe de error" | Provoco un error de prueba, copio el informe y lo pego |✅ |
 | 0.6 | Prueba de concepto: rendimiento (PDF de 500 páginas, renderizado en segundo plano, pantallas al 125/150 %) | Hago scroll por todo el documento sin tirones y el texto se ve nítido | ✅ |
 | 0.7 | Prueba de concepto: buscador (sin tildes, palabras partidas con guion, la ñ no es n) | "articulo" encuentra "Artícu-lo" partido; "año" no encuentra "ano" | ✅ |
-| 0.8 | Prueba de concepto: firma con certificado del almacén de Windows (FNMT) con pyHanko | Firmo un PDF con mi certificado instalado y Adobe/VALIDe lo dan por válido; si no sale, tengo explicadas las alternativas | ✅ válido en Adobe con tu certificado FNMT (23/11); falta solo VALIDe (en `docs/pruebas-pendientes.md`) |
+| 0.8 | Prueba de concepto: firma con certificado del almacén de Windows (FNMT) con pyHanko | Firmo un PDF con mi certificado instalado y Adobe/VALIDe lo dan por válido; si no sale, tengo explicadas las alternativas | ✅ válido en Adobe con tu certificado FNMT (23/11) y en VALIDe (01/12) |
 | 0.9 | Prueba de concepto: OCR con Tesseract incluido en el `.exe` | Reconozco una página escaneada en español sin instalar nada aparte; sé cuánto crece el instalador | ✅ |
 
 Lo que queda por probar en Windows (de las fases 0 a 4 y de las mejoras) está
@@ -1423,9 +1423,9 @@ Notas de la Fase 3:
 ## Fase 4 – Firma con certificado digital
 | # | Tarea | Terminado cuando… | Estado |
 |---|-------|-------------------|--------|
-| 4.1 | Firmar con certificado instalado en Windows (FNMT), partiendo de la prueba 0.8 | El PDF firmado sale válido en VALIDe y en Adobe | 🔶 válido en Adobe con tu certificado FNMT real (probado en tu ordenador el 23/11); falta VALIDe |
+| 4.1 | Firmar con certificado instalado en Windows (FNMT), partiendo de la prueba 0.8 | El PDF firmado sale válido en VALIDe y en Adobe | ✅ válido en Adobe con tu certificado FNMT real (23/11) y en VALIDe (01/12/2026) |
 | 4.2 | Firmar con archivo .p12/.pfx | Ídem | 🔶 hecho; falta tu prueba con tu copia .pfx del certificado FNMT |
-| 4.3 | Firma visible o invisible; sello de tiempo opcional; recordar preferencias | Firmar es elegir dónde y poner el PIN | 🔶 visible, invisible y con sello de tiempo válidas en Adobe (23/11); faltan Edge y VALIDe |
+| 4.3 | Firma visible o invisible; sello de tiempo opcional; recordar preferencias | Firmar es elegir dónde y poner el PIN | 🔶 visible, invisible y con sello de tiempo válidas en Adobe (23/11); visible válida en VALIDe (01/12); falta Edge |
 | 4.4 | Firmar varios documentos de una vez | Firmo 10 documentos poniendo el PIN una vez | ✅ probado con tu certificado FNMT el 23/11: 3 de 3 firmados sin volver a pedir el PIN |
 | 4.5 | Firmar con DNIe y lector de tarjetas | Firmo con el DNIe (cuando tenga lector) | 🔶 hecho (PR 90); falta tu prueba con el DNIe y un lector |
 | 4.6 | Ver y verificar firmas existentes | Abro un PDF firmado y me dice quién lo firmó y si es válido | 🔶 hecho (PR 91); falta tu prueba con PDFs firmados por otros (de la administración, de una empresa) |
@@ -2525,7 +2525,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3r | Tratar los textos propios como parte del documento (pedido por Julen el 01/12/2026): resaltar, subrayar y tachar palabras de tus cuadros de texto con las mismas herramientas, y que el buscador los encuentre | Resalto en amarillo una palabra de mi propio texto y lo encuentro con Ctrl+F | ⬜ |
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | 🔄 las de Claude, hechas el 01/12/2026 (resultados debajo); faltan las de las manos de Julen |
 | R.4a | Arreglos de las pruebas R.4: los Word en Cambria salían en negrita; Excel, Word (.doc) y PowerPoint nunca se pasaban con Office (Office añadía «.pdf» al nombre temporal y no se encontraba); Ctrl+Z y Ctrl+Y no hacían nada tras un menú de la barra o una ventana hasta hacer clic en la página; los botones propios de Qt salían en inglés («Yes», «No», «OK») | Abro un Word en Cambria y se ve como en Word; abro un Excel y lo pasa Excel; Ordenar ▸ Duplicar y Ctrl+Z lo deshace; «Quitar páginas en blanco» pregunta «Sí / No» | ✅ |
-| R.4b | Versión 1.1.1 (01/12/2026): lleva a Julen los arreglos de R.4a con «Actualizar ahora» | Actualizo con un clic a la 1.1.1 y un Word en Cambria se ve normal | 🔶 falta crear la Release v1.1.1 |
+| R.4b | Versión 1.1.1 (01/12/2026): lleva a Julen los arreglos de R.4a con «Actualizar ahora» | Actualizo con un clic a la 1.1.1 y un Word en Cambria se ve normal | 🔶 fusionada (PR 154); falta crear la Release v1.1.1 |
 | R.5 | Preparar la publicación (decidido por Julen el 30/11, sin promoción personal y sin ánimo de lucro): página de GitHub con capturas, GitHub Sponsors y Ko-fi en la página y en «Acerca de», y subirlo a winget, AlternativeTo y Uptodown | Busco «Lector-PDF» en winget y en Uptodown y lo instalo desde allí | ⬜ |
 
 ### Resultados de las pruebas R.4 (01/12/2026, Claude en el ordenador de Julen)
@@ -2550,8 +2550,9 @@ cuatro fallos arreglados en R.4a:
   (sin el nombre de usuario).
 - En lugar de mirar en Edge (Claude solo puede verlo), se comprobaron los
   archivos guardados con PyMuPDF.
-- Sin hacer: VALIDe (el documento sale del ordenador; necesita el permiso de
-  Julen).
+- VALIDe (con permiso de Julen): un PDF firmado con su certificado FNMT del
+  almacén de Windows, sin pedir PIN, da «Firma válida» (firmante JULEN URIA
+  ABASOLO). VALIDe pide un código de seguridad que tiene que escribir Julen.
 - Detalles menores, sin arreglar: «Recortar márgenes blancos» deja el recorte
   muy pegado al texto; un logotipo se puede agrandar más allá del borde de la
   página; un .doc y un .docx con el mismo nombre dan dos pestañas iguales; el
