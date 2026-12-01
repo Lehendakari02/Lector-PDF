@@ -16,6 +16,8 @@ PROTECT = "protect"
 UNPROTECT = "unprotect"
 # «Preparar para enviar»: `extra` is ``prepare_send.Options.as_text()``.
 PREPARE = "prepare"
+# «Guardar una copia sin anotaciones»: `extra` is ``clean_copy.Options.as_text()``.
+CLEAN = "clean"
 # «Comparar» reads two documents here too: `path` is the old version and
 # `target` the new one (nothing is written), `extra` the password of the new.
 COMPARE = "compare"
@@ -27,7 +29,7 @@ SERIES = "series"
 def run(what: str, path: str, password: str | None, target: str, extra: str | None, progress=None):
     """Do the work here, in this process. Returns the message the window gets:
     ("done", target, before, after), ("not_smaller", before, after),
-    ("prepared", Report), ("series", Report), ("dynamic_xfa",),
+    ("prepared", Report), ("cleaned", clean_copy.Report), ("series", Report), ("dynamic_xfa",),
     ("needs_password",) or ("failed", description)."""
     from app.core.combine import CombineError, NeedsPassword, Source
     from app.core.compress import NotSmaller, compress
@@ -49,6 +51,11 @@ def run(what: str, path: str, password: str | None, target: str, extra: str | No
                 if "XFA" in str(error):
                     return ("dynamic_xfa",)
                 raise
+        if what == CLEAN:
+            from app.core.clean_copy import Options as CleanOptions
+            from app.core.clean_copy import clean
+
+            return ("cleaned", clean(source, Path(target), CleanOptions.from_text(extra)))
         if what == PREPARE:
             return ("prepared", prepare(source, Path(target), Options.from_text(extra)))
         if what == COMPRESS:

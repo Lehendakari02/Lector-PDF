@@ -49,6 +49,11 @@ hace → lo que debe pasar.
    A4; mover, agrandar, quitar y sustituir un logotipo; y Ctrl+Z de cada una
    → todo se ve igual en Edge y Deshacer lo deja como estaba.
 
+10. **Copia sin anotaciones** (R.3o): en un temario con subrayados, notas, un
+    dibujo, un margen y una hoja de rayas, «Anotaciones» → «Copia sin
+    anotaciones» → la copia se abre en Edge sin nada de eso y con el mismo
+    número y tamaño de páginas; el temario original sigue con todo.
+
 ## Revisión final de Windows: lo que necesita tus manos
 
 1. **Escanear** (O.8) con tu escáner o multifunción, si tienes: 5 hojas

@@ -17,6 +17,10 @@ from dataclasses import dataclass
 from app.core.commands import CommandError, register_reader
 
 MARGINS_KEY = "LectorPDFMargins"  # on each page: the names of the margins it has
+# On each page, how much room each margin added, before the page's turn:
+# "name:left,top,right,bottom …". «Guardar una copia sin anotaciones» reads it
+# to give the page its size back (margins added before December 2026 have none).
+ROOM_KEY = "LectorPDFMarginRoom"
 BOXES = ("MediaBox", "CropBox", "TrimBox", "BleedBox", "ArtBox")
 LARGEST = 14400.0  # points: the biggest page a PDF reader is sure to take
 POINTS_PER_CM = 72 / 2.54
@@ -54,6 +58,49 @@ def _names(doc, page) -> list[str]:
 
 def _set_names(doc, page, names: list[str]) -> None:
     doc.xref_set_key(page.xref, MARGINS_KEY, f"({' '.join(names)})" if names else "null")
+
+
+def rooms(doc, page) -> dict[str, tuple[float, float, float, float]]:
+    """The room each margin of the page added (left, top, right, bottom,
+    before the page's turn), by name, for those that say it."""
+    kind, value = doc.xref_get_key(page.xref, ROOM_KEY)
+    found = {}
+    if kind != "string":
+        return found
+    for item in value.split():
+        name, _, numbers = item.partition(":")
+        try:
+            room = tuple(float(number) for number in numbers.split(","))
+        except ValueError:
+            continue
+        if name and len(room) == 4 and all(amount >= 0 for amount in room):
+            found[name] = room
+    return found
+
+
+def _set_rooms(doc, page, kept: dict[str, tuple[float, ...]]) -> None:
+    text = " ".join(
+        f"{name}:{','.join(f'{amount:.4f}' for amount in room)}" for name, room in kept.items()
+    )
+    doc.xref_set_key(page.xref, ROOM_KEY, f"({text})" if text else "null")
+
+
+def remove_all(doc, page) -> tuple[int, int]:
+    """Take away every margin of the page whose room is known. Returns how
+    many were taken away and how many could not be (their room is unknown)."""
+    names = _names(doc, page)
+    known = rooms(doc, page)
+    taken = 0
+    for name in list(names):
+        room = known.pop(name, None)
+        if room is None:
+            continue
+        _grow(doc, page, room, -1.0)
+        names.remove(name)
+        taken += 1
+    _set_names(doc, page, names)
+    _set_rooms(doc, page, known)
+    return taken, len(names)
 
 
 INHERITED = ("MediaBox", "CropBox")  # boxes a page can take from the page tree
@@ -145,6 +192,7 @@ class AddMargin:
             room = unturned(page.rotation, (self.left, 0.0, self.right, self.bottom))
             _grow(doc, page, room, 1.0)
             _set_names(doc, doc[number], [*names, self.name])
+            _set_rooms(doc, doc[number], rooms(doc, doc[number]) | {self.name: room})
             done.append(number)
         return self.pages()
 
@@ -157,6 +205,9 @@ class AddMargin:
         _grow(doc, page, room, -1.0)
         names.remove(self.name)
         _set_names(doc, doc[number], names)
+        kept = rooms(doc, doc[number])
+        kept.pop(self.name, None)
+        _set_rooms(doc, doc[number], kept)
 
     def undo(self, doc) -> list[int]:
         for number in self.pages():

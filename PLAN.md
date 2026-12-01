@@ -2519,6 +2519,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3l | E4 Quitar las páginas en blanco | Un escaneo pierde las hojas en blanco | ✅ |
 | R.3m | E5 Cambiar el tamaño de las páginas | Un PDF en A3 y Carta queda todo en A4 | ✅ |
 | R.3n | E6 Editar las imágenes del original (mover, borrar, cambiar) | Cambio el logotipo de un documento | ✅ |
+| R.3o | «Copia sin anotaciones» (pedido por Julen el 01/12/2026: pasar un temario sin sus subrayados; «Ocultar anotaciones» solo cambia la vista). Una copia aparte sin lo suyo; el documento no cambia | Mando a alguien mi temario limpio y en Edge no se ve nada mío | 🔄 |
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | ⬜ |
 | R.5 | Preparar la publicación (decidido por Julen el 30/11, sin promoción personal y sin ánimo de lucro): página de GitHub con capturas, GitHub Sponsors y Ko-fi en la página y en «Acerca de», y subirlo a winget, AlternativeTo y Uptodown | Busco «Lector-PDF» en winget y en Uptodown y lo instalo desde allí | ⬜ |
 
@@ -2623,6 +2624,23 @@ Notas:
   rayas). Copia al portapapeles el trozo de la página ya dibujada
   (`PdfView.area_picture`), como se ve y al tamaño de la pantalla, como la
   instantánea de Acrobat. Botón «Capturar zona» en Leer, junto a «Copiar».
+- **Copia sin anotaciones (R.3o):** `core/clean_copy.py`, ventana
+  `ui/clean_dialog.py`; en «Anotaciones ▾» (junto a ocultar y resumen), en
+  Archivo → «Guardar una copia sin anotaciones…» y en Ctrl+K. Como «Borrar
+  todos los comentarios» + «Guardar como» de Acrobat o «Quitar todos los
+  comentarios» de Foxit, en un paso y sobre una copia. Siempre quita lo propio
+  (anotaciones `lectorpdf-…`, enlaces a otros documentos, «Mis marcadores»);
+  con casillas, lo que traía el PDF de otros programas (apagada), las firmas a
+  mano y sellos con imagen (apagada) y los márgenes y hojas añadidos
+  (encendida). Nunca toca campos, firmas con certificado, el índice ni los
+  enlaces del documento, ni el texto reconocido. La copia se escribe entera
+  (`garbage=3`), así lo quitado no queda dentro como versión vieja; un PDF
+  protegido sigue protegido. Para poder quitar márgenes, `AddMargin` apunta
+  ahora en la página cuánto añadió (`/LectorPDFMarginRoom`); los márgenes de
+  antes no lo tienen y la copia los deja, avisando de cuántas páginas.
+  Va por `file_work` (proceso aparte, como «Preparar para enviar»); con
+  cambios sin guardar, pide guardar primero. Se recuerda lo elegido
+  (`copia_sin_anotaciones`).
 - **Marca de internet** (`attachments.mark_as_from_outside`): todo adjunto que
   sale del PDF lleva `:Zone.Identifier` con `ZoneId=3`, como en Outlook.
 
