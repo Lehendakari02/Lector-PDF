@@ -155,13 +155,21 @@ def _with_office(program_id: str, source: Path, target: Path) -> None:
 
 
 def convert_with_office(program_id: str, source: Path, target: Path) -> None:
-    """Have Word, Excel or PowerPoint write ``source`` as the PDF ``target``."""
+    """Have Word, Excel or PowerPoint write ``source`` as the PDF ``target``.
+
+    Office adds «.pdf» to a name that does not end so (the caller writes to a
+    temporary ``….tmp``), so it writes into a folder of its own, to a name
+    ending in «.pdf», and the result is moved to ``target`` afterwards.
+    """
     if not has_office_app(program_id):
         raise AppError(f"{program_id} is not installed")
     target.unlink(missing_ok=True)
-    _in_thread(lambda: _with_office(program_id, source, target), TIME_LIMIT)
-    if not target.is_file() or target.stat().st_size == 0:
-        raise AppError("no PDF was written")
+    with tempfile.TemporaryDirectory(prefix="lector-pdf-", ignore_cleanup_errors=True) as work:
+        written = Path(work) / "documento.pdf"
+        _in_thread(lambda: _with_office(program_id, source, written), TIME_LIMIT)
+        if not written.is_file() or written.stat().st_size == 0:
+            raise AppError("no PDF was written")
+        shutil.move(written, target)
 
 
 def convert_with_libreoffice(source: Path, target: Path, suffix: str) -> None:
