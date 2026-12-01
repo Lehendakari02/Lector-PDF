@@ -2520,6 +2520,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3m | E5 Cambiar el tamaño de las páginas | Un PDF en A3 y Carta queda todo en A4 | ✅ |
 | R.3n | E6 Editar las imágenes del original (mover, borrar, cambiar) | Cambio el logotipo de un documento | ✅ |
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | ⬜ |
+| R.5 | Preparar la publicación (decidido por Julen el 30/11, sin promoción personal y sin ánimo de lucro): página de GitHub con capturas, GitHub Sponsors y Ko-fi en la página y en «Acerca de», y subirlo a winget, AlternativeTo y Uptodown | Busco «Lector-PDF» en winget y en Uptodown y lo instalo desde allí | ⬜ |
 
 Notas:
 - **R.2 otros formatos:** los conversores (Word, LibreOffice, RTF, Word 97,
