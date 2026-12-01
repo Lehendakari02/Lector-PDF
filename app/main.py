@@ -24,6 +24,7 @@ from app.core.updates import (
     hold_instance_mutex,
 )
 from app.ui.icons import logo_icon
+from app.ui.language import wanted_language
 from app.ui.main_window import MainWindow
 from app.ui.theme import prepare_application
 
@@ -251,7 +252,7 @@ def main(argv: list[str] | None = None) -> int:
     qt_app = QApplication.instance() or QApplication(args)
     qt_app.setApplicationName(APP_NAME)
     qt_app.setApplicationVersion(__version__)
-    prepare_application(qt_app)
+    prepare_application(qt_app, wanted_language(settings, starting=True))
     qt_app.setWindowIcon(logo_icon())
 
     running = hold_instance_mutex()  # the installer waits for this to disappear

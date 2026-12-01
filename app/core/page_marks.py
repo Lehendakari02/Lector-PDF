@@ -29,6 +29,7 @@ import math
 from dataclasses import dataclass, field, replace
 
 from app.core.commands import Color, CommandError, new_name, register_reader
+from app.core.i18n import N_
 from app.core.text_layer import (
     ENCODING,
     _contents,
@@ -56,14 +57,15 @@ PLACES = (TOP_LEFT, TOP_CENTER, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RI
 # What a text may hold that changes on every page. «{pagina}» (without the
 # accent) works too: not everyone writes it.
 PAGE, TOTAL = "{página}", "{total}"
-_PAGE_SPELLINGS = (PAGE, "{pagina}", "{Página}", "{Pagina}")
+_PAGE_SPELLINGS = (PAGE, "{pagina}", "{Página}", "{Pagina}", "{page}", "{Page}")
 
-# The ways of writing the number offered in the window, each as a text.
+# The ways of writing the number offered in the window, each as a text (the
+# window shows them translated: «Page {página} of {total}»).
 NUMBER_STYLES = (
     PAGE,
-    f"Página {PAGE}",
-    f"Página {PAGE} de {TOTAL}",
-    f"{PAGE} de {TOTAL}",
+    N_("Página {página}"),
+    N_("Página {página} de {total}"),
+    N_("{página} de {total}"),
     f"{PAGE} / {TOTAL}",
     f"- {PAGE} -",
 )

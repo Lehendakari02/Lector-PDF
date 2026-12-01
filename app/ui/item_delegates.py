@@ -6,7 +6,7 @@ painters only make each row easier to read at a glance.
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QModelIndex, QRect, QRectF, QSize, Qt
+from PySide6.QtCore import QCoreApplication, QModelIndex, QRect, QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QStyleOptionViewItem
 
@@ -115,7 +115,7 @@ class SearchHitDelegate(QStyledItemDelegate):
         super().__init__(parent)
         self._hit_of_row = hit_of_row
         self._before_length = before_length
-        self.page_label = "Pág. {0}"
+        self.page_label = QCoreApplication.translate("SearchPanel", "Pág. {0}")
 
     def sizeHint(self, option: QStyleOptionViewItem, index: QModelIndex) -> QSize:  # noqa: N802
         metrics = QFontMetrics(option.font)

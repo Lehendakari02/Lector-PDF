@@ -49,6 +49,7 @@ DATA_FOLDERS = [
     "app/recursos/tessdata",  # Spanish and English language files for text recognition
     "app/recursos/interfaz",  # small pictures of the interface
     "app/recursos/letras",  # the font of the arrows and symbols written on the pages
+    "app/recursos/idiomas",  # the interface in other languages (English…)
 ]
 ICON = ROOT / "packaging" / "lector-pdf.ico"  # drawn by packaging/make_images.py
 
@@ -69,6 +70,8 @@ def check_qt_spanish() -> None:
     found = list((ROOT / "dist" / PROGRAM_NAME).rglob("qtbase_es.qm"))
     if not found:
         raise SystemExit("qtbase_es.qm is missing: Qt's buttons would be in English")
+    if not list((ROOT / "dist" / PROGRAM_NAME).rglob("idiomas/en.po")):
+        raise SystemExit("idiomas/en.po is missing: the interface could not be in English")
 
 
 def remove_unused_folders() -> None:

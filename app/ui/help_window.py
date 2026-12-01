@@ -217,7 +217,11 @@ class HelpWindow(QDialog):
             return
         self.current = item
         self.page.setHtml(self.page_html(item))
-        runnable = bool(item.steps) and (item.feature or item.command) and self._can_run(item)
+        runnable = (
+            bool(help_topics.steps_of(item))
+            and (item.feature or item.command)
+            and self._can_run(item)
+        )
         self.run_button.setVisible(bool(runnable))
 
     def page_html(self, item: Topic) -> str:
@@ -234,7 +238,7 @@ class HelpWindow(QDialog):
         if not summary.endswith((".", "?", "!", "…")):
             summary += "."
         parts.append(f"<p>{escape(summary)}</p>")
-        if not item.steps:
+        if not help_topics.steps_of(item):
             parts.append(
                 "<p><b>{}</b></p>".format(
                     escape(self.tr("Todavía no está disponible: llegará en una versión próxima."))
@@ -242,7 +246,7 @@ class HelpWindow(QDialog):
             )
             return "".join(parts)
         parts.append("<h3>{}</h3><ol>".format(escape(self.tr("Cómo se hace"))))
-        parts.extend(f"<li>{escape(translate(step))}</li>" for step in item.steps)
+        parts.extend(f"<li>{escape(step)}</li>" for step in help_topics.steps_of(item))
         parts.append("</ol>")
         if item.tips:
             parts.append("<h3>{}</h3><ul>".format(escape(self.tr("Bueno saber"))))

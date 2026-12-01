@@ -118,9 +118,10 @@ class PageMarksDialog(QDialog):
             self.number_place.addItem(label, place)
         self._select(self.number_place, remembered.get("donde", BOTTOM_CENTER))
         self.number_style = QComboBox()
-        for style in NUMBER_STYLES:
+        styles = [self.tr(style) for style in NUMBER_STYLES]  # «Page {página} of {total}»
+        for style in styles:
             self.number_style.addItem(page_marks.page_number_text(style), style)
-        self._select(self.number_style, remembered.get("como", NUMBER_STYLES[2]))
+        self._select(self.number_style, remembered.get("como", styles[2]))
         numbers_box = QGroupBox(self.tr("Números de página"))
         numbers_form = QFormLayout(numbers_box)
         numbers_form.addRow(self.numbers)

@@ -14,6 +14,7 @@ import os
 import sys
 from pathlib import Path
 
+from app.core.i18n import tr
 from app.core.paths import is_packaged
 
 PROG_ID = "LectorPDF.Documento"
@@ -65,7 +66,7 @@ def registry_entries(program: str | Path) -> list[tuple[str, str, str]]:
     """Every (key, value name, value) to write under the current user's registry."""
     command = open_command(program)
     return [
-        (rf"{_CLASSES}\{PROG_ID}", "", "Documento PDF"),
+        (rf"{_CLASSES}\{PROG_ID}", "", tr("Documento PDF")),
         (rf"{_CLASSES}\{PROG_ID}\DefaultIcon", "", f'"{program}",0'),
         (rf"{_CLASSES}\{PROG_ID}\shell\open\command", "", command),
         (rf"{_CLASSES}\.pdf\OpenWithProgids", PROG_ID, ""),
@@ -82,7 +83,7 @@ def registry_entries(program: str | Path) -> list[tuple[str, str, str]]:
         (
             _CAPABILITIES,
             "ApplicationDescription",
-            "Lee, estudia, rellena y firma tus PDF. Todo se queda en tu ordenador.",
+            tr("Lee, estudia, rellena y firma tus PDF. Todo se queda en tu ordenador."),
         ),
         (rf"{_CAPABILITIES}\FileAssociations", ".pdf", PROG_ID),
         (_REGISTERED, PROGRAM, _CAPABILITIES),

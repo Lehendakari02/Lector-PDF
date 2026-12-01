@@ -46,7 +46,7 @@ lector-pdf = "app.main:main"
 packages = ["app", "app.core", "app.ui"]
 
 [tool.setuptools.package-data]
-app = ["recursos/tessdata/*", "recursos/interfaz/*", "recursos/letras/*", "recursos/licencias/*"]
+app = ["recursos/tessdata/*", "recursos/interfaz/*", "recursos/letras/*", "recursos/licencias/*", "recursos/idiomas/*"]
 
 [tool.setuptools.dynamic]
 version = { attr = "app.__version__" }

@@ -734,7 +734,8 @@ def search_features(query: str, features: list[Feature] | None = None) -> list[F
     scored = []
     for position, feature in enumerate(candidates):
         name = normalize_for_search(translate(feature.name))
-        details = normalize_for_search(f"{translate(feature.description)} {feature.keywords}")
+        keywords = translate(feature.keywords) if feature.keywords else ""
+        details = normalize_for_search(f"{translate(feature.description)} {keywords}")
         mode = mode_words(feature.mode)
         if not all(word in name or word in details or word in mode for word in words):
             continue
