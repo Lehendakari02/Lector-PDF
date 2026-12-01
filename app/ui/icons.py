@@ -175,6 +175,10 @@ ICONS: dict[str, str] = {
         '<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/>'
         '<path d="M14 3.5v5h5M8.5 12h7M8.5 15.5h4"/><path d="M8.5 8.5h2.5"/>'
     ),
+    "clean_copy": (
+        '<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/>'
+        '<path d="M14 3.5v5h5"/><path d="M9 16l2-2 1.5 1.5L16 12"/>'
+    ),
     "margins": (
         '<rect x="4" y="3.5" width="16" height="17" rx="2"/>'
         '<path d="M15 4.5v15" stroke-dasharray="1.5 2.8"/><path d="M7 8h5M7 12h5M7 16h3"/>'

@@ -295,6 +295,15 @@ FEATURES: list[Feature] = [
         "resumen exportar subrayados notas apuntes word docx pdf imprimir",
     ),
     _f(
+        "clean_copy",
+        STUDY,
+        "Copia sin anotaciones",
+        "Guardar una copia limpia, sin tus subrayados, notas ni dibujos, para pasarla a "
+        "otra persona; tu documento no cambia",
+        "limpio limpia original quitar borrar eliminar anotaciones subrayados notas "
+        "dibujos compartir pasar enviar mandar temario copia sin marcas apuntes",
+    ),
+    _f(
         "margins",
         STUDY,
         "Añadir margen",
@@ -672,6 +681,7 @@ IN_MENU = {
     "replace_pages": "insert_pages",
     "hide_annotations": "annotations",
     "summary": "annotations",
+    "clean_copy": "annotations",
     "ocr": "more_study",
     "beside": "more_study",
     "link": "more_study",

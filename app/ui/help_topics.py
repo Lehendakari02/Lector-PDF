@@ -421,6 +421,8 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         (
             "No se borra nada: siguen ahí y se guardan igual.",
             "Al imprimir, la casilla «Con las anotaciones» decide si salen.",
+            "Para pasar a alguien el documento sin tus anotaciones, usa «Copia sin "
+            "anotaciones»: ocultarlas no las quita del archivo.",
         ),
         "limpio esconder mostrar",
     ),
@@ -540,6 +542,29 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         ("El PDF no cambia. Al terminar se abre el resumen.",),
         "resumen apuntes word docx sacar",
+    ),
+    "clean_copy": (
+        (
+            "Abre el documento y pulsa «Anotaciones» → «Copia sin anotaciones» (también "
+            "está en el menú Archivo).",
+            "La ventana dice lo que tiene: tus subrayados y notas, tus marcadores, los "
+            "márgenes y hojas que añadiste y lo que pusieron otros programas.",
+            "Elige qué quitar y pulsa «Guardar la copia». Propone el nombre "
+            "«nombre (sin anotaciones).pdf», junto al documento.",
+        ),
+        (
+            "Tu documento no cambia: sigues teniendo todo lo tuyo. Manda la copia.",
+            "Se quita de verdad: no se puede recuperar de la copia, ni con otro programa.",
+            "«Ocultar anotaciones» solo cambia lo que ves: lo que guardas sigue llevándolas. "
+            "Para pasar el documento limpio, usa esta función.",
+            "Los campos de formulario y lo escrito en ellos, el índice del documento y sus "
+            "propios enlaces se quedan siempre. Tus firmas a mano y sellos se quedan, salvo "
+            "que marques quitarlos.",
+            "Si el documento está firmado con certificado, en la copia esa firma deja de "
+            "valer (la copia es otro archivo).",
+        ),
+        "limpio limpia original compartir pasar mandar enviar temario quitar borrar "
+        "eliminar subrayados notas marcas",
     ),
     "margins": (
         (
@@ -1506,6 +1531,11 @@ TIPS: list[tuple[str, str]] = [
     ("La «Carpeta de documentos» busca a la vez en todos los PDF de una carpeta.", "library"),
     ("Exporta un resumen con todo lo que has subrayado, en PDF o en Word.", "summary"),
     ("Puedes añadir margen a las páginas para escribir tus apuntes.", "margins"),
+    (
+        "¿Te piden el temario? «Copia sin anotaciones» lo guarda limpio, sin tus "
+        "subrayados ni notas, y el tuyo no cambia.",
+        "clean_copy",
+    ),
     ("Mete una hoja de rayas o cuadriculada entre páginas para hacer esquemas.", "insert_sheet"),
     ("Los documentos escaneados se pueden reconocer para buscar y subrayar en ellos.", "ocr"),
     ("Guarda tus herramientas favoritas, como «rotulador amarillo fino».", "favourites"),

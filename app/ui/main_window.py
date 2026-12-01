@@ -69,6 +69,7 @@ from app.core import (
     attachments,
     batch_signing,
     certificate_settings,
+    clean_copy,
     combine,
     compress,
     export,
@@ -166,6 +167,7 @@ from app.ui import theme as theme_module
 from app.ui.about_dialog import AboutDialog
 from app.ui.attachments_dialog import AttachmentsDialog
 from app.ui.batch_sign_dialog import BatchSignDialog
+from app.ui.clean_dialog import CleanDialog
 from app.ui.color_menu import ColorMenu
 from app.ui.command_palette import CommandPalette
 from app.ui.compare_window import CompareWindow
@@ -246,6 +248,7 @@ def signed_name(path: Path) -> Path:
 EXPORT_SETTING = "exportar"  # what «Exportar» took out last time
 COMPRESS_SETTING = "comprimir/nivel"  # the level «Comprimir» used last time
 PREPARE_SETTING = "preparar_envio"  # what «Preparar para enviar» chose last time
+CLEAN_SETTING = "copia_sin_anotaciones"  # what «Copia sin anotaciones» chose last time
 SERIES_SETTING = "rellenar_en_serie"  # what «Rellenar en serie» chose last time
 SERIES_TABLE_SETTING = "rellenar_en_serie/carpeta_tabla"  # where the last table was
 COVER_WARNING_SETTING = "tapar/avisar"  # whether «Tapar datos» explains itself first
@@ -595,6 +598,9 @@ class MainWindow(QMainWindow):
         # Instead of the «Preparar para enviar» window: takes it and says
         # whether to go on.
         self.prepare_answer = None
+        # Instead of the «Copia sin anotaciones» window: takes it and says
+        # whether to go on.
+        self.clean_answer = None
         # Instead of the «Rellenar en serie» windows: the table chosen, and a
         # function that takes the window and says whether to go on.
         self.series_table_answer: Path | None = None
@@ -663,6 +669,7 @@ class MainWindow(QMainWindow):
             "two_pages": self.toggle_two_pages,
             "review": self.toggle_review,
             "summary": self.export_summary,
+            "clean_copy": lambda: self.save_clean_copy(),
             "beside": self.toggle_beside,
             "library": self.show_library,
             "link": self.link_selection,
@@ -2420,6 +2427,64 @@ class MainWindow(QMainWindow):
             file_work.PREPARE, source, target, options.as_text(), self.tr("Preparando…")
         )
 
+    def save_clean_copy(self, options: clean_copy.Options | None = None) -> bool:
+        """«Copia sin anotaciones»: a copy without one's marks, notes and
+        drawings, to pass it on; the document does not change. Uses the
+        saved file: with changes, offers to save them first."""
+        title = self.tr("Copia sin anotaciones")
+        page = self.current_document
+        if self.pdf_view.page_count == 0 or page.path is None:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        if not self._with_saved_file(page, title, lambda o=options: self.save_clean_copy(o)):
+            return False
+        source = self._source_of(page)
+        if options is None:
+            try:
+                findings = clean_copy.look(source)
+            except combine.CombineError as error:
+                self._combine_failed(error, "copia sin anotaciones")
+                return False
+            dialog = CleanDialog(self, findings, self.settings.get(CLEAN_SETTING))
+            if self.clean_answer is not None:
+                go_on = self.clean_answer(dialog)
+            else:
+                go_on = dialog.exec() == CleanDialog.DialogCode.Accepted
+            options = dialog.options
+            choice = dialog.remembered_choice()
+            dialog.deleteLater()
+            if not go_on:
+                return False
+            self.settings.set(CLEAN_SETTING, choice)
+        suggested = combine.free_name(clean_copy.clean_name(page.path, self.tr("sin anotaciones")))
+        target = self._organize_target(suggested, self.tr("Guardar la copia sin anotaciones como"))
+        if target is None:
+            return False
+        return self._write_copy_apart(
+            file_work.CLEAN, source, target, options.as_text(), self.tr("Guardando la copia…")
+        )
+
+    def _cleaned(self, report: clean_copy.Report) -> None:
+        """Say how «Copia sin anotaciones» went."""
+        name = report.target.name
+        if report.margins_left:
+            self._show_problem(
+                self.tr("Copia sin anotaciones"),
+                self.tr(
+                    "Se ha guardado «{0}» sin tus anotaciones, pero {1} páginas siguen con el "
+                    "margen que les añadiste: se hizo con una versión anterior del programa, "
+                    "que no apuntaba cuánto era. Si molesta, quítalo en tu documento con "
+                    "Deshacer o «Recortar páginas» y vuelve a sacar la copia."
+                ).format(name, report.margins_left),
+            )
+            return
+        self.statusBar().showMessage(
+            self.tr("Copia sin anotaciones guardada: «{0}». Tu documento no ha cambiado.").format(
+                name
+            ),
+            STATUS_MESSAGE_MS,
+        )
+
     def fill_in_series(self) -> bool:
         """«Rellenar en serie»: a copy of the document for each row of a
         table, with that row's data in its fields and in its marks
@@ -2900,6 +2965,7 @@ class MainWindow(QMainWindow):
             {
                 file_work.COMPRESS: self.tr("Comprimir"),
                 file_work.PREPARE: self.tr("Preparar para enviar"),
+                file_work.CLEAN: self.tr("Copia sin anotaciones"),
             }.get(what, self.tr("Contraseña"))
         )
         progress.setMinimumDuration(400)
@@ -2924,6 +2990,9 @@ class MainWindow(QMainWindow):
         self.last_file_work = answer
         if answer[0] == "prepared":
             self._prepared(answer[1])
+            return True
+        if answer[0] == "cleaned":
+            self._cleaned(answer[1])
             return True
         if answer[0] == "dynamic_xfa":
             self._dynamic_xfa_cannot_be_prepared()
@@ -2956,9 +3025,11 @@ class MainWindow(QMainWindow):
         error = combine.CombineError(answer[-1] if answer[0] == "failed" else "needs password")
         self._combine_failed(
             error,
-            {file_work.COMPRESS: "comprimir", file_work.PREPARE: "preparar para enviar"}.get(
-                what, "contraseña"
-            ),
+            {
+                file_work.COMPRESS: "comprimir",
+                file_work.PREPARE: "preparar para enviar",
+                file_work.CLEAN: "copia sin anotaciones",
+            }.get(what, "contraseña"),
         )
         return False
 
@@ -3489,6 +3560,12 @@ class MainWindow(QMainWindow):
         self.print_action.triggered.connect(lambda _checked=False: self.print_document())
         self.addAction(self.print_action)
         file_menu.addAction(self.print_action)
+        self.clean_copy_action = QAction(self.tr("Guardar una copia &sin anotaciones…"), self)
+        self.clean_copy_action.setStatusTip(
+            self.tr("Una copia limpia para pasarla a otra persona; tu documento no cambia")
+        )
+        self.clean_copy_action.triggered.connect(lambda _checked=False: self.save_clean_copy())
+        file_menu.addAction(self.clean_copy_action)
         self.properties_action = QAction(self.tr("&Propiedades del documento…"), self)
         self.properties_action.setStatusTip(
             self.tr("Título, autor, versión, tamaño de página, letras y protección")
@@ -4530,7 +4607,10 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(
             self.tr("Anotaciones a la vista.")
             if view.annotations_shown
-            else self.tr("Anotaciones ocultas: no se ha borrado nada."),
+            else self.tr(
+                "Anotaciones ocultas: no se ha borrado nada. Para pasar el documento sin "
+                "ellas: Archivo → «Guardar una copia sin anotaciones»."
+            ),
             STATUS_MESSAGE_MS,
         )
 
@@ -4595,6 +4675,7 @@ class MainWindow(QMainWindow):
         for action in (self.save_as_action, self.feature_actions["save_as"]):
             action.setEnabled(is_open and not view.saving)
         self.versions_action.setEnabled(is_open)
+        self.clean_copy_action.setEnabled(is_open)
         if not is_open:
             state = ""
         elif view.saving:
