@@ -47,7 +47,11 @@ Sin ánimo de lucro: se podrá compartir con familia, amigos o publicarse.
 6. **Completo pero ordenado.** Ver sección 4. Cada cosa en su sitio: nunca todo a la
    vista a la vez, pero nada escondido ni difícil de encontrar.
 7. **Rápido**, incluso con PDFs de cientos de páginas.
-8. **Sin IA.** No se incluyen funciones de inteligencia artificial.
+8. **Sin IA.** No se incluyen funciones de inteligencia artificial. Única
+   excepción (decidida por Julen el 01/12/2026): **traducir**, con un modelo de
+   traducción libre y gratuito que funciona dentro del ordenador (como el de
+   Firefox). Es opcional, cada idioma se descarga solo cuando se pide y el
+   texto nunca sale del ordenador.
 
 ## 3. Qué significa "editar" (decisión tomada)
 Hay dos niveles de edición:
@@ -294,6 +298,13 @@ elegida, rellenar en serie y adjuntos dentro del PDF.
 30/11/2026: lo piden LexNET y algunas sedes), con las fuentes y los colores
 dentro y sin mover nada; si una fuente no se puede incluir, la copia no dice
 ser PDF/A. Se comprueba con veraPDF solo en las pruebas (tarea O.7b).
+
+### Producto completo antes de la versión final (decidido el 01/12/2026)
+Antes de la versión final de Windows y de publicarla (R.5), Julen quiere el
+producto completo: arreglar los detalles de las pruebas R.4, interfaz en
+inglés (y catalán, euskera y gallego), pasar un PDF a Word editable, crear
+formularios, «Enviar por correo» y traducir (ver el principio 8). Tareas R.6 a
+R.11 de `PLAN.md`. Cada una con su ayuda (F1) y, si conviene, su consejo.
 
 ### Fase 7 – Versión para Mac (y Linux)
 Decidido el 29/11/2026. Orden: terminar lo de oficina y una versión de Windows

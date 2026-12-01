@@ -2526,6 +2526,12 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | 🔄 las de Claude, hechas el 01/12/2026 (resultados debajo); faltan las de las manos de Julen |
 | R.4a | Arreglos de las pruebas R.4: los Word en Cambria salían en negrita; Excel, Word (.doc) y PowerPoint nunca se pasaban con Office (Office añadía «.pdf» al nombre temporal y no se encontraba); Ctrl+Z y Ctrl+Y no hacían nada tras un menú de la barra o una ventana hasta hacer clic en la página; los botones propios de Qt salían en inglés («Yes», «No», «OK») | Abro un Word en Cambria y se ve como en Word; abro un Excel y lo pasa Excel; Ordenar ▸ Duplicar y Ctrl+Z lo deshace; «Quitar páginas en blanco» pregunta «Sí / No» | ✅ |
 | R.4b | Versión 1.1.1 (01/12/2026): lleva a Julen los arreglos de R.4a con «Actualizar ahora» | Actualizo con un clic a la 1.1.1 y un Word en Cambria se ve normal | 🔶 fusionada (PR 154); falta crear la Release v1.1.1 |
+| R.6 | Detalles de las pruebas R.4: el programa vacía solo las carpetas temporales «Lector-PDF convertidos» y «Lector-PDF adjuntos abiertos» (lo que tenga más de unos días); «Recortar márgenes blancos» deja un poco de aire; un logotipo no se sale de la página al agrandarlo; un .doc y un .docx con el mismo nombre no dan dos pestañas iguales; un archivo vacío dice que está vacío | Abro los mismos archivos de la prueba R.4 y todo se ve bien; las carpetas temporales no crecen | ⬜ |
+| R.7 | Interfaz en inglés (G8), y después catalán, euskera y gallego (revisados por alguien que los hable antes de publicarlos). Ajuste del idioma; por defecto, el de Windows | Pongo Windows en inglés y todo el programa, la ayuda y los consejos salen en inglés | ⬜ |
+| R.8 | Pasar un PDF a Word editable (G11, aprobado por Julen el 01/12/2026: «mucha gente lo usa»): párrafos, tablas, imágenes, negritas y columnas. Antes de elegir la pieza, comparar tamaño y resultado de las opciones; puede descargarse la primera vez que se usa | Paso un tema del BOE y un contrato a Word y los edito en Word sin rehacerlos | ⬜ |
+| R.9 | Crear formularios (G12): añadir campos de texto, casillas, opciones, listas, fecha y hueco de firma a un PDF; detectar los huecos de un PDF plano | Convierto un impreso escaneado en un formulario que se rellena en Adobe y en Edge | ⬜ |
+| R.10 | «Enviar por correo»: guarda y abre un correo nuevo con el PDF adjunto en Outlook o Correo de Windows; con Gmail u otro correo web, abre un correo nuevo y la carpeta con el PDF marcado para arrastrarlo | Pulso «Enviar por correo» y solo tengo que escribir a quién | ⬜ |
+| R.11 | Traducir (excepción a «Sin IA» aceptada por Julen el 01/12/2026, ver CLAUDE.md §2.8): traducción dentro del ordenador con un modelo libre y gratuito (como el de Firefox), sin internet una vez descargado cada idioma (solo cuando se pide); traducir lo seleccionado y la página en un panel al lado, sin cambiar el PDF | Traduzco una página de un PDF en inglés sin internet y el texto no sale del ordenador | ⬜ |
 | R.5 | Preparar la publicación (decidido por Julen el 30/11, sin promoción personal y sin ánimo de lucro): página de GitHub con capturas, GitHub Sponsors y Ko-fi en la página y en «Acerca de», y subirlo a winget, AlternativeTo y Uptodown | Busco «Lector-PDF» en winget y en Uptodown y lo instalo desde allí | ⬜ |
 
 ### Resultados de las pruebas R.4 (01/12/2026, Claude en el ordenador de Julen)
@@ -2773,8 +2779,5 @@ Notas de la Fase 7:
   (buscador, anotaciones, firmas, guardado seguro) y se haría una interfaz
   nueva pensada para el móvil. Se planificará aparte cuando llegue el momento.
 
-- **Botón "Traducir" (idea de Julen, 16/11/2026).** Para PDFs en otros idiomas.
-  Se piensa al final de todo el plan, no antes. Choca con dos principios: un
-  traductor en línea saca el texto del ordenador ("Todo en local") y un modelo
-  de traducción local es inteligencia artificial ("Sin IA"). Habría que decidir
-  si se acepta alguna excepción.
+- **Botón "Traducir"** (idea de Julen, 16/11/2026): pasó a la tarea R.11 el
+  01/12/2026, con la excepción a «Sin IA» que aceptó Julen.
