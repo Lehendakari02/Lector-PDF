@@ -8036,6 +8036,19 @@ class MainWindow(QMainWindow):
         if event.key() == Qt.Key.Key_Escape and self._full_screen:
             self.set_full_screen(False)
             return
+        # Ctrl+Z and Ctrl+Y belong to the document only while it has the
+        # keyboard (a text box undoes its own typing), but after a menu of the
+        # toolbar or a window the keyboard is on a button, which does nothing
+        # with them: they reach here and undo or redo in the document.
+        pressed = QKeySequence(event.keyCombination())
+        for action in (self.undo_action, self.redo_action):
+            if action.isEnabled() and any(
+                key.matches(pressed) == QKeySequence.SequenceMatch.ExactMatch
+                for key in action.shortcuts()
+            ):
+                action.trigger()
+                event.accept()
+                return
         super().keyPressEvent(event)
 
     def _text_copied(self, letters: int) -> None:
