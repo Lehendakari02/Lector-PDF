@@ -2519,7 +2519,8 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3l | E4 Quitar las páginas en blanco | Un escaneo pierde las hojas en blanco | ✅ |
 | R.3m | E5 Cambiar el tamaño de las páginas | Un PDF en A3 y Carta queda todo en A4 | ✅ |
 | R.3n | E6 Editar las imágenes del original (mover, borrar, cambiar) | Cambio el logotipo de un documento | ✅ |
-| R.3o | «Copia sin anotaciones» (pedido por Julen el 01/12/2026: pasar un temario sin sus subrayados; «Ocultar anotaciones» solo cambia la vista). Una copia aparte sin lo suyo; el documento no cambia | Mando a alguien mi temario limpio y en Edge no se ve nada mío | 🔄 |
+| R.3o | «Copia sin anotaciones» (pedido por Julen el 01/12/2026: pasar un temario sin sus subrayados; «Ocultar anotaciones» solo cambia la vista). Una copia aparte sin lo suyo; el documento no cambia | Mando a alguien mi temario limpio y en Edge no se ve nada mío | ✅ |
+| R.3p | Versión 1.1.0 (01/12/2026): reúne la Fase 6, el trabajo de oficina, la revisión final y la copia sin anotaciones, para instalarla en el ordenador de Julen antes de las pruebas R.4 | Actualizo con un clic a la 1.1.0 | 🔶 falta crear la Release v1.1.0 |
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | ⬜ |
 | R.5 | Preparar la publicación (decidido por Julen el 30/11, sin promoción personal y sin ánimo de lucro): página de GitHub con capturas, GitHub Sponsors y Ko-fi en la página y en «Acerca de», y subirlo a winget, AlternativeTo y Uptodown | Busco «Lector-PDF» en winget y en Uptodown y lo instalo desde allí | ⬜ |
 

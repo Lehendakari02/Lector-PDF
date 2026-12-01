@@ -14,7 +14,7 @@ Tus documentos nunca salen de tu ordenador. Los PDFs que guarda son estándar y 
 
 ## Estado
 
-Versión 1.0: **todo lo previsto para leer, estudiar, rellenar, firmar y organizar**.
+Versión 1.1: **todo lo previsto para leer, estudiar, rellenar, firmar, organizar y el papeleo de oficina**.
 
 - **Leer**: pestañas que vuelven al abrir, buscador sin tildes ni mayúsculas (la ñ
   no es una n, encuentra palabras partidas con guion), índice, miniaturas, modo
@@ -24,19 +24,28 @@ Versión 1.0: **todo lo previsto para leer, estudiar, rellenar, firmar y organiz
   para apuntes, hojas en blanco, marcadores, panel de anotaciones, resumen, modo
   repaso, saltar a un artículo, dos documentos lado a lado, carpeta de documentos
   (buscar en todos a la vez)
-  y enlaces entre documentos.
-- **Documentos escaneados**: reconocer el texto (OCR en español, sin internet).
+  y enlaces entre documentos; guardar una copia sin tus anotaciones para pasarla.
+- **Documentos escaneados**: reconocer el texto (OCR en español e inglés, sin
+  internet) y escanear desde el escáner o la multifunción.
 - **Rellenar y firmar**: formularios, «Mis datos», sellos, firma manuscrita y firma
   con certificado digital (FNMT, archivo .p12/.pfx, DNIe), también de varios
   documentos a la vez, y comprobar las firmas de un PDF.
+- **Oficina**: formularios con cálculos, perfiles de empresa en «Mis datos», sello
+  de empresa y «Recibido» numerado, «Preparar para enviar» a una sede (también
+  PDF/A), rellenar en serie desde Excel, números de página y marca de agua,
+  archivos adjuntos.
+- **Otros formatos**: abre Word (.docx y .doc), Excel, PowerPoint, LibreOffice,
+  RTF, libros electrónicos, texto e imágenes, aunque no tengas Office.
 - **Organizar**: ordenar, girar, eliminar e insertar páginas; unir, dividir y
   extraer; de foto a PDF; exportar como imagen o texto; tapar datos de verdad;
-  comprimir; poner o quitar la contraseña; comparar dos versiones de un documento.
+  comprimir; poner o quitar la contraseña; comparar dos versiones de un documento;
+  recortar, cambiar el tamaño, duplicar y sustituir páginas; quitar las páginas
+  en blanco; corregir el texto y las imágenes del propio documento.
 - **Nunca perder trabajo**: diario de recuperación tras un apagón, versiones
   anteriores y recuperar lo que se descartó con «No guardar».
 - **Ayuda** dentro del programa (F1) y buscador de funciones (Ctrl+K).
 
-Lo siguiente es cambiar el texto original del documento (Fase 6). El avance está en
+Lo siguiente es la versión para Mac y Linux (Fase 7). El avance está en
 [`PLAN.md`](PLAN.md).
 
 ## Descarga
