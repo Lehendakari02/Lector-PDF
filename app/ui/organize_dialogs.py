@@ -718,3 +718,84 @@ class ProtectDialog(QDialog):
                 self.second.setFocus()
                 return
         super().accept()
+
+
+class ReplaceDialog(QDialog):
+    """«Sustituir páginas»: which pages go and which of the other PDF take
+    their place. After ``exec()`` returns ``Accepted``: ``first`` and ``last``
+    (of this document) and ``theirs`` (pages of the other one), from 0."""
+
+    def __init__(
+        self, parent: QWidget | None, name: str, count: int, current: int, other_count: int
+    ) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(self.tr("Sustituir páginas"))
+        self.count, self.other_count = count, other_count
+        self.from_box = self._page_box(count, current + 1, self.tr("Primera página que se quita"))
+        self.to_box = self._page_box(count, current + 1, self.tr("Última página que se quita"))
+        self.their_from = self._page_box(other_count, 1, self.tr("Primera página que se pone"))
+        self.their_to = self._page_box(
+            other_count, min(other_count, 1), self.tr("Última página que se pone")
+        )
+        grid = QGridLayout()
+        grid.addWidget(QLabel(self.tr("Quitar de este documento las páginas")), 0, 0)
+        grid.addWidget(self.from_box, 0, 1)
+        grid.addWidget(QLabel(self.tr("a")), 0, 2)
+        grid.addWidget(self.to_box, 0, 3)
+        grid.addWidget(QLabel(self.tr("y poner las páginas de «{0}»").format(name)), 1, 0)
+        grid.addWidget(self.their_from, 1, 1)
+        grid.addWidget(QLabel(self.tr("a")), 1, 2)
+        grid.addWidget(self.their_to, 1, 3)
+        note = QLabel(
+            self.tr(
+                "Las notas y subrayados de las páginas quitadas se van con ellas. "
+                "Deshacer (Ctrl+Z) las devuelve."
+            )
+        )
+        note.setObjectName("dialogNote")
+        note.setWordWrap(True)
+        self.problem = QLabel()
+        self.problem.setObjectName("dialogError")
+        self.problem.setWordWrap(True)
+        self.problem.hide()
+        buttons = QDialogButtonBox()
+        buttons.addButton(self.tr("Sustituir"), QDialogButtonBox.ButtonRole.AcceptRole)
+        buttons.addButton(self.tr("Cancelar"), QDialogButtonBox.ButtonRole.RejectRole)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.addLayout(grid)
+        layout.addWidget(note)
+        layout.addWidget(self.problem)
+        layout.addWidget(buttons)
+
+    def _page_box(self, count: int, value: int, name: str) -> QSpinBox:
+        box = QSpinBox()
+        box.setRange(1, max(1, count))
+        box.setValue(max(1, min(value, count)))
+        box.setAccessibleName(name)
+        return box
+
+    @property
+    def first(self) -> int:
+        return min(self.from_box.value(), self.to_box.value()) - 1
+
+    @property
+    def last(self) -> int:
+        return max(self.from_box.value(), self.to_box.value()) - 1
+
+    @property
+    def theirs(self) -> list[int]:
+        start, end = sorted((self.their_from.value(), self.their_to.value()))
+        return list(range(start - 1, end))
+
+    def accept(self) -> None:
+        if self.last - self.first + 1 >= self.count:
+            self.problem.setText(
+                self.tr(
+                    "No se pueden sustituir todas las páginas: para eso, abre el otro documento."
+                )
+            )
+            self.problem.show()
+            return
+        super().accept()

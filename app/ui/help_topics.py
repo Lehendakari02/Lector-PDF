@@ -765,6 +765,20 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "márgenes bordes cortar",
     ),
+    "replace_pages": (
+        (
+            "Elige el PDF con las páginas nuevas.",
+            "Di qué páginas de tu documento se quitan y cuáles del otro se ponen en "
+            "su lugar, y pulsa «Sustituir».",
+        ),
+        (
+            "Sirve, por ejemplo, para cambiar la última hoja por la misma firmada a "
+            "mano y escaneada, o un anexo por su versión nueva.",
+            "Puedes poner más o menos páginas de las que quitas.",
+            "Deshacer devuelve las páginas de antes, con sus notas y subrayados.",
+        ),
+        "reemplazar cambiar",
+    ),
     "delete_pages": (
         ("Elige las páginas en las miniaturas (o la que lees) y pulsa «Eliminar páginas».",),
         ("Siempre pregunta antes. Deshacer las recupera.",),

@@ -2513,6 +2513,12 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.3f | G2 Imprimir varias páginas por hoja, en folleto, solo pares o impares y en orden inverso | Imprimo 4 páginas por hoja | ✅ |
 | R.3g | G3 Recortar páginas | Quito el margen blanco de un escaneo y se ve igual en Adobe | ✅ |
 | R.3h | G10 Barras de Anotar y Organizar más cortas | En un portátil se ve todo sin deslizar la barra | ✅ |
+| R.3i | E1 Sustituir páginas por las de otro PDF | Cambio la última hoja por la misma firmada y escaneada | ✅ |
+| R.3j | E2 Duplicar páginas y pasar páginas de una pestaña a otra | Copio dos páginas de un PDF y las pego en otro | ⬜ |
+| R.3k | E3 Intercalar caras escaneadas (delante y detrás) | Escaneo las caras de delante y luego las de detrás y quedan en orden | ⬜ |
+| R.3l | E4 Quitar las páginas en blanco | Un escaneo pierde las hojas en blanco | ⬜ |
+| R.3m | E5 Cambiar el tamaño de las páginas | Un PDF en A3 y Carta queda todo en A4 | ⬜ |
+| R.3n | E6 Editar las imágenes del original (mover, borrar, cambiar) | Cambio el logotipo de un documento | ⬜ |
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | ⬜ |
 
 Notas:
@@ -2554,6 +2560,12 @@ Notas:
   «Recortar», «Eliminar», «Insertar», «Números»); el nombre completo sigue en el
   menú, en Ctrl+K y en la ayuda, que dice en qué botón está. `features.py`:
   `SHORT_NAMES`, `GROUPS`, `IN_MENU`; una prueba comprueba el ancho.
+- **Edición de páginas (R.3i–R.3n):** Julen preguntó (30/11) si estaba todo lo
+  de editar páginas; comparado con Acrobat y PDF24 faltaban E1–E6 y eligió las
+  seis, una tarea y un pull request cada una. «Sustituir páginas» es la orden
+  `ReplacePages` (quitar y poner como una sola, con Deshacer); no deja sustituir
+  todas las páginas, porque un documento nunca se queda sin ninguna. Está en la
+  flecha de «Insertar».
 - **Archivos que no son PDF:** MuPDF mira lo que lleva el archivo y abre una
   imagen o una página web aunque se le pida un PDF (`doc.is_pdf` falso).
   Pedirle a ese documento piezas de PDF (`page_xref`) cierra el programa. Por

@@ -1,0 +1,28 @@
+"""«Sustituir páginas» from the window (task E1)."""
+
+
+def _open(window, sample, wait_until):
+    window.show_problem_dialogs = False
+    assert window.open_document(sample("boe.pdf"))
+    view = window.pdf_view
+    wait_until(lambda: 0 in view.cached_pages())
+    return view
+
+
+def test_pages_are_replaced_with_those_of_another_pdf(window, sample, wait_until, tmp_path):
+    import pymupdf
+
+    view = _open(window, sample, wait_until)
+    count = view.page_count
+    other = tmp_path / "firmada.pdf"
+    with pymupdf.open() as doc:
+        for _ in range(3):
+            doc.new_page(width=612, height=792)
+        doc.save(other)
+    window.replace_answer = (other, 1, 1, [0, 1])
+    assert window.replace_pages()
+    wait_until(lambda: view.page_count == count + 1)
+    assert view._sizes[1].width == 612 and view._sizes[2].width == 612
+    view.undo()
+    wait_until(lambda: view.page_count == count)
+    assert view._sizes[1].width != 612
