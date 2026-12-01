@@ -14,6 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from app.core.combine import CombineError, Source, _open, free_name, safe_name
+from app.core.i18n import tr
 
 PNG = "png"
 JPEG = "jpg"
@@ -48,8 +49,9 @@ def image_names(stem: str, pages: list[int], count: int, kind: str) -> list[str]
     """«name - página 03.png» for each page (counting from 1, with as many
     figures as the document needs, so they sort in order)."""
     width = len(str(count))
-    stem = safe_name(stem) or "documento"
-    return [f"{stem} - página {str(page + 1).zfill(width)}.{kind}" for page in pages]
+    stem = safe_name(stem) or tr("documento")
+    word = tr("página")
+    return [f"{stem} - {word} {str(page + 1).zfill(width)}.{kind}" for page in pages]
 
 
 def _zoom(page, resolution: int) -> float:
@@ -104,7 +106,7 @@ def export_images(
 
 
 def page_heading(number: int) -> str:
-    return f"— Página {number + 1} —"
+    return tr("— Página {0} —").format(number + 1)
 
 
 def export_text(

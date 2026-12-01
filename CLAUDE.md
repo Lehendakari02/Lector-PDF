@@ -405,7 +405,14 @@ ver «Trabajo de oficina».)
   firma "Claude", y el robot «Sin firmas de Claude» no ve ese mensaje final. Así
   entraron en `main` los pull requests 77 a 84 (revisión de la Fase 3, B7).
 - Al cerrar cada fase, revisión del código de esa fase en un hilo aparte.
-- Código y comentarios en inglés; interfaz en español (preparada para traducir).
+- Código y comentarios en inglés; interfaz escrita en español y traducida (tarea R.7):
+  cada texto visible va en `self.tr("…")` (o `N_("…")` si se guarda en una tabla y se
+  traduce donde se enseña; en `core/`, `i18n.tr`). Cada idioma es un catálogo
+  `app/recursos/idiomas/<código>.po` (formato estándar, se abre con Poedit). Tras
+  añadir textos: `python tools/idiomas.py` y traducir lo nuevo; una prueba falla si
+  falta alguno. Idioma en Ajustes → General; por defecto, el de Windows (español si
+  Windows está en español; si no, inglés). Catalán, euskera y gallego solo se
+  publican cuando los haya revisado alguien que los hable.
 - Pruebas automáticas para la lógica PDF; carpeta `tests/ejemplos/` con PDFs de prueba
   (formulario, BOE, escaneado, con OCR malo, con contraseña, muy largo, firmado).
 - No añadir dependencias sin justificarlo (licencia, tamaño, mantenimiento).

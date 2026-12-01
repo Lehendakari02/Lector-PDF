@@ -15,6 +15,8 @@ from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.core.i18n import tr
+
 EVERY = "cada"  # cut every so many pages
 RANGES = "rangos"  # cut where the user says: "1-3, 4-10, 11-"
 OUTLINE = "indice"  # cut at the main sections of the outline
@@ -233,7 +235,11 @@ def part_names(stem: str, count: int, titles: list[str] | None = None) -> list[s
     for index in range(count):
         number = str(index + 1).zfill(width)
         title = safe_name(titles[index]) if titles and index < len(titles) else ""
-        names.append(f"{stem} - {number} {title}.pdf" if title else f"{stem} - parte {number}.pdf")
+        names.append(
+            f"{stem} - {number} {title}.pdf"
+            if title
+            else tr("{0} - parte {1}.pdf").format(stem, number)
+        )
     return names
 
 

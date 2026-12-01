@@ -1,0 +1,123 @@
+"""The interface in English (task R.7): every text has its translation, and the
+window really comes out in English."""
+
+import importlib.util
+import re
+import sys
+from pathlib import Path
+
+import pytest
+from PySide6.QtWidgets import QAbstractButton, QApplication, QLabel, QWidget
+
+from app.core import i18n
+from app.ui import features, help_topics
+from app.ui.language import _CatalogTranslator
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _tool():
+    spec = importlib.util.spec_from_file_location("idiomas", ROOT / "tools" / "idiomas.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules.setdefault("idiomas", module)
+    spec.loader.exec_module(module)
+    return module
+
+
+# Texts that show braces literally (an example of a mark the user writes).
+_LITERAL_BRACES = (
+    "{Nombre}",
+    "{direccion}",
+    "{Dirección}",
+    "{, hacia la izquierda }",
+    "{Name}",
+    "{Address}",
+    "{, to the left }",
+)
+
+
+def _placeholders(text: str) -> list[str]:
+    for literal in _LITERAL_BRACES:
+        text = text.replace(literal, "")
+    return sorted(re.findall(r"\{\w*\}|%\d|</?[a-z][a-z0-9]*[^<>]*>", text))
+
+
+def _mnemonics(text: str) -> int:
+    return len(re.findall(r"&(?=\w)", text.replace("&&", "")))
+
+
+@pytest.fixture(scope="module")
+def texts():
+    return _tool().all_texts()
+
+
+@pytest.mark.parametrize("code", [code for code in i18n.LANGUAGES if code != i18n.SOURCE])
+def test_the_catalog_is_up_to_date_and_complete(code, texts):
+    """A new text of the interface needs its translation: run
+    ``python tools/idiomas.py`` and translate what it adds."""
+    tool = _tool()
+    _contents, added, dropped = tool.updated_catalog(code, texts)
+    assert not added, f"not in {code}.po yet (run tools/idiomas.py): {added[:5]}"
+    assert not dropped, f"no longer used, still in {code}.po: {dropped[:5]}"
+    assert tool.missing(code, texts) == []
+
+
+@pytest.mark.parametrize("code", [code for code in i18n.LANGUAGES if code != i18n.SOURCE])
+def test_translations_keep_the_numbers_marks_and_keys(code):
+    catalog = i18n.read_po(i18n.catalog_path(code).read_text(encoding="utf-8"))
+    for source, done in catalog.items():
+        assert _placeholders(source) == _placeholders(done), source
+        assert _mnemonics(source) == _mnemonics(done), source
+        assert source.count("\n") == done.count("\n"), source
+        assert source.startswith(" ") == done.startswith(" "), source
+        assert source.endswith(" ") == done.endswith(" "), source
+
+
+@pytest.fixture
+def english(qt_app):
+    translator = _CatalogTranslator(qt_app)
+    i18n.use("en")
+    qt_app.installTranslator(translator)
+    yield
+    qt_app.removeTranslator(translator)
+    i18n.use(i18n.SOURCE)
+
+
+def _visible_texts(widget: QWidget) -> list[str]:
+    found = []
+    for child in [widget, *widget.findChildren(QWidget)]:
+        if isinstance(child, (QAbstractButton, QLabel)) and child.text():
+            found.append(child.text())
+        if child.toolTip():
+            found.append(child.toolTip())
+        found.extend(action.text() for action in child.actions() if action.text())
+    return found
+
+
+def test_the_window_comes_out_in_english(english, settings):
+    from app.ui.main_window import MainWindow
+
+    window = MainWindow(settings)
+    try:
+        catalog = i18n.read_po(i18n.catalog_path("en").read_text(encoding="utf-8"))
+        spanish = {source for source, done in catalog.items() if source != done}
+        untranslated = [text for text in _visible_texts(window) if text in spanish]
+        assert untranslated == []
+        assert features.translate(features.Mode.STUDY.value) == "Annotate"
+    finally:
+        window.unsaved_answer = "discard"
+        window.close()
+        window.deleteLater()
+
+
+def test_the_help_and_the_finder_answer_in_english(english):
+    found = [item.id for item in help_topics.search_topics("join")]
+    assert "merge" in found
+    assert [feature.id for feature in features.search_features("sign")]
+    page = help_topics.topic("ocr")
+    assert all(not step.startswith("Pulsa") for step in help_topics.steps_of(page))
+
+
+def test_in_spanish_nothing_changes(qt_app):
+    assert QApplication.translate("Features", "Anotar") == "Anotar"
+    assert i18n.tr("Abrir") == "Abrir"

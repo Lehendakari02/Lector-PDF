@@ -29,8 +29,19 @@ UninstallDisplayIcon={app}\Lector-PDF.exe
 ; The program is offered for PDFs ("Abrir con", default programs): see [Registry].
 ChangesAssociations=yes
 
+; In the language of Windows: Spanish, or English for any other (task R.7).
+ShowLanguageDialog=auto
+LanguageDetectionMethod=uilanguage
+
 [Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+
+[CustomMessages]
+english.PdfDocument=PDF document
+spanish.PdfDocument=Documento PDF
+english.AppDescription=Read, study, fill in and sign your PDFs. Everything stays on your computer.
+spanish.AppDescription=Lee, estudia, rellena y firma tus PDF. Todo se queda en tu ordenador.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -48,7 +59,7 @@ Name: "{autodesktop}\Lector-PDF"; Filename: "{app}\Lector-PDF.exe"; Tasks: deskt
 ; Offers the program to Windows for PDFs, for this user only. It does not make
 ; itself the default program: Windows asks the user. Keep these lines the same as
 ; app/core/file_association.py (a test compares them).
-Root: HKA; Subkey: "Software\Classes\LectorPDF.Documento"; ValueType: string; ValueData: "Documento PDF"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\LectorPDF.Documento"; ValueType: string; ValueData: "{cm:PdfDocument}"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\LectorPDF.Documento\DefaultIcon"; ValueType: string; ValueData: """{app}\Lector-PDF.exe"",0"
 Root: HKA; Subkey: "Software\Classes\LectorPDF.Documento\shell\open\command"; ValueType: string; ValueData: """{app}\Lector-PDF.exe"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; ValueName: "LectorPDF.Documento"; ValueData: ""; Flags: uninsdeletevalue
@@ -69,7 +80,7 @@ Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"
 Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".xps"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\Applications\Lector-PDF.exe\SupportedTypes"; ValueType: string; ValueName: ".oxps"; ValueData: ""
 Root: HKA; Subkey: "Software\Lector-PDF\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Lector-PDF"; Flags: uninsdeletekey
-Root: HKA; Subkey: "Software\Lector-PDF\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Lee, estudia, rellena y firma tus PDF. Todo se queda en tu ordenador."; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Lector-PDF\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "{cm:AppDescription}"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Lector-PDF\Capabilities\FileAssociations"; ValueType: string; ValueName: ".pdf"; ValueData: "LectorPDF.Documento"
 Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Lector-PDF"; ValueData: "Software\Lector-PDF\Capabilities"; Flags: uninsdeletevalue
 

@@ -27,6 +27,7 @@ from pathlib import Path
 
 from app.core import drawing, notes
 from app.core.commands import Color
+from app.core.i18n import tr
 
 CHECK = "check"
 CROSS = "cross"
@@ -293,7 +294,8 @@ def received_lines(received: Received, now: datetime, title: str = "RECIBIDO") -
         now.strftime("%d/%m/%Y  %H:%M") if received.with_time else now.strftime("%d/%m/%Y")
     )
     if received.numbered:
-        lines.append(f"N.º de entrada: {received.entry_text(received.number_now(now), now)}")
+        number = received.entry_text(received.number_now(now), now)
+        lines.append(tr("N.º de entrada: {0}").format(number))
     return lines
 
 

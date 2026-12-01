@@ -21,6 +21,7 @@ from types import TracebackType
 
 from app import APP_NAME, BUILD_LABEL, __version__
 from app.core.document import engine_version
+from app.core.i18n import tr
 from app.core.paths import data_dir, is_portable
 
 ERROR_LOG_FILE_NAME = "errores.jsonl"
@@ -117,26 +118,29 @@ class ErrorLog:
     def build_report(self, extra_lines: list[str] | None = None) -> str:
         """Text for the user to copy: what program this is and its last errors."""
         lines = [
-            f"Informe de error de {APP_NAME}",
-            f"Programa: {__version__}" + (f" · {BUILD_LABEL}" if BUILD_LABEL else ""),
-            f"Motor PDF: PyMuPDF {engine_version()}",
+            tr("Informe de error de {0}").format(APP_NAME),
+            tr("Programa: {0}").format(__version__) + (f" · {BUILD_LABEL}" if BUILD_LABEL else ""),
+            tr("Motor PDF: PyMuPDF {0}").format(engine_version()),
             f"Python: {platform.python_version()}",
-            f"Sistema: {platform.platform()}",
-            "Versión portátil: " + ("sí" if is_portable() else "no"),
+            tr("Sistema: {0}").format(platform.platform()),
+            tr("Versión portátil: {0}").format(tr("sí") if is_portable() else tr("no")),
             *(extra_lines or []),
-            "Fecha del informe: "
-            + datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+            tr("Fecha del informe: {0}").format(
+                datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+            ),
             "",
         ]
         entries = self.entries()
         if not entries:
-            lines.append("No hay errores registrados.")
+            lines.append(tr("No hay errores registrados."))
         else:
             shown = entries[-ERRORS_IN_REPORT:]
-            lines.append(f"Errores registrados: {len(entries)}. Últimos {len(shown)}:")
+            lines.append(
+                tr("Errores registrados: {0}. Últimos {1}:").format(len(entries), len(shown))
+            )
             for entry in reversed(shown):
                 lines.append("")
-                header = f"--- {entry.time} · versión {entry.version}"
+                header = f"--- {entry.time} · " + tr("versión {0}").format(entry.version)
                 lines.append(header + (f" · {entry.where}" if entry.where else "") + " ---")
                 lines.append(entry.details)
         return hide_personal_folder("\n".join(lines)) + "\n"

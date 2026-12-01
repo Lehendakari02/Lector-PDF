@@ -5837,7 +5837,7 @@ class MainWindow(QMainWindow):
         """A Word document, an e-book, a picture…: written as a PDF in a
         temporary folder and shown like any other. The original is not touched;
         «Guardar como» keeps the PDF, with the name of the original."""
-        name = other_formats.NAMES.get(kind, self.tr("documento"))
+        name = self.tr(other_formats.NAMES.get(kind, "documento"))
         target = other_formats.converted_path(original)
         self.statusBar().showMessage(self.tr("Abriendo «{0}»…").format(original.name))
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)

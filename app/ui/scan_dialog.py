@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.core import scanner
+from app.core.i18n import N_
 from app.core.scanner import ScanError, ScannedPage, Scanner
 from app.core.settings import Settings
 from app.ui.photo_scan_dialog import LOOK_NAMES
@@ -47,34 +48,36 @@ RECOGNIZE_SETTING = "escaner/reconocer"
 FOLDER_SETTING = "escaner/carpeta"
 
 SOURCE_NAMES = {
-    scanner.GLASS: "Cristal (una hoja cada vez)",
-    scanner.FEEDER: "Alimentador (todas las hojas seguidas)",
-    scanner.BOTH_SIDES: "Alimentador a doble cara",
+    scanner.GLASS: N_("Cristal (una hoja cada vez)"),
+    scanner.FEEDER: N_("Alimentador (todas las hojas seguidas)"),
+    scanner.BOTH_SIDES: N_("Alimentador a doble cara"),
 }
 DPI_NAMES = {
-    scanner.NORMAL_DPI: "Normal (200 ppp, recomendado)",
-    scanner.HIGH_DPI: "Alta (300 ppp, para letra muy pequeña)",
+    scanner.NORMAL_DPI: N_("Normal (200 ppp, recomendado)"),
+    scanner.HIGH_DPI: N_("Alta (300 ppp, para letra muy pequeña)"),
 }
 REASONS = {
-    scanner.NOT_AVAILABLE: (
+    scanner.NOT_AVAILABLE: N_(
         "Este Windows no tiene el servicio de escáneres (Adquisición de imágenes de "
         "Windows, WIA) o está parado."
     ),
-    scanner.NO_SCANNER: (
+    scanner.NO_SCANNER: N_(
         "El escáner no responde. Comprueba que está encendido y conectado, y pulsa «Buscar»."
     ),
-    scanner.NO_PAPER: "No hay hojas en el alimentador. Pon las hojas y pulsa «Escanear».",
-    scanner.JAMMED: "Se ha atascado el papel. Sácalo con cuidado y vuelve a escanear.",
-    scanner.BUSY: "Otro programa está usando el escáner. Ciérralo y vuelve a probar.",
-    scanner.NEEDS_HAND: (
+    scanner.NO_PAPER: N_("No hay hojas en el alimentador. Pon las hojas y pulsa «Escanear»."),
+    scanner.JAMMED: N_("Se ha atascado el papel. Sácalo con cuidado y vuelve a escanear."),
+    scanner.BUSY: N_("Otro programa está usando el escáner. Ciérralo y vuelve a probar."),
+    scanner.NEEDS_HAND: N_(
         "El escáner necesita que lo mires: la tapa abierta, el papel mal puesto o un "
         "aviso en su pantalla."
     ),
-    scanner.WARMING_UP: "El escáner se está calentando. Espera unos segundos y vuelve a probar.",
-    scanner.OFF: (
+    scanner.WARMING_UP: N_(
+        "El escáner se está calentando. Espera unos segundos y vuelve a probar."
+    ),
+    scanner.OFF: N_(
         "El escáner no responde. Comprueba que está encendido y conectado, y pulsa «Buscar»."
     ),
-    scanner.OTHER: "El escáner no ha podido escanear.",
+    scanner.OTHER: N_("El escáner no ha podido escanear."),
 }
 THUMB_SIDE = 96
 
@@ -155,10 +158,10 @@ class ScanDialog(QDialog):
 
         form = QFormLayout()
         for text, box, field in (
-            ("E&scáner:", self.scanner_box, scanner_row),
-            ("&Hojas desde:", self.source_box, self.source_box),
-            ("&Aspecto:", self.look_box, self.look_box),
-            ("&Calidad:", self.dpi_box, self.dpi_box),
+            (N_("E&scáner:"), self.scanner_box, scanner_row),
+            (N_("&Hojas desde:"), self.source_box, self.source_box),
+            (N_("&Aspecto:"), self.look_box, self.look_box),
+            (N_("&Calidad:"), self.dpi_box, self.dpi_box),
         ):
             label = QLabel(self.tr(text))
             label.setBuddy(box)

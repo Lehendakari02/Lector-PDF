@@ -14,7 +14,7 @@ window says the key each function has now, because each person can change them.
 import datetime
 from dataclasses import dataclass
 
-from PySide6.QtCore import QCoreApplication
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from app.core.settings import Settings
 from app.core.text import normalize_for_search
@@ -50,6 +50,12 @@ class Topic:
     feature: str | None = None
     # …or this command of the menus (an id of ``MainWindow.key_commands``).
     command: str | None = None
+    # More words that find it, written apart from ``keywords`` (each is
+    # translated as a whole).
+    more_keywords: str = ""
+    # The name of the button whose menu has the function ("" if it has a
+    # button of its own): the first step says where it is (task R.3h).
+    in_menu: str = ""
 
 
 _FEATURES = {feature.id: feature for feature in FEATURES}
@@ -1443,8 +1449,13 @@ _EXTRA: list[Topic] = [
             "Elige el tema (claro, oscuro o el de Windows), el papel de las páginas y el "
             "tamaño de la interfaz.",
         ),
-        ("En «Barra de herramientas» puedes dejar solo los iconos para ganar sitio.",),
-        "oscuro claro grande pequeño letra tamaño iconos accesibilidad",
+        (
+            "En «Barra de herramientas» puedes dejar solo los iconos para ganar sitio.",
+            "En «Idioma» eliges el idioma del programa (español o inglés). Al principio es "
+            "el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas.",
+        ),
+        "oscuro claro grande pequeño letra tamaño iconos accesibilidad idioma inglés "
+        "english language",
         command="settings",
     ),
     Topic(
@@ -1617,14 +1628,11 @@ _LAST_TIP = "ayuda/ultimo_truco"  # index of the last tip shown
 _TIP_DAY = "ayuda/dia_truco"  # day (ISO) the last tip was shown
 
 
+IN_MENU_STEP = QT_TRANSLATE_NOOP("Help", "En la barra, abre «{0}» y elige «{1}».")
+
+
 def _feature_topic(feature: Feature) -> Topic:
     steps, tips, keywords = _HOW.get(feature.id, ((), (), ""))
-    where = menu_name(feature)
-    if where:  # no button of its own: say where it is (task R.3h)
-        steps = (
-            f"En la barra, abre «{where}» y elige «{feature.name}».",
-            *steps,
-        )
     return Topic(
         feature.id,
         feature.mode.value,
@@ -1632,9 +1640,26 @@ def _feature_topic(feature: Feature) -> Topic:
         feature.description,
         steps,
         tips,
-        f"{feature.keywords} {keywords}".strip(),
+        feature.keywords,
         feature=feature.id,
+        more_keywords=keywords,
+        in_menu=menu_name(feature),
     )
+
+
+def steps_of(item: Topic) -> list[str]:
+    """The steps of a page, in the language of the interface."""
+    steps = [translate(step) for step in item.steps]
+    if item.in_menu:  # no button of its own: say where it is (task R.3h)
+        first = translate(IN_MENU_STEP).format(translate(item.in_menu), translate(item.title))
+        steps.insert(0, first)
+    return steps
+
+
+def keywords_of(item: Topic) -> str:
+    """The words that find a page besides its text, in the language of the
+    interface."""
+    return " ".join(translate(words) for words in (item.keywords, item.more_keywords) if words)
 
 
 TOPICS: list[Topic] = [_feature_topic(feature) for feature in FEATURES] + _EXTRA
@@ -1652,9 +1677,9 @@ def topics_of(section: str) -> list[Topic]:
 def _text_of(item: Topic) -> tuple[str, str, str]:
     """Title, the short line with its keywords, and all the rest, ready to match."""
     title = normalize_for_search(translate(item.title))
-    short = normalize_for_search(f"{translate(item.summary)} {item.keywords}")
+    short = normalize_for_search(f"{translate(item.summary)} {keywords_of(item)}")
     rest = normalize_for_search(
-        " ".join(translate(text) for text in (*item.steps, *item.tips, item.section))
+        " ".join((*steps_of(item), *(translate(text) for text in (*item.tips, item.section))))
     )
     mode = next((mode for mode in MODES if mode.value == item.section), None)
     if mode is not None:

@@ -25,6 +25,7 @@ from pathlib import Path
 import pymupdf
 
 from app.core import ole
+from app.core.i18n import N_
 
 PDF = "pdf"
 WORD = "word"  # .docx (Word 2007 and later)
@@ -43,19 +44,20 @@ UNKNOWN = "unknown"
 CONVERTED_FOLDER = "Lector-PDF convertidos"  # in the temporary folder of Windows
 FORGET_CONVERTED_HOURS = 24.0  # unused for a day: deleted when the program starts
 
-# How each is called to the user, in a sentence such as «Abierto un {0}».
+# How each is called to the user, in a sentence such as «Abierto un {0}»
+# (translated where it is shown).
 NAMES = {
-    WORD: "documento de Word",
-    OLD_WORD: "documento de Word",
-    EXCEL: "libro de Excel",
-    POWERPOINT: "presentación de PowerPoint",
-    ODT: "documento de LibreOffice",
-    RTF: "documento RTF",
-    EBOOK: "libro electrónico",
-    XPS: "documento XPS",
-    COMICS: "cómic",
-    TEXT: "archivo de texto",
-    PICTURE: "imagen",
+    WORD: N_("documento de Word"),
+    OLD_WORD: N_("documento de Word"),
+    EXCEL: N_("libro de Excel"),
+    POWERPOINT: N_("presentación de PowerPoint"),
+    ODT: N_("documento de LibreOffice"),
+    RTF: N_("documento RTF"),
+    EBOOK: N_("libro electrónico"),
+    XPS: N_("documento XPS"),
+    COMICS: N_("cómic"),
+    TEXT: N_("archivo de texto"),
+    PICTURE: N_("imagen"),
 }
 
 # The names the open window and dropping files accept (besides .pdf).

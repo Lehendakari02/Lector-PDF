@@ -11,6 +11,7 @@ from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtWidgets import QApplication
 
 from app import APP_NAME, __version__
+from app.core import i18n
 from app.core.interface_size import NORMAL_SIZE, apply_before_start
 from app.core.paths import data_dir, program_dir
 from app.core.restart import relaunch, relaunch_environment
@@ -24,6 +25,7 @@ from app.core.updates import (
     hold_instance_mutex,
 )
 from app.ui.icons import logo_icon
+from app.ui.language import wanted_language
 from app.ui.main_window import MainWindow
 from app.ui.theme import prepare_application
 
@@ -246,12 +248,16 @@ def main(argv: list[str] | None = None) -> int:
     # The size of the interface must be known before the application exists.
     settings = Settings()
     interface_size = NORMAL_SIZE
-    if QApplication.instance() is None:
+    starting = QApplication.instance() is None  # not inside the tests
+    if starting:
         interface_size = apply_before_start(settings, os.environ)
     qt_app = QApplication.instance() or QApplication(args)
     qt_app.setApplicationName(APP_NAME)
     qt_app.setApplicationVersion(__version__)
-    prepare_application(qt_app)
+    # The language too is chosen only by a program that starts (the tests stay
+    # in the language they began with).
+    language = wanted_language(settings, starting=True) if starting else i18n.language()
+    prepare_application(qt_app, language)
     qt_app.setWindowIcon(logo_icon())
 
     running = hold_instance_mutex()  # the installer waits for this to disappear

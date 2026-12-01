@@ -32,6 +32,7 @@ from app.core import (
     attachments,
     certificate_settings,
     file_association,
+    i18n,
     ocr,
     pen,
     reading,
@@ -46,6 +47,8 @@ from app.core.updates import CHECK_SETTING
 from app.ui import help_topics
 from app.ui import spelling as spell_marks
 from app.ui.keys_tab import KeysTab
+from app.ui.language import restart_needed as language_restart_needed
+from app.ui.language import system_languages
 from app.ui.theme import Paper, Theme
 from app.ui.when import days_text
 
@@ -144,13 +147,27 @@ class SettingsDialog(QDialog):
         form.addRow(self.tr("&Barra de herramientas:"), self.toolbar_box)
 
         form.addRow(self.tr("Tamaño de la &interfaz:"), self.size_box)
+
+        self.language_box = QComboBox()
+        self.language_box.setAccessibleName(self.tr("Idioma"))
+        self.language_box.setToolTip(self.tr("El idioma de los menús, las ventanas y la ayuda"))
+        system_code = i18n.choose(i18n.SYSTEM, system_languages())
+        self.language_box.addItem(
+            self.tr("Como Windows ({0})").format(i18n.LANGUAGES[system_code]), i18n.SYSTEM
+        )
+        for code, name in i18n.LANGUAGES.items():
+            self.language_box.addItem(name, code)
+        chosen = self.settings.get(i18n.SETTING, i18n.SYSTEM)
+        self.language_box.setCurrentIndex(max(0, self.language_box.findData(chosen)))
+        self.language_box.activated.connect(self._language_chosen)
+        form.addRow(self.tr("&Idioma:"), self.language_box)
         layout.addLayout(form)
 
         self.restart_row = QWidget()
         restart_layout = QHBoxLayout(self.restart_row)
         restart_layout.setContentsMargins(0, 0, 0, 0)
         note = QLabel(
-            self.tr("El tamaño nuevo se verá al reiniciar el programa. Tus pestañas vuelven solas.")
+            self.tr("El cambio se verá al reiniciar el programa. Tus pestañas vuelven solas.")
         )
         note.setObjectName("dialogNote")
         note.setWordWrap(True)
@@ -858,9 +875,16 @@ class SettingsDialog(QDialog):
         self.settings.set(SIZE_SETTING, self.size_box.currentData())
         self._refresh_restart_row()
 
+    def _language_chosen(self, _index: int) -> None:
+        self.settings.set(i18n.SETTING, self.language_box.currentData())
+        self._refresh_restart_row()
+
     def _refresh_restart_row(self) -> None:
-        """The restart is offered only while the size chosen is not the one in use."""
-        self.restart_row.setVisible(self.size_box.currentData() != self.window_.interface_size)
+        """The restart is offered only while the size or the language chosen is
+        not the one in use."""
+        other_size = self.size_box.currentData() != self.window_.interface_size
+        other_language = language_restart_needed(self.settings)
+        self.restart_row.setVisible(other_size or other_language)
 
     def _restart(self) -> None:
         self.accept()

@@ -37,6 +37,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.core import photo_scan
+from app.core.i18n import N_
 from app.core.photo_scan import Photo, PhotoError
 
 SHOWN_SIDE = 1400  # the photo is shown from a copy this long
@@ -46,17 +47,17 @@ REACH = 28  # a press this close to a corner takes it (big enough for a finger)
 STEP = 0.004  # an arrow key moves the corner this share of the photo (Mayús: 5 times)
 
 LOOK_NAMES = {
-    photo_scan.DOCUMENT: "Documento (recomendado)",
-    photo_scan.GRAY: "Gris",
-    photo_scan.BLACK_WHITE: "Blanco y negro",
-    photo_scan.PHOTO: "Foto sin retocar",
+    photo_scan.DOCUMENT: N_("Documento (recomendado)"),
+    photo_scan.GRAY: N_("Gris"),
+    photo_scan.BLACK_WHITE: N_("Blanco y negro"),
+    photo_scan.PHOTO: N_("Foto sin retocar"),
 }
 LOOK_SETTING = "foto_a_pdf/aspecto"
 CORNER_NAMES = (
-    "arriba a la izquierda",
-    "arriba a la derecha",
-    "abajo a la derecha",
-    "abajo a la izquierda",
+    N_("arriba a la izquierda"),
+    N_("arriba a la derecha"),
+    N_("abajo a la derecha"),
+    N_("abajo a la izquierda"),
 )
 
 
