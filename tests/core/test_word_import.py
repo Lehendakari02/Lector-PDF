@@ -281,6 +281,17 @@ def test_installed_fonts_are_used_and_only_the_letters_needed(tmp_path):
     assert Fonts({}).css_family("Aptos") == "sans-serif"
 
 
+def test_a_font_found_only_in_bold_is_not_used_for_plain_text(tmp_path):
+    # Review R.4: on Windows Cambria regular is in cambria.ttc (left out), so
+    # only «Cambria Bold» was found and every line came out in bold.
+    bold, serif = tmp_path / "cambriab.ttf", tmp_path / "times.ttf"
+    fonts = Fonts({"cambria": {"bold": bold}, "times new roman": {"regular": serif}})
+    family = fonts.css_family("Cambria")
+    assert family == "f0, serif"
+    assert list(fonts.used) == ["times new roman"]
+    assert Fonts({"cambria": {"bold": bold}}).css_family("Cambria") == "serif"
+
+
 def test_fonts_of_windows_from_the_registry_names(tmp_path):
     found = {}
     word_import._add_font(found, "Calibri (TrueType)", "calibri.ttf", tmp_path)

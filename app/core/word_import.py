@@ -642,14 +642,20 @@ class Fonts:
     def css_family(self, name: str) -> str:
         """The CSS font-family for the font ``name`` of the document."""
         key = name.strip().lower()
-        if key in self.files:
+        if self._has_regular(key):
             self.used.setdefault(key, f"f{len(self.used)}")
             return f"{self.used[key]}, {_generic(key)}"
         for similar in _SIMILAR.get(key, ()):
-            if similar in self.files:
+            if self._has_regular(similar):
                 self.used.setdefault(similar, f"f{len(self.used)}")
                 return f"{self.used[similar]}, {_generic(key)}"
         return _generic(key)
+
+    def _has_regular(self, key: str) -> bool:
+        # A family found only in bold (Cambria on Windows: its regular face is
+        # in a collection, cambria.ttc, which is left out) would draw all the
+        # text in bold, so it does not count.
+        return "regular" in self.files.get(key, {})
 
     def css(self) -> tuple[str, list[tuple[str, Path]]]:
         """@font-face rules for the fonts used, and the files they name."""
