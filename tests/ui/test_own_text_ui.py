@@ -145,3 +145,66 @@ def test_search_finds_ones_own_text(window, opened, wait_until):
     panel.search_now()
     wait_until(lambda: not panel._searching)
     assert len(panel.hits) == 1
+
+
+def _old_highlight(view, wait_until, first: int, last: int) -> str:
+    """A mark of the page on letters of one's own text, as versions before
+    R.3r put it (it stayed behind when the text moved)."""
+    from app.core.commands import AddMarkup, Mark, new_name
+
+    text = letters_of(view, wait_until)
+    boxes = [text.box(at) for at in range(text.page_end + first, text.page_end + last)]
+    rect = (
+        min(b[0] for b in boxes),
+        min(b[1] for b in boxes),
+        max(b[2] for b in boxes),
+        max(b[3] for b in boxes),
+    )
+    name = new_name()
+    assert view._do(AddMarkup(HIGHLIGHT, (Mark(0, (rect,), name),), YELLOW, 0.5))
+    settle(view, wait_until)
+    wait_until(lambda: any(item.name == name for item in view._drawings.get(0, ())))
+    return name
+
+
+def _page_marks(view):
+    return [item for item in view._drawings.get(0, ()) if item.kind == HIGHLIGHT]
+
+
+def test_an_old_highlight_moves_with_ones_own_text(window, opened, wait_until):
+    view = opened
+    view.put_text_box(0, 300, 40, "Mis apuntes del tema")
+    settle(view, wait_until)
+    _old_highlight(view, wait_until, 4, 11)  # «apuntes»
+    view.pick(own_box(view))
+    assert view.move_picked(0, 60)
+    settle(view, wait_until)
+    wait_until(lambda: not _page_marks(view))
+    box = own_box(view)
+    assert box.rect[1] > 95
+    assert [(m.start, m.end, m.kind) for m in box.marks] == [(4, 11, HIGHLIGHT)]
+    # With its marks inside, it moves again (twice in a row, before its page
+    # is read again: the second move starts where the first one left it).
+    assert view.move_picked(0, 20)
+    assert view.move_picked(0, 20)
+    settle(view, wait_until)
+    box = own_box(view)
+    assert box.rect[1] > 135
+    assert [(m.start, m.end, m.kind) for m in box.marks] == [(4, 11, HIGHLIGHT)]
+    for _ in range(3):  # one undo puts both back as they were
+        view.undo()
+        settle(view, wait_until)
+    wait_until(lambda: len(_page_marks(view)) == 1)
+    box = own_box(view)
+    assert box.rect[1] < 60 and box.marks == ()
+
+
+def test_an_old_highlight_goes_with_ones_own_text(window, opened, wait_until):
+    view = opened
+    view.put_text_box(0, 300, 40, "Mis apuntes del tema")
+    settle(view, wait_until)
+    _old_highlight(view, wait_until, 0, 3)  # «Mis»
+    assert view.remove_note(own_box(view))
+    settle(view, wait_until)
+    wait_until(lambda: not _page_marks(view))
+    assert not [note for note in view.notes_of(0) if note.kind == TEXT_BOX]

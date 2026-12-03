@@ -11,10 +11,14 @@ from app.core.commands import (
     HIGHLIGHT,
     STRIKEOUT,
     UNDERLINE,
+    AddMarkup,
+    Mark,
     Together,
     command_from_dict,
     markup_for_selection,
+    new_name,
 )
+from app.core.drawing import page_drawings
 from app.core.notes import (
     BoxMark,
     box_marks_for_selection,
@@ -216,3 +220,93 @@ def test_a_selection_of_page_and_box_marks_both(doc):
     (box,) = [n for n in page_notes(doc, 0) if n.kind == notes.TEXT_BOX]
     assert box.marks == (BoxMark(0, 7, HIGHLIGHT, YELLOW),)
     assert together.own_text_change
+
+
+# ---- marks of the page left on one's own text by earlier versions -----------
+
+
+def _old_mark(doc, number, kind, first, last, color=YELLOW, own=True):
+    """A mark of the page on letters of a text box, as versions before R.3r
+    put it: from the letters the engine reads on the page."""
+    page = doc[number]
+    letters = []
+    for block in page.get_text("rawdict")["blocks"]:
+        for line in block.get("lines", ()):
+            for span in line["spans"]:
+                for char in span["chars"]:
+                    box = (pymupdf.Rect(char["bbox"]) * page.rotation_matrix).normalize()
+                    letters.append((char["c"], box))
+    # The text box (below), or «Texto del documento» of the page itself.
+    letters = [(c, box) for c, box in letters if (box.y0 > 90) == own]
+    chosen = [box for _c, box in letters[first:last]]
+    rows = {}
+    for box in chosen:
+        rows.setdefault(round(box.y0), []).append(box)
+    rects = tuple(
+        (
+            min(b.x0 for b in row),
+            min(b.y0 for b in row),
+            max(b.x1 for b in row),
+            max(b.y1 for b in row),
+        )
+        for row in rows.values()
+    )
+    order = AddMarkup(kind, (Mark(number, rects, new_name()),), color, 0.5)
+    order.apply(doc)
+    return order
+
+
+@pytest.mark.parametrize("page_number", [0, 1])
+@pytest.mark.parametrize("font", list(notes.FONTS))
+def test_letters_are_where_the_engine_writes_them(doc, page_number, font):
+    order = new_text_box(
+        page_number,
+        (60, 100),
+        "La competencia para la extinción es del director",
+        font,
+        14,
+        width=120,
+        bold=font == notes.SERIF,
+    )
+    order.apply(doc)
+    text = read_page_text(doc[page_number])
+    real = {text.own_place(at)[1]: text.box(at) for at in range(text.page_end, len(text))}
+    width = doc[page_number].rect.width
+    for at, x, y in notes.box_letter_places(order, width):
+        x0, y0, x1, y1 = real[at]
+        assert x0 <= x <= x1 and y0 <= y <= y1, (at, x, y, real[at])
+
+
+def test_moving_the_box_takes_the_old_marks_with_it(doc):
+    order = new_text_box(0, (60, 100), "La competencia para la extinción", notes.SANS, 12)
+    order.apply(doc)
+    highlight = _old_mark(doc, 0, HIGHLIGHT, 0, 14)  # «La competencia»
+    underline = _old_mark(doc, 0, UNDERLINE, 23, 32, RED)  # «extinción»
+    items = page_drawings(doc, 0)
+    assert len(items) == 2
+    adopted, taken = notes.adopt_page_marks(order, doc[0].rect.width, items)
+    assert {item.name for item in taken} == {
+        highlight.marks[0].name,
+        underline.marks[0].name,
+    }
+    assert adopted.marks == (
+        BoxMark(0, 14, HIGHLIGHT, YELLOW),
+        BoxMark(23, 32, UNDERLINE, RED),
+    )
+
+
+def test_a_mark_over_the_page_too_stays_on_the_page(doc):
+    order = new_text_box(0, (60, 100), "apuntes", notes.SANS, 12)
+    order.apply(doc)
+    rects = ((30, 40, 300, 130),)  # from the page's own letters down to the box
+    AddMarkup(HIGHLIGHT, (Mark(0, rects, new_name()),), YELLOW, 0.5).apply(doc)
+    same, taken = notes.adopt_page_marks(order, doc[0].rect.width, page_drawings(doc, 0))
+    assert taken == () and same is order
+
+
+def test_a_box_with_nothing_on_it_is_left_as_it_is(doc):
+    order = new_text_box(0, (60, 200), "apuntes", notes.SANS, 12)
+    order.apply(doc)
+    _old_mark(doc, 0, HIGHLIGHT, 0, 3, own=False)  # «Tex» of the page itself, far above
+    same, taken = notes.adopt_page_marks(order, doc[0].rect.width, page_drawings(doc, 0))
+    assert taken == () and same is order
