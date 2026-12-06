@@ -115,9 +115,20 @@ def all_texts() -> dict[str, set[str]]:
     return found
 
 
+# Shown at the top of a catalog that is not offered in Ajustes yet: a person who
+# speaks the language has to read it first (CLAUDE.md, section 8).
+DRAFT_NOTE = (
+    "# Borrador: traducción sin revisar. El programa no ofrece este idioma hasta que"
+    " lo revise alguien que lo hable."
+)
+
+
 def _header(code: str) -> dict:
+    comments = [f"# Lector-PDF: {HEADER.get(code) or code}"]
+    if code not in i18n.LANGUAGES:
+        comments.append(DRAFT_NOTE)
     return {
-        "comments": [f"# Lector-PDF: {HEADER.get(code) or code}"],
+        "comments": comments,
         "fuzzy": False,
         "msgid": "",
         "msgstr": (

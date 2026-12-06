@@ -74,6 +74,7 @@ from app.core import (
     compress,
     export,
     file_work,
+    i18n,
     my_data,
     my_signature,
     ocr,
@@ -243,7 +244,13 @@ from app.ui.zoom_control import ZoomControl
 
 def signed_name(path: Path) -> Path:
     """The name proposed for a document just signed: "contrato-firmado.pdf"."""
-    return path.with_name(f"{path.stem}-firmado.pdf")
+    return path.with_name(f"{path.stem}{signed_suffix()}.pdf")
+
+
+def signed_suffix() -> str:
+    """«-firmado», in the language of the interface (only letters, a portal
+    accepts it)."""
+    return i18n.tr("-firmado")
 
 
 EXPORT_SETTING = "exportar"  # what «Exportar» took out last time
@@ -295,7 +302,7 @@ def free_name_beside(path: Path, stem: str) -> Path:
 def _portal_name_beside(path: Path) -> Path:
     """«Solicitud_de_beca_para_enviar.pdf» beside ``path``: a name every
     portal accepts, with a number if it is taken."""
-    stem = f"{prepare_send.portal_name(Path(path).stem)}_para_enviar"
+    stem = prepare_send.portal_name(Path(path).stem) + i18n.tr("_para_enviar")
     found = Path(path).with_name(f"{stem}.pdf")
     number = 2
     while found.exists():
@@ -4805,7 +4812,9 @@ class MainWindow(QMainWindow):
         signed, another program has changed the file, or it is in a temporary
         folder. Returns True if a saving has started.
         """
-        if page.view.signed_by_hand and not page.path.stem.lower().endswith("-firmado"):
+        if page.view.signed_by_hand and not page.path.stem.lower().endswith(
+            signed_suffix().lower()
+        ):
             # Just signed: a copy "-firmado" keeps the original as it was. Asked
             # however the saving is wanted (Ctrl+S, or "Guardar" when closing);
             # the saving by itself never asks (the original stays in "Versiones
