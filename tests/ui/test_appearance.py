@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QMimeData, QPointF, QSize, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QIcon, QImage
+from PySide6.QtGui import QColor, QDragEnterEvent, QDropEvent, QIcon, QImage
 from PySide6.QtWidgets import QToolButton
 
 from app.ui import icons, theme
@@ -116,7 +116,18 @@ def test_program_icon_file_matches_the_logo(qt_app, name, drawing):
     data = (ROOT / "packaging" / name).read_bytes()
     _side, _h, _c, _r, _planes, _bits, length, offset = struct.unpack_from("<BBBBHHII", data, 6)
     stored = QImage.fromData(data[offset : offset + length], "PNG")
-    assert stored == make_images.render(drawing, 16).convertToFormat(stored.format())
+    drawn = make_images.render(drawing, 16).convertToFormat(stored.format())
+    # Windows and Linux smooth the edges of lines a little differently: a pixel
+    # may differ by a few shades, but a changed drawing differs far more.
+    worst = max(
+        abs(a - b)
+        for y in range(16)
+        for x in range(16)
+        for a, b in zip(
+            QColor(stored.pixelColor(x, y)).getRgb(), drawn.pixelColor(x, y).getRgb(), strict=True
+        )
+    )
+    assert worst <= 40
 
 
 def test_welcome_button_opens_the_file_chooser(window, monkeypatch):
