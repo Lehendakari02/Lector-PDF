@@ -71,6 +71,10 @@ msgstr "&Actualizar"
 msgid "&Ahora no"
 msgstr "&Agora non"
 
+#: app/ui/field_dialog.py
+msgid "&Alineación:"
+msgstr "&Aliñamento:"
+
 #: app/ui/compare_window.py
 msgid "&Anterior"
 msgstr "&Anterior"
@@ -124,6 +128,10 @@ msgstr "&Buscar"
 #: app/ui/photo_scan_dialog.py
 msgid "&Buscar la hoja"
 msgstr "&Buscar a folla"
+
+#: app/ui/settings_dialog.py
+msgid "&Buscar los huecos al empezar un formulario en un documento sin campos"
+msgstr "&Buscar os ocos ao comezar un formulario nun documento sen campos"
 
 #: app/ui/scan_dialog.py
 msgid "&Calidad:"
@@ -194,6 +202,10 @@ msgstr "&Escanear outra folla"
 msgid "&Estas páginas:"
 msgstr "&Estas páxinas:"
 
+#: app/ui/settings_dialog.py
+msgid "&Fechas:"
+msgstr "&Datas:"
+
 #: app/ui/series_dialog.py
 msgid "&Fijar lo rellenado: ya no se podrá cambiar"
 msgstr "&Fixar o enchido: xa non se poderá cambiar"
@@ -202,6 +214,7 @@ msgstr "&Fixar o enchido: xa non se poderá cambiar"
 msgid "&Firmar varios documentos…"
 msgstr "&Asinar varios documentos…"
 
+#: app/ui/field_dialog.py
 #: app/ui/organize_dialogs.py
 msgid "&Formato:"
 msgstr "&Formato:"
@@ -213,6 +226,10 @@ msgstr "&Forte: as fotos e as páxinas escaneadas perden algo de nitidez"
 #: app/ui/main_window.py
 msgid "&Girar vista"
 msgstr "&Xirar vista"
+
+#: app/ui/field_dialog.py
+msgid "&Grupo:"
+msgstr "&Grupo:"
 
 #: app/ui/main_window.py
 #: app/ui/unsaved_dialog.py
@@ -271,6 +288,14 @@ msgstr "&Intercambiar"
 msgid "&Ir a página…"
 msgstr "&Ir á páxina…"
 
+#: app/ui/settings_dialog.py
+msgid "&Letra de los campos nuevos:"
+msgstr "&Letra dos campos novos:"
+
+#: app/ui/field_dialog.py
+msgid "&Letra:"
+msgstr "&Letra:"
+
 #: app/ui/main_window.py
 msgid "&Manual de ayuda…"
 msgstr "&Manual de axuda…"
@@ -291,6 +316,10 @@ msgstr "&Amosar o contrasinal"
 msgid "&Mostrar lo que escribo"
 msgstr "&Amosar o que escribo"
 
+#: app/ui/field_dialog.py
+msgid "&Máximo de letras:"
+msgstr "&Máximo de letras:"
+
 #: app/ui/crop_dialog.py
 msgid "&Nada: ver la página entera otra vez"
 msgstr "&Nada: ver a páxina enteira outra vez"
@@ -299,6 +328,10 @@ msgstr "&Nada: ver a páxina enteira outra vez"
 msgid "&No guardar"
 msgstr "&Non gardar"
 
+#: app/ui/field_dialog.py
+msgid "&Nombre:"
+msgstr "&Nome:"
+
 #: app/ui/organize_dialogs.py
 msgid "&Normal: todo se ve exactamente igual"
 msgstr "&Normal: todo se ve exactamente igual"
@@ -306,6 +339,10 @@ msgstr "&Normal: todo se ve exactamente igual"
 #: app/ui/page_marks_dialog.py
 msgid "&Numerar las páginas"
 msgstr "&Numerar as páxinas"
+
+#: app/ui/field_dialog.py
+msgid "&Obligatorio: hay que rellenarlo"
+msgstr "&Obrigatorio: hai que enchelo"
 
 #: app/ui/keys_tab.py
 msgid "&Otra tecla…"
@@ -427,6 +464,10 @@ msgstr "&Tema:"
 msgid "&Texto:"
 msgstr "&Texto:"
 
+#: app/ui/field_dialog.py
+msgid "&Tipo:"
+msgstr "&Tipo:"
+
 #: app/ui/photo_scan_dialog.py
 msgid "&Toda la foto"
 msgstr "&Toda a foto"
@@ -447,6 +488,14 @@ msgstr "&Todas as páxinas ({0})"
 #: app/ui/properties_dialog.py
 msgid "&Título:"
 msgstr "&Título:"
+
+#: app/ui/field_dialog.py
+msgid "&Valor al marcarla:"
+msgstr "&Valor ao marcala:"
+
+#: app/ui/field_dialog.py
+msgid "&Varias líneas"
+msgstr "&Varias liñas"
 
 #: app/ui/main_window.py
 #: app/ui/versions_dialog.py
@@ -582,6 +631,7 @@ msgstr "_para_enviar"
 msgid "a"
 msgstr "a"
 
+#: app/ui/field_dialog.py
 #: app/ui/margin_dialog.py
 #: app/ui/page_marks_dialog.py
 msgid "A la derecha"
@@ -591,6 +641,7 @@ msgstr "Á dereita"
 msgid "A la derecha ves cómo queda la primera página. Pulsa «Poner» y guarda."
 msgstr "Á dereita ves como queda a primeira páxina. Preme «Poñer» e garda."
 
+#: app/ui/field_dialog.py
 #: app/ui/margin_dialog.py
 #: app/ui/page_marks_dialog.py
 msgid "A la izquierda"
@@ -619,6 +670,10 @@ msgstr "A&sunto:"
 #: app/ui/main_window.py
 msgid "A&yuda"
 msgstr "A&xuda"
+
+#: app/ui/field_dialog.py
+msgid "A&yuda:"
+msgstr "A&xuda:"
 
 #: app/ui/help_topics.py
 msgid "a4 papel escalar"
@@ -727,6 +782,10 @@ msgstr "Abre o documento e preme «Anotacións» → «Copia sen anotacións» (
 #: app/ui/help_topics.py
 msgid "Abre el formulario o la carta en este programa. En «Rellenar y firmar», abre «Rellenar en serie» (o búscalo con el buscador de funciones) y elige la tabla: el archivo de Excel (.xlsx) tal cual, o un CSV."
 msgstr "Abre o formulario ou a carta neste programa. En «Encher e asinar», abre «Encher en serie» (ou búscao co buscador de funcións) e escolle a táboa: o ficheiro de Excel (.xlsx) tal cal, ou un CSV."
+
+#: app/ui/help_topics.py
+msgid "Abre el PDF que quieres convertir en formulario (también uno escaneado) y pulsa «Crear formulario». Arriba sale su barra."
+msgstr "Abre o PDF que queres converter en formulario (tamén un escaneado) e preme «Crear formulario». Arriba sae a súa barra."
 
 #: app/ui/help_topics.py
 msgid "Abre el PDF y elige «Pasar a Word» (en Organizar, en «Convertir»)."
@@ -1096,6 +1155,10 @@ msgstr "Alimentador (todas as follas seguidas)"
 msgid "Alimentador a doble cara"
 msgstr "Alimentador a dobre cara"
 
+#: app/ui/field_dialog.py
+msgid "Alineación"
+msgstr "Aliñamento"
+
 #: app/ui/help_topics.py
 msgid "Alt + las flechas mueven las páginas elegidas desde el teclado."
 msgstr "Alt + as frechas moven as páxinas escollidas desde o teclado."
@@ -1397,6 +1460,14 @@ msgstr "atrás erro equivocado"
 msgid "atrás quitar volver error"
 msgstr "atrás quitar volver erro"
 
+#: app/ui/field_dialog.py
+msgid "Automático"
+msgstr "Automático"
+
+#: app/ui/settings_dialog.py
+msgid "Automático (se ajusta a la caja)"
+msgstr "Automático (axústase á caixa)"
+
 #: app/ui/help_topics.py
 msgid "automático autoguardado cerrar preguntar"
 msgstr "automático autogardado pechar preguntar"
@@ -1425,6 +1496,7 @@ msgstr "Aviso: formulario de Adobe"
 msgid "ayer a las {0}"
 msgstr "onte ás {0}"
 
+#: app/ui/form_bar.py
 #: app/ui/main_window.py
 msgid "Ayuda"
 msgstr "Axuda"
@@ -1660,6 +1732,10 @@ msgstr "Buscando en {0} documentos…"
 msgid "Buscando escáneres…"
 msgstr "Buscando escáneres…"
 
+#: app/ui/form_bar.py
+msgid "Buscando huecos: página {done} de {total}…"
+msgstr "Buscando ocos: páxina {done} de {total}…"
+
 #: app/ui/main_window.py
 msgid "Buscando las páginas escaneadas…"
 msgstr "Buscando as páxinas escaneadas…"
@@ -1716,6 +1792,14 @@ msgstr "Buscar en todos os documentos"
 msgid "Buscar en todos los documentos…"
 msgstr "Buscar en todos os documentos…"
 
+#: app/ui/form_bar.py
+msgid "Buscar huecos"
+msgstr "Buscar ocos"
+
+#: app/ui/form_designer.py
+msgid "Buscar huecos en esta página"
+msgstr "Buscar ocos nesta páxina"
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 msgid "Buscar las hojas en blanco de un escaneo y quitarlas de una vez"
@@ -1767,6 +1851,14 @@ msgstr "Cada"
 #: app/ui/help_topics.py
 msgid "Cada cambio se apunta al instante en un archivo aparte; el PDF no se toca."
 msgstr "Cada cambio anótase ao instante nun ficheiro á parte; o PDF non se toca."
+
+#: app/ui/settings_dialog.py
+msgid "Cada campo se puede cambiar después: elígelo en «Crear formulario» y pulsa «Cambiar…»."
+msgstr "Cada campo pódese cambiar despois: escólleo en «Crear formulario» e preme «Cambiar…»."
+
+#: app/ui/field_dialog.py
+msgid "Cada campo tiene un nombre distinto"
+msgstr "Cada campo ten un nome distinto"
 
 #: app/ui/help_topics.py
 msgid "Cada documento queda como un apartado del índice."
@@ -1849,6 +1941,10 @@ msgstr "Cambiando o texto…"
 msgid "Cambiar"
 msgstr "Cambiar"
 
+#: app/ui/form_designer.py
+msgid "Cambiar cómo es…"
+msgstr "Cambiar como é…"
+
 #: app/ui/main_window.py
 msgid "Cambiar de modo: leer, anotar, firmar, organizar"
 msgstr "Cambiar de modo: ler, anotar, asinar, organizar"
@@ -1907,6 +2003,7 @@ msgstr "Cambiar unha palabra ou unha frase do propio documento"
 msgid "Cambiar unas páginas por las de otro PDF, como una hoja firmada y escaneada"
 msgstr "Cambiar unhas páxinas polas doutro PDF, como unha folla asinada e escaneada"
 
+#: app/ui/form_bar.py
 #: app/ui/series_dialog.py
 msgid "Cambiar…"
 msgstr "Cambiar…"
@@ -1936,6 +2033,10 @@ msgstr "Cambios sen gardar"
 #: app/ui/series_dialog.py
 msgid "Campo «{0}» (página {1})"
 msgstr "Campo «{0}» (páxina {1})"
+
+#: app/ui/form_designer.py
+msgid "Campo «{name}» puesto. Intro o doble clic: cambiar cómo es."
+msgstr "Campo «{name}» posto. Intro ou dobre clic: cambiar como é."
 
 #: app/ui/main_window.py
 msgid "Cancelado."
@@ -2032,6 +2133,15 @@ msgstr "Cartafol:"
 #: app/ui/library_window.py
 msgid "Carpeta: {0}"
 msgstr "Cartafol: {0}"
+
+#: app/ui/form_bar.py
+#: app/ui/form_designer.py
+msgid "Casilla"
+msgstr "Caixa"
+
+#: app/ui/field_dialog.py
+msgid "Centrado"
+msgstr "Centrado"
 
 #: app/ui/about_dialog.py
 #: app/ui/attachments_dialog.py
@@ -2208,6 +2318,10 @@ msgstr "Comprimir"
 msgid "Comprobar firmas"
 msgstr "Comprobar sinaturas"
 
+#: app/ui/field_dialog.py
+msgid "Con &borde"
+msgstr "Con &bordo"
+
 #: app/ui/library_window.py
 msgid "Con contraseña"
 msgstr "Con contrasinal"
@@ -2328,6 +2442,10 @@ msgstr "Con «Os meus datos» enches o teu nome, DNI, enderezo… dunha vez."
 msgid "Con «Portada aparte» (Menú → Ver) la primera página va sola, como la portada de un libro, y las pares quedan a la izquierda. Quítalo si el documento no tiene portada."
 msgstr "Con «Portada á parte» (Menú → Ver) a primeira páxina vai soa, como a portada dun libro, e as pares quedan á esquerda. Quítao se o documento non ten portada."
 
+#: app/ui/help_topics.py
+msgid "Con «Seleccionar», haz clic en un campo para moverlo, tira de una esquina para cambiar su tamaño, o pulsa Intro (o doble clic) para cambiar su nombre, sus opciones, si es obligatorio y demás."
+msgstr "Con «Seleccionar», fai clic nun campo para movelo, tira dunha esquina para cambiar o seu tamaño, ou preme Intro (ou dobre clic) para cambiar o seu nome, as súas opcións, se é obrigatorio e demais."
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 #: app/ui/main_window.py
@@ -2368,6 +2486,11 @@ msgstr "Converter o PDF nun documento de Word que se pode editar"
 #: app/ui/help_topics.py
 msgid "Convertir fotos de documentos en un PDF que parece escaneado"
 msgstr "Converter fotos de documentos nun PDF que parece escaneado"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "Convertir un PDF en un formulario que se rellena: cajas para escribir, casillas, opciones, listas, fechas y huecos para firmar"
+msgstr "Converter un PDF nun formulario que se enche: caixas para escribir, caixas para marcar, opcións, listas, datas e ocos para asinar"
 
 #: app/ui/help_topics.py
 msgid "copia antigua restaurar volver atrás historial"
@@ -2511,6 +2634,24 @@ msgstr "Crear &PDF"
 msgid "crear firma foto imagen iniciales"
 msgstr "crear sinatura foto imaxe iniciais"
 
+#: app/ui/features.py
+#: app/ui/form_bar.py
+#: app/ui/help_topics.py
+msgid "Crear formulario"
+msgstr "Crear formulario"
+
+#: app/ui/help_topics.py
+msgid "crear formulario campos poner añadir diseñar plantilla rellenable casilla opción desplegable lista fecha firma huecos detectar escaneado"
+msgstr "crear formulario campos poñer engadir deseñar modelo enchible caixa opción despregable lista data sinatura ocos detectar escaneado"
+
+#: app/ui/form_bar.py
+msgid "Crear formulario:"
+msgstr "Crear formulario:"
+
+#: app/ui/settings_dialog.py
+msgid "Crear formularios"
+msgstr "Crear formularios"
+
 #: app/ui/organize_dialogs.py
 msgid "Crear la copia"
 msgstr "Crear a copia"
@@ -2535,6 +2676,10 @@ msgstr "Crear {0} PDF"
 #: app/ui/scan_dialog.py
 msgid "Cristal (una hoja cada vez)"
 msgstr "Cristal (unha folla cada vez)"
+
+#: app/ui/help_topics.py
+msgid "Ctrl+D duplica el campo elegido; las flechas lo mueven (con Mayús, más); Tab pasa de un campo a otro."
+msgstr "Ctrl+D duplica o campo escollido; as frechas móveno (con Maiús, máis); Tab pasa dun campo a outro."
 
 #: app/ui/help_topics.py
 msgid "Ctrl+Intro o un clic fuera lo dejan puesto. Después se puede mover."
@@ -2621,6 +2766,10 @@ msgstr "cómic"
 msgid "Cómo"
 msgstr "Como"
 
+#: app/ui/field_dialog.py
+msgid "Cómo es el campo"
+msgstr "Como é o campo"
+
 #: app/ui/stamp_dialogs.py
 msgid "Cómo queda el sello"
 msgstr "Como queda o selo"
@@ -2628,6 +2777,14 @@ msgstr "Como queda o selo"
 #: app/ui/page_marks_dialog.py
 msgid "Cómo queda la primera página"
 msgstr "Como queda a primeira páxina"
+
+#: app/ui/form_bar.py
+msgid "Cómo se crea un formulario (F1)"
+msgstr "Como se crea un formulario (F1)"
+
+#: app/ui/settings_dialog.py
+msgid "Cómo se escriben las fechas"
+msgstr "Como se escriben as datas"
 
 #: app/ui/help_window.py
 msgid "Cómo se hace"
@@ -2715,6 +2872,14 @@ msgstr "Deixa esta ferramenta, tal como está agora, na barra de favoritas"
 #: app/ui/crop_dialog.py
 msgid "Dejar alrededor:"
 msgstr "Deixar arredor:"
+
+#: app/ui/form_bar.py
+msgid "Dejar de crear el formulario"
+msgstr "Deixar de crear o formulario"
+
+#: app/ui/form_bar.py
+msgid "Dejar de crear y rellenar el formulario para probarlo"
+msgstr "Deixar de crear e encher o formulario para probalo"
 
 #: app/ui/main_window.py
 #: app/ui/side_by_side.py
@@ -2832,6 +2997,11 @@ msgstr "Desfacer devólveo."
 #: app/ui/main_window.py
 msgid "Deshacer ya no podría devolver lo que has quitado"
 msgstr "Desfacer xa non podería devolver o que quitaches"
+
+#: app/ui/form_bar.py
+#: app/ui/form_designer.py
+msgid "Desplegable"
+msgstr "Despregable"
 
 #: app/ui/help_topics.py
 msgid "Después busca, subraya y copia como en cualquier documento."
@@ -3116,6 +3286,7 @@ msgstr "dous documentos lado a lado dividir pantalla comparar á vez tema lei"
 msgid "Dos páginas"
 msgstr "Dúas páxinas"
 
+#: app/ui/form_designer.py
 #: app/ui/pdf_view.py
 msgid "Duplicar"
 msgstr "Duplicar"
@@ -3185,6 +3356,10 @@ msgstr "Editar os meus datos"
 #: app/ui/main_window.py
 msgid "Editar mis datos…"
 msgstr "Editar os meus datos…"
+
+#: app/ui/about_dialog.py
+msgid "Editor de PDF gratuito y libre. Tus documentos no salen de tu ordenador: sin cuentas, sin anuncios y sin enviar datos."
+msgstr "Editor de PDF gratuíto e libre. Os teus documentos non saen do teu ordenador: sen contas, sen anuncios e sen enviar datos."
 
 #: app/ui/organize_dialogs.py
 msgid "El &texto, en un archivo de texto"
@@ -3491,6 +3666,14 @@ msgstr "Escoller unha foto ou imaxe da túa sinatura…"
 msgid "Elegir, mover y cambiar lo que has puesto"
 msgstr "Escoller, mover e cambiar o que puxeches"
 
+#: app/ui/form_bar.py
+msgid "Elegir, mover y cambiar los campos (Esc)"
+msgstr "Escoller, mover e cambiar os campos (Esc)"
+
+#: app/ui/main_window.py
+msgid "Elige antes un campo haciendo clic en él."
+msgstr "Escolle antes un campo facendo clic nel."
+
 #: app/ui/main_window.py
 msgid "Elige antes una anotación haciendo clic en ella."
 msgstr "Escolle antes unha anotación facendo clic nela."
@@ -3538,6 +3721,10 @@ msgstr "Escolle o PDF coas páxinas novas."
 #: app/ui/help_topics.py
 msgid "Elige el tema (claro, oscuro o el de Windows), el papel de las páginas y el tamaño de la interfaz."
 msgstr "Escolle o tema (claro, escuro ou o de Windows), o papel das páxinas e o tamaño da interface."
+
+#: app/ui/main_window.py
+msgid "Elige en la barra qué campo poner y haz clic donde va. Con «Seleccionar», un clic elige un campo para moverlo o cambiarlo."
+msgstr "Escolle na barra que campo poñer e fai clic onde vai. Con «Seleccionar», un clic escolle un campo para movelo ou cambialo."
 
 #: app/ui/library_window.py
 msgid "Elige la carpeta de tus documentos"
@@ -3674,6 +3861,10 @@ msgid "En 1 hoja de papel."
 msgstr "En 1 folla de papel."
 
 #: app/ui/help_topics.py
+msgid "En Ajustes → Formularios eliges si busca los huecos solo, si los campos llevan borde, el tamaño de la letra y cómo se escriben las fechas."
+msgstr "En Axustes → Formularios escolles se busca os ocos só, se os campos levan bordo, o tamaño da letra e como se escriben as datas."
+
+#: app/ui/help_topics.py
 msgid "En Ajustes → Lápiz y dedo eliges si el dedo también dibuja."
 msgstr "En Axustes → Lapis e dedo escolles se o dedo tamén debuxa."
 
@@ -3765,6 +3956,14 @@ msgstr "No seleccionado non hai texto que copiar."
 msgid "En orden &inverso"
 msgstr "En orde &inversa"
 
+#: app/ui/form_bar.py
+msgid "En todo el documento"
+msgstr "En todo o documento"
+
+#: app/ui/help_topics.py
+msgid "En un documento firmado con certificado, añadir campos quita la validez de las firmas (el programa avisa al guardar)."
+msgstr "Nun documento asinado con certificado, engadir campos quítalle a validez ás sinaturas (o programa avisa ao gardar)."
+
 #: app/ui/help_topics.py
 msgid "En un documento firmado con certificado, añadir o quitar adjuntos se avisa al guardar, porque la firma no los cubre."
 msgstr "Nun documento asinado con certificado, engadir ou quitar anexos avísase ao gardar, porque a sinatura non os cobre."
@@ -3772,6 +3971,10 @@ msgstr "Nun documento asinado con certificado, engadir ou quitar anexos avísase
 #: app/ui/help_topics.py
 msgid "En un documento firmado con certificado, ponerlos quita la validez de las firmas (el programa avisa al guardar): ponlos antes de firmar."
 msgstr "Nun documento asinado con certificado, poñelos quita a validez das sinaturas (o programa avisa ao gardar): ponos antes de asinar."
+
+#: app/ui/help_topics.py
+msgid "En un escaneado, reconocer antes el texto («Reconocer texto») hace que cada campo tome el nombre que pone al lado."
+msgstr "Nun escaneado, recoñecer antes o texto («Recoñecer texto») fai que cada campo colla o nome que pon ao lado."
 
 #: app/ui/help_topics.py
 msgid "En un PDF sin campos, elige un dato y haz clic donde va."
@@ -4004,6 +4207,10 @@ msgstr "escanear escáner móbil foto imaxe converter"
 msgid "Escanear hojas desde el escáner o la impresora multifunción a un PDF"
 msgstr "Escanear follas desde o escáner ou a impresora multifunción a un PDF"
 
+#: app/ui/field_dialog.py
+msgid "Escribe al menos una opción, una por línea."
+msgstr "Escribe polo menos unha opción, unha por liña."
+
 #: app/ui/main_window.py
 msgid "Escribe cómo debe decir. Se escribe con la misma letra del documento y el resto de la línea se ajusta solo."
 msgstr "Escribe como debe dicir. Escríbese coa mesma letra do documento e o resto da liña axústase só."
@@ -4047,6 +4254,10 @@ msgstr "Escribe o que queres tapar en todo o documento (por exemplo, o teu DNI o
 #: app/ui/print_dialog.py
 msgid "Escribe qué páginas quieres, por ejemplo: 1-5, 8, 12-"
 msgstr "Escribe que páxinas queres, por exemplo: 1-5, 8, 12-"
+
+#: app/ui/field_dialog.py
+msgid "Escribe un nombre para el campo."
+msgstr "Escribe un nome para o campo."
 
 #: app/ui/page_box.py
 msgid "Escribe un número de página (también el del libro: «vii»), o un apartado («3.2», «capítulo II», «art. 14»), y pulsa Intro (Ctrl+G)"
@@ -4467,6 +4678,11 @@ msgstr "favorito sinal marcar páxina"
 msgid "favorito señal marcar página volver artículo clave"
 msgstr "favorito sinal marcar páxina volver artigo clave"
 
+#: app/ui/form_bar.py
+#: app/ui/form_designer.py
+msgid "Fecha"
+msgstr "Data"
+
 #: app/ui/page_marks_dialog.py
 msgid "Fecha de hoy"
 msgstr "Data de hoxe"
@@ -4512,6 +4728,8 @@ msgid "Fino"
 msgstr "Fino"
 
 #: app/ui/annotation_panel.py
+#: app/ui/form_bar.py
+#: app/ui/form_designer.py
 #: app/ui/main_window.py
 #: app/ui/settings_dialog.py
 msgid "Firma"
@@ -4689,6 +4907,10 @@ msgstr "Forma"
 msgid "Formas"
 msgstr "Formas"
 
+#: app/ui/field_dialog.py
+msgid "Formato de la fecha"
+msgstr "Formato da data"
+
 #: app/ui/organize_dialogs.py
 msgid "Formato de la imagen"
 msgstr "Formato da imaxe"
@@ -4699,12 +4921,21 @@ msgstr "formulario campos caixas instancia solicitude"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
+msgid "formulario crear campos añadir poner diseñar preparar plantilla rellenable interactivo editable casilla opción lista desplegable fecha firma acroform hacer convertir escaneado impreso modelo huecos detectar"
+msgstr "formulario crear campos engadir poñer deseñar preparar modelo enchible interactivo editable caixa opción lista despregable data sinatura acroform facer converter escaneado impreso ocos detectar"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
 msgid "formulario rellenar campos casilla solicitud impreso instancia"
 msgstr "formulario encher campos caixa solicitude impreso instancia"
 
 #: app/ui/properties_dialog.py
 msgid "Formulario:"
 msgstr "Formulario:"
+
+#: app/ui/settings_dialog.py
+msgid "Formularios"
+msgstr "Formularios"
 
 #: app/ui/help_topics.py
 msgid "Formularios que solo rellena Adobe Reader"
@@ -5145,6 +5376,10 @@ msgstr "Fai clic onde queiras poñer «{0}» (Esc: deixalo)."
 msgid "Haz clic donde quieras ponerlo; cada clic pone otro (Esc: dejarlo)."
 msgstr "Fai clic onde queiras poñelo; cada clic pon outro (Esc: deixalo)."
 
+#: app/ui/form_designer.py
+msgid "Haz clic donde va el campo, o arrastra un recuadro del tamaño que quieras (Esc: dejarlo)."
+msgstr "Fai clic onde vai o campo, ou arrastra un recadro do tamaño que queiras (Esc: deixalo)."
+
 #: app/ui/main_window.py
 msgid "Haz clic donde va. Después puedes moverla y cambiar su tamaño (Esc: dejarlo)."
 msgstr "Fai clic onde vai. Despois podes movela e cambiar o seu tamaño (Esc: deixalo)."
@@ -5172,6 +5407,10 @@ msgstr "Fai clic na páxina onde queres a sinatura (Intro: abaixo á dereita). E
 #: app/ui/help_topics.py
 msgid "Haz clic en lo que has puesto: queda elegido, con un marco y tiradores."
 msgstr "Fai clic no que puxeches: queda escollido, cun marco e tiradores."
+
+#: app/ui/form_designer.py
+msgid "Haz clic en un campo para elegirlo: arrástralo, tira de una esquina o pulsa Intro para cambiarlo."
+msgstr "Fai clic nun campo para escollelo: arrástrao, tira dunha esquina ou preme Intro para cambialo."
 
 #: app/ui/help_topics.py
 msgid "Haz clic en un subrayado para cambiarle el color sin hacerlo otra vez."
@@ -5746,6 +5985,14 @@ msgstr "As letras non incluídas tómanse do ordenador que abre o PDF: noutro or
 msgid "Las notas y subrayados de las páginas quitadas se van con ellas. Deshacer (Ctrl+Z) las devuelve."
 msgstr "As notas e subliñados das páxinas quitadas vanse con elas. Desfacer (Ctrl+Z) devólveas."
 
+#: app/ui/field_dialog.py
+msgid "Las opciones de un mismo grupo se excluyen: solo se puede marcar una"
+msgstr "As opcións dun mesmo grupo exclúense: só se pode marcar unha"
+
+#: app/ui/help_topics.py
+msgid "Las opciones que pones seguidas forman un grupo: quien rellena solo puede marcar una (Sí o No, Hombre o Mujer…)."
+msgstr "As opcións que pos seguidas forman un grupo: quen o enche só pode marcar unha (Si ou Non, Home ou Muller…)."
+
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste al diccionario, para quitar alguna"
 msgstr "As palabras que engadiches ao dicionario, para quitar algunha"
@@ -5817,10 +6064,6 @@ msgstr "As {0} páxinas escollidas nas miniaturas"
 #: app/ui/help_topics.py
 msgid "Lector de pantalla (NVDA)"
 msgstr "Lector de pantalla (NVDA)"
-
-#: app/ui/about_dialog.py
-msgid "Editor de PDF gratuito y libre. Tus documentos no salen de tu ordenador: sin cuentas, sin anuncios y sin enviar datos."
-msgstr "Editor de PDF gratuíto e libre. Os teus documentos non saen do teu ordenador: sen contas, sen anuncios e sen enviar datos."
 
 #: app/ui/help_topics.py
 msgid "Lee español e inglés: cada página en el idioma en que está escrita."
@@ -5933,6 +6176,11 @@ msgstr "limpo limpa orixinal compartir pasar mandar enviar temario quitar borrar
 msgid "limpio limpia original quitar borrar eliminar anotaciones subrayados notas dibujos compartir pasar enviar mandar temario copia sin marcas apuntes"
 msgstr "limpo limpa orixinal quitar borrar eliminar anotacións subliñados notas debuxos compartir pasar enviar mandar temario copia sen marcas apuntamentos"
 
+#: app/ui/form_bar.py
+#: app/ui/form_designer.py
+msgid "Lista"
+msgstr "Lista"
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 msgid "Lista de todos tus subrayados, notas y dibujos; por colores, y salta a cada uno"
@@ -5982,6 +6230,10 @@ msgstr "O que deixas sen gardar ao pechar segue en Arquivo → Recuperar cambios
 msgid "Lo que dirá el sello (por ejemplo, «Pagado» o «Copia»):"
 msgstr "O que dirá o selo (por exemplo, «Pagado» ou «Copia»):"
 
+#: app/ui/field_dialog.py
+msgid "Lo que el formulario guarda cuando está marcada (solo letras y números)"
+msgstr "O que o formulario garda cando está marcada (só letras e números)"
+
 #: app/ui/help_topics.py
 msgid "Lo que es cada archivo se mira por dentro, no por el nombre: un Word que alguien ha llamado «.pdf» se abre igual."
 msgstr "O que é cada ficheiro mírase por dentro, non polo nome: un Word que alguén chamou «.pdf» ábrese igual."
@@ -5993,6 +6245,10 @@ msgstr "O que estaba enriba da imaxe segue enriba, e o texto non se toca."
 #: app/ui/signature_dialog.py
 msgid "Lo que se escribe"
 msgstr "O que se escribe"
+
+#: app/ui/field_dialog.py
+msgid "Lo que se ve al pasar el ratón (opcional)"
+msgstr "O que se ve ao pasar o rato (opcional)"
 
 #: app/ui/main_window.py
 msgid "Lo que tapes se borra de verdad: el texto, la parte de las imágenes y lo dibujado debajo, y también las notas y los enlaces que lo toquen. Nadie podrá copiarlo ni encontrarlo."
@@ -6042,6 +6298,10 @@ msgstr "Os campos de formulario e o escrito neles, o índice e as ligazóns prop
 msgid "Los campos del formulario se ven en azul claro. Haz clic en uno y escribe."
 msgstr "Os campos do formulario vense en azul claro. Fai clic nun e escribe."
 
+#: app/ui/settings_dialog.py
+msgid "Los campos que pongo yo llevan &borde"
+msgstr "Os campos que poño eu levan &bordo"
+
 #: app/ui/help_topics.py
 msgid "Los campos que se calculan solos no se tiñen de azul y no se pueden escribir: cambian cuando cambias los campos de los que salen."
 msgstr "Os campos que se calculan sós non se tinguen de azul e non se poden escribir: cambian cando cambias os campos dos que saen."
@@ -6089,6 +6349,10 @@ msgstr "Os números 1 a 9 collen as favoritas na súa orde."
 #: app/ui/help_topics.py
 msgid "Los números empiezan otra vez en el 1 cada año, salvo que quites esa marca."
 msgstr "Os números empezan outra vez no 1 cada ano, agás que quites esa marca."
+
+#: app/ui/settings_dialog.py
+msgid "Los que se ponen en los huecos no lo llevan: el papel ya tiene su línea"
+msgstr "Os que se poñen nos ocos non o levan: o papel xa ten a súa liña"
 
 #: app/ui/help_topics.py
 msgid "Los totales y los importes de las facturas se calculan y se ponen con su formato, como al rellenar a mano."
@@ -6471,6 +6735,10 @@ msgstr "Máis suave deixa ler mellor o que hai debaixo; máis forte vese máis."
 msgid "Más…"
 msgstr "Máis…"
 
+#: app/ui/field_dialog.py
+msgid "Máximo de letras"
+msgstr "Máximo de letras"
+
 #: app/core/stamps.py
 msgid "N.º de entrada: {0}"
 msgstr "N.º de entrada: {0}"
@@ -6830,6 +7098,10 @@ msgid "No se ha visto ninguno, pero se revisa igual al preparar."
 msgstr "Non se viu ningún, pero revísase igual ao preparar."
 
 #: app/ui/main_window.py
+msgid "No se han encontrado huecos. Pon los campos a mano: elige en la barra qué es y haz clic donde va."
+msgstr "Non se atoparon ocos. Pon os campos a man: escolle na barra que é e fai clic onde vai."
+
+#: app/ui/main_window.py
 msgid "No se han encontrado {0} de los documentos de la última vez."
 msgstr "Non se atoparon {0} dos documentos da última vez."
 
@@ -6981,6 +7253,10 @@ msgstr "Nome de cada ficheiro:"
 msgid "Nombre de la favorita"
 msgstr "Nome da favorita"
 
+#: app/ui/field_dialog.py
+msgid "Nombre del campo"
+msgstr "Nome do campo"
+
 #: app/ui/color_menu.py
 msgid "Nombre del color"
 msgstr "Nome da cor"
@@ -6996,6 +7272,10 @@ msgstr "Nome do perfil"
 #: app/ui/stamp_dialogs.py
 msgid "Nombre del sello:"
 msgstr "Nome do selo:"
+
+#: app/ui/form_bar.py
+msgid "Nombre, opciones, obligatorio y demás del campo elegido (Intro)"
+msgstr "Nome, opcións, obrigatorio e demais do campo escollido (Intro)"
 
 #: app/ui/properties_dialog.py
 #: app/ui/side_panel.py
@@ -7132,6 +7412,10 @@ msgstr "Números e marca de auga"
 msgid "o arrastra un PDF hasta esta ventana"
 msgstr "ou arrastra un PDF ata esta xanela"
 
+#: app/ui/field_dialog.py
+msgid "O&pciones:"
+msgstr "O&pcións:"
+
 #: app/ui/help_topics.py
 msgid "ocr escaneado escanear foto imagen sin texto"
 msgstr "ocr escaneado escanear foto imaxe sen texto"
@@ -7180,9 +7464,45 @@ msgstr "Opacidade"
 msgid "Opacidad: {0} %"
 msgstr "Opacidade: {0} %"
 
+#: app/ui/form_designer.py
+msgid "Opciones"
+msgstr "Opcións"
+
+#: app/ui/field_dialog.py
+msgid "Opciones de la lista, una por línea"
+msgstr "Opcións da lista, unha por liña"
+
+#: app/ui/form_bar.py
+msgid "Opciones de las que solo se puede marcar una (pon varias seguidas)"
+msgstr "Opcións das que só se pode marcar unha (pon varias seguidas)"
+
 #: app/ui/help_topics.py
 msgid "Opciones: «Palabra completa», «Coincidencia exacta» y «Aproximada, para escaneados» (para los fallos típicos del texto reconocido: 1 y l, 0 y o, rn y m)."
 msgstr "Opcións: «Palabra completa», «Coincidencia exacta» e «Aproximada, para escaneados» (para os fallos típicos do texto recoñecido: 1 e l, 0 e o, rn e m)."
+
+#: app/ui/form_bar.py
+#: app/ui/form_designer.py
+msgid "Opción"
+msgstr "Opción"
+
+#: app/ui/field_dialog.py
+#: app/ui/form_designer.py
+msgid "Opción 1"
+msgstr "Opción 1"
+
+#: app/ui/field_dialog.py
+#: app/ui/form_designer.py
+msgid "Opción 2"
+msgstr "Opción 2"
+
+#: app/ui/field_dialog.py
+#: app/ui/form_designer.py
+msgid "Opción 3"
+msgstr "Opción 3"
+
+#: app/ui/form_designer.py
+msgid "Opción puesta en el grupo «{group}». Las siguientes que pongas van al mismo grupo (solo se puede marcar una); para empezar otro, elige antes otro campo o ninguno."
+msgstr "Opción posta no grupo «{group}». As seguintes que poñas van ao mesmo grupo (só se pode marcar unha); para comezar outro, escolle antes outro campo ou ningún."
 
 #: app/ui/features.py
 #: app/ui/organize_dialogs.py
@@ -7366,6 +7686,10 @@ msgid "Para pasar a alguien el documento sin tus anotaciones, usa «Copia sin an
 msgstr "Para pasarlle a alguén o documento sen as túas anotacións, usa «Copia sen anotacións»: agochalas non as quita do ficheiro."
 
 #: app/ui/help_topics.py
+msgid "Para poner otro, elige en la barra qué es (Texto, Casilla, Opción, Desplegable, Lista, Fecha o Firma) y haz clic donde va, o arrastra un recuadro del tamaño que quieras."
+msgstr "Para poñer outro, escolle na barra que é (Texto, Caixa, Opción, Despregable, Lista, Data ou Sinatura) e fai clic onde vai, ou arrastra un recadro do tamaño que queiras."
+
+#: app/ui/help_topics.py
 msgid "Para quitarla, pulsa Supr. Para poner otra en su lugar, clic derecho y «Sustituir la imagen…»: la nueva se pone derecha y del mismo tamaño, sin deformarse."
 msgstr "Para quitala, preme Supr. Para poñer outra no seu lugar, clic dereito e «Substituír a imaxe…»: a nova ponse dereita e do mesmo tamaño, sen deformarse."
 
@@ -7527,6 +7851,14 @@ msgstr "Pon as follas no escáner e preme «Escanear». Cada cara será unha pá
 msgid "Pon las hojas y pulsa «Escanear»."
 msgstr "Pon as follas e preme «Escanear»."
 
+#: app/ui/settings_dialog.py
+msgid "Pone un campo en cada línea, recuadro o casilla vacía, como Acrobat"
+msgstr "Pon un campo en cada liña, recadro ou caixa baleira, como Acrobat"
+
+#: app/ui/form_designer.py
+msgid "Poner aquí"
+msgstr "Poñer aquí"
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 msgid "Poner aquí las páginas copiadas, aunque vengan de otro documento"
@@ -7590,6 +7922,10 @@ msgstr "Poñer as túas iniciais no mesmo sitio de todas as páxinas, cun clic"
 #: app/ui/main_window.py
 msgid "Poner un &marcador aquí"
 msgstr "Poñer un &marcador aquí"
+
+#: app/ui/form_bar.py
+msgid "Poner un campo en cada línea, recuadro o casilla vacía del documento"
+msgstr "Poñer un campo en cada liña, recadro ou caixa baleira do documento"
 
 #: app/ui/page_marks_dialog.py
 msgid "Poner una &marca de agua"
@@ -7737,6 +8073,10 @@ msgstr "Primeiro copia páxinas con «Copiar páxinas», neste documento ou nout
 #: app/ui/series_dialog.py
 msgid "Principio del nombre de cada archivo"
 msgstr "Comezo do nome de cada ficheiro"
+
+#: app/ui/form_bar.py
+msgid "Probar"
+msgstr "Probar"
 
 #: app/ui/properties_dialog.py
 msgid "Programa PDF:"
@@ -8083,6 +8423,10 @@ msgid "Pulsa «Tapar datos» y arrastra un recuadro sobre lo que quieres borrar.
 msgstr "Preme «Tapar datos» e arrastra un recadro sobre o que queres borrar."
 
 #: app/ui/help_topics.py
+msgid "Pulsa «Terminar» y guarda: cualquiera puede rellenarlo en Adobe Reader, Edge, el navegador o este programa."
+msgstr "Preme «Rematar» e garda: calquera pode enchelo en Adobe Reader, Edge, o navegador ou este programa."
+
+#: app/ui/help_topics.py
 msgid "Pulsa «Unir» y añade los documentos; ordénalos subiendo, bajando o arrastrando."
 msgstr "Preme «Unir» e engade os documentos; ordénaos subindo, baixando ou arrastrando."
 
@@ -8297,6 +8641,10 @@ msgstr "Quitados os números e a marca de auga."
 msgid "Quitados {0} archivos. Deshacer (Ctrl+Z) los devuelve."
 msgstr "Quitados {0} ficheiros. Desfacer (Ctrl+Z) devólveos."
 
+#: app/ui/form_bar.py
+msgid "Quitar"
+msgstr "Quitar"
+
 #: app/ui/organize_dialogs.py
 msgid "Quitar de este documento las páginas"
 msgstr "Quitar deste documento as páxinas"
@@ -8312,6 +8660,14 @@ msgstr "Quitar dunha vez todos os cambios feitos desde que se abriu o documento"
 #: app/ui/settings_dialog.py
 msgid "Quitar de «Abrir con»"
 msgstr "Quitar de «Abrir con»"
+
+#: app/ui/form_designer.py
+msgid "Quitar el campo"
+msgstr "Quitar o campo"
+
+#: app/ui/form_bar.py
+msgid "Quitar el campo elegido (Supr)"
+msgstr "Quitar o campo escollido (Supr)"
 
 #: app/ui/signature_dialog.py
 msgid "Quitar el fondo (el papel)"
@@ -8596,6 +8952,10 @@ msgstr "Reiniciar agora"
 #: app/ui/help_topics.py
 msgid "Rellena el documento y guárdalo."
 msgstr "Enche o documento e gárdao."
+
+#: app/ui/main_window.py
+msgid "Rellena el formulario para probarlo. Deshacer (Ctrl+Z) quita lo escrito; «Crear formulario» vuelve a la barra."
+msgstr "Enche o formulario para probalo. Desfacer (Ctrl+Z) quita o escrito; «Crear formulario» volve á barra."
 
 #: app/ui/help_topics.py
 msgid "Rellena las cantidades y los precios como siempre: al pasar al campo siguiente, los importes, la base, el IVA y el total se calculan solos."
@@ -9006,6 +9366,10 @@ msgstr "Creáronse {0} documentos en {1}, comezando por «{2}»."
 msgid "Se han creado {0} PDF."
 msgstr "Creáronse {0} PDF."
 
+#: app/ui/main_window.py
+msgid "Se han puesto {count} campos en los huecos. Revísalos: Supr quita el elegido y Deshacer (Ctrl+Z) los quita todos."
+msgstr "Puxéronse {count} campos nos ocos. Revísaos: Supr quita o escollido e Desfacer (Ctrl+Z) quítaos todos."
+
 #: app/ui/scan_dialog.py
 msgid "Se han quitado {0} caras en blanco."
 msgstr "Quitáronse {0} caras en branco."
@@ -9037,6 +9401,10 @@ msgstr "Móvese e cámbiase de tamaño como a túa sinatura. «Tamaño» escolle
 #: app/ui/main_window.py
 msgid "Se paró antes de terminar; los demás no se han tocado."
 msgstr "Parou antes de rematar; os demais non se tocaron."
+
+#: app/ui/field_dialog.py
+msgid "Se puede &escribir otra cosa"
+msgstr "Pódese &escribir outra cousa"
 
 #: app/ui/organize_dialogs.py
 msgid "Se quedan a 150 ppp: se leen e imprimen bien, pero al ampliar mucho se nota. Es la que más reduce en documentos escaneados."
@@ -9113,6 +9481,10 @@ msgstr "Selecciona primeiro as palabras que queres ligar (ou fai clic dereito nu
 #: app/ui/help_topics.py
 msgid "Selecciona unas palabras, botón derecho → «Enlazar a…»."
 msgstr "Selecciona unhas palabras, botón dereito → «Ligar a…»."
+
+#: app/ui/form_bar.py
+msgid "Seleccionar"
+msgstr "Seleccionar"
 
 #: app/ui/help_topics.py
 msgid "seleccionar pegar portapapeles word apuntes"
@@ -9237,6 +9609,10 @@ msgstr "Se o documento está escaneado, arriba sae unha franxa con «Recoñecer 
 #: app/ui/help_topics.py
 msgid "Si el documento está firmado con certificado, en la copia esa firma deja de valer (la copia es otro archivo)."
 msgstr "Se o documento está asinado con certificado, na copia esa sinatura deixa de valer (a copia é outro ficheiro)."
+
+#: app/ui/help_topics.py
+msgid "Si el documento no tiene campos, el programa busca solo sus huecos (líneas para escribir, recuadros, tablas y casillas) y pone un campo en cada uno, con el nombre de lo que pone al lado («Nombre:», «DNI:»). Revísalos: quita los que sobren con Supr."
+msgstr "Se o documento non ten campos, o programa busca só os seus ocos (liñas para escribir, recadros, táboas e caixas) e pon un campo en cada un, co nome do que pon ao lado («Nome:», «DNI:»). Revísaos: quita os que sobren con Supr."
 
 #: app/ui/help_topics.py
 msgid "Si el documento usa una fuente que no lleva dentro y este ordenador no tiene, la copia se crea igual pero no es PDF/A, y te dice qué fuente falta."
@@ -9426,6 +9802,10 @@ msgstr "sen anotacións"
 msgid "Sin letras: las páginas son imágenes (escaneadas)."
 msgstr "Sen letras: as páxinas son imaxes (escaneadas)."
 
+#: app/ui/field_dialog.py
+msgid "Sin límite"
+msgstr "Sen límite"
+
 #: app/ui/help_topics.py
 msgid "Sin marcar «Cada página del PDF empieza una página de Word», el texto sigue de una página a otra y Word lo reparte al editarlo. Márcalo si quieres las mismas páginas que en el PDF."
 msgstr "Sen marcar «Cada páxina do PDF comeza unha páxina de Word», o texto segue dunha páxina a outra e Word repárteo ao editalo. Márcao se queres as mesmas páxinas que no PDF."
@@ -9490,6 +9870,10 @@ msgstr "Sitio:"
 msgid "Software libre bajo licencia AGPL-3.0. Código fuente: {0}"
 msgstr "Software libre baixo licenza AGPL-3.0. Código fonte: {0}"
 
+#: app/ui/field_dialog.py
+msgid "Solo &lectura: no se puede cambiar"
+msgstr "Só &lectura: non se pode cambiar"
+
 #: app/ui/settings_dialog.py
 msgid "Solo cambia cómo se ven las páginas en pantalla, no el PDF ni lo impreso"
 msgstr "Só cambia como se ven as páxinas na pantalla, non o PDF nin o impreso"
@@ -9501,6 +9885,10 @@ msgstr "Só cambia o que ves: o PDF e o que se imprime non cambian."
 #: app/ui/settings_dialog.py
 msgid "Solo con lápices que notan la presión. Sin esto, todo el trazo tiene el grosor elegido."
 msgstr "Só con lapis que notan a presión. Sen isto, todo o trazo ten o grosor escollido."
+
+#: app/ui/form_bar.py
+msgid "Solo en esta página"
+msgstr "Só nesta páxina"
 
 #: app/ui/main_window.py
 msgid "Solo en versiones de prueba: comprueba que los errores se registran"
@@ -9674,6 +10062,14 @@ msgstr "Tamaño da interface"
 msgid "Tamaño de la l&etra:"
 msgstr "Tamaño da l&etra:"
 
+#: app/ui/field_dialog.py
+msgid "Tamaño de la letra"
+msgstr "Tamaño da letra"
+
+#: app/ui/settings_dialog.py
+msgid "Tamaño de la letra de los campos nuevos"
+msgstr "Tamaño da letra dos campos novos"
+
 #: app/ui/text_editor.py
 msgid "Tamaño de la letra: {0}"
 msgstr "Tamaño da letra: {0}"
@@ -9845,8 +10241,14 @@ msgstr "Tema escuro, tamaño de letra e botóns"
 msgid "Ten varios documentos abiertos a la vez."
 msgstr "Ten varios documentos abertos á vez."
 
+#: app/ui/form_bar.py
+msgid "Terminar"
+msgstr "Rematar"
+
 #: app/ui/annotation_panel.py
 #: app/ui/features.py
+#: app/ui/form_bar.py
+#: app/ui/form_designer.py
 #: app/ui/main_window.py
 #: app/ui/note_panel.py
 #: app/ui/text_editor.py
@@ -9868,6 +10270,10 @@ msgstr "Texto cambiado. Desfacer (Ctrl+Z) devólveo."
 #: app/ui/main_window.py
 msgid "Texto copiado. Pégalo donde quieras con Ctrl+V."
 msgstr "Texto copiado. Pégao onde queiras con Ctrl+V."
+
+#: app/ui/field_dialog.py
+msgid "Texto de ayuda"
+msgstr "Texto de axuda"
 
 #: app/ui/page_marks_dialog.py
 msgid "Texto de la marca de agua"
@@ -9935,6 +10341,10 @@ msgstr "Tes a última versión ({0})."
 #: app/ui/signature_dialog.py
 msgid "Tinta:"
 msgstr "Tinta:"
+
+#: app/ui/field_dialog.py
+msgid "Tipo de campo"
+msgstr "Tipo de campo"
 
 #: app/ui/main_window.py
 msgid "Tipo de letra"
@@ -10111,6 +10521,10 @@ msgstr "Unha ligazón leva a outro documento: escolle un distinto deste."
 msgid "Un enlace puede abrir otro PDF justo en la página o el apartado que citas."
 msgstr "Unha ligazón pode abrir outro PDF xusto na páxina ou no apartado que citas."
 
+#: app/ui/form_bar.py
+msgid "Un hueco para firmar con certificado"
+msgstr "Un oco para asinar con certificado"
+
 #: app/ui/help_topics.py
 msgid "Un PDF firmado nunca se guarda solo."
 msgstr "Un PDF asinado nunca se garda só."
@@ -10128,9 +10542,21 @@ msgstr "Un PDF/A non pode levar ficheiros anexos."
 msgid "un porcentaje, por ejemplo {example}"
 msgstr "unha porcentaxe, por exemplo {example}"
 
+#: app/ui/form_bar.py
+msgid "Una caja para escribir"
+msgstr "Unha caixa para escribir"
+
+#: app/ui/form_bar.py
+msgid "Una caja para una fecha, con su formato"
+msgstr "Unha caixa para unha data, co seu formato"
+
 #: app/ui/pdf_view.py
 msgid "una cantidad, por ejemplo {example}"
 msgstr "unha cantidade, por exemplo {example}"
+
+#: app/ui/form_bar.py
+msgid "Una casilla para marcar"
+msgstr "Unha caixa para marcar"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -10155,6 +10581,10 @@ msgstr "Unha copia lista para unha sede electrónica ou o correo"
 msgid "Una copia PDF/A se puede firmar con certificado y sigue siendo PDF/A. Si luego le añades notas o cambios, vuelve a prepararla desde el original."
 msgstr "Unha copia PDF/A pódese asinar con certificado e segue sendo PDF/A. Se logo lle engades notas ou cambios, volve preparala desde o orixinal."
 
+#: app/ui/help_topics.py
+msgid "Una fecha se escribe y se ve como elijas (31/03/2026…), y la firma deja un hueco donde firmar con certificado."
+msgstr "Unha data escríbese e vese como escollas (31/03/2026…), e a sinatura deixa un oco onde asinar con certificado."
+
 #: app/ui/pdf_view.py
 msgid "una fecha, por ejemplo {example}"
 msgstr "unha data, por exemplo {example}"
@@ -10170,6 +10600,14 @@ msgstr "Unha folla cun pouco de po ou o gran do papel conta como en branco; unha
 #: app/ui/main_window.py
 msgid "Una hoja lisa"
 msgstr "Unha folla lisa"
+
+#: app/ui/form_bar.py
+msgid "Una lista a la vista para elegir"
+msgstr "Unha lista á vista para escoller"
+
+#: app/ui/form_bar.py
+msgid "Una lista que se despliega para elegir"
+msgstr "Unha lista que se desprega para escoller"
 
 #: app/ui/settings_dialog.py
 msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa el corrector de Windows, sin internet."
@@ -10245,6 +10683,10 @@ msgstr "Vale para os textos que escribes na páxina, as notas, os campos dos for
 #: app/ui/help_topics.py
 msgid "validar verificar firma válida"
 msgstr "validar verificar sinatura válida"
+
+#: app/ui/field_dialog.py
+msgid "Valor al marcarla"
+msgstr "Valor ao marcala"
 
 #: app/ui/print_dialog.py
 msgid "Varias páginas en cada cara del papel, más pequeñas. «Folleto» pone dos por cara en el orden justo para doblar las hojas como un libro"
@@ -10561,6 +11003,10 @@ msgstr "E «{0}», con todos xuntos."
 #: app/ui/main_window.py
 msgid "Ya estaba en favoritas: {0}."
 msgstr "Xa estaba en favoritas: {0}."
+
+#: app/ui/field_dialog.py
+msgid "Ya hay otro campo que se llama «{name}». Elige otro nombre."
+msgstr "Xa hai outro campo que se chama «{name}». Escolle outro nome."
 
 #: app/ui/settings_dialog.py
 msgid "Ya se ha usado un lápiz en este ordenador: el dedo solo mueve la página, para poder apoyar la mano al escribir."
@@ -10930,6 +11376,10 @@ msgid "«Pasar a Word» convierte un PDF en un documento de Word para cambiarlo 
 msgstr "«Pasar a Word» converte un PDF nun documento de Word para cambialo ao teu gusto."
 
 #: app/ui/help_topics.py
+msgid "«Probar» deja de crear y te deja rellenarlo para ver cómo queda; vuelve con «Crear formulario»."
+msgstr "«Probar» deixa de crear e déixate enchelo para ver como queda; volve con «Crear formulario»."
+
+#: app/ui/help_topics.py
 msgid "«Páginas por hoja» pone 2, 4, 6, 9 o 16 páginas en cada cara, más pequeñas, para gastar menos papel con los apuntes."
 msgstr "«Páxinas por folla» pon 2, 4, 6, 9 ou 16 páxinas en cada cara, máis pequenas, para gastar menos papel cos apuntamentos."
 
@@ -11176,6 +11626,10 @@ msgstr "Que queres sacar?"
 #: app/ui/help_window.py
 msgid "¿Sabías que…? {0}"
 msgstr "Sabías que…? {0}"
+
+#: app/ui/help_topics.py
+msgid "¿Un impreso en papel o en PDF sin campos? «Crear formulario» le pone cajas, casillas y listas para que otros lo rellenen en cualquier lector."
+msgstr "Un impreso en papel ou un PDF sen campos? «Crear formulario» ponlle caixas, caixas para marcar e listas para que outros o enchan en calquera lector."
 
 #: app/ui/help_topics.py
 msgid "¿Una copia para entregar? «Números y marca de agua» numera las páginas y le pone «COPIA» en diagonal."

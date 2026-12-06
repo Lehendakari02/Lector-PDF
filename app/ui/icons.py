@@ -189,6 +189,11 @@ ICONS: dict[str, str] = {
         '<rect x="4" y="3.5" width="16" height="17" rx="2"/>'
         '<rect x="7.5" y="7.5" width="9" height="3.5" rx="1"/><path d="M7.5 15h6"/>'
     ),
+    "create_form": (
+        '<rect x="3.5" y="3.5" width="12" height="15" rx="1.5"/>'
+        '<path d="M6.5 7.5h6M6.5 11h3"/><rect x="6.5" y="14" width="3" height="2" rx=".4"/>'
+        '<path d="M18 12v8M14 16h8"/>'
+    ),
     "type_text": ('<path d="M4 6.5V5h10v1.5M9 5v12M7 17h4"/><path d="M17.5 9v11M16 9h3M16 20h3"/>'),
     "my_data": (
         '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="2"/>'

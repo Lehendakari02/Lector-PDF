@@ -459,9 +459,14 @@ QLineEdit#paletteQuery {{
 }}
 QListWidget#paletteResults {{ border: none; }}
 QLabel#paletteHint, QLabel#paletteEmpty {{ color: {c.muted}; font-size: 9pt; }}
-QFrame#updateBanner, QFrame#ocrBanner, QFrame#tipBanner {{
+QFrame#updateBanner, QFrame#ocrBanner, QFrame#tipBanner, QFrame#formBar {{
     background: {c.accent_soft}; border-bottom: 1px solid {c.border};
 }}
+QFrame#formBar QPushButton, QFrame#formBar QToolButton {{ padding: 4px 10px; }}
+QFrame#formBar QPushButton:checked {{
+    background: {c.accent}; color: {c.on_accent}; border-color: {c.accent};
+}}
+QLabel#formBarTitle {{ color: {c.text}; font-weight: 600; }}
 QLabel#updateMessage, QLabel#bannerMessage {{ color: {c.text}; font-weight: 600; }}
 QFrame#updateBanner QPushButton, QFrame#ocrBanner QPushButton,
 QFrame#tipBanner QPushButton {{ padding: 4px 12px; }}

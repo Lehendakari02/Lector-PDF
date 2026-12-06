@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
 
 from app.ui.attachments_banner import AttachmentsBanner
 from app.ui.features import Mode
+from app.ui.form_bar import FormBar
 from app.ui.ocr_banner import OcrBanner
 from app.ui.pdf_view import PdfView
 from app.ui.search_panel import SearchPanel
@@ -81,7 +82,29 @@ class DocumentPage(QWidget):
         layout.addWidget(self.xfa_banner)
         layout.addWidget(self.ocr_banner)
         layout.addWidget(self.attachments_banner)
+        # «Crear formulario»: its tools, while it is in hand.
+        self.form_bar = FormBar()
+        layout.addWidget(self.form_bar)
         layout.addWidget(self.splitter, 1)
+        self._wire_form_bar()
+
+    def _wire_form_bar(self) -> None:
+        from app.ui.pdf_view import FORM_TOOL
+
+        bar, view = self.form_bar, self.view
+        designer = view.form_designer
+        view.markup_tool_changed.connect(lambda kind: bar.setVisible(kind == FORM_TOOL))
+        designer.kind_changed.connect(bar.show_kind)
+        designer.picked_changed.connect(lambda: bar.show_picked(designer.picked()))
+        designer.finding.connect(bar.show_finding)
+        bar.kind_chosen.connect(designer.set_kind)
+        bar.find_wanted.connect(
+            lambda whole: designer.find_gaps(
+                list(range(view.page_count)) if whole else [view.current_page]
+            )
+        )
+        bar.remove_wanted.connect(designer.remove_picked)
+        bar.done_wanted.connect(lambda: view.set_markup_tool(""))
 
     @property
     def title(self) -> str:

@@ -2533,7 +2533,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.7 | Interfaz en inglés (G8), y después catalán, euskera y gallego. Ajuste del idioma; por defecto, el de Windows | Pongo Windows en inglés y todo el programa, la ayuda y los consejos salen en inglés | ✅ Inglés (R.7a: Ajustes → Idioma, instalador en inglés). R.7b: catalán, euskera y gallego completos (2.675 textos cada uno, mismas pruebas que el inglés), activados el 06/12/2026 por decisión de Julen sin revisión de hablantes (proyecto gratuito); antes, repaso de términos, textos sin traducir y menús. Instalador también en catalán (Inno Setup no trae euskera ni gallego: pregunta el idioma); botones propios de Qt en los cinco idiomas. Los nombres «-firmado» y «_para_enviar» salen en el idioma de la interfaz |
 | R.7c | Ayuda y consejos para cualquier persona (pedido por Julen el 04/12/2026): los consejos «¿Sabías que…?», la ayuda (F1), las descripciones de los botones y los textos de ejemplo dejan de hablar de temas, leyes y artículos y enseñan trucos generales; «Ir a artículo» pasa a llamarse «Ir a apartado» (sigue entendiendo «art. 14») | Abro el programa varias veces y los consejos sirven para cualquiera; en la ayuda no sale «el tema y la ley» | ✅ (ver notas de R.7c) |
 | R.8 | Pasar un PDF a Word editable (G11, aprobado por Julen el 01/12/2026: «mucha gente lo usa»): párrafos, tablas, imágenes, negritas y columnas. Antes de elegir la pieza, comparar tamaño y resultado de las opciones; puede descargarse la primera vez que se usa | Paso un tema del BOE y un contrato a Word y los edito en Word sin rehacerlos | 🔶 hecha (ver notas de R.8); falta probarla en el ordenador de Julen con Word |
-| R.9 | Crear formularios (G12): añadir campos de texto, casillas, opciones, listas, fecha y hueco de firma a un PDF; detectar los huecos de un PDF plano | Convierto un impreso escaneado en un formulario que se rellena en Adobe y en Edge | ⬜ |
+| R.9 | Crear formularios (G12): añadir campos de texto, casillas, opciones, listas, fecha y hueco de firma a un PDF; detectar los huecos de un PDF plano | Convierto un impreso escaneado en un formulario que se rellena en Adobe y en Edge | 🔶 hecha (ver notas de R.9); falta probar en el ordenador de Julen que se rellena en Adobe y en Edge |
 | R.10 | «Enviar por correo»: guarda y abre un correo nuevo con el PDF adjunto en Outlook o Correo de Windows; con Gmail u otro correo web, abre un correo nuevo y la carpeta con el PDF marcado para arrastrarlo | Pulso «Enviar por correo» y solo tengo que escribir a quién | ⬜ |
 | R.11 | Traducir (excepción a «Sin IA» aceptada por Julen el 01/12/2026, ver CLAUDE.md §2.8): traducción dentro del ordenador con un modelo libre y gratuito (como el de Firefox), sin internet una vez descargado cada idioma (solo cuando se pide); traducir lo seleccionado y la página en un panel al lado, sin cambiar el PDF | Traduzco una página de un PDF en inglés sin internet y el texto no sale del ordenador | ⬜ |
 | R.12 | Cambiar el nombre a **Papiro PDF** (decidido por Julen el 06/12/2026: ya es un editor completo, y «Lector-PDF» se queda corto y no se distingue al buscarlo). Versión 1.2.0. El programa pasa a ser `Papiro-PDF.exe`, el repositorio `Lehendakari02/Papiro-PDF` y la carpeta de datos `%LOCALAPPDATA%\Papiro-PDF` (la antigua se renombra sola al arrancar). El instalador conserva el AppId, así que instalar Papiro encima de Lector-PDF es una actualización: se instala en `Programs\Papiro-PDF`, borra la carpeta y los accesos directos antiguos y quita las entradas antiguas de «Abrir con». Sin repositorio puente (decidido por Julen: solo lo tienen unos pocos amigos y familiares, que instalan la 1.2.0 a mano una vez; la 1.1.1 no encuentra versiones en el repositorio renombrado). No se renombran las marcas internas `LectorPDF…`/`lectorpdf-…` de los PDF ni el ProgId `LectorPDF.Documento` (ver CLAUDE.md §1). Logo nuevo con un rollo de papiro (elegido por Julen el 06/12/2026) y un icono propio para los archivos PDF (una hoja con «PDF», `documento-pdf.ico`, junto al programa) | Instalo la 1.2.0 encima de la 1.1.1: se llama Papiro PDF, vuelven mis pestañas y ajustes, el doble clic en un PDF sigue abriéndolo y en «Abrir con» no sale dos veces; los PDF se ven con la hoja «PDF» y el programa con el rollo | 🔄 |
@@ -2638,6 +2638,49 @@ Notas de R.8 (decisiones de detalle de Claude):
 - **Tamaño:** el BOE de ejemplo (39 páginas, 322 KB) da un Word de 58 KB en
   menos de un segundo; el tema escaneado de Julen (20 páginas, 6,4 MB, con texto
   reconocido), 31 KB.
+
+Notas de R.9 (decisiones de detalle de Claude):
+- **Dónde está:** Rellenar y firmar → «Crear formulario» (también con Ctrl+K y
+  en la ayuda, F1). Sale una barra arriba, como «Preparar formulario» de
+  Acrobat: Seleccionar, Texto, Casilla, Opción, Desplegable, Lista, Fecha y
+  Firma; «Buscar huecos» (todo o esta página), «Cambiar…», «Quitar», «Probar»
+  (deja de crear y lo rellenas para ver cómo queda) y «Terminar». Esc da un paso
+  atrás y luego sale.
+- **Poner y cambiar campos:** un clic pone el campo con su tamaño normal;
+  arrastrar, del tamaño del recuadro (las casillas y opciones, cuadradas). Con
+  Seleccionar: mover arrastrando o con las flechas (Mayús, más lejos), tirar de
+  una esquina, Intro o doble clic abre «Cómo es el campo» (tipo, nombre, ayuda
+  al pasar el ratón, obligatorio, solo lectura, varias líneas, máximo de letras,
+  alineación, formato de fecha, opciones de la lista, valor de la casilla, letra
+  y borde), Ctrl+D duplica, Supr quita, Tab pasa al siguiente, clic derecho da
+  todo eso. Cada cosa es una orden: Deshacer, el diario y la recuperación valen
+  igual que con lo demás (`core/form_design.py`).
+- **Nombres:** cada campo toma el nombre de lo que pone a su izquierda o encima
+  («Nombre:» → «Nombre»; si ya existe, «Nombre 2»); sin nada al lado,
+  «Texto 1», «Casilla 1»… Las opciones puestas seguidas van al mismo grupo
+  (solo se puede marcar una), con valores 1, 2, 3; los valores de casilla se
+  guardan sin tildes (los lectores fallan con ellas).
+- **Buscar huecos** (`core/form_detect.py`), como el «detectar campos» de
+  Acrobat pero sin modelo entrenado (principio «Sin IA»): se mira la página
+  dibujada en gris y se buscan líneas para escribir, recuadros, celdas vacías
+  de tablas (las de encabezado se saltan), casillas pequeñas, «____» y
+  «.......» en el texto, ☐ y recuadros de color claro. «Fecha» y «Firma» por la
+  palabra de al lado; los recuadros altos, de varias líneas. No se toman: el
+  texto subrayado, los puntos de un índice, las líneas de adorno de arriba y
+  abajo de la página, ni las letras de un escaneado que parecen cajas. Vale en
+  PDF escaneados (sin texto, sin nombres; con texto reconocido, con nombres).
+  Funciona solo al empezar en un documento sin campos (hasta 50 páginas; más,
+  con el botón) y todo lo puesto se quita con un Deshacer.
+- **Cómo se guardan:** campos AcroForm estándar con su aspecto dibujado, en el
+  orden de lectura de la página (Tab y lectores de pantalla), con letra Helvetica
+  automática; la fecha con el formato y la comprobación de Acrobat (AFDate); la
+  firma, un hueco de firma vacío que «Firmar con certificado» ya sabe usar. Los
+  campos puestos en huecos van sin borde (el papel ya tiene su línea); los
+  puestos a mano, con borde gris (ajuste). En un PDF firmado avisa al guardar,
+  como con lo demás que invalida las firmas.
+- **Ajustes → Formularios:** buscar los huecos al empezar (sí), borde en los
+  campos puestos a mano (sí), letra de los campos nuevos (automática) y formato
+  de las fechas (dd/mm/aaaa).
 
 Notas:
 - **R.2 otros formatos:** los conversores (Word, LibreOffice, RTF, Word 97,

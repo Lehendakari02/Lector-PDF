@@ -600,6 +600,25 @@ def _worker_main(connection: Connection) -> None:
                     except Exception:
                         found = []
                     connection.send(("page_images", token, ask_id, (number, found)))
+            elif kind == "form_design":
+                _, ask_token, ask_id, what, number = message
+                if ask_token == token and doc is not None:
+                    try:
+                        if what == "gaps":
+                            from app.core.form_detect import find_gaps
+
+                            found = find_gaps(doc, number)
+                        elif what == "names":
+                            from app.core.form_design import field_names
+
+                            found = field_names(doc)
+                        else:
+                            from app.core.form_design import page_design_fields
+
+                            found = page_design_fields(doc, number)
+                    except Exception:
+                        found = {} if what == "names" else []
+                    connection.send(("form_design", token, ask_id, (what, number, found)))
             elif kind == "page_copy":
                 _, ask_token, ask_id, pages = message
                 if ask_token == token and doc is not None:
@@ -811,7 +830,10 @@ class RenderService:
         on_blank_pages: Callable[[int, object], None] | None = None,
         on_page_copy: Callable[[int, object], None] | None = None,
         on_page_images: Callable[[int, object], None] | None = None,
+        on_form_design: Callable[[int, object], None] | None = None,
     ) -> None:
+        self._on_form_design = on_form_design or (lambda ask_id, found: None)
+        self._design_id = 0
         self._on_page_images = on_page_images or (lambda ask_id, found: None)
         self._images_id = 0
         self._on_page_copy = on_page_copy or (lambda ask_id, found: None)
@@ -1100,6 +1122,21 @@ class RenderService:
                 self._reopen()
             self._send(("page_images", self._token, self._images_id, int(page)))
             return self._images_id
+
+    def ask_form_design(self, what: str, page: int) -> int:
+        """Ask, for «Crear formulario», for the fields of a page ("fields":
+        ``form_design.page_design_fields``) or for its gaps where fields would
+        go ("gaps": ``form_detect.find_gaps``). They arrive in
+        ``on_form_design`` as (what, page, [found, …])."""
+        with self._lock:
+            self._design_id += 1
+            if self._path is None:
+                self._tell(self._on_form_design, self._design_id, (what, page, []))
+                return self._design_id
+            if self._ensure_started():
+                self._reopen()
+            self._send(("form_design", self._token, self._design_id, what, int(page)))
+            return self._design_id
 
     def ask_page_copy(self, pages: list[int]) -> int:
         """Ask for a copy of those pages (``page_orders.kept_pages``: the PDF
@@ -1483,6 +1520,8 @@ class RenderService:
                 self._tell(self._on_page_copy, message[2], message[3])
             elif kind == "page_images":
                 self._tell(self._on_page_images, message[2], message[3])
+            elif kind == "form_design":
+                self._tell(self._on_form_design, message[2], message[3])
             elif kind == "attachments_exported":
                 self._exporting.discard(message[2])
                 self._tell(self._on_attachments_exported, message[2], message[3], message[4])

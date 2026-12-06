@@ -32,6 +32,8 @@ from app.core import (
     attachments,
     certificate_settings,
     file_association,
+    form_calc,
+    form_design,
     i18n,
     ocr,
     pen,
@@ -71,6 +73,7 @@ class SettingsDialog(QDialog):
         self.tabs.addTab(self._build_saving(), self.tr("Guardado"))
         self.tabs.addTab(self._build_pen(), self.tr("Lápiz y dedo"))
         self.tabs.addTab(self._build_signing(), self.tr("Firma"))
+        self.tabs.addTab(self._build_forms(), self.tr("Formularios"))
         self.keys_tab = KeysTab(window)
         self.tabs.addTab(self.keys_tab, self.tr("Teclado"))
         self.tabs.addTab(self._build_spelling(), self.tr("Ortografía"))
@@ -612,6 +615,72 @@ class SettingsDialog(QDialog):
 
         layout.addStretch(1)
         self._refresh_signing()
+        return page
+
+    def _build_forms(self) -> QWidget:
+        """«Crear formulario» (R.9): how new fields are made."""
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(16, 12, 16, 12)
+        layout.setSpacing(10)
+        settings = self.settings
+        layout.addWidget(self._heading(self.tr("Crear formularios")))
+        self.find_gaps_box = QCheckBox(
+            self.tr("&Buscar los huecos al empezar un formulario en un documento sin campos")
+        )
+        self.find_gaps_box.setToolTip(
+            self.tr("Pone un campo en cada línea, recuadro o casilla vacía, como Acrobat")
+        )
+        self.find_gaps_box.setChecked(form_design.find_on_start(settings))
+        self.find_gaps_box.toggled.connect(
+            lambda on: settings.set(form_design.FIND_ON_START_SETTING, on)
+        )
+        layout.addWidget(self.find_gaps_box)
+        self.field_border_box = QCheckBox(self.tr("Los campos que pongo yo llevan &borde"))
+        self.field_border_box.setToolTip(
+            self.tr("Los que se ponen en los huecos no lo llevan: el papel ya tiene su línea")
+        )
+        self.field_border_box.setChecked(form_design.border_wanted(settings))
+        self.field_border_box.toggled.connect(
+            lambda on: settings.set(form_design.BORDER_SETTING, on)
+        )
+        layout.addWidget(self.field_border_box)
+        rows = QFormLayout()
+        self.field_size_box = QComboBox()
+        self.field_size_box.setAccessibleName(self.tr("Tamaño de la letra de los campos nuevos"))
+        for size in form_design.FONT_SIZES:
+            self.field_size_box.addItem(
+                self.tr("Automático (se ajusta a la caja)") if not size else f"{size:g}", size
+            )
+        self._choose(self.field_size_box, form_design.font_size_wanted(settings))
+        self.field_size_box.activated.connect(
+            lambda _index: settings.set(
+                form_design.FONT_SIZE_SETTING, self.field_size_box.currentData()
+            )
+        )
+        rows.addRow(self.tr("&Letra de los campos nuevos:"), self.field_size_box)
+        self.date_format_box = QComboBox()
+        self.date_format_box.setAccessibleName(self.tr("Cómo se escriben las fechas"))
+        for pattern in form_design.DATE_FORMATS:
+            self.date_format_box.addItem(form_calc.DateFormat(pattern).example(), pattern)
+        self._choose(self.date_format_box, form_design.date_format_wanted(settings))
+        self.date_format_box.activated.connect(
+            lambda _index: settings.set(
+                form_design.DATE_FORMAT_SETTING, self.date_format_box.currentData()
+            )
+        )
+        rows.addRow(self.tr("&Fechas:"), self.date_format_box)
+        layout.addLayout(rows)
+        note = QLabel(
+            self.tr(
+                "Cada campo se puede cambiar después: elígelo en «Crear formulario» y pulsa "
+                "«Cambiar…»."
+            )
+        )
+        note.setObjectName("dialogNote")
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        layout.addStretch(1)
         return page
 
     def done(self, result: int) -> None:  # noqa: D102 - closing (also with Esc)
