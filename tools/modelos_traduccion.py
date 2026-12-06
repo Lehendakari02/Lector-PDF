@@ -62,7 +62,7 @@ def licence_of(repository: str) -> str:
     return str(getattr(card, "license", "") or "cc-by-4.0") if card else "cc-by-4.0"
 
 
-def make(name: str, source: str, out: Path) -> Path:
+def make(name: str, source: str, out: Path, prefix: str = "") -> Path:
     repository = f"Helsinki-NLP/opus-mt-{name}"
     folder = out / name
     if folder.exists():
@@ -98,7 +98,7 @@ def make(name: str, source: str, out: Path) -> Path:
 
     engine = translation.Engine(folder)
     sentence = TEST_SENTENCES[source]
-    result = engine.translate([sentence])[0]
+    result = engine.translate([sentence], prefix)[0]
     print(f"[{name}] {sentence}\n[{name}] → {result}", flush=True)
     if not result.strip() or result.strip() == sentence:
         raise RuntimeError(f"{name}: the test sentence did not come out translated")
@@ -120,7 +120,7 @@ def main() -> int:
     made, failed = {}, []
     for model in MODELS.values():
         try:
-            package = make(model.name, model.source, out)
+            package = make(model.name, model.source, out, model.prefix)
         except Exception as error:  # noqa: BLE001 - report every model, then fail
             print(f"[{model.name}] FAILED: {error}", flush=True)
             failed.append(model.name)

@@ -55,6 +55,8 @@ class Model:
     target: str
     size: int = 0  # bytes of the zip file published (0: not published yet)
     sha256: str = ""
+    # For a model that writes in several languages: the word that says which.
+    prefix: str = ""
 
     @property
     def file_name(self) -> str:
@@ -64,36 +66,150 @@ class Model:
 def _models(*rows: tuple) -> dict[tuple[str, str], Model]:
     found = {}
     for row in rows:
-        model = Model(*row)
+        model = Model(*row[:5], prefix=PREFIXES.get(row[0], ""))
         found[(model.source, model.target)] = model
     return found
 
 
+# Models that write in several languages are told which one by a first word.
+PREFIXES = {"en-ROMANCE": ">>pt<<"}
+
+
 # Published in the release RELEASE_TAG of the project (made by
 # tools/modelos_traduccion.py; the sizes and fingerprints are those it wrote).
+# Catalan, Galician and Basque go to and from English through Spanish: their
+# own English models translate much worse (checked with the test sentences).
 MODELS: dict[tuple[str, str], Model] = _models(
-    ("en-es", "en", "es"),
-    ("es-en", "es", "en"),
-    ("fr-es", "fr", "es"),
-    ("es-fr", "es", "fr"),
-    ("de-es", "de", "es"),
-    ("es-de", "es", "de"),
-    ("it-es", "it", "es"),
-    ("es-it", "es", "it"),
-    ("ca-es", "ca", "es"),
-    ("es-ca", "es", "ca"),
-    ("gl-es", "gl", "es"),
-    ("es-gl", "es", "gl"),
-    ("eu-es", "eu", "es"),
-    ("es-eu", "es", "eu"),
-    ("fr-en", "fr", "en"),
-    ("de-en", "de", "en"),
-    ("it-en", "it", "en"),
-    ("ca-en", "ca", "en"),
-    ("gl-en", "gl", "en"),
-    ("eu-en", "eu", "en"),
-    ("en-eu", "en", "eu"),
-    ("ROMANCE-en", "pt", "en"),
+    (
+        "en-es",
+        "en",
+        "es",
+        82472470,
+        "845f32b855b847a406720cdbf94c73de032e32bfd876597f94a8183ca5d44b23",
+    ),
+    (
+        "es-en",
+        "es",
+        "en",
+        82472470,
+        "f34d85bf207684523a94b7707eeb5e07433dd713c76839eea1b1217bb1caeac3",
+    ),
+    (
+        "fr-es",
+        "fr",
+        "es",
+        88281042,
+        "38b30349eecbb5b83d7f60d90cbec3f20ca643a14329cea5cddfa62012cb7646",
+    ),
+    (
+        "es-fr",
+        "es",
+        "fr",
+        88281042,
+        "047f1220519e0e3af34debc2e67afb36abb97f7b9b1746e1496c2f9a411c2f85",
+    ),
+    (
+        "de-es",
+        "de",
+        "es",
+        80462150,
+        "13786fa2901bb6cae53f0e3911d30abfea82cbb8bbca5ab88dcb66bd034c41c7",
+    ),
+    (
+        "es-de",
+        "es",
+        "de",
+        80462150,
+        "432a87939706289389ab66cc6a03d3bb4182e0d14cb108faaf2f02c6c1d59333",
+    ),
+    (
+        "it-es",
+        "it",
+        "es",
+        79228512,
+        "1c802811e84d7d3ed60395aa49d999a6e58060979442ad60fb4644a1ef68104c",
+    ),
+    (
+        "es-it",
+        "es",
+        "it",
+        79228512,
+        "e9fcdcde2c1f0e75e31e9da3bd5371b56ec5f33b1bdaca1804e0e962d45755d7",
+    ),
+    (
+        "ca-es",
+        "ca",
+        "es",
+        74098810,
+        "975bab12aa254186b4008285f73e9762dc04806720d08cfd73f95a2823cf16a8",
+    ),
+    (
+        "es-ca",
+        "es",
+        "ca",
+        75433743,
+        "f26d8614c0ed700fb95b9b9fd433a28af921b3b3d96b61a51d58c1ef0fd17c3c",
+    ),
+    (
+        "gl-es",
+        "gl",
+        "es",
+        49494254,
+        "4bc7e7a81e219c5ba8ec8cbcca6a0638e9dbfbe59eca7a8044ed3d19b1dd4d18",
+    ),
+    (
+        "es-gl",
+        "es",
+        "gl",
+        49494254,
+        "763a6a9180518802ae2a008d60f8aa3eaf4a544800cfa49bcd5222c3141d63c4",
+    ),
+    (
+        "eu-es",
+        "eu",
+        "es",
+        78710365,
+        "a14fd3b93e61641f3eb5f38c693f04438c007dc1c94ee0c5e8fa43fa625ede3a",
+    ),
+    (
+        "es-eu",
+        "es",
+        "eu",
+        78710365,
+        "df58dfc4d83352223fa48c1c09714bbf8a6119a41b2f24df8a4ed3413493e04f",
+    ),
+    (
+        "fr-en",
+        "fr",
+        "en",
+        79349023,
+        "b7b18622af6a0170f8b99c8f54f81eadc7af250203272106b11b2d7d0e1e8756",
+    ),
+    (
+        "de-en",
+        "de",
+        "en",
+        78539936,
+        "da69a2dd372d8ac417749907267f50b157c26892dcaad7ee1061e3bbb9cc7f5b",
+    ),
+    (
+        "it-en",
+        "it",
+        "en",
+        91147631,
+        "9c81715837eee98a8c66d7dd7b4e9c440588fbe7562cec4a86968c69958e3b30",
+    ),
+    ("en-fr", "en", "fr"),
+    ("en-de", "en", "de"),
+    ("en-it", "en", "it"),
+    (
+        "ROMANCE-en",
+        "pt",
+        "en",
+        82294765,
+        "8187199186ad2b2381cab5b58546c8e36f70dd88dcc0c214d033f51328e02e6e",
+    ),
+    ("en-ROMANCE", "en", "pt"),
 )
 
 RELEASE_TAG = "modelos-traduccion-1"
@@ -123,6 +239,11 @@ def route(source: str, target: str) -> list[Model] | None:
         first, second = MODELS.get((source, hub)), MODELS.get((hub, target))
         if first is not None and second is not None:
             return [first, second]
+    # Through both (Portuguese → English → Spanish → Catalan).
+    for one, two in (HUBS, HUBS[::-1]):
+        steps = [MODELS.get((source, one)), MODELS.get((one, two)), MODELS.get((two, target))]
+        if all(steps):
+            return steps
     return None
 
 
@@ -273,6 +394,11 @@ def _threads() -> int:
     return max(1, min(4, (os.cpu_count() or 2) // 2))
 
 
+def _tidy(text: str) -> str:
+    """Put right what taking the words apart leaves: «sol· licitud»."""
+    return re.sub(r"(?<=\w)· (?=\w)", "·", text)
+
+
 class Engine:
     """One model loaded in memory, ready to translate sentences.
 
@@ -307,11 +433,15 @@ class Engine:
             raise TranslationError(f"the model in {folder.name} cannot be used: {error}") from error
         self.folder = folder
 
-    def translate(self, sentences: list[str]) -> list[str]:
-        """The sentences translated, in the same order."""
+    def translate(self, sentences: list[str], prefix: str = "") -> list[str]:
+        """The sentences translated, in the same order. ``prefix``: the word
+        that tells a model of several languages which one to write in."""
         if not sentences:
             return []
-        batch = [self._source.encode(sentence, out_type=str) + ["</s>"] for sentence in sentences]
+        first = [prefix] if prefix else []
+        batch = [
+            first + self._source.encode(sentence, out_type=str) + ["</s>"] for sentence in sentences
+        ]
         try:
             results = self._translator.translate_batch(
                 batch,
@@ -325,7 +455,7 @@ class Engine:
         out = []
         for result in results:
             tokens = [token for token in result.hypotheses[0] if token not in ("</s>", "<pad>")]
-            out.append(self._target.decode(tokens))
+            out.append(_tidy(self._target.decode(tokens)))
         return out
 
 
@@ -387,7 +517,9 @@ def download(
     if not is_published(model):
         raise TranslationError(f"the model {model.name} is not published")
     folder = Path(folder)
-    asset = updates.Asset(model.file_name, DOWNLOAD_PREFIX + model.file_name, model.size, model.sha256)
+    asset = updates.Asset(
+        model.file_name, DOWNLOAD_PREFIX + model.file_name, model.size, model.sha256
+    )
     release = updates.Release(RELEASE_TAG, "", {asset.name: asset})
     downloads = folder / "descargas"
     kwargs = {} if opener is None else {"opener": opener}
@@ -507,7 +639,7 @@ class Translator:
                 if cancelled is not None and cancelled():
                     raise TranslationCancelled("cancelled")
                 chunk = sentences[start : start + BATCH]
-                translated += engine.translate(chunk)
+                translated += engine.translate(chunk, model.prefix)
                 done += len(chunk)
                 if progress is not None:
                     progress(done, total)

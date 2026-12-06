@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 from app.core import (
     attachments,
     certificate_settings,
+    compress,
     file_association,
     form_calc,
     form_design,
@@ -42,6 +43,7 @@ from app.core import (
     save_settings,
     spelling,
     tab_sleep,
+    translation,
 )
 from app.core.history import RESTORE_SETTING
 from app.core.interface_size import NORMAL_SIZE, SIZE_SETTING, SIZES, wanted_size
@@ -279,6 +281,8 @@ class SettingsDialog(QDialog):
             lambda on: self.settings.set(mail.LIGHTER_SETTING, on)
         )
         layout.addWidget(self.mail_lighter_box)
+
+        self._build_translation(layout)
 
         # ---- when the program opens ----
         layout.addWidget(self._heading(self.tr("Al abrir el programa")))
@@ -922,6 +926,106 @@ class SettingsDialog(QDialog):
         else:
             note = self.tr("Te pregunta: Guardar / No guardar / Cancelar.")
         self.close_note.setText(note)
+
+    def _build_translation(self, layout: QVBoxLayout) -> None:
+        """«Traducir» (task R.11): into which language, and the languages downloaded."""
+        from app.ui.translate_panel import language_name
+
+        layout.addWidget(self._heading(self.tr("Traducir")))
+        row = QHBoxLayout()
+        label = QLabel(self.tr("Traducir &a:"))
+        self.translate_target_box = QComboBox()
+        self.translate_target_box.setAccessibleName(self.tr("Idioma al que se traduce"))
+        self.translate_target_box.addItem(self.tr("El idioma del programa"), "")
+        for code in translation.LANGUAGES:
+            self.translate_target_box.addItem(language_name(code), code)
+        current = self.settings.get(translation.TARGET_SETTING, "") or ""
+        self.translate_target_box.setCurrentIndex(
+            max(0, self.translate_target_box.findData(current))
+        )
+        self.translate_target_box.activated.connect(
+            lambda _index: self.settings.set(
+                translation.TARGET_SETTING, self.translate_target_box.currentData() or ""
+            )
+        )
+        label.setBuddy(self.translate_target_box)
+        row.addWidget(label)
+        row.addWidget(self.translate_target_box, 1)
+        layout.addLayout(row)
+        self.translate_follow_box = QCheckBox(self.tr("Traducir cada &página al pasar"))
+        self.translate_follow_box.setChecked(
+            bool(self.settings.get(translation.FOLLOW_SETTING, True))
+        )
+        self.translate_follow_box.toggled.connect(
+            lambda on: self.settings.set(translation.FOLLOW_SETTING, on)
+        )
+        layout.addWidget(self.translate_follow_box)
+        self.translate_list = QListWidget()
+        self.translate_list.setAccessibleName(self.tr("Idiomas descargados para traducir"))
+        self.translate_list.setMaximumHeight(110)
+        layout.addWidget(self.translate_list)
+        bottom = QHBoxLayout()
+        self.translate_space = QLabel()
+        self.translate_space.setWordWrap(True)
+        self.translate_remove_button = QPushButton(self.tr("&Borrar el idioma"))
+        self.translate_remove_button.setToolTip(
+            self.tr("Libera el espacio que ocupa. Si hace falta, se puede descargar otra vez.")
+        )
+        self.translate_remove_button.clicked.connect(self._remove_translation_model)
+        bottom.addWidget(self.translate_space, 1)
+        bottom.addWidget(self.translate_remove_button)
+        layout.addLayout(bottom)
+        self._refresh_translation_models()
+
+    def _translation_folder(self):
+        return self.settings.path.parent / translation.FOLDER
+
+    def _refresh_translation_models(self) -> None:
+        from PySide6.QtWidgets import QListWidgetItem
+
+        from app.ui.translate_panel import language_name
+
+        self.translate_list.clear()
+        found = translation.installed(self._translation_folder())
+        for model, size in found:
+            item = QListWidgetItem(
+                self.tr("{0} → {1} ({2})").format(
+                    language_name(model.source),
+                    language_name(model.target),
+                    compress.size_text(size),
+                )
+            )
+            item.setData(Qt.ItemDataRole.UserRole, model.name)
+            self.translate_list.addItem(item)
+        if found:
+            self.translate_list.setCurrentRow(0)
+            self.translate_space.setText(
+                self.tr("Ocupan {0} en total.").format(
+                    compress.size_text(sum(size for _model, size in found))
+                )
+            )
+        else:
+            self.translate_space.setText(
+                self.tr(
+                    "Ningún idioma descargado. Cada uno se descarga desde «Traducir» la "
+                    "primera vez que hace falta."
+                )
+            )
+        self.translate_list.setVisible(bool(found))
+        self.translate_remove_button.setEnabled(bool(found))
+
+    def _remove_translation_model(self) -> None:
+        item = self.translate_list.currentItem()
+        if item is None:
+            return
+        name = item.data(Qt.ItemDataRole.UserRole)
+        model = next((m for m in translation.MODELS.values() if m.name == name), None)
+        if model is not None:
+            panel = getattr(self.window_, "translate_panel", None)
+            if panel is not None:
+                panel.translator.forget()  # Windows does not delete a file in use
+            translation.remove(self._translation_folder(), model)
+        self._refresh_translation_models()
 
     def _heading(self, text: str) -> QLabel:
         label = QLabel(text)
