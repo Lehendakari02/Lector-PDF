@@ -10,7 +10,8 @@ import os
 import sys
 from pathlib import Path
 
-DATA_FOLDER_NAME = "Lector-PDF"
+DATA_FOLDER_NAME = "Papiro-PDF"
+OLD_DATA_FOLDER_NAME = "Lector-PDF"  # the program's name until version 1.2.0
 PORTABLE_MARKER = "portable.txt"
 PORTABLE_DATA_FOLDER = "datos"
 
@@ -32,14 +33,44 @@ def is_portable() -> bool:
     return is_packaged() and (program_dir() / PORTABLE_MARKER).is_file()
 
 
-def data_dir() -> Path:
-    """Folder for the program's own files. It is not created here."""
-    if is_portable():
-        return program_dir() / PORTABLE_DATA_FOLDER
+def _data_root() -> Path:
     if sys.platform == "win32":
         base = os.environ.get("LOCALAPPDATA")
-        root = Path(base) if base else Path.home() / "AppData" / "Local"
-    else:
-        base = os.environ.get("XDG_DATA_HOME")
-        root = Path(base) if base else Path.home() / ".local" / "share"
-    return root / DATA_FOLDER_NAME
+        return Path(base) if base else Path.home() / "AppData" / "Local"
+    base = os.environ.get("XDG_DATA_HOME")
+    return Path(base) if base else Path.home() / ".local" / "share"
+
+
+def data_dir() -> Path:
+    """Folder for the program's own files. It is not created here.
+
+    If the folder of the old name is still there and the new one is not (it
+    could not be renamed, see ``move_old_data``), the old one is used: nothing
+    of what the user had is left behind.
+    """
+    if is_portable():
+        return program_dir() / PORTABLE_DATA_FOLDER
+    root = _data_root()
+    new, old = root / DATA_FOLDER_NAME, root / OLD_DATA_FOLDER_NAME
+    if not new.exists() and old.is_dir():
+        return old
+    return new
+
+
+def move_old_data() -> bool:
+    """Rename the data folder of the versions called Lector-PDF to the new name.
+
+    Done once, when the program starts. True if it was moved. The portable
+    version keeps its ``datos`` folder, so it has nothing to move.
+    """
+    if is_portable():
+        return False
+    root = _data_root()
+    new, old = root / DATA_FOLDER_NAME, root / OLD_DATA_FOLDER_NAME
+    if new.exists() or not old.is_dir():
+        return False
+    try:
+        os.rename(old, new)
+    except OSError:
+        return False  # in use or not allowed: data_dir() keeps using the old one
+    return True

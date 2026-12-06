@@ -124,7 +124,7 @@ DRAFT_NOTE = (
 
 
 def _header(code: str) -> dict:
-    comments = [f"# Lector-PDF: {HEADER.get(code) or code}"]
+    comments = [f"# Papiro PDF: {HEADER.get(code) or code}"]
     if code not in i18n.LANGUAGES:
         comments.append(DRAFT_NOTE)
     return {

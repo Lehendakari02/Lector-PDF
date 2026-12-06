@@ -24,7 +24,7 @@ def main() -> int:
         return 2
     with tempfile.TemporaryDirectory() as folder:
         log = Path(folder) / "check.log"
-        environment = {**os.environ, "LECTOR_PDF_CHECK_LOG": str(log)}
+        environment = {**os.environ, "PAPIRO_PDF_CHECK_LOG": str(log)}
         try:
             code = subprocess.run(
                 command, timeout=TIMEOUT_SECONDS, check=False, env=environment

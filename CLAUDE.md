@@ -1,6 +1,8 @@
-# Instrucciones del proyecto: Lector-PDF
+# Instrucciones del proyecto: Papiro PDF
 
-> Versión 0.8 (29/11/2026; openpyxl añadido el 30/11). Todas las decisiones principales están tomadas.
+> Versión 0.9 (06/12/2026). Todas las decisiones principales están tomadas.
+> Cambios de la 0.9: el programa se llama **Papiro PDF** (antes Lector-PDF), ver
+> «Nombre» en la sección 1.
 > Cambios de la 0.8: Fase 7 (Mac y Linux) tras una versión de Windows sólida;
 > el móvil, más adelante como proyecto propio.
 > Cambios de la 0.7: el PDF solo se guarda cuando el usuario quiere (pregunta al
@@ -10,6 +12,17 @@
 > pruebas de concepto en la Fase 0 y decisiones de la revisión del plan.
 
 ## 1. Qué es y para quién
+**Nombre: Papiro PDF** («Papiro PDF: editor de PDF gratuito»). Se llamó Lector-PDF
+hasta la versión 1.1.1; Julen decidió el cambio el 06/12/2026 porque ya es un editor
+completo y un nombre propio se distingue al buscarlo y al recomendarlo. Al escribir:
+«Papiro PDF» en lo que se lee y `Papiro-PDF` en nombres de archivo, carpetas y en
+el repositorio (`Lehendakari02/Papiro-PDF`, `Papiro-PDF.exe`,
+`%LOCALAPPDATA%\Papiro-PDF`). **No se renombran nunca** las marcas internas que
+el programa guarda dentro de los PDF (`/LectorPDFMarks`, `/LectorPDFOCR`, los
+nombres `lectorpdf-…` de las anotaciones, la fuente «Lector PDF Simbolos»…) ni el
+ProgId `LectorPDF.Documento`: los PDF y las elecciones de Windows de la gente
+dependen de ellos.
+
 Aplicación de escritorio gratuita y de código abierto para leer, estudiar, rellenar,
 editar y firmar PDFs. Pensada para una persona normal, con sus propios documentos:
 - **Estudiar** sobre PDFs (por ejemplo, temarios de oposición y textos del BOE):
@@ -432,7 +445,7 @@ ver «Trabajo de oficina».)
 
 ## 9. Estructura prevista
 ```
-Lector-PDF/
+Papiro-PDF/
   CLAUDE.md        # este archivo
   PLAN.md          # plan y estado de cada fase
   PRIMER_PROMPT.md # prompt para empezar a construir

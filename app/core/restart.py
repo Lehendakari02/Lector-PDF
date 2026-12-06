@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from app.core.paths import is_packaged
 
 # Variables the running copy set for itself: the new copy must decide again.
-OWN_VARIABLES_MARK = "LECTOR_PDF_VARIABLES_PROPIAS"
+OWN_VARIABLES_MARK = "PAPIRO_PDF_VARIABLES_PROPIAS"
 
 
 def relaunch_command() -> list[str]:

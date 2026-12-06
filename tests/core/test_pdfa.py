@@ -209,12 +209,12 @@ def _fonts_outside(path: Path) -> list[str]:
 
 def verapdf(paths: list[Path]) -> str:
     """Check ``paths`` with veraPDF (PDF/A-2b); returns what failed, or ""."""
-    jars = os.environ.get("LECTOR_PDF_VERAPDF")
+    jars = os.environ.get("PAPIRO_PDF_VERAPDF")
     if not jars or not Path(jars).is_dir():
         if os.environ.get("CI"):
             pytest.fail("veraPDF is missing: on GitHub the PDF/A copies must be validated")
-        pytest.skip("veraPDF is not installed here (LECTOR_PDF_VERAPDF)")
-    java = os.environ.get("LECTOR_PDF_JAVA") or shutil.which("java") or "java"
+        pytest.skip("veraPDF is not installed here (PAPIRO_PDF_VERAPDF)")
+    java = os.environ.get("PAPIRO_PDF_JAVA") or shutil.which("java") or "java"
     done = subprocess.run(
         [java, "-cp", str(Path(jars) / "*"), str(VERAPDF / "VeraCheck.java"), "2b"]
         + [str(path) for path in paths],

@@ -108,7 +108,7 @@ def test_the_password_is_never_written_to_the_settings(quiet, sample, settings):
     quiet.ask_password = lambda path: PdfDocument(path, "lector")
     assert quiet.open_document(sample("con-contrasena.pdf"))
     quiet.close()
-    assert "lector" not in settings.path.read_text(encoding="utf-8").replace("lector-pdf", "")
+    assert "lector" not in settings.path.read_text(encoding="utf-8").replace("papiro-pdf", "")
 
 
 def test_coming_back_to_the_last_tabs_asks_for_the_password_again(

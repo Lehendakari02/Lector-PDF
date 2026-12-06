@@ -1,6 +1,6 @@
 """Tests for scanning (``app.core.scanner`` and the Windows bridge ``wia``).
 
-No scanner is needed: the made-up scanner of ``LECTOR_PDF_TEST_SCANNER``
+No scanner is needed: the made-up scanner of ``PAPIRO_PDF_TEST_SCANNER``
 gives pictures from a folder. The bridge to Windows is tried on Windows
 with an object every Windows has (``Scripting.Dictionary``).
 """

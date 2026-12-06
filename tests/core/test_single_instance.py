@@ -165,7 +165,7 @@ def test_three_copies_started_at_once_end_in_one_window(tmp_path):
         subprocess.Popen([sys.executable, "-m", "app.main", str(examples / name)], env=env)
         for name in names
     ]
-    settings = tmp_path / "Lector-PDF" / "ajustes.json"
+    settings = tmp_path / "Papiro-PDF" / "ajustes.json"
     try:
         deadline = time.monotonic() + 90
         remembered = ""

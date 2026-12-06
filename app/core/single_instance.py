@@ -44,8 +44,8 @@ def default_address(folder: Path | None = None) -> str:
         user = ""
     mark = hashlib.sha256(f"{user}|{os.path.normcase(str(folder))}".encode()).hexdigest()[:16]
     if sys.platform == "win32":
-        return rf"\\.\pipe\lector-pdf-{mark}"
-    return str(Path(tempfile.gettempdir()) / f"lector-pdf-{mark}.sock")
+        return rf"\\.\pipe\papiro-pdf-{mark}"
+    return str(Path(tempfile.gettempdir()) / f"papiro-pdf-{mark}.sock")
 
 
 def load_key(folder: Path | None = None) -> bytes:

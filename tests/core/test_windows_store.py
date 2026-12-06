@@ -132,7 +132,7 @@ def installed(request):
     """A throw-away certificate installed in the personal store of Windows."""
     key_kind, modern = KINDS[request.param]
     key = certificates.new_key(key_kind)
-    name = f"Lector-PDF prueba {request.param}"
+    name = f"Papiro-PDF prueba {request.param}"
     certificate = certificates.make_certificate(name, key)
     der = certificates.der(certificate)
     info = describe(der)

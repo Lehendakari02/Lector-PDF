@@ -16,15 +16,15 @@ from app.ui.settings_dialog import SettingsDialog
 from app.ui.updater import UpdateBanner, Updater
 
 PREFIX = updates.DOWNLOAD_PREFIX
-INSTALLER = "Lector-PDF-0.2.0-instalador.exe"
-PORTABLE = "Lector-PDF-0.2.0-portatil.zip"
+INSTALLER = "Papiro-PDF-0.2.0-instalador.exe"
+PORTABLE = "Papiro-PDF-0.2.0-portatil.zip"
 
 
 def portable_zip() -> bytes:
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w") as archive:
-        archive.writestr("Lector-PDF/Lector-PDF.exe", b"new program")
-        archive.writestr("Lector-PDF/portable.txt", b"")
+        archive.writestr("Papiro-PDF/Papiro-PDF.exe", b"new program")
+        archive.writestr("Papiro-PDF/portable.txt", b"")
     return data.getvalue()
 
 
@@ -214,7 +214,7 @@ def test_the_portable_version_is_unpacked_and_made_ready(make_updater, qt_app, t
     assert updater.start_update(updater.release)
     finish(updater, qt_app)
     (command,) = heard.ready
-    new_program = tmp_path / "datos" / updates.UPDATE_FOLDER / "nueva" / "Lector-PDF"
+    new_program = tmp_path / "datos" / updates.UPDATE_FOLDER / "nueva" / "Papiro-PDF"
     assert command[0] == str(new_program / updates.EXE_NAME)
     assert (new_program / updates.EXE_NAME).read_bytes() == b"new program"
     assert updates.APPLY_FLAG in command
@@ -425,7 +425,7 @@ def test_the_installation_runs_after_the_program_has_closed(monkeypatch):
     monkeypatch.setattr(
         program.subprocess, "Popen", lambda command, **options: ran.append((command, options))
     )
-    assert program.main(["lector-pdf", program.AUTOCLOSE_FLAG]) == 0
+    assert program.main(["papiro-pdf", program.AUTOCLOSE_FLAG]) == 0
     ((command, options),) = ran
     assert command == ["instalador.exe", "/SILENT"]
     assert options["env"].get("PYINSTALLER_RESET_ENVIRONMENT") == "1"
@@ -437,7 +437,7 @@ def test_no_version_is_looked_for_in_the_automatic_checks(monkeypatch):
 
     asked = []
     monkeypatch.setattr(updates, "newer_release", lambda *a, **k: asked.append(True))
-    assert program.main(["lector-pdf", program.AUTOCLOSE_FLAG]) == 0
+    assert program.main(["papiro-pdf", program.AUTOCLOSE_FLAG]) == 0
     assert asked == []
 
 
@@ -451,8 +451,8 @@ def test_the_new_version_takes_the_place_of_the_old_one(monkeypatch, tmp_path):
         return True
 
     monkeypatch.setattr(program, "apply_portable_update", fake_apply)
-    target = tmp_path / "Lector-PDF"
-    start = ["lector-pdf", program.APPLY_FLAG]
+    target = tmp_path / "Papiro-PDF"
+    start = ["papiro-pdf", program.APPLY_FLAG]
     assert program.main([*start, str(target), "1234"]) == 0
     assert program.main([*start, str(target), "1234", program.NO_START_FLAG]) == 0
     assert done == [

@@ -5188,7 +5188,7 @@ class MainWindow(QMainWindow):
         """Open an earlier version in its own tab, to look at it. Nothing changes."""
         moment = datetime.fromtimestamp(version.when).strftime("%d-%m-%Y %H.%M")
         name = self.tr("{0} (versión del {1}).pdf").format(version.document.stem, moment)
-        copy = Path(tempfile.gettempdir()) / "Lector-PDF versiones" / name
+        copy = Path(tempfile.gettempdir()) / "Papiro PDF versiones" / name
         try:
             copy.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(version.file, copy)

@@ -44,7 +44,7 @@ class HelpWindow(QDialog):
         run: Callable[[Topic], None],
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle(self.tr("Ayuda de Lector-PDF"))
+        self.setWindowTitle(self.tr("Ayuda de Papiro PDF"))
         self.setObjectName("helpWindow")
         self.setWindowFlags(Qt.WindowType.Window)
         self.setModal(False)

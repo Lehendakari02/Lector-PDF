@@ -4,7 +4,7 @@ Usage (from the repository root, only after changing the logo or the colours):
     python packaging/make_images.py
 
 Result:
-- ``packaging/lector-pdf.ico``: the icon of the program file and the installer.
+- ``packaging/papiro-pdf.ico``: the icon of the program file and the installer.
 - ``app/recursos/interfaz/marca-*.png``: the tick of a checked box, one per theme.
 - ``app/recursos/interfaz/flecha-*.png``: the arrow of a drop-down list, one per theme.
 """
@@ -68,7 +68,7 @@ def ico_bytes(images: list[bytes], sizes: tuple[int, ...]) -> bytes:
 def main() -> int:
     app = QGuiApplication.instance() or QGuiApplication(["make_images", "-platform", "offscreen"])
     logos = [png_bytes(render(icons.LOGO, size)) for size in ICO_SIZES]
-    (ROOT / "packaging" / "lector-pdf.ico").write_bytes(ico_bytes(logos, ICO_SIZES))
+    (ROOT / "packaging" / "papiro-pdf.ico").write_bytes(ico_bytes(logos, ICO_SIZES))
     folder = ROOT / "app" / "recursos" / "interfaz"
     folder.mkdir(parents=True, exist_ok=True)
     for name, colours in (("clara", theme.LIGHT), ("oscura", theme.DARK)):

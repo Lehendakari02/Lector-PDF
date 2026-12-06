@@ -73,7 +73,7 @@ def test_file_stays_small(tmp_path, monkeypatch):
 
 def test_report_without_errors(tmp_path):
     report = ErrorLog(tmp_path / "errores.jsonl").build_report()
-    assert report.startswith("Informe de error de Lector-PDF")
+    assert report.startswith("Informe de error de Papiro-PDF")
     assert f"Programa: {__version__}" in report
     assert "PyMuPDF" in report and "Sistema:" in report
     assert "No hay errores registrados." in report

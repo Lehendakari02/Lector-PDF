@@ -1,6 +1,6 @@
 # Primer prompt (para pegar al empezar el hilo de construcción)
 
-Vamos a construir **Lector-PDF**, un lector, editor y firmador de PDF para Windows.
+Vamos a construir **Lector-PDF** (hoy **Papiro PDF**), un lector, editor y firmador de PDF para Windows.
 Antes de hacer nada, lee enteros:
 - `CLAUDE.md`: qué es el programa, principios, decisiones tomadas y forma de trabajar.
 - `PLAN.md`: el plan por fases y tareas, con cómo comprobar cada una.

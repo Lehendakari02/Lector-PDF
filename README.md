@@ -1,6 +1,8 @@
-# Lector-PDF
+# Papiro PDF
 
-Lector, editor y firmador de PDF **gratuito, sin anuncios y que funciona sin conexión** para Windows.
+Editor de PDF **gratuito, sin anuncios y que funciona sin conexión** para Windows: lee, anota, rellena, firma y organiza tus PDF.
+
+(Hasta la versión 1.1.1 se llamaba Lector-PDF.)
 
 Pensado para el día a día:
 
@@ -14,7 +16,7 @@ Tus documentos nunca salen de tu ordenador. Los PDFs que guarda son estándar y 
 
 ## Estado
 
-Versión 1.1: **todo lo previsto para leer, estudiar, rellenar, firmar, organizar y el papeleo de oficina**.
+Versión 1.2: **todo lo previsto para leer, estudiar, rellenar, firmar, organizar y el papeleo de oficina**.
 
 - **Leer**: pestañas que vuelven al abrir, buscador sin tildes ni mayúsculas (la ñ
   no es una n, encuentra palabras partidas con guion), índice, miniaturas, modo
@@ -53,14 +55,14 @@ Lo siguiente es la versión para Mac y Linux (Fase 7). El avance está en
 ## Descarga
 
 Para instalar la última versión en Windows 10 y 11, el enlace directo es
-[**Instalar-Lector-PDF.exe**](https://github.com/Lehendakari02/Lector-PDF/releases/latest/download/Instalar-Lector-PDF.exe)
+[**Instalar-Papiro-PDF.exe**](https://github.com/Lehendakari02/Papiro-PDF/releases/latest/download/Instalar-Papiro-PDF.exe)
 (siempre baja la más reciente; es el que se comparte).
 
-En la sección [**Releases**](https://github.com/Lehendakari02/Lector-PDF/releases)
+En la sección [**Releases**](https://github.com/Lehendakari02/Papiro-PDF/releases)
 hay además dos descargas de cada versión:
 
-- `Lector-PDF-…-instalador.exe`: se instala sin pedir permisos de administrador.
-- `Lector-PDF-…-portatil.zip`: se descomprime y funciona sin instalar. Guarda sus
+- `Papiro-PDF-…-instalador.exe`: se instala sin pedir permisos de administrador.
+- `Papiro-PDF-…-portatil.zip`: se descomprime y funciona sin instalar. Guarda sus
   ajustes en su propia carpeta.
 
 Windows puede avisar de que no conoce el programa ("Windows protegió su PC"),

@@ -1,5 +1,5 @@
 # Borra las ramas viejas cuyo trabajo ya está entero en main (ya fusionadas). No toca main, ni las ramas con
-# una PR abierta, ni las que tienen commits que no están en main. Una PR unida con «Squash» (Lector-PDF) deja la rama
+# una PR abierta, ni las que tienen commits que no están en main. Una PR unida con «Squash» (Papiro-PDF) deja la rama
 # fuera de la historia de main: cuenta como fusionada si la rama sigue justo como se unió su PR (30-nov-2026).
 # Lo normal es que GitHub ya la borre al unir (Settings → «Automatically delete head branches»); esto es el repaso.
 # Corre solo el día 1 de cada mes y borra (decidido por Julen el 14-nov: «no me voy a acordar»); una rama borrada se

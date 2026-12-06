@@ -88,7 +88,7 @@ def test_the_style_sheet_images_exist():
 
 
 def test_program_icon_file_has_every_size():
-    data = (ROOT / "packaging" / "lector-pdf.ico").read_bytes()
+    data = (ROOT / "packaging" / "papiro-pdf.ico").read_bytes()
     reserved, kind, count = struct.unpack_from("<HHH", data)
     assert (reserved, kind) == (0, 1)
     sizes = set()
@@ -109,7 +109,7 @@ def test_program_icon_file_matches_the_logo(qt_app):
     spec = importlib.util.spec_from_file_location("make_images", ROOT / "packaging/make_images.py")
     make_images = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(make_images)
-    data = (ROOT / "packaging" / "lector-pdf.ico").read_bytes()
+    data = (ROOT / "packaging" / "papiro-pdf.ico").read_bytes()
     _side, _h, _c, _r, _planes, _bits, length, offset = struct.unpack_from("<BBBBHHII", data, 6)
     stored = QImage.fromData(data[offset : offset + length], "PNG")
     assert stored == make_images.render(icons.LOGO, 16).convertToFormat(stored.format())

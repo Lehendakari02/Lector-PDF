@@ -3,8 +3,8 @@
 Usage (from the repository root):
     python packaging/build.py [--label TEXT] [--onefile]
 
-Result: ``dist/Lector-PDF/`` (a folder with ``Lector-PDF.exe`` inside), or the
-single file ``dist/onefile/Lector-PDF.exe`` with ``--onefile``.
+Result: ``dist/Papiro-PDF/`` (a folder with ``Papiro-PDF.exe`` inside), or the
+single file ``dist/onefile/Papiro-PDF.exe`` with ``--onefile``.
 
 The project ships the folder. ``--onefile`` is kept only to repeat the
 comparison: measured in task 0.2, the single file took 2.7 s to open every
@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_INFO = ROOT / "app" / "_build_info.py"
-PROGRAM_NAME = "Lector-PDF"
+PROGRAM_NAME = "Papiro-PDF"
 
 # Parts of Qt and Python the program does not use. Leaving them out makes the
 # download smaller and the program quicker to start.
@@ -51,7 +51,7 @@ DATA_FOLDERS = [
     "app/recursos/letras",  # the font of the arrows and symbols written on the pages
     "app/recursos/idiomas",  # the interface in other languages (English…)
 ]
-ICON = ROOT / "packaging" / "lector-pdf.ico"  # drawn by packaging/make_images.py
+ICON = ROOT / "packaging" / "papiro-pdf.ico"  # drawn by packaging/make_images.py
 
 
 def write_build_info(label: str) -> None:

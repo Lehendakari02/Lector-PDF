@@ -16,7 +16,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-EXE = "Lector-PDF.exe"
+EXE = "Papiro-PDF.exe"
 TIMEOUT_SECONDS = 180
 
 
@@ -26,7 +26,7 @@ def main() -> int:
         return 2
     built = Path(sys.argv[1]).resolve()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-        old = Path(folder) / "Lector-PDF"
+        old = Path(folder) / "Papiro-PDF"
         shutil.copytree(built, old, ignore=shutil.ignore_patterns("datos"))
         (old / "portable.txt").touch()
         (old / "solo-en-la-vieja.txt").write_text("old", encoding="utf-8")
@@ -34,7 +34,7 @@ def main() -> int:
         settings.parent.mkdir()
         settings.write_text('{"tema": "oscuro"}', encoding="utf-8")
 
-        new = old / "datos" / "actualizacion" / "nueva" / "Lector-PDF"
+        new = old / "datos" / "actualizacion" / "nueva" / "Papiro-PDF"
         shutil.copytree(built, new, ignore=shutil.ignore_patterns("datos"))
         (new / "solo-en-la-nueva.txt").write_text("new", encoding="utf-8")
 

@@ -3,7 +3,7 @@
      Only for the tests: it checks that «Guardar como PDF/A» makes real PDF/A.
      Never part of the program. A fixed version, the same everywhere.
      Download: mvn -f tests/verapdf/pom.xml dependency:copy-dependencies -DoutputDirectory=<folder>
-     then set LECTOR_PDF_VERAPDF=<folder> (and LECTOR_PDF_JAVA=<java 11 or newer>). -->
+     then set PAPIRO_PDF_VERAPDF=<folder> (and PAPIRO_PDF_JAVA=<java 11 or newer>). -->
 <project xmlns="http://maven.apache.org/POM/4.0.0">
   <modelVersion>4.0.0</modelVersion>
   <groupId>lectorpdf</groupId>
