@@ -197,6 +197,10 @@ msgstr "&Escanejar més fulls"
 msgid "&Escanear otra hoja"
 msgstr "&Escanejar un altre full"
 
+#: app/ui/mail_dialog.py
+msgid "&Escribir el correo"
+msgstr "&Escriure el correu"
+
 #: app/ui/crop_dialog.py
 #: app/ui/print_dialog.py
 msgid "&Estas páginas:"
@@ -411,6 +415,10 @@ msgstr "&Treure les tecles"
 #: app/ui/scan_dialog.py
 msgid "&Reconocer el texto para poder buscar en él"
 msgstr "&Reconèixer el text per poder-hi cercar"
+
+#: app/ui/mail_dialog.py
+msgid "&Recordarlo (se cambia en Ajustes → General)"
+msgstr "&Recordar-ho (es canvia a Configuració → General)"
 
 #: app/ui/recovery_dialog.py
 msgid "&Recuperar"
@@ -835,6 +843,10 @@ msgstr "Obre un document per poder-hi cercar."
 msgid "Abre {0}, página {1}"
 msgstr "Obre {0}, pàgina {1}"
 
+#: app/ui/main_window.py
+msgid "Abriendo un correo nuevo en {0} con «{1}»…"
+msgstr "S'està obrint un correu nou a {0} amb «{1}»…"
+
 #: app/ui/attachments_dialog.py
 #: app/ui/main_window.py
 msgid "Abriendo «{0}»…"
@@ -883,6 +895,12 @@ msgstr "Tornar a obrir l'últim document que s'ha tancat, a la pàgina on era"
 #: app/ui/main_window.py
 msgid "Abrir otra vez el último documento que se cerró, en su página"
 msgstr "Tornar a obrir l'últim document que s'ha tancat, a la seva pàgina"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+#: app/ui/main_window.py
+msgid "Abrir un correo nuevo con el documento adjunto"
+msgstr "Obrir un correu nou amb el document adjunt"
 
 #: app/ui/main_window.py
 msgid "Abrir un documento"
@@ -959,6 +977,10 @@ msgstr "endavant repetir"
 #: app/ui/series_dialog.py
 msgid "Además, &un PDF con todos juntos (para imprimir)"
 msgstr "A més, &un PDF amb tots junts (per imprimir)"
+
+#: app/ui/main_window.py
+msgid "Adjunta «{0}» al correo nuevo con el clip de adjuntar."
+msgstr "Adjunta «{0}» al correu nou amb el clip d'adjuntar."
 
 #: app/ui/help_topics.py
 msgid "adjunto adjuntos archivo dentro anexo clip factura electronica xml facturae factur-x zugferd incrustado embebido portafolio extraer sacar guardar añadir meter"
@@ -1356,6 +1378,10 @@ msgstr "Arrossega un requadre sobre el que vulguis copiar com a imatge (Esc: dei
 #: app/ui/help_topics.py
 msgid "Arrastra una página (o varias, con Ctrl o Mayús) a otro sitio."
 msgstr "Arrossega una pàgina (o diverses, amb Ctrl o Maj) a un altre lloc."
+
+#: app/ui/main_window.py
+msgid "Arrastra «{0}» desde la carpeta que se ha abierto hasta el correo nuevo."
+msgstr "Arrossega «{0}» des de la carpeta que s'ha obert fins al correu nou."
 
 #: app/ui/help_topics.py
 msgid "Arrastrando el borde derecho del marco cambias el ancho."
@@ -2051,6 +2077,7 @@ msgstr "Cancel·lat: no s'ha creat la còpia."
 #: app/ui/crop_dialog.py
 #: app/ui/keys_tab.py
 #: app/ui/link_dialog.py
+#: app/ui/mail_dialog.py
 #: app/ui/main_window.py
 #: app/ui/margin_dialog.py
 #: app/ui/my_data_dialog.py
@@ -2080,6 +2107,10 @@ msgstr "captura imatge captura de pantalla esquema"
 #: app/ui/help_topics.py
 msgid "captura instantánea imagen foto recorte esquema tabla pantallazo copiar zona"
 msgstr "captura instantània imatge foto retall esquema taula captura de pantalla copiar zona"
+
+#: app/ui/features.py
+msgid "Capturar"
+msgstr "Capturar"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -2370,6 +2401,10 @@ msgstr "Amb el retolador, el subratllat o el ratllat a la mà marques paraules d
 msgid "Con F1 sobre una función de la lista, ves cómo se usa."
 msgstr "Amb F1 sobre una funció de la llista, veus com es fa servir."
 
+#: app/ui/help_topics.py
+msgid "Con Gmail u otro correo en el navegador, se abre un correo nuevo allí y la carpeta con el PDF marcado: arrástralo al correo."
+msgstr "Amb Gmail o un altre correu al navegador, s'hi obre un correu nou i la carpeta amb el PDF marcat: arrossega'l al correu."
+
 #: app/ui/print_dialog.py
 msgid "Con las &anotaciones (subrayados, notas y dibujos)"
 msgstr "Amb les &anotacions (subratllats, notes i dibuixos)"
@@ -2401,6 +2436,14 @@ msgstr "Amb serifs (com Times)"
 #: app/ui/main_window.py
 msgid "Con renglones, como un cuaderno"
 msgstr "Amb ratlles, com una llibreta"
+
+#: app/ui/mail_dialog.py
+msgid "Con tu programa de correo, el PDF va ya adjunto en un correo nuevo. Con un correo en el navegador, se abre un correo nuevo y la carpeta con el PDF marcado: arrástralo al correo."
+msgstr "Amb el teu programa de correu, el PDF ja va adjunt en un correu nou. Amb un correu al navegador, s'obre un correu nou i la carpeta amb el PDF marcat: arrossega'l al correu."
+
+#: app/ui/settings_dialog.py
+msgid "Con tu programa de correo, el PDF va ya adjunto. Con un correo en el navegador, se abre un correo nuevo y la carpeta con el PDF marcado, para arrastrarlo."
+msgstr "Amb el teu programa de correu, el PDF ja va adjunt. Amb un correu al navegador, s'obre un correu nou i la carpeta amb el PDF marcat, per arrossegar-lo."
 
 #: app/ui/help_topics.py
 msgid "Con un dedo mueves la página; con dos, la mueves y haces zoom."
@@ -2605,6 +2648,14 @@ msgstr "Corregir el text"
 #: app/ui/pdf_view.py
 msgid "Corregir texto…"
 msgstr "Corregir el text…"
+
+#: app/ui/features.py
+msgid "Correo"
+msgstr "Correu"
+
+#: app/ui/settings_dialog.py
+msgid "Correo con el que se envían los documentos"
+msgstr "Correu amb què s'envien els documents"
 
 #: app/ui/my_data_dialog.py
 msgid "Correo electrónico"
@@ -3549,6 +3600,10 @@ msgstr "El programa llegeix el text de les pàgines a l'NVDA, el JAWS o el Narra
 msgid "El programa lo recuerda para los documentos que abras después. Solo cambia lo que ves: el PDF no cambia."
 msgstr "El programa ho recorda per als documents que obris després. Només canvia el que veus: el PDF no canvia."
 
+#: app/ui/help_topics.py
+msgid "El programa no envía nada por su cuenta: el correo sale cuando tú pulsas «Enviar»."
+msgstr "El programa no envia res pel seu compte: el correu surt quan prems «Envia»."
+
 #: app/ui/recovery_dialog.py
 msgid "El programa se cerró sin que diera tiempo a guardar. Estos documentos tenían cambios sin guardar:"
 msgstr "El programa es va tancar sense temps per desar. Aquests documents tenien canvis sense desar:"
@@ -3848,6 +3903,11 @@ msgstr "Eliminar pàgines…"
 msgid "Eliminar página…"
 msgstr "Eliminar la pàgina…"
 
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "email e-mail mail correo electrónico mandar adjuntar compartir gmail outlook hotmail thunderbird yahoo"
+msgstr "correu electrònic email e-mail mail enviar adjuntar compartir gmail outlook hotmail thunderbird yahoo"
+
 #: app/ui/stamp_dialogs.py
 msgid "Empezar en el 1 cada año (2026/0001)"
 msgstr "Començar per l'1 cada any (2026/0001)"
@@ -4110,10 +4170,30 @@ msgstr "Entre aquestes pàgines no n'hi ha cap de les que demanes."
 msgid "Entre todas pueden &ocupar:"
 msgstr "Entre totes poden &ocupar:"
 
+#: app/ui/main_window.py
+msgid "Enviar así"
+msgstr "Envia'l així"
+
+#: app/ui/main_window.py
+msgid "Enviar por &correo…"
+msgstr "Enviar per &correu…"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+#: app/ui/mail_dialog.py
+#: app/ui/main_window.py
+#: app/ui/settings_dialog.py
+msgid "Enviar por correo"
+msgstr "Enviar per correu"
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 msgid "enviar sede electrónica registro administración subir adjuntar correo aplanar fijar formulario datos ocultos metadatos autor tamaño máximo limpiar pdf/a pdfa archivar lexnet juzgado"
 msgstr "enviar seu electrònica registre administració pujar adjuntar correu aplanar fixar formulari dades ocultes metadades autor mida màxima netejar pdf/a pdfa arxivar lexnet jutjat"
+
+#: app/ui/main_window.py
+msgid "Enviar una copia más ligera"
+msgstr "Envia una còpia més lleugera"
 
 #: app/core/error_log.py
 msgid "Errores registrados: {0}. Últimos {1}:"
@@ -4304,6 +4384,10 @@ msgstr "Escrivint sobre la pàgina: -> o --> dona →, <- dona ←, <-> dona ↔
 #: app/ui/signature_dialog.py
 msgid "Escribir"
 msgstr "Escriure"
+
+#: app/ui/settings_dialog.py
+msgid "Escribir &con:"
+msgstr "Escriure &amb:"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -4598,6 +4682,10 @@ msgstr "és en una carpeta temporal"
 #: app/ui/main_window.py
 msgid "está firmado"
 msgstr "està signat"
+
+#: app/ui/main_window.py
+msgid "Está firmado con certificado, así que va tal cual: una copia más ligera ya no tendría la firma válida."
+msgstr "Està signat amb certificat, així que va tal qual: una còpia més lleugera ja no tindria la signatura vàlida."
 
 #: app/ui/clean_dialog.py
 msgid "Está firmado con certificado: en la copia esa firma ya no valdrá, porque es otro archivo."
@@ -5028,6 +5116,10 @@ msgstr "Girar la vista"
 #: app/ui/help_topics.py
 msgid "girar voltear"
 msgstr "girar voltejar"
+
+#: app/ui/mail_dialog.py
+msgid "Gmail, en el navegador"
+msgstr "Gmail, al navegador"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -5775,6 +5867,10 @@ msgstr "La contrasenya ha de tenir almenys {0} caràcters."
 msgid "La copia lleva también tus notas y subrayados."
 msgstr "La còpia porta també les teves notes i subratllats."
 
+#: app/ui/main_window.py
+msgid "La copia más ligera tiene las fotos y los escaneados a menos resolución; se lee e imprime bien. Tu documento no cambia."
+msgstr "La còpia més lleugera té les fotos i els escanejats a menys resolució; es llegeix i s'imprimeix bé. El teu document no canvia."
+
 #: app/ui/prepare_dialog.py
 msgid "La copia no pedirá contraseña: las sedes electrónicas no aceptan documentos protegidos."
 msgstr "La còpia no demanarà contrasenya: les seus electròniques no accepten documents protegits."
@@ -5858,6 +5954,10 @@ msgstr "La primera porta el &número:"
 #: app/ui/help_topics.py
 msgid "La primera vez que guardas en cada sesión, se conserva una copia de cómo estaba."
 msgstr "La primera vegada que deses en cada sessió, es conserva una còpia de com estava."
+
+#: app/ui/help_topics.py
+msgid "La primera vez que no hay programa de correo, pregunta con qué correo escribes y lo recuerda. Se cambia en Ajustes → General → Enviar por correo."
+msgstr "Si no hi ha programa de correu, la primera vegada pregunta amb quin correu escrius i ho recorda. Es canvia a Configuració → General → Enviar per correu."
 
 #: app/ui/help_topics.py
 msgid "La primera vez te pide crear tu firma."
@@ -6535,6 +6635,14 @@ msgstr "La meva signatura"
 msgid "Mi firma e iniciales"
 msgstr "La meva signatura i inicials"
 
+#: app/ui/mail_dialog.py
+msgid "Mi programa de correo (Outlook, Thunderbird…)"
+msgstr "El meu programa de correu (Outlook, Thunderbird…)"
+
+#: app/ui/mail_dialog.py
+msgid "Mi programa de correo ({0})"
+msgstr "El meu programa de correu ({0})"
+
 #: app/ui/help_topics.py
 msgid "Mientras el documento está abierto, Deshacer lo recupera. Te propone «Guardar como» para conservar el original."
 msgstr "Mentre el document està obert, Desfer ho recupera. Et proposa «Desar com a» per conservar l'original."
@@ -6685,6 +6793,10 @@ msgstr "Moure el text"
 #: app/ui/help_topics.py
 msgid "Mover, cambiar de tamaño, quitar o sustituir una imagen del propio documento"
 msgstr "Moure, canviar de mida, treure o substituir una imatge del mateix document"
+
+#: app/ui/settings_dialog.py
+msgid "Muchos correos no admiten adjuntos de más de 20 o 25 MB."
+msgstr "Molts correus no admeten adjunts de més de 20 o 25 MB."
 
 #: app/ui/main_window.py
 msgid "Muy grande"
@@ -6952,6 +7064,10 @@ msgstr "No sortiran més trucs. Es tornen a activar a Configuració → General 
 #: app/ui/help_topics.py
 msgid "No se borra nada: siguen ahí y se guardan igual."
 msgstr "No s'esborra res: continuen aquí i es desen igual."
+
+#: app/ui/main_window.py
+msgid "No se encuentra el archivo «{0}»."
+msgstr "No es troba el fitxer «{0}»."
 
 #: app/ui/scan_dialog.py
 msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado, y que tiene instalado su programa para Windows (el controlador del fabricante). Después pulsa «Buscar»."
@@ -7448,6 +7564,10 @@ msgstr "amagar censurar"
 msgid "Ofrecer &reconocer el texto al abrir un documento escaneado"
 msgstr "Oferir &reconèixer el text en obrir un document escanejat"
 
+#: app/ui/settings_dialog.py
+msgid "Ofrecer una copia más &ligera si el PDF ocupa más de 20 MB"
+msgstr "Oferir una còpia més &lleugera si el PDF ocupa més de 20 MB"
+
 #: app/ui/spelling.py
 msgid "Omitir"
 msgstr "Ometre"
@@ -7549,6 +7669,10 @@ msgstr "Una altra persona"
 msgid "Otra tecla"
 msgstr "Una altra tecla"
 
+#: app/ui/mail_dialog.py
+msgid "Otro (el que abre los enlaces de correo)"
+msgstr "Un altre (el que obre els enllaços de correu)"
+
 #: app/ui/link_dialog.py
 msgid "Otro archivo…"
 msgstr "Un altre fitxer…"
@@ -7576,6 +7700,14 @@ msgstr "Un altre programa té obert «{0}» (o s'està sincronitzant amb el núv
 #: app/ui/help_window.py
 msgid "Otro truco"
 msgstr "Un altre truc"
+
+#: app/ui/mail_dialog.py
+msgid "Outlook del trabajo o de clase (Microsoft 365), en el navegador"
+msgstr "Outlook de la feina o de classe (Microsoft 365), al navegador"
+
+#: app/ui/mail_dialog.py
+msgid "Outlook.com o Hotmail, en el navegador"
+msgstr "Outlook.com o Hotmail, al navegador"
 
 #: app/ui/library_window.py
 #: app/ui/search_panel.py
@@ -7708,6 +7840,10 @@ msgstr "Per a una signatura amb validesa legal, fes servir «Signar amb certific
 #: app/ui/help_topics.py
 msgid "Para una marca de agua, marca «Poner una marca de agua» y elige el texto («COPIA», «BORRADOR», «CONFIDENCIAL»… o escribe otro), la dirección, el tamaño, el color y la intensidad."
 msgstr "Per a una marca d'aigua, marca «Posar una marca d'aigua» i tria el text («CÒPIA», «ESBORRANY», «CONFIDENCIAL»… o escriu-ne un altre), la direcció, la mida, el color i la intensitat."
+
+#: app/ui/help_topics.py
+msgid "Para una sede electrónica o para quitar datos ocultos antes de enviarlo, usa «Preparar para enviar» (en Organizar)."
+msgstr "Per a una seu electrònica o per treure dades ocultes abans d'enviar-lo, fes servir «Preparar per enviar» (a Organitzar)."
 
 #: app/ui/help_topics.py
 msgid "Para ver uno, elígelo y pulsa «Abrir» (o haz doble clic): se abre con su programa, por ejemplo el XML de una factura con el Bloc de notas o el navegador. Un PDF adjunto se abre aquí mismo, en otra pestaña."
@@ -8012,6 +8148,10 @@ msgid "Portada &aparte"
 msgstr "Portada a &part"
 
 #: app/ui/settings_dialog.py
+msgid "Preguntar la primera vez"
+msgstr "Preguntar la primera vegada"
+
+#: app/ui/settings_dialog.py
 msgid "Preguntar qué hacer"
 msgstr "Preguntar què fer"
 
@@ -8030,6 +8170,10 @@ msgstr "S'està preparant el resum…"
 #: app/ui/main_window.py
 msgid "Preparando la página {0} de {1}…"
 msgstr "S'està preparant la pàgina {0} de {1}…"
+
+#: app/ui/main_window.py
+msgid "Preparando una copia más ligera…"
+msgstr "S'està preparant una còpia més lleugera…"
 
 #: app/ui/main_window.py
 msgid "Preparando «{0}»…"
@@ -8279,6 +8423,10 @@ msgid "Pulsa «Editar mis datos» para cambiar los datos guardados."
 msgstr "Prem «Editar les meves dades» per canviar les dades desades."
 
 #: app/ui/help_topics.py
+msgid "Pulsa «Enviar por correo» (en Leer, junto a «Imprimir», o en el menú Archivo)."
+msgstr "Prem «Enviar per correu» (a Llegir, al costat d'«Imprimir», o al menú Fitxer)."
+
+#: app/ui/help_topics.py
 msgid "Pulsa «Escanear». Con el cristal, pon la hoja siguiente y pulsa «Escanear otra hoja» tantas veces como haga falta."
 msgstr "Prem «Escanejar». Amb el vidre, posa el full següent i prem «Escanejar un altre full» tantes vegades com calgui."
 
@@ -8475,6 +8623,10 @@ msgstr "pàgina"
 #: app/ui/help_topics.py
 msgid "página en blanco rayas cuadros esquema"
 msgstr "pàgina en blanc ratlles quadres esquema"
+
+#: app/ui/features.py
+msgid "Página entera"
+msgstr "Pàgina sencera"
 
 #: app/ui/page_box.py
 msgid "Página o apartado"
@@ -9226,6 +9378,10 @@ msgstr "saltar número apartat capítol títol secció article disposició llei 
 msgid "Se &conservan:"
 msgstr "Es &conserven:"
 
+#: app/ui/mail_dialog.py
+msgid "Se abre un correo nuevo en el navegador y la carpeta con el PDF marcado: arrástralo al correo. (No hay un programa de correo como Outlook o Thunderbird que pueda adjuntarlo solo.)"
+msgstr "S'obre un correu nou al navegador i la carpeta amb el PDF marcat: arrossega'l al correu. (No hi ha cap programa de correu com Outlook o Thunderbird que el pugui adjuntar sol.)"
+
 #: app/ui/help_topics.py
 msgid "Se activa solo con un lector de pantalla; F7 lo activa a mano."
 msgstr "S'activa sol amb un lector de pantalla; F7 l'activa a mà."
@@ -9635,6 +9791,10 @@ msgid "Si el PDF no trae índice, lo dice. Para ir a un apartado por su número,
 msgstr "Si el PDF no porta índex, ho diu. Per anar a un apartat pel seu número, fes servir «Anar a l'apartat»."
 
 #: app/ui/help_topics.py
+msgid "Si el PDF ocupa más de 20 MB, ofrece enviar una copia más ligera, porque muchos correos no admiten adjuntos tan grandes. Tu documento no cambia."
+msgstr "Si el PDF ocupa més de 20 MB, ofereix enviar una còpia més lleugera, perquè molts correus no admeten adjunts tan grans. El teu document no canvia."
+
+#: app/ui/help_topics.py
 msgid "Si el PDF tenía contraseña, la copia la conserva."
 msgstr "Si el PDF tenia contrasenya, la còpia la conserva."
 
@@ -9735,8 +9895,16 @@ msgid "Si quieres, escribe un texto arriba (encabezado) o abajo (pie), como el n
 msgstr "Si vols, escriu un text a dalt (capçalera) o a baix (peu), com el nom del contracte. Amb «Afegir» poses el número de pàgina, la data d'avui o el nom del document."
 
 #: app/ui/help_topics.py
+msgid "Si tienes cambios sin guardar, primero se guardan, para que vayan en el correo."
+msgstr "Si tens canvis sense desar, primer es desen, perquè vagin al correu."
+
+#: app/ui/help_topics.py
 msgid "Si tienes Office o LibreOffice instalados, el Word antiguo, el Excel y el PowerPoint los convierten ellos, y se ven exactamente igual. Sin ellos, el programa los lee solo: cada hoja de Excel sale como una tabla y cada diapositiva como una página (de un .ppt antiguo, solo su texto)."
 msgstr "Si tens l'Office o el LibreOffice instal·lats, el Word antic, l'Excel i el PowerPoint els converteixen ells, i es veuen exactament igual. Sense ells, el programa els llegeix sol: cada full d'Excel surt com una taula i cada diapositiva com una pàgina (d'un .ppt antic, només el text)."
+
+#: app/ui/help_topics.py
+msgid "Si tienes un programa de correo como Outlook o Thunderbird, se abre un correo nuevo con el PDF ya adjunto y el nombre del documento como asunto: escribe a quién y pulsa «Enviar» en tu correo."
+msgstr "Si tens un programa de correu com Outlook o Thunderbird, s'obre un correu nou amb el PDF ja adjunt i el nom del document com a assumpte: escriu a qui va i prem «Envia» al teu correu."
 
 #: app/ui/help_topics.py
 msgid "Si tu escáner no aparece, instala su programa para Windows (el controlador del fabricante), enciéndelo y pulsa «Buscar». Sirve cualquier escáner que funcione con «Fax y Escáner de Windows»."
@@ -11012,6 +11180,10 @@ msgstr "Ja hi ha un altre camp que es diu «{name}». Tria un altre nom."
 msgid "Ya se ha usado un lápiz en este ordenador: el dedo solo mueve la página, para poder apoyar la mano al escribir."
 msgstr "Ja s'ha fet servir un llapis en aquest ordinador: el dit només mou la pàgina, per poder recolzar la mà en escriure."
 
+#: app/ui/mail_dialog.py
+msgid "Yahoo Mail, en el navegador"
+msgstr "Yahoo Mail, al navegador"
+
 #: app/ui/my_data_dialog.py
 msgid "Yo"
 msgstr "Jo"
@@ -11224,6 +11396,10 @@ msgid "{0} minutos"
 msgstr "{0} minuts"
 
 #: app/ui/main_window.py
+msgid "{0} no ha podido abrir el correo nuevo. Puedes escribirlo en el navegador y adjuntar el PDF arrastrándolo."
+msgstr "{0} no ha pogut obrir el correu nou. Pots escriure'l al navegador i adjuntar el PDF arrossegant-lo."
+
+#: app/ui/main_window.py
 msgid "{0} no se han podido leer."
 msgstr "{0} no s'han pogut llegir."
 
@@ -11334,6 +11510,10 @@ msgstr "«Girar l'ordre» posa l'última pàgina primer."
 #: app/ui/help_topics.py
 msgid "«En orden inverso» saca la última primero, para impresoras que dejan las hojas boca arriba."
 msgstr "«En ordre invers» treu l'última primer, per a impressores que deixen els fulls cara amunt."
+
+#: app/ui/help_topics.py
+msgid "«Enviar por correo» abre un correo nuevo con el PDF adjunto: solo escribes a quién."
+msgstr "«Enviar per correu» obre un correu nou amb el PDF adjunt: només has d'escriure a qui va."
 
 #: app/ui/help_topics.py
 msgid "«Escanear» pasa todas las hojas del alimentador a un PDF en el que se puede buscar."
@@ -11496,6 +11676,10 @@ msgid "«{0}» o su carpeta no se pueden cambiar (es de solo lectura). Guárdalo
 msgstr "«{0}» o la seva carpeta no es poden canviar (és de només lectura). Desa'l en un altre lloc amb «Desar com a»."
 
 #: app/ui/main_window.py
+msgid "«{0}» ocupa {1}. Muchos correos no admiten adjuntos de más de 20 o 25 MB."
+msgstr "«{0}» ocupa {1}. Molts correus no admeten adjunts de més de 20 o 25 MB."
+
+#: app/ui/main_window.py
 msgid "«{0}» quedará como estaba {1}.\n\nLo de ahora se guarda como una versión más, por si quieres volver."
 msgstr "«{0}» quedarà com estava {1}.\n\nEl d'ara es desa com una versió més, per si hi vols tornar."
 
@@ -11566,6 +11750,10 @@ msgstr "· «{0}»: té contrasenya (obre'l abans al programa)."
 #: app/ui/link_dialog.py
 msgid "¿A qué documento lleva «{0}»?"
 msgstr "A quin document porta «{0}»?"
+
+#: app/ui/mail_dialog.py
+msgid "¿Con qué correo escribes?"
+msgstr "Amb quin correu escrius?"
 
 #: app/ui/organize_dialogs.py
 msgid "¿De qué páginas?"

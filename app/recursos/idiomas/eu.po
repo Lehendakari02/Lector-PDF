@@ -197,6 +197,10 @@ msgstr "&Eskaneatu orri gehiago"
 msgid "&Escanear otra hoja"
 msgstr "&Eskaneatu beste orri bat"
 
+#: app/ui/mail_dialog.py
+msgid "&Escribir el correo"
+msgstr "&Idatzi mezua"
+
 #: app/ui/crop_dialog.py
 #: app/ui/print_dialog.py
 msgid "&Estas páginas:"
@@ -411,6 +415,10 @@ msgstr "&Kendu teklak"
 #: app/ui/scan_dialog.py
 msgid "&Reconocer el texto para poder buscar en él"
 msgstr "&Ezagutu testua bertan bilatu ahal izateko"
+
+#: app/ui/mail_dialog.py
+msgid "&Recordarlo (se cambia en Ajustes → General)"
+msgstr "&Gogoratu (Ezarpenak → Orokorra atalean aldatzen da)"
 
 #: app/ui/recovery_dialog.py
 msgid "&Recuperar"
@@ -835,6 +843,10 @@ msgstr "Ireki dokumentu bat bertan bilatu ahal izateko."
 msgid "Abre {0}, página {1}"
 msgstr "Ireki {0}, {1}. orrialdea"
 
+#: app/ui/main_window.py
+msgid "Abriendo un correo nuevo en {0} con «{1}»…"
+msgstr "Mezu berri bat irekitzen {0}(e)n «{1}» eranskinarekin…"
+
 #: app/ui/attachments_dialog.py
 #: app/ui/main_window.py
 msgid "Abriendo «{0}»…"
@@ -883,6 +895,12 @@ msgstr "Ireki berriro itxitako azken dokumentua, zegoen orrialdean"
 #: app/ui/main_window.py
 msgid "Abrir otra vez el último documento que se cerró, en su página"
 msgstr "Ireki berriro itxitako azken dokumentua, bere orrialdean"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+#: app/ui/main_window.py
+msgid "Abrir un correo nuevo con el documento adjunto"
+msgstr "Ireki mezu berri bat dokumentua erantsita"
 
 #: app/ui/main_window.py
 msgid "Abrir un documento"
@@ -959,6 +977,10 @@ msgstr "aurrera errepikatu"
 #: app/ui/series_dialog.py
 msgid "Además, &un PDF con todos juntos (para imprimir)"
 msgstr "Gainera, &PDF bat denak batera (inprimatzeko)"
+
+#: app/ui/main_window.py
+msgid "Adjunta «{0}» al correo nuevo con el clip de adjuntar."
+msgstr "Erantsi «{0}» mezu berriari klipa sakatuta."
 
 #: app/ui/help_topics.py
 msgid "adjunto adjuntos archivo dentro anexo clip factura electronica xml facturae factur-x zugferd incrustado embebido portafolio extraer sacar guardar añadir meter"
@@ -1356,6 +1378,10 @@ msgstr "Arrastatu koadro bat irudi gisa kopiatu nahi duzunaren gainean (Esc: utz
 #: app/ui/help_topics.py
 msgid "Arrastra una página (o varias, con Ctrl o Mayús) a otro sitio."
 msgstr "Arrastatu orrialde bat (edo hainbat, Ctrl edo Maius-ekin) beste leku batera."
+
+#: app/ui/main_window.py
+msgid "Arrastra «{0}» desde la carpeta que se ha abierto hasta el correo nuevo."
+msgstr "Arrastatu «{0}» ireki den karpetatik mezu berrira."
 
 #: app/ui/help_topics.py
 msgid "Arrastrando el borde derecho del marco cambias el ancho."
@@ -2051,6 +2077,7 @@ msgstr "Bertan behera utzita: ez da kopia sortu."
 #: app/ui/crop_dialog.py
 #: app/ui/keys_tab.py
 #: app/ui/link_dialog.py
+#: app/ui/mail_dialog.py
 #: app/ui/main_window.py
 #: app/ui/margin_dialog.py
 #: app/ui/my_data_dialog.py
@@ -2080,6 +2107,10 @@ msgstr "pantaila-argazki irudi eskema"
 #: app/ui/help_topics.py
 msgid "captura instantánea imagen foto recorte esquema tabla pantallazo copiar zona"
 msgstr "pantaila-argazki berehalako irudi argazki moztu eskema taula kopiatu eremu"
+
+#: app/ui/features.py
+msgid "Capturar"
+msgstr "Kapturatu"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -2370,6 +2401,10 @@ msgstr "Errotuladorea, azpimarra edo marratua eskuan, zure testuko hitzak markat
 msgid "Con F1 sobre una función de la lista, ves cómo se usa."
 msgstr "Zerrendako funtzio baten gainean F1 sakatuta, nola erabiltzen den ikusten duzu."
 
+#: app/ui/help_topics.py
+msgid "Con Gmail u otro correo en el navegador, se abre un correo nuevo allí y la carpeta con el PDF marcado: arrástralo al correo."
+msgstr "Gmail edo nabigatzaileko beste posta batekin, mezu berri bat irekitzen da han, eta PDFa hautatuta duen karpeta: arrastatu mezura."
+
 #: app/ui/print_dialog.py
 msgid "Con las &anotaciones (subrayados, notas y dibujos)"
 msgstr "&Oharrekin (azpimarrak, oharrak eta marrazkiak)"
@@ -2401,6 +2436,14 @@ msgstr "Serifekin (Times bezala)"
 #: app/ui/main_window.py
 msgid "Con renglones, como un cuaderno"
 msgstr "Lerroekin, koaderno bat bezala"
+
+#: app/ui/mail_dialog.py
+msgid "Con tu programa de correo, el PDF va ya adjunto en un correo nuevo. Con un correo en el navegador, se abre un correo nuevo y la carpeta con el PDF marcado: arrástralo al correo."
+msgstr "Zure posta-programarekin, PDFa erantsita dator mezu berri batean. Nabigatzaileko posta batekin, mezu berri bat irekitzen da eta PDFa hautatuta duen karpeta: arrastatu mezura."
+
+#: app/ui/settings_dialog.py
+msgid "Con tu programa de correo, el PDF va ya adjunto. Con un correo en el navegador, se abre un correo nuevo y la carpeta con el PDF marcado, para arrastrarlo."
+msgstr "Zure posta-programarekin, PDFa erantsita dator. Nabigatzaileko posta batekin, mezu berri bat irekitzen da eta PDFa hautatuta duen karpeta, arrastatzeko."
 
 #: app/ui/help_topics.py
 msgid "Con un dedo mueves la página; con dos, la mueves y haces zoom."
@@ -2605,6 +2648,14 @@ msgstr "Zuzendu testua"
 #: app/ui/pdf_view.py
 msgid "Corregir texto…"
 msgstr "Zuzendu testua…"
+
+#: app/ui/features.py
+msgid "Correo"
+msgstr "Posta"
+
+#: app/ui/settings_dialog.py
+msgid "Correo con el que se envían los documentos"
+msgstr "Dokumentuak bidaltzeko posta"
 
 #: app/ui/my_data_dialog.py
 msgid "Correo electrónico"
@@ -3549,6 +3600,10 @@ msgstr "Programak orrialdeen testua irakurtzen die NVDA, JAWS edo Narradorri."
 msgid "El programa lo recuerda para los documentos que abras después. Solo cambia lo que ves: el PDF no cambia."
 msgstr "Programak gogoratzen du gero irekitzen dituzun dokumentuetarako. Ikusten duzuna bakarrik aldatzen da: PDFa ez da aldatzen."
 
+#: app/ui/help_topics.py
+msgid "El programa no envía nada por su cuenta: el correo sale cuando tú pulsas «Enviar»."
+msgstr "Programak ez du ezer bidaltzen bere kabuz: mezua «Bidali» sakatzen duzunean irteten da."
+
 #: app/ui/recovery_dialog.py
 msgid "El programa se cerró sin que diera tiempo a guardar. Estos documentos tenían cambios sin guardar:"
 msgstr "Programa gordetzeko astirik gabe itxi zen. Dokumentu hauek gorde gabeko aldaketak zituzten:"
@@ -3848,6 +3903,11 @@ msgstr "Ezabatu orrialdeak…"
 msgid "Eliminar página…"
 msgstr "Ezabatu orrialdea…"
 
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "email e-mail mail correo electrónico mandar adjuntar compartir gmail outlook hotmail thunderbird yahoo"
+msgstr "posta elektronikoa mezua email e-mail mail bidali erantsi partekatu gmail outlook hotmail thunderbird yahoo"
+
 #: app/ui/stamp_dialogs.py
 msgid "Empezar en el 1 cada año (2026/0001)"
 msgstr "Hasi 1ean urtero (2026/0001)"
@@ -4110,10 +4170,30 @@ msgstr "Orrialde horien artean ez dago eskatzen duzunetako bat ere."
 msgid "Entre todas pueden &ocupar:"
 msgstr "Denen artean &har dezakete:"
 
+#: app/ui/main_window.py
+msgid "Enviar así"
+msgstr "Bidali horrela"
+
+#: app/ui/main_window.py
+msgid "Enviar por &correo…"
+msgstr "Bidali &posta bidez…"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+#: app/ui/mail_dialog.py
+#: app/ui/main_window.py
+#: app/ui/settings_dialog.py
+msgid "Enviar por correo"
+msgstr "Bidali posta bidez"
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 msgid "enviar sede electrónica registro administración subir adjuntar correo aplanar fijar formulario datos ocultos metadatos autor tamaño máximo limpiar pdf/a pdfa archivar lexnet juzgado"
 msgstr "bidali egoitza elektroniko erregistro administrazio igo erantsi posta lautu finkatu inprimaki datu ezkutuak metadatuak egile tamaina maximo garbitu pdf/a pdfa artxibatu lexnet epaitegi"
+
+#: app/ui/main_window.py
+msgid "Enviar una copia más ligera"
+msgstr "Bidali kopia arinago bat"
 
 #: app/core/error_log.py
 msgid "Errores registrados: {0}. Últimos {1}:"
@@ -4304,6 +4384,10 @@ msgstr "Orrialdearen gainean idaztean: -> edo --> → ematen du, <- ←, <-> ↔
 #: app/ui/signature_dialog.py
 msgid "Escribir"
 msgstr "Idatzi"
+
+#: app/ui/settings_dialog.py
+msgid "Escribir &con:"
+msgstr "Idazteko &posta:"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -4598,6 +4682,10 @@ msgstr "behin-behineko karpeta batean dago"
 #: app/ui/main_window.py
 msgid "está firmado"
 msgstr "sinatuta dago"
+
+#: app/ui/main_window.py
+msgid "Está firmado con certificado, así que va tal cual: una copia más ligera ya no tendría la firma válida."
+msgstr "Ziurtagiriarekin sinatuta dago; beraz, dagoen bezala doa: kopia arinago batek ez luke sinadura baliozkorik izango."
 
 #: app/ui/clean_dialog.py
 msgid "Está firmado con certificado: en la copia esa firma ya no valdrá, porque es otro archivo."
@@ -5028,6 +5116,10 @@ msgstr "Biratu ikuspegia"
 #: app/ui/help_topics.py
 msgid "girar voltear"
 msgstr "biratu irauli"
+
+#: app/ui/mail_dialog.py
+msgid "Gmail, en el navegador"
+msgstr "Gmail, nabigatzailean"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -5775,6 +5867,10 @@ msgstr "Pasahitzak gutxienez {0} karaktere izan behar ditu."
 msgid "La copia lleva también tus notas y subrayados."
 msgstr "Kopiak zure ohar eta azpimarrak ere baditu."
 
+#: app/ui/main_window.py
+msgid "La copia más ligera tiene las fotos y los escaneados a menos resolución; se lee e imprime bien. Tu documento no cambia."
+msgstr "Kopia arinagoak argazkiak eta eskaneatutakoak bereizmen txikiagoan ditu; ondo irakurtzen eta inprimatzen da. Zure dokumentua ez da aldatzen."
+
 #: app/ui/prepare_dialog.py
 msgid "La copia no pedirá contraseña: las sedes electrónicas no aceptan documentos protegidos."
 msgstr "Kopiak ez du pasahitzik eskatuko: egoitza elektronikoek ez dituzte babestutako dokumentuak onartzen."
@@ -5858,6 +5954,10 @@ msgstr "Lehenak &zenbaki hau darama:"
 #: app/ui/help_topics.py
 msgid "La primera vez que guardas en cada sesión, se conserva una copia de cómo estaba."
 msgstr "Saio bakoitzean lehen aldiz gordetzean, nola zegoen kopia bat gordetzen da."
+
+#: app/ui/help_topics.py
+msgid "La primera vez que no hay programa de correo, pregunta con qué correo escribes y lo recuerda. Se cambia en Ajustes → General → Enviar por correo."
+msgstr "Posta-programarik ez badago, lehen aldian galdetzen du zein postarekin idazten duzun, eta gogoratu egiten du. Ezarpenak → Orokorra → Bidali posta bidez atalean aldatzen da."
 
 #: app/ui/help_topics.py
 msgid "La primera vez te pide crear tu firma."
@@ -6535,6 +6635,14 @@ msgstr "Nire sinadura"
 msgid "Mi firma e iniciales"
 msgstr "Nire sinadura eta inizialak"
 
+#: app/ui/mail_dialog.py
+msgid "Mi programa de correo (Outlook, Thunderbird…)"
+msgstr "Nire posta-programa (Outlook, Thunderbird…)"
+
+#: app/ui/mail_dialog.py
+msgid "Mi programa de correo ({0})"
+msgstr "Nire posta-programa ({0})"
+
 #: app/ui/help_topics.py
 msgid "Mientras el documento está abierto, Deshacer lo recupera. Te propone «Guardar como» para conservar el original."
 msgstr "Dokumentua irekita dagoen bitartean, Desegin aukerak berreskuratzen du. «Gorde honela» proposatzen dizu jatorrizkoa gordetzeko."
@@ -6685,6 +6793,10 @@ msgstr "Mugitu testua"
 #: app/ui/help_topics.py
 msgid "Mover, cambiar de tamaño, quitar o sustituir una imagen del propio documento"
 msgstr "Mugitu, tamainaz aldatu, kendu edo ordeztu dokumentuko bertako irudi bat"
+
+#: app/ui/settings_dialog.py
+msgid "Muchos correos no admiten adjuntos de más de 20 o 25 MB."
+msgstr "Posta askok ez dute onartzen 20 edo 25 MB baino gehiagoko eranskinik."
 
 #: app/ui/main_window.py
 msgid "Muy grande"
@@ -6952,6 +7064,10 @@ msgstr "Ez da trikimailu gehiago aterako. Ezarpenak → Orokorra → Programa ir
 #: app/ui/help_topics.py
 msgid "No se borra nada: siguen ahí y se guardan igual."
 msgstr "Ez da ezer ezabatzen: hor jarraitzen dute eta berdin gordetzen dira."
+
+#: app/ui/main_window.py
+msgid "No se encuentra el archivo «{0}»."
+msgstr "Ez da aurkitzen «{0}» fitxategia."
 
 #: app/ui/scan_dialog.py
 msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado, y que tiene instalado su programa para Windows (el controlador del fabricante). Después pulsa «Buscar»."
@@ -7448,6 +7564,10 @@ msgstr "ezkutatu zentsuratu"
 msgid "Ofrecer &reconocer el texto al abrir un documento escaneado"
 msgstr "Eskaini testua &ezagutzea eskaneatutako dokumentu bat irekitzean"
 
+#: app/ui/settings_dialog.py
+msgid "Ofrecer una copia más &ligera si el PDF ocupa más de 20 MB"
+msgstr "Eskaini kopia &arinago bat PDFak 20 MB baino gehiago baditu"
+
 #: app/ui/spelling.py
 msgid "Omitir"
 msgstr "Ez ikusi"
@@ -7549,6 +7669,10 @@ msgstr "Beste pertsona bat"
 msgid "Otra tecla"
 msgstr "Beste tekla bat"
 
+#: app/ui/mail_dialog.py
+msgid "Otro (el que abre los enlaces de correo)"
+msgstr "Beste bat (posta-estekak irekitzen dituena)"
+
 #: app/ui/link_dialog.py
 msgid "Otro archivo…"
 msgstr "Beste fitxategi bat…"
@@ -7576,6 +7700,14 @@ msgstr "Beste programa batek «{0}» irekita du (edo hodeiarekin sinkronizatzen 
 #: app/ui/help_window.py
 msgid "Otro truco"
 msgstr "Beste trikimailu bat"
+
+#: app/ui/mail_dialog.py
+msgid "Outlook del trabajo o de clase (Microsoft 365), en el navegador"
+msgstr "Laneko edo ikastetxeko Outlook (Microsoft 365), nabigatzailean"
+
+#: app/ui/mail_dialog.py
+msgid "Outlook.com o Hotmail, en el navegador"
+msgstr "Outlook.com edo Hotmail, nabigatzailean"
 
 #: app/ui/library_window.py
 #: app/ui/search_panel.py
@@ -7708,6 +7840,10 @@ msgstr "Balio legala duen sinadura baterako, erabili «Sinatu ziurtagiriarekin»
 #: app/ui/help_topics.py
 msgid "Para una marca de agua, marca «Poner una marca de agua» y elige el texto («COPIA», «BORRADOR», «CONFIDENCIAL»… o escribe otro), la dirección, el tamaño, el color y la intensidad."
 msgstr "Ur-marka baterako, markatu «Jarri ur-marka» eta aukeratu testua («KOPIA», «ZIRRIBORROA», «KONFIDENTZIALA»… edo idatzi beste bat), norabidea, tamaina, kolorea eta intentsitatea."
+
+#: app/ui/help_topics.py
+msgid "Para una sede electrónica o para quitar datos ocultos antes de enviarlo, usa «Preparar para enviar» (en Organizar)."
+msgstr "Egoitza elektroniko baterako edo bidali aurretik ezkutuko datuak kentzeko, erabili «Prestatu bidaltzeko» (Antolatu atalean)."
 
 #: app/ui/help_topics.py
 msgid "Para ver uno, elígelo y pulsa «Abrir» (o haz doble clic): se abre con su programa, por ejemplo el XML de una factura con el Bloc de notas o el navegador. Un PDF adjunto se abre aquí mismo, en otra pestaña."
@@ -8012,6 +8148,10 @@ msgid "Portada &aparte"
 msgstr "Azala &bereizita"
 
 #: app/ui/settings_dialog.py
+msgid "Preguntar la primera vez"
+msgstr "Galdetu lehen aldian"
+
+#: app/ui/settings_dialog.py
 msgid "Preguntar qué hacer"
 msgstr "Galdetu zer egin"
 
@@ -8030,6 +8170,10 @@ msgstr "Laburpena prestatzen…"
 #: app/ui/main_window.py
 msgid "Preparando la página {0} de {1}…"
 msgstr "{0}/{1}. orrialdea prestatzen…"
+
+#: app/ui/main_window.py
+msgid "Preparando una copia más ligera…"
+msgstr "Kopia arinago bat prestatzen…"
 
 #: app/ui/main_window.py
 msgid "Preparando «{0}»…"
@@ -8279,6 +8423,10 @@ msgid "Pulsa «Editar mis datos» para cambiar los datos guardados."
 msgstr "Sakatu «Editatu nire datuak» gordetako datuak aldatzeko."
 
 #: app/ui/help_topics.py
+msgid "Pulsa «Enviar por correo» (en Leer, junto a «Imprimir», o en el menú Archivo)."
+msgstr "Sakatu «Bidali posta bidez» (Irakurri atalean, «Inprimatu»-ren ondoan, edo Fitxategia menuan)."
+
+#: app/ui/help_topics.py
 msgid "Pulsa «Escanear». Con el cristal, pon la hoja siguiente y pulsa «Escanear otra hoja» tantas veces como haga falta."
 msgstr "Sakatu «Eskaneatu». Kristalarekin, jarri hurrengo orria eta sakatu «Eskaneatu beste orri bat» behar adina aldiz."
 
@@ -8475,6 +8623,10 @@ msgstr "orrialdea"
 #: app/ui/help_topics.py
 msgid "página en blanco rayas cuadros esquema"
 msgstr "orrialde zuri marrak laukiak eskema"
+
+#: app/ui/features.py
+msgid "Página entera"
+msgstr "Orrialde osoa"
 
 #: app/ui/page_box.py
 msgid "Página o apartado"
@@ -9226,6 +9378,10 @@ msgstr "joan zenbakia atala kapitulua titulua sekzioa artikulua xedapena legea b
 msgid "Se &conservan:"
 msgstr "&Gordetzen dira:"
 
+#: app/ui/mail_dialog.py
+msgid "Se abre un correo nuevo en el navegador y la carpeta con el PDF marcado: arrástralo al correo. (No hay un programa de correo como Outlook o Thunderbird que pueda adjuntarlo solo.)"
+msgstr "Mezu berri bat irekitzen da nabigatzailean, eta PDFa hautatuta duen karpeta: arrastatu mezura. (Ez dago Outlook edo Thunderbird bezalako posta-programarik bere kabuz eransteko.)"
+
 #: app/ui/help_topics.py
 msgid "Se activa solo con un lector de pantalla; F7 lo activa a mano."
 msgstr "Pantaila-irakurgailu batekin bakarrik aktibatzen da berez; F7k eskuz aktibatzen du."
@@ -9635,6 +9791,10 @@ msgid "Si el PDF no trae índice, lo dice. Para ir a un apartado por su número,
 msgstr "PDFak aurkibiderik ez badu, esan egiten du. Atal batera haren zenbakiaz joateko, erabili «Joan atalera»."
 
 #: app/ui/help_topics.py
+msgid "Si el PDF ocupa más de 20 MB, ofrece enviar una copia más ligera, porque muchos correos no admiten adjuntos tan grandes. Tu documento no cambia."
+msgstr "PDFak 20 MB baino gehiago baditu, kopia arinago bat bidaltzea eskaintzen du, posta askok ez baitute hain eranskin handirik onartzen. Zure dokumentua ez da aldatzen."
+
+#: app/ui/help_topics.py
 msgid "Si el PDF tenía contraseña, la copia la conserva."
 msgstr "PDFak pasahitza bazuen, kopiak gordetzen du."
 
@@ -9735,8 +9895,16 @@ msgid "Si quieres, escribe un texto arriba (encabezado) o abajo (pie), como el n
 msgstr "Nahi baduzu, idatzi testu bat goian (goiburua) edo behean (orri-oina), kontratuaren izena bezala. «Gehitu» aukerarekin orrialde-zenbakia, gaurko data edo dokumentuaren izena jartzen duzu."
 
 #: app/ui/help_topics.py
+msgid "Si tienes cambios sin guardar, primero se guardan, para que vayan en el correo."
+msgstr "Gorde gabeko aldaketak badituzu, lehenik gordetzen dira, mezuan joan daitezen."
+
+#: app/ui/help_topics.py
 msgid "Si tienes Office o LibreOffice instalados, el Word antiguo, el Excel y el PowerPoint los convierten ellos, y se ven exactamente igual. Sin ellos, el programa los lee solo: cada hoja de Excel sale como una tabla y cada diapositiva como una página (de un .ppt antiguo, solo su texto)."
 msgstr "Office edo LibreOffice instalatuta badituzu, Word zaharra, Excel eta PowerPoint haiek bihurtzen dituzte, eta berdin-berdin ikusten dira. Haiek gabe, programak berak irakurtzen ditu: Excel orri bakoitza taula gisa ateratzen da eta diapositiba bakoitza orrialde gisa (.ppt zahar batetik, testua bakarrik)."
+
+#: app/ui/help_topics.py
+msgid "Si tienes un programa de correo como Outlook o Thunderbird, se abre un correo nuevo con el PDF ya adjunto y el nombre del documento como asunto: escribe a quién y pulsa «Enviar» en tu correo."
+msgstr "Outlook edo Thunderbird bezalako posta-programa bat baduzu, mezu berri bat irekitzen da PDFa erantsita eta dokumentuaren izena gai gisa: idatzi norentzat den eta sakatu «Bidali» zure postan."
 
 #: app/ui/help_topics.py
 msgid "Si tu escáner no aparece, instala su programa para Windows (el controlador del fabricante), enciéndelo y pulsa «Buscar». Sirve cualquier escáner que funcione con «Fax y Escáner de Windows»."
@@ -11012,6 +11180,10 @@ msgstr "Badago «{name}» izeneko beste eremu bat. Aukeratu beste izen bat."
 msgid "Ya se ha usado un lápiz en este ordenador: el dedo solo mueve la página, para poder apoyar la mano al escribir."
 msgstr "Ordenagailu honetan arkatz bat erabili da jada: hatzak orrialdea bakarrik mugitzen du, idaztean eskua bermatu ahal izateko."
 
+#: app/ui/mail_dialog.py
+msgid "Yahoo Mail, en el navegador"
+msgstr "Yahoo Mail, nabigatzailean"
+
 #: app/ui/my_data_dialog.py
 msgid "Yo"
 msgstr "Ni"
@@ -11224,6 +11396,10 @@ msgid "{0} minutos"
 msgstr "{0} minutu"
 
 #: app/ui/main_window.py
+msgid "{0} no ha podido abrir el correo nuevo. Puedes escribirlo en el navegador y adjuntar el PDF arrastrándolo."
+msgstr "{0}(e)k ezin izan du mezu berria ireki. Nabigatzailean idatz dezakezu eta PDFa arrastatuz erantsi."
+
+#: app/ui/main_window.py
 msgid "{0} no se han podido leer."
 msgstr "{0} ezin izan dira irakurri."
 
@@ -11334,6 +11510,10 @@ msgstr "«Alderantzikatu ordena» aukerak azken orrialdea jartzen du lehenik."
 #: app/ui/help_topics.py
 msgid "«En orden inverso» saca la última primero, para impresoras que dejan las hojas boca arriba."
 msgstr "«Alderantzizko ordenan» aukerak azkena ateratzen du lehenik, orriak ahoz gora uzten dituzten inprimagailuetarako."
+
+#: app/ui/help_topics.py
+msgid "«Enviar por correo» abre un correo nuevo con el PDF adjunto: solo escribes a quién."
+msgstr "«Bidali posta bidez» aukerak mezu berri bat irekitzen du PDFa erantsita: norentzat den idaztea besterik ez duzu."
 
 #: app/ui/help_topics.py
 msgid "«Escanear» pasa todas las hojas del alimentador a un PDF en el que se puede buscar."
@@ -11496,6 +11676,10 @@ msgid "«{0}» o su carpeta no se pueden cambiar (es de solo lectura). Guárdalo
 msgstr "«{0}» edo bere karpeta ezin dira aldatu (irakurtzeko soilik da). Gorde beste leku batean «Gorde honela» aukerarekin."
 
 #: app/ui/main_window.py
+msgid "«{0}» ocupa {1}. Muchos correos no admiten adjuntos de más de 20 o 25 MB."
+msgstr "«{0}» fitxategiak {1} ditu. Posta askok ez dute onartzen 20 edo 25 MB baino gehiagoko eranskinik."
+
+#: app/ui/main_window.py
 msgid "«{0}» quedará como estaba {1}.\n\nLo de ahora se guarda como una versión más, por si quieres volver."
 msgstr "«{0}» {1} zegoen bezala geratuko da.\n\nOraingoa beste bertsio bat bezala gordetzen da, itzuli nahi baduzu."
 
@@ -11566,6 +11750,10 @@ msgstr "· «{0}»: pasahitza du (ireki lehenago programan)."
 #: app/ui/link_dialog.py
 msgid "¿A qué documento lleva «{0}»?"
 msgstr "Zein dokumentutara eramaten du «{0}»?"
+
+#: app/ui/mail_dialog.py
+msgid "¿Con qué correo escribes?"
+msgstr "Zein postarekin idazten duzu?"
 
 #: app/ui/organize_dialogs.py
 msgid "¿De qué páginas?"

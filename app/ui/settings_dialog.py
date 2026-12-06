@@ -35,6 +35,7 @@ from app.core import (
     form_calc,
     form_design,
     i18n,
+    mail,
     ocr,
     pen,
     reading,
@@ -51,6 +52,7 @@ from app.ui import spelling as spell_marks
 from app.ui.keys_tab import KeysTab
 from app.ui.language import restart_needed as language_restart_needed
 from app.ui.language import system_languages
+from app.ui.mail_dialog import choice_names
 from app.ui.theme import Paper, Theme
 from app.ui.when import days_text
 
@@ -239,6 +241,44 @@ class SettingsDialog(QDialog):
             lambda on: self.settings.set(attachments.NOTICE_SETTING, on)
         )
         layout.addWidget(self.attachments_box)
+
+        # ---- mail ----
+        layout.addWidget(self._heading(self.tr("Enviar por correo")))
+        mail_row = QHBoxLayout()
+        mail_label = QLabel(self.tr("Escribir &con:"))
+        self.mail_box = QComboBox()
+        self.mail_box.setAccessibleName(self.tr("Correo con el que se envían los documentos"))
+        self.mail_box.setToolTip(
+            self.tr(
+                "Con tu programa de correo, el PDF va ya adjunto. Con un correo en el "
+                "navegador, se abre un correo nuevo y la carpeta con el PDF marcado, para "
+                "arrastrarlo."
+            )
+        )
+        program = window.find_mail_program()
+        if not program:
+            self.mail_box.addItem(self.tr("Preguntar la primera vez"), "")
+        for how, name in choice_names(program).items():
+            if how != mail.PROGRAM or program:
+                self.mail_box.addItem(name, how)
+        current = mail.choice(self.settings) or (mail.PROGRAM if program else "")
+        self.mail_box.setCurrentIndex(max(0, self.mail_box.findData(current)))
+        self.mail_box.activated.connect(self._mail_chosen)
+        mail_label.setBuddy(self.mail_box)
+        mail_row.addWidget(mail_label)
+        mail_row.addWidget(self.mail_box, 1)
+        layout.addLayout(mail_row)
+        self.mail_lighter_box = QCheckBox(
+            self.tr("Ofrecer una copia más &ligera si el PDF ocupa más de 20 MB")
+        )
+        self.mail_lighter_box.setToolTip(
+            self.tr("Muchos correos no admiten adjuntos de más de 20 o 25 MB.")
+        )
+        self.mail_lighter_box.setChecked(mail.lighter_wanted(self.settings))
+        self.mail_lighter_box.toggled.connect(
+            lambda on: self.settings.set(mail.LIGHTER_SETTING, on)
+        )
+        layout.addWidget(self.mail_lighter_box)
 
         # ---- when the program opens ----
         layout.addWidget(self._heading(self.tr("Al abrir el programa")))
@@ -456,6 +496,9 @@ class SettingsDialog(QDialog):
     def _screen_reader_chosen(self, on: bool) -> None:
         self.settings.set(reading.WITH_SCREEN_READER_SETTING, on)
         self.window_.apply_pen_settings()
+
+    def _mail_chosen(self, _index: int) -> None:
+        self.settings.set(mail.SETTING, self.mail_box.currentData() or None)
 
     def _sleep_chosen(self, on: bool) -> None:
         self.settings.set(tab_sleep.SLEEP_SETTING, on)

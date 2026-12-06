@@ -199,6 +199,14 @@ FEATURES: list[Feature] = [
         "grabar salvar copia nombre duplicar",
     ),
     _f("print", READ, "Imprimir", "Imprimir el documento o unas páginas", "impresora papel"),
+    _f(
+        "email",
+        READ,
+        "Enviar por correo",
+        "Abrir un correo nuevo con el documento adjunto",
+        "email e-mail mail correo electrónico mandar adjuntar compartir gmail outlook "
+        "hotmail thunderbird yahoo",
+    ),
     # Anotar
     _f("undo", STUDY, "Deshacer", "Quitar el último cambio (Ctrl+Z)", "atrás quitar volver error"),
     _f("redo", STUDY, "Rehacer", "Volver a poner el cambio deshecho (Ctrl+Y)", "adelante repetir"),
@@ -652,6 +660,10 @@ SHORT_NAMES = {
     "insert_pages": QT_TRANSLATE_NOOP("Features", "Insertar"),
     "page_marks": QT_TRANSLATE_NOOP("Features", "Números"),
     "edit_text": QT_TRANSLATE_NOOP("Features", "Corregir"),
+    # Task R.10: room in Leer for «Correo» beside «Imprimir».
+    "snapshot": QT_TRANSLATE_NOOP("Features", "Capturar"),
+    "fit_page": QT_TRANSLATE_NOOP("Features", "Página entera"),
+    "email": QT_TRANSLATE_NOOP("Features", "Correo"),
 }
 
 

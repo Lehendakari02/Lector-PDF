@@ -326,6 +326,28 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "papel impresora pares impares folleto libro varias por hoja inverso dos caras",
     ),
+    "email": (
+        (
+            "Pulsa «Enviar por correo» (en Leer, junto a «Imprimir», o en el menú Archivo).",
+            "Si tienes un programa de correo como Outlook o Thunderbird, se abre un correo "
+            "nuevo con el PDF ya adjunto y el nombre del documento como asunto: escribe a "
+            "quién y pulsa «Enviar» en tu correo.",
+            "Con Gmail u otro correo en el navegador, se abre un correo nuevo allí y la "
+            "carpeta con el PDF marcado: arrástralo al correo.",
+        ),
+        (
+            "La primera vez que no hay programa de correo, pregunta con qué correo escribes "
+            "y lo recuerda. Se cambia en Ajustes → General → Enviar por correo.",
+            "Si tienes cambios sin guardar, primero se guardan, para que vayan en el correo.",
+            "Si el PDF ocupa más de 20 MB, ofrece enviar una copia más ligera, porque muchos "
+            "correos no admiten adjuntos tan grandes. Tu documento no cambia.",
+            "El programa no envía nada por su cuenta: el correo sale cuando tú pulsas «Enviar».",
+            "Para una sede electrónica o para quitar datos ocultos antes de enviarlo, usa "
+            "«Preparar para enviar» (en Organizar).",
+        ),
+        "email e-mail mail correo electrónico mandar adjuntar compartir gmail outlook "
+        "hotmail thunderbird yahoo",
+    ),
     "undo": (
         ("Pulsa «Deshacer» para quitar el último cambio; puedes ir hacia atrás sin límite.",),
         ("Cada documento tiene su propio deshacer.",),
@@ -1621,6 +1643,10 @@ TIPS: list[tuple[str, str]] = [
         "scan",
     ),
     ("El modo repaso tapa lo subrayado para que intentes recordarlo.", "review"),
+    (
+        "«Enviar por correo» abre un correo nuevo con el PDF adjunto: solo escribes a quién.",
+        "email",
+    ),
     (
         "«Pasar a Word» convierte un PDF en un documento de Word para cambiarlo a tu gusto.",
         "to_word",

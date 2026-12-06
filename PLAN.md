@@ -2534,7 +2534,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.7c | Ayuda y consejos para cualquier persona (pedido por Julen el 04/12/2026): los consejos «¿Sabías que…?», la ayuda (F1), las descripciones de los botones y los textos de ejemplo dejan de hablar de temas, leyes y artículos y enseñan trucos generales; «Ir a artículo» pasa a llamarse «Ir a apartado» (sigue entendiendo «art. 14») | Abro el programa varias veces y los consejos sirven para cualquiera; en la ayuda no sale «el tema y la ley» | ✅ (ver notas de R.7c) |
 | R.8 | Pasar un PDF a Word editable (G11, aprobado por Julen el 01/12/2026: «mucha gente lo usa»): párrafos, tablas, imágenes, negritas y columnas. Antes de elegir la pieza, comparar tamaño y resultado de las opciones; puede descargarse la primera vez que se usa | Paso un tema del BOE y un contrato a Word y los edito en Word sin rehacerlos | 🔶 hecha (ver notas de R.8); falta probarla en el ordenador de Julen con Word |
 | R.9 | Crear formularios (G12): añadir campos de texto, casillas, opciones, listas, fecha y hueco de firma a un PDF; detectar los huecos de un PDF plano | Convierto un impreso escaneado en un formulario que se rellena en Adobe y en Edge | 🔶 hecha (ver notas de R.9); falta probar en el ordenador de Julen que se rellena en Adobe y en Edge |
-| R.10 | «Enviar por correo»: guarda y abre un correo nuevo con el PDF adjunto en Outlook o Correo de Windows; con Gmail u otro correo web, abre un correo nuevo y la carpeta con el PDF marcado para arrastrarlo | Pulso «Enviar por correo» y solo tengo que escribir a quién | ⬜ |
+| R.10 | «Enviar por correo»: guarda y abre un correo nuevo con el PDF adjunto en Outlook o Correo de Windows; con Gmail u otro correo web, abre un correo nuevo y la carpeta con el PDF marcado para arrastrarlo | Pulso «Enviar por correo» y solo tengo que escribir a quién | 🔶 hecha (ver notas de R.10); falta probarla en el ordenador de Julen con su correo |
 | R.11 | Traducir (excepción a «Sin IA» aceptada por Julen el 01/12/2026, ver CLAUDE.md §2.8): traducción dentro del ordenador con un modelo libre y gratuito (como el de Firefox), sin internet una vez descargado cada idioma (solo cuando se pide); traducir lo seleccionado y la página en un panel al lado, sin cambiar el PDF | Traduzco una página de un PDF en inglés sin internet y el texto no sale del ordenador | ⬜ |
 | R.12 | Cambiar el nombre a **Papiro PDF** (decidido por Julen el 06/12/2026: ya es un editor completo, y «Lector-PDF» se queda corto y no se distingue al buscarlo). Versión 1.2.0. El programa pasa a ser `Papiro-PDF.exe`, el repositorio `Lehendakari02/Papiro-PDF` y la carpeta de datos `%LOCALAPPDATA%\Papiro-PDF` (la antigua se renombra sola al arrancar). El instalador conserva el AppId, así que instalar Papiro encima de Lector-PDF es una actualización: se instala en `Programs\Papiro-PDF`, borra la carpeta y los accesos directos antiguos y quita las entradas antiguas de «Abrir con». Sin repositorio puente (decidido por Julen: solo lo tienen unos pocos amigos y familiares, que instalan la 1.2.0 a mano una vez; la 1.1.1 no encuentra versiones en el repositorio renombrado). No se renombran las marcas internas `LectorPDF…`/`lectorpdf-…` de los PDF ni el ProgId `LectorPDF.Documento` (ver CLAUDE.md §1). Logo nuevo con un rollo de papiro (elegido por Julen el 06/12/2026) y un icono propio para los archivos PDF (una hoja con «PDF», `documento-pdf.ico`, junto al programa) | Instalo la 1.2.0 encima de la 1.1.1: se llama Papiro PDF, vuelven mis pestañas y ajustes, el doble clic en un PDF sigue abriéndolo y en «Abrir con» no sale dos veces; los PDF se ven con la hoja «PDF» y el programa con el rollo | 🔄 |
 | R.5 | Preparar la publicación (decidido por Julen el 30/11, sin promoción personal y sin ánimo de lucro): página de GitHub con capturas, GitHub Sponsors y Ko-fi en la página y en «Acerca de», y subirlo a winget, AlternativeTo y Uptodown | Busco «Papiro PDF» en winget y en Uptodown y lo instalo desde allí | ⬜ |
@@ -2681,6 +2681,40 @@ Notas de R.9 (decisiones de detalle de Claude):
 - **Ajustes → Formularios:** buscar los huecos al empezar (sí), borde en los
   campos puestos a mano (sí), letra de los campos nuevos (automática) y formato
   de las fechas (dd/mm/aaaa).
+
+Notas de R.10 (decisiones de detalle de Claude):
+- **Dónde está:** botón «Correo» en Leer, junto a «Imprimir» (con su nombre
+  entero, «Enviar por correo», al pasar el ratón, en la ayuda y en Ctrl+K), y
+  Archivo → «Enviar por correo…». Para que quepa en la barra de Leer de un
+  portátil (prueba de 1280 de ancho), dos botones de Leer usan nombre corto:
+  «Capturar» y «Página entera».
+- **Con un programa de correo** (Outlook clásico, Thunderbird, eM Client… el
+  que Windows tenga en `Software\Clients\Mail`), como Acrobat, Foxit y
+  PDF-XChange: Simple MAPI (`MAPISendMailW` de `mapi32.dll`, con ctypes, sin
+  dependencias) abre un correo nuevo con el PDF adjunto y su nombre de asunto.
+  Se llama en un hilo aparte: Outlook no contesta hasta que el correo se envía
+  o se cierra, y el programa sigue funcionando mientras. El programa nunca
+  envía nada: el correo sale cuando la persona pulsa «Enviar».
+- **Con un correo en el navegador** (Gmail, Outlook.com, Outlook de Microsoft
+  365, Yahoo u «Otro», que usa `mailto:`): una página web no puede recibir un
+  archivo, así que se abre un correo nuevo allí con el asunto y la carpeta con
+  el PDF marcado (`explorer /select`) para arrastrarlo, como hace Acrobat con
+  el correo web. Correo de Windows ya no existe (Microsoft lo cambió por el
+  Outlook nuevo); si el Outlook nuevo no acepta Simple MAPI, el aviso de abajo
+  lleva al navegador.
+- **Qué pregunta:** si hay programa de correo, nada: se usa. Si no, la primera
+  vez «¿Con qué correo escribes?» y lo recuerda. Si el programa falla, lo dice
+  y ofrece el navegador (el fallo queda en el registro de errores local).
+  Ajustes → General → «Enviar por correo»: con qué se escribe y «Ofrecer una
+  copia más ligera si el PDF ocupa más de 20 MB» (sí).
+- **Cambios sin guardar:** primero se guardan («Guardar y seguir»), como en
+  Comprimir o Preparar para enviar, para que vayan en el correo.
+- **PDF grandes:** pasados 20 MB (Gmail y Outlook.com admiten 25, muchos
+  correos de empresa 20) ofrece «Enviar una copia más ligera» (Comprimir
+  fuerte, en la carpeta `correo` de los datos del programa, con el mismo
+  nombre; se borra a los 7 días), «Enviar así» o «Cancelar». Un PDF firmado va
+  siempre tal cual (aligerarlo quitaría la validez de la firma). Si no se
+  puede aligerar, va el original.
 
 Notas:
 - **R.2 otros formatos:** los conversores (Word, LibreOffice, RTF, Word 97,
