@@ -1,5 +1,4 @@
 # Lector-PDF: Euskara
-# Borrador: traducción sin revisar. El programa no ofrece este idioma hasta que lo revise alguien que lo hable.
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: eu\nX-Source-Language: es\n"
 
@@ -140,7 +139,7 @@ msgstr "&Aldatu tekla…"
 
 #: app/ui/organize_dialogs.py
 msgid "&Cambiarla por otra"
-msgstr "&Aldatu beste batengatik"
+msgstr "&Ordeztu beste batekin"
 
 #: app/ui/main_window.py
 msgid "&Cerrar pestaña"
@@ -3786,8 +3785,8 @@ msgid "En «Descripción» cambia el título, el autor, el asunto o las palabras
 msgstr "«Deskribapena» atalean aldatu izenburua, egilea, gaia edo gako-hitzak eta sakatu «Aplikatu»; fitxategia gordetzean aldatzen da."
 
 #: app/ui/help_topics.py
-msgid "En «Idioma» eliges el idioma del programa (español o inglés). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas."
-msgstr "«Hizkuntza» atalean programaren hizkuntza aukeratzen duzu (gaztelania edo ingelesa). Hasieran Windows-ena da. Berrabiaraztean aldatzen da, eta zure fitxak berez itzultzen dira."
+msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas."
+msgstr "«Hizkuntza» atalean programaren hizkuntza aukeratzen duzu (gaztelania, ingelesa, katalana, euskara edo galegoa). Hasieran Windows-ena da. Berrabiaraztean aldatzen da, eta zure fitxak berez itzultzen dira."
 
 #: app/ui/help_topics.py
 msgid "En «Organizar», pulsa «Números y marca de agua»."
@@ -7186,8 +7185,8 @@ msgid "Oscuro"
 msgstr "Iluna"
 
 #: app/ui/help_topics.py
-msgid "oscuro claro grande pequeño letra tamaño iconos accesibilidad idioma inglés english language"
-msgstr "ilun argi handi txiki letra tamaina ikono irisgarritasun hizkuntza ingeles english language euskara"
+msgid "oscuro claro grande pequeño letra tamaño iconos accesibilidad idioma inglés english language catalán català euskera gallego galego"
+msgstr "iluna argia handia txikia letra tamaina ikonoak irisgarritasuna hizkuntza ingelesa english language euskara katalana galegoa gaztelania"
 
 #: app/ui/my_data_dialog.py
 msgid "Otra persona"
