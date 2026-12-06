@@ -81,6 +81,7 @@ from app.core.commands import (
     MARKUP_KINDS,
     STRIKEOUT,
     UNDERLINE,
+    AddMarkup,
     Together,
     new_name,
 )
@@ -3246,13 +3247,16 @@ class PdfView(QAbstractScrollArea):
             self._drafting.append(order)
             return True
         self.set_annotations_shown(True)  # what is put now must be seen
+        order, shown = self._with_box_marks(order)
         number = self.service.apply(order)
         self._changing[number] = "do"
         # A drawing put or moved is painted on top until its page is drawn again.
-        new = getattr(order, "new", None)
+        new = getattr(shown, "new", None)
         if new is not None:
             # A mark on the text is known by the name of each of its pieces.
-            names = [mark.name for mark in new.marks] if hasattr(new, "marks") else [new.name]
+            # (A text box has marks too, inside it: it goes by its own name.)
+            pieces = new.marks if isinstance(new, AddMarkup) else ()
+            names = [mark.name for mark in pieces] or [new.name]
             for name in names:
                 self._latest[name] = new
         sketch = _sketch_of(new or order)
@@ -3260,6 +3264,35 @@ class PdfView(QAbstractScrollArea):
             self._sent_sketches[number] = sketch
             self.viewport().update()
         return True
+
+    def _with_box_marks(self, order):
+        """When one's own text box is moved, changed or taken away, the marks
+        of the page lying on its letters (made before they went inside the
+        box, task R.3r) go with it. Returns the order to carry out and the
+        one that changes the box (to paint it before its page is drawn)."""
+        if isinstance(order, notes.Replace):
+            old, new = order.old, order.new
+        elif isinstance(order, notes.Remove):
+            old, new = order.order, None
+        else:
+            return order, order
+        if not isinstance(old, notes.AddTextBox) or not isinstance(new, notes.AddTextBox | None):
+            return order, order
+        if not 0 <= old.page < self.page_count:
+            return order, order
+        items = self._drawings.get(old.page, ())
+        adopted, taken = notes.adopt_page_marks(old, self._sizes[old.page].width, items)
+        if not taken:
+            return order, order
+        gone = tuple(notes.Remove(self._order_of(item)) for item in taken)
+        if new is None:
+            return Together((order, *gone)), order
+        gained = [mark for mark in adopted.marks if mark not in old.marks]
+        marks = new.marks
+        for mark in notes.marks_after_edit(old.text, new.text, gained):
+            marks = notes.with_mark(marks, mark.start, mark.end, mark.kind, mark.color)
+        changed = notes.Replace(old, replace(new, marks=marks))
+        return Together((changed, *gone)), changed
 
     def put_note(self, page: int, x: float, y: float, text: str) -> bool:
         """Stick a note on a page, its icon centred on that point."""
