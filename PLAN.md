@@ -2528,6 +2528,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.4b | Versión 1.1.1 (01/12/2026): lleva a Julen los arreglos de R.4a con «Actualizar ahora» | Actualizo con un clic a la 1.1.1 y un Word en Cambria se ve normal | 🔶 fusionada (PR 154); falta crear la Release v1.1.1 |
 | R.6 | Detalles de las pruebas R.4: el programa vacía solo las carpetas temporales «Lector-PDF convertidos» y «Lector-PDF adjuntos abiertos» (lo que tenga más de unos días); «Recortar márgenes blancos» deja un poco de aire; un logotipo no se sale de la página al agrandarlo; un .doc y un .docx con el mismo nombre no dan dos pestañas iguales; un archivo vacío dice que está vacío | Abro los mismos archivos de la prueba R.4 y todo se ve bien; las carpetas temporales no crecen | ✅ (ver notas de R.6) |
 | R.7 | Interfaz en inglés (G8), y después catalán, euskera y gallego (revisados por alguien que los hable antes de publicarlos). Ajuste del idioma; por defecto, el de Windows | Pongo Windows en inglés y todo el programa, la ayuda y los consejos salen en inglés | 🔶 Inglés hecho (R.7a: 2.672 textos, Ajustes → Idioma, instalador en inglés). R.7b: borradores completos de catalán, euskera y gallego (`ca.po`, `eu.po`, `gl.po`, 2.675 textos cada uno, pasan las mismas pruebas que el inglés); no se ofrecen en Ajustes hasta que los revise alguien que hable cada idioma (luego: añadirlo a `i18n.LANGUAGES`, a Inno Setup y los botones de Qt en ese idioma). Los nombres «-firmado» y «_para_enviar» ya salen en el idioma de la interfaz |
+| R.7c | Ayuda y consejos para cualquier persona (pedido por Julen el 04/12/2026): los consejos «¿Sabías que…?», la ayuda (F1), las descripciones de los botones y los textos de ejemplo dejan de hablar de temas, leyes y artículos y enseñan trucos generales; «Ir a artículo» pasa a llamarse «Ir a apartado» (sigue entendiendo «art. 14») | Abro el programa varias veces y los consejos sirven para cualquiera; en la ayuda no sale «el tema y la ley» | ✅ (ver notas de R.7c) |
 | R.8 | Pasar un PDF a Word editable (G11, aprobado por Julen el 01/12/2026: «mucha gente lo usa»): párrafos, tablas, imágenes, negritas y columnas. Antes de elegir la pieza, comparar tamaño y resultado de las opciones; puede descargarse la primera vez que se usa | Paso un tema del BOE y un contrato a Word y los edito en Word sin rehacerlos | ⬜ |
 | R.9 | Crear formularios (G12): añadir campos de texto, casillas, opciones, listas, fecha y hueco de firma a un PDF; detectar los huecos de un PDF plano | Convierto un impreso escaneado en un formulario que se rellena en Adobe y en Edge | ⬜ |
 | R.10 | «Enviar por correo»: guarda y abre un correo nuevo con el PDF adjunto en Outlook o Correo de Windows; con Gmail u otro correo web, abre un correo nuevo y la carpeta con el PDF marcado para arrastrarlo | Pulso «Enviar por correo» y solo tengo que escribir a quién | ⬜ |
@@ -2581,6 +2582,21 @@ Notas de R.6 (decisiones de detalle de Claude):
   la ventana el nombre del original («Tema.doc», «Tema.docx»).
 - Un archivo de 0 bytes dice «El archivo está vacío» y sugiere volver a
   descargarlo, en vez del aviso general.
+
+Notas de R.7c (decisiones de detalle de Claude):
+- Regla: la ayuda, los consejos y los textos de ejemplo se escriben para
+  cualquier persona y cualquier documento (apuntes, contratos, facturas,
+  manuales…), nunca pensando en un uso concreto. Las palabras que solo ayudan a
+  encontrar una función (Ctrl+K y F1: «ley», «tema», «artículo») se quedan.
+- «Ir a artículo» → «Ir a apartado» («Go to section»); los ejemplos empiezan por
+  «3.2» y «capítulo II» y la casilla de la página propone «3.2».
+- «Lee, estudia, rellena y firma» → «Lee, anota, rellena y firma» (bienvenida,
+  «Abrir con…» de Windows e instalador), como el modo «Anotar».
+- Consejos cambiados: ver dos documentos a la vez; pasar un documento limpio
+  (antes «el temario»); ir a «3.2» o «capítulo II»; enlace a la página o el
+  apartado; los documentos de Word…; el OCR en inglés sin «bill of lading».
+  Ejemplos: «casa»/«casas», «camion»/«CAMIÓN», «Informe.doc», «una carta en
+  español, un contrato en inglés».
 
 Notas:
 - **R.2 otros formatos:** los conversores (Word, LibreOffice, RTF, Word 97,

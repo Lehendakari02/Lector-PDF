@@ -82,6 +82,9 @@ Reglas:
 - **Ayuda dentro del programa** (F1): qué hace cada función y cómo se usa, con
   buscador y «Hazlo ahora». Toda función nueva lleva su página
   (`app/ui/help_topics.py`; una prueba lo comprueba).
+  La ayuda y los consejos son para cualquier persona y cualquier documento,
+  no pensados para un uso concreto como estudiar leyes (decidido por Julen el
+  04/12/2026, tarea R.7c).
 - Accesibilidad: botones grandes y con nombre (no solo iconos), descripción al pasar el
   ratón, todo usable con teclado, tamaño de la interfaz ajustable, buen contraste en
   modo claro y oscuro.

@@ -550,6 +550,14 @@ msgstr "1 treta"
 msgid "1 versión anterior guardada dentro"
 msgstr "1 versió anterior desada a dins"
 
+#: app/ui/page_box.py
+msgid "3.2"
+msgstr "3.2"
+
+#: app/ui/link_dialog.py
+msgid "3.2, capítulo II, 12 (una página)… o vacío para buscarlo tú"
+msgstr "3.2, capítulo II, 12 (una pàgina)… o buit per buscar-ho tu"
+
 #: app/ui/margin_dialog.py
 msgid "<b>Cuánto</b>"
 msgstr "<b>Quant</b>"
@@ -1342,14 +1350,6 @@ msgstr "Dalt:"
 #: app/ui/help_topics.py
 msgid "Arrástralo para moverlo, o usa las flechas. Los tiradores cambian el tamaño."
 msgstr "Arrossega'l per moure'l, o fes servir les fletxes. Les nanses canvien la mida."
-
-#: app/ui/page_box.py
-msgid "art. 14"
-msgstr "art. 14"
-
-#: app/ui/link_dialog.py
-msgid "art. 14, 3.2, capítulo II, 12 (una página)… o vacío para buscarlo tú"
-msgstr "art. 14, 3.2, capítol II, 12 (una pàgina)… o buit per cercar-ho tu"
 
 #: app/ui/help_topics.py
 msgid "artículo apartado sección capítulo ley boe tema"
@@ -2151,8 +2151,8 @@ msgid "Como en Edge y Chrome: con las flechas te mueves por el texto de la pági
 msgstr "Com a l'Edge i el Chrome: amb les fletxes et mous pel text de la pàgina, amb Maj selecciones (i amb R ho ressaltes). Passar de l'última línia porta a la pàgina següent."
 
 #: app/ui/settings_dialog.py
-msgid "Como en Edge: un documento que llevas un rato sin mirar deja de gastar memoria. La pestaña sigue ahí y al volver aparece en su página con todo lo hecho. Sirve si tienes muchos temas abiertos."
-msgstr "Com a l'Edge: un document que fa estona que no mires deixa de gastar memòria. La pestanya continua aquí i en tornar apareix a la seva pàgina amb tot el que has fet. Serveix si tens molts temes oberts."
+msgid "Como en Edge: un documento que llevas un rato sin mirar deja de gastar memoria. La pestaña sigue ahí y al volver aparece en su página con todo lo hecho. Sirve si tienes muchos documentos abiertos."
+msgstr "Com a l'Edge: un document que fa estona que no mires deixa de gastar memòria. La pestanya continua aquí i en tornar apareix a la seva pàgina amb tot el que has fet. Serveix si tens molts documents oberts."
 
 #: app/ui/versions_dialog.py
 msgid "Como estaba {0}  ·  {1}"
@@ -2298,8 +2298,8 @@ msgid "Con varios perfiles, «Mis datos» ofrece rellenar con cada uno: eliges c
 msgstr "Amb diversos perfils, «Les meves dades» ofereix emplenar amb cadascun: tries amb quins s'emplena el formulari."
 
 #: app/ui/settings_dialog.py
-msgid "Con «Español o inglés» cada página se lee en el idioma en que está escrita: un temario en español, un conocimiento de embarque en inglés."
-msgstr "Amb «Castellà o anglès» cada pàgina es llegeix en l'idioma en què està escrita: un temari en castellà, un coneixement d'embarcament en anglès."
+msgid "Con «Español o inglés» cada página se lee en el idioma en que está escrita: una carta en español, un contrato en inglés."
+msgstr "Amb «Espanyol o anglès» cada pàgina es llegeix en l'idioma en què està escrita: una carta en espanyol, un contracte en anglès."
 
 #: app/ui/settings_dialog.py
 msgid "Con «Guardar solo» activado, al cerrar también se guarda sin preguntar."
@@ -3091,8 +3091,8 @@ msgstr "dos documents alhora tema i llei comparar"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "dos documentos lado a lado dividir pantalla comparar tema ley"
-msgstr "dos documents costat a costat dividir pantalla comparar tema llei"
+msgid "dos documentos lado a lado dividir pantalla comparar a la vez tema ley"
+msgstr "dos documents costat a costat dividir pantalla comparar alhora tema llei"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -3496,8 +3496,8 @@ msgid "Elige el certificado con el que quieres firmar. Si está protegido, Windo
 msgstr "Tria el certificat amb què vols signar. Si està protegit, el Windows et demanarà la contrasenya o el PIN; el programa no el veu mai."
 
 #: app/ui/help_topics.py
-msgid "Elige el documento (de los abiertos, de la Carpeta de documentos u otro) y, si lo sabes, el sitio («art. 14»)."
-msgstr "Tria el document (dels oberts, de la Carpeta de documents o un altre) i, si el saps, el lloc («art. 14»)."
+msgid "Elige el documento (de los abiertos, de la Carpeta de documentos u otro) y, si lo sabes, el sitio («3.2», «capítulo II»)."
+msgstr "Tria el document (dels oberts, de la Carpeta de documents o un altre) i, si el saps, el lloc («3.2», «capítulo II»)."
 
 #: app/ui/help_topics.py
 msgid "Elige el escáner y de dónde salen las hojas: el cristal (una hoja cada vez) o el alimentador (todas seguidas, por una cara o por las dos)."
@@ -4029,12 +4029,12 @@ msgid "Escribe qué páginas quieres, por ejemplo: 1-5, 8, 12-"
 msgstr "Escriu quines pàgines vols, per exemple: 1-5, 8, 12-"
 
 #: app/ui/page_box.py
-msgid "Escribe un número de página (también el del libro: «vii»), o un artículo o apartado («art. 14», «3.2», «capítulo II»), y pulsa Intro (Ctrl+G)"
-msgstr "Escriu un número de pàgina (també el del llibre: «vii»), o un article o apartat («art. 14», «3.2», «capítulo II»), i prem Retorn (Ctrl+G)"
+msgid "Escribe un número de página (también el del libro: «vii»), o un apartado («3.2», «capítulo II», «art. 14»), y pulsa Intro (Ctrl+G)"
+msgstr "Escriu un número de pàgina (també el del llibre: «vii») o un apartat («3.2», «capítulo II», «art. 14») i prem Retorn (Ctrl+G)"
 
 #: app/ui/page_box.py
-msgid "Escribe un número de página, o un artículo o apartado: «art. 14», «3.2»…"
-msgstr "Escriu un número de pàgina, o un article o apartat: «art. 14», «3.2»…"
+msgid "Escribe un número de página o de apartado: «12», «3.2», «capítulo II»…"
+msgstr "Escriu un número de pàgina o d'apartat: «12», «3.2», «capítulo II»…"
 
 #: app/ui/help_topics.py
 msgid "Escribe un texto en la página, una nota o un campo de un formulario."
@@ -4045,6 +4045,10 @@ msgid "Escribe una palabra o una frase. No hacen falta tildes ni mayúsculas. In
 msgstr "Escriu una paraula o una frase. No calen accents ni majúscules. Retorn: resultat següent."
 
 #: app/ui/help_topics.py
+msgid "Escribe y dibuja en una tableta o un Surface como en papel."
+msgstr "Escriu i dibuixa en una tauleta o un Surface com en paper."
+
+#: app/ui/help_topics.py
 msgid "Escribe y pulsa Guardar (o Ctrl+Intro). Esc la descarta."
 msgstr "Escriu i prem Desar (o Ctrl+Retorn). Esc la descarta."
 
@@ -4053,8 +4057,8 @@ msgid "Escribe y pulsa Tab para pasar al siguiente campo; Esc para terminar."
 msgstr "Escriu i prem Tab per passar al camp següent; Esc per acabar."
 
 #: app/ui/help_topics.py
-msgid "Escribe «art. 14» en la casilla de la página y te lleva a ese artículo."
-msgstr "Escriu «art. 14» a la casella de la pàgina i et porta a aquest article."
+msgid "Escribe «3.2» o «capítulo II» en la casilla de la página y te lleva a ese apartado."
+msgstr "Escriu «3.2» o «capítulo II» a la casella de la pàgina i et porta a aquell apartat."
 
 #: app/ui/keys_tab.py
 msgid "Escribiendo sobre la página: -> o --> da →, <- da ←, <-> da ↔, => da ⇒ y <=> da ⇔. Ctrl+Z justo después lo deja como se tecleó."
@@ -4343,10 +4347,6 @@ msgstr "Aquests {0} documents tenen canvis sense desar:"
 #: app/ui/margin_dialog.py
 msgid "Estrecho (3 cm)"
 msgstr "Estret (3 cm)"
-
-#: app/ui/help_topics.py
-msgid "Estudia en una tableta o un Surface como en papel."
-msgstr "Estudia en una tauleta o un Surface com en paper."
 
 #: app/ui/help_topics.py
 msgid "Está apagado cuando no hay nada pendiente."
@@ -5434,8 +5434,8 @@ msgstr "Invisible: només es veu al tauler de signatures del lector"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "Ir a artículo"
-msgstr "Anar a l'article"
+msgid "Ir a apartado"
+msgstr "Anar a l'apartat"
 
 #: app/ui/updater.py
 msgid "Ir a la descarga"
@@ -5581,8 +5581,8 @@ msgid "La impresora «{0}» no responde. Comprueba que está encendida."
 msgstr "La impressora «{0}» no respon. Comprova que està engegada."
 
 #: app/ui/help_topics.py
-msgid "La pestaña lleva el nombre del original («Tema.doc», «Tema.docx»), para distinguirlos aunque se llamen igual."
-msgstr "La pestanya porta el nom de l'original («Tema.doc», «Tema.docx»), per distingir-los encara que es diguin igual."
+msgid "La pestaña lleva el nombre del original («Informe.doc», «Informe.docx»), para distinguirlos aunque se llamen igual."
+msgstr "La pestanya porta el nom de l'original («Informe.doc», «Informe.docx»), per distingir-los encara que es diguin igual."
 
 #: app/ui/page_marks_dialog.py
 msgid "La primera lleva el &número:"
@@ -5799,12 +5799,12 @@ msgid "Lee las letras de las páginas escaneadas para poder buscar, subrayar y c
 msgstr "Llegeix les lletres de les pàgines escanejades per poder cercar, subratllar i copiar. Es fa al teu ordinador; la pàgina es continua veient igual."
 
 #: app/ui/main_window.py
-msgid "Lee, estudia, rellena y firma tus PDF.\nTodo se queda en tu ordenador."
-msgstr "Llegeix, estudia, emplena i signa els teus PDF.\nTot queda al teu ordinador."
+msgid "Lee, anota, rellena y firma tus PDF.\nTodo se queda en tu ordenador."
+msgstr "Llegeix, anota, emplena i signa els teus PDF.\nTot queda al teu ordinador."
 
 #: app/core/file_association.py
-msgid "Lee, estudia, rellena y firma tus PDF. Todo se queda en tu ordenador."
-msgstr "Llegeix, estudia, emplena i signa els teus PDF. Tot queda al teu ordinador."
+msgid "Lee, anota, rellena y firma tus PDF. Todo se queda en tu ordenador."
+msgstr "Llegeix, anota, emplena i signa els teus PDF. Tot queda al teu ordinador."
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -5994,10 +5994,6 @@ msgstr "Localitat"
 msgid "Los adjuntos se ven igual en Adobe Reader (el clip de la barra de la izquierda). «Preparar para enviar» puede quitarlos, si la sede no los quiere."
 msgstr "Els adjunts es veuen igual a l'Adobe Reader (el clip de la barra de l'esquerra). «Preparar per enviar» els pot treure, si la seu no els vol."
 
-#: app/ui/help_topics.py
-msgid "Los apuntes en Word, Excel o PowerPoint se abren aquí como un PDF: subráyalos como el resto."
-msgstr "Els apunts en Word, Excel o PowerPoint s'obren aquí com un PDF: subratlla'ls com la resta."
-
 #: app/ui/recovery_dialog.py
 msgid "Los cambios descartados se conservan {0}."
 msgstr "Els canvis descartats es conserven {0}."
@@ -6035,6 +6031,10 @@ msgid "Los datos se han puesto en {0} campos. Ctrl+Z lo deshace."
 msgstr "Les dades s'han posat en {0} camps. Ctrl+Z ho desfà."
 
 #: app/ui/help_topics.py
+msgid "Los documentos de Word, Excel o PowerPoint se abren aquí como un PDF: subráyalos como el resto."
+msgstr "Els documents de Word, Excel o PowerPoint s'obren aquí com un PDF: subratlla'ls com la resta."
+
+#: app/ui/help_topics.py
 msgid "Los documentos escaneados se pueden reconocer para buscar y subrayar en ellos."
 msgstr "Els documents escanejats es poden reconèixer per cercar-hi i subratllar."
 
@@ -6043,8 +6043,8 @@ msgid "Los documentos se abren ajustados al ancho, pero nunca a más del 125 %, 
 msgstr "Els documents s'obren ajustats a l'amplada, però mai a més del 125 %, perquè es llegeixin còmodament."
 
 #: app/ui/help_topics.py
-msgid "Los escaneados en inglés (conocimientos de embarque, manifiestos) se leen en inglés."
-msgstr "Els escanejats en anglès (coneixements d'embarcament, manifests) es llegeixen en anglès."
+msgid "Los escaneados en inglés (cartas, contratos, facturas) se leen en inglés."
+msgstr "Els escanejats en anglès (cartes, contractes, factures) es llegeixen en anglès."
 
 #: app/ui/crop_dialog.py
 msgid "Los márgenes &blancos (hasta lo impreso)"
@@ -6498,8 +6498,8 @@ msgid "No cuenta como cambio dónde se parten las líneas o las páginas, ni el 
 msgstr "No compta com a canvi on es parteixen les línies o les pàgines, ni el tipus de cometes. Sí que compten una lletra, un accent o una coma."
 
 #: app/ui/help_topics.py
-msgid "No distingue tildes ni mayúsculas: «articulo» encuentra «Artículo». La ñ no es una n: «año» no encuentra «ano»."
-msgstr "No distingeix accents ni majúscules: «articulo» troba «Artículo». La ñ no és una n: «año» no troba «ano»."
+msgid "No distingue tildes ni mayúsculas: «camion» encuentra «CAMIÓN». La ñ no es una n: «año» no encuentra «ano»."
+msgstr "No distingeix accents ni majúscules: «camion» troba «CAMIÓN». La ñ no és una n: «año» no troba «ano»."
 
 #: app/ui/page_box.py
 msgid "No encuentro «{0}» en este documento."
@@ -7793,8 +7793,8 @@ msgid "Puedes unir varios PDF en uno, o dividir uno en partes."
 msgstr "Pots unir diversos PDF en un, o dividir-ne un en parts."
 
 #: app/ui/help_topics.py
-msgid "Puedes ver el tema y la ley a la vez, uno al lado del otro."
-msgstr "Pots veure el tema i la llei alhora, l'un al costat de l'altre."
+msgid "Puedes ver dos documentos a la vez, uno al lado del otro."
+msgstr "Pots veure dos documents alhora, l'un al costat de l'altre."
 
 #: app/ui/main_window.py
 msgid "Puesto. Se guarda en el PDF al guardar; Deshacer lo quita."
@@ -7957,8 +7957,8 @@ msgid "Pulsa «Insertar páginas» y elige PDF o imágenes (varios a la vez)."
 msgstr "Prem «Inserir pàgines» i tria PDF o imatges (diversos alhora)."
 
 #: app/ui/help_topics.py
-msgid "Pulsa «Ir a artículo» y escribe, por ejemplo, «art. 14», «3.2», «capítulo II» o «disposición adicional primera»."
-msgstr "Prem «Anar a l'article» i escriu, per exemple, «art. 14», «3.2», «capítulo II» o «disposición adicional primera»."
+msgid "Pulsa «Ir a apartado» y escribe su número, por ejemplo «3.2», «capítulo II», «anexo 1» o «art. 14»."
+msgstr "Prem «Anar a l'apartat» i escriu-ne el número, per exemple «3.2», «capítulo II», «anexo 1» o «art. 14»."
 
 #: app/ui/help_topics.py
 msgid "Pulsa «Marcador» y se guarda el sitio que estás leyendo, con el nombre del primer título que se ve."
@@ -8090,6 +8090,10 @@ msgstr "pàgina"
 msgid "página en blanco rayas cuadros esquema"
 msgstr "pàgina en blanc ratlles quadres esquema"
 
+#: app/ui/page_box.py
+msgid "Página o apartado"
+msgstr "Pàgina o apartat"
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 msgid "página rayas cuadrícula"
@@ -8123,10 +8127,6 @@ msgstr "Pàgina {página}"
 #: app/core/page_marks.py
 msgid "Página {página} de {total}"
 msgstr "Pàgina {página} de {total}"
-
-#: app/ui/page_box.py
-msgid "Página, artículo o apartado"
-msgstr "Pàgina, article o apartat"
 
 #: app/ui/print_dialog.py
 msgid "Páginas"
@@ -8803,8 +8803,8 @@ msgstr "Surten tots els seus PDF amb el seu progrés: llegit, subratllats i repa
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "Saltar a un artículo, apartado o capítulo escribiendo su número («art. 14», «3.2»)"
-msgstr "Saltar a un article, apartat o capítol escrivint-ne el número («art. 14», «3.2»)"
+msgid "Saltar a un apartado, capítulo o artículo escribiendo su número («3.2», «capítulo II»)"
+msgstr "Saltar a un apartat, capítol o article escrivint-ne el número («3.2», «capítulo II»)"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -8813,8 +8813,8 @@ msgstr "Saltar a un número de pàgina"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "saltar número apartado capítulo título sección disposición ley boe tema"
-msgstr "saltar número apartat capítol títol secció disposició llei boe tema"
+msgid "saltar número apartado capítulo título sección artículo disposición ley boe tema"
+msgstr "saltar número apartat capítol títol secció article disposició llei boe tema"
 
 #: app/ui/settings_dialog.py
 msgid "Se &conservan:"
@@ -9209,8 +9209,8 @@ msgid "Si el PDF lleva archivos dentro, al abrirlo sale una franja arriba que lo
 msgstr "Si el PDF porta fitxers a dins, en obrir-lo surt una franja a dalt que ho diu: prem «Veure els adjunts». Si no, a «Organitzar», prem «Adjunts»."
 
 #: app/ui/help_topics.py
-msgid "Si el PDF no trae índice, lo dice. Para ir a un artículo, usa «Ir a artículo»."
-msgstr "Si el PDF no porta índex, ho diu. Per anar a un article, fes servir «Anar a l'article»."
+msgid "Si el PDF no trae índice, lo dice. Para ir a un apartado por su número, usa «Ir a apartado»."
+msgstr "Si el PDF no porta índex, ho diu. Per anar a un apartat pel seu número, fes servir «Anar a l'apartat»."
 
 #: app/ui/help_topics.py
 msgid "Si el PDF tenía contraseña, la copia la conserva."
@@ -9237,8 +9237,8 @@ msgid "Si escribes algo que no es una cantidad o una fecha, el campo se queda co
 msgstr "Si escrius una cosa que no és una quantitat o una data, el camp es queda com estava i a baix s'explica què hi va."
 
 #: app/ui/help_topics.py
-msgid "Si escribes «art. 14» o «3.2», te lleva a ese artículo o apartado."
-msgstr "Si escrius «art. 14» o «3.2», et porta a aquest article o apartat."
+msgid "Si escribes el número de un apartado («3.2», «capítulo II»), te lleva a él."
+msgstr "Si escrius el número d'un apartat («3.2», «capítulo II»), et porta allà."
 
 #: app/ui/help_topics.py
 msgid "Si hay que firmarlo con certificado, prepáralo primero y firma la copia: preparar un documento ya firmado quita la validez de las firmas."
@@ -9413,8 +9413,8 @@ msgid "Sirve en cualquier PDF, también escaneado o sin campos."
 msgstr "Serveix en qualsevol PDF, també escanejat o sense camps."
 
 #: app/ui/help_topics.py
-msgid "Sirve igual para un temario que para los contratos o las facturas de una carpeta."
-msgstr "Serveix igual per a un temari que per als contractes o les factures d'una carpeta."
+msgid "Sirve para cualquier carpeta: apuntes, contratos, facturas, manuales…"
+msgstr "Serveix per a qualsevol carpeta: apunts, contractes, factures, manuals…"
 
 #: app/ui/help_topics.py
 msgid "Sirve, por ejemplo, para cambiar la última hoja por la misma firmada a mano y escaneada, o un anexo por su versión nueva."
@@ -10046,8 +10046,8 @@ msgid "Un enlace lleva a otro documento: elige uno distinto de este."
 msgstr "Un enllaç porta a un altre document: tria'n un de diferent d'aquest."
 
 #: app/ui/help_topics.py
-msgid "Un enlace puede abrir otro PDF justo en el artículo que citas."
-msgstr "Un enllaç pot obrir un altre PDF just a l'article que cites."
+msgid "Un enlace puede abrir otro PDF justo en la página o el apartado que citas."
+msgstr "Un enllaç pot obrir un altre PDF just a la pàgina o l'apartat que cites."
 
 #: app/ui/help_topics.py
 msgid "Un PDF firmado nunca se guarda solo."
@@ -10123,8 +10123,8 @@ msgstr "Una pàgina d'aquest document està escanejada (és una imatge, sense te
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "Unas palabras que llevan al sitio exacto de otro documento (p. ej. un artículo de la ley)"
-msgstr "Unes paraules que porten al lloc exacte d'un altre document (p. ex. un article de la llei)"
+msgid "Unas palabras que llevan al sitio exacto de otro documento"
+msgstr "Unes paraules que porten al lloc exacte d'un altre document"
 
 #: app/ui/main_window.py
 msgid "Unido"
@@ -10220,8 +10220,8 @@ msgstr "Veure com es fa"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "Ver dos documentos a la vez, uno junto al otro (por ejemplo, el tema y la ley)"
-msgstr "Veure dos documents alhora, l'un al costat de l'altre (per exemple, el tema i la llei)"
+msgid "Ver dos documentos a la vez, uno junto al otro"
+msgstr "Veure dos documents alhora, l'un al costat de l'altre"
 
 #: app/ui/about_dialog.py
 msgid "Ver el &código fuente"
@@ -10798,6 +10798,10 @@ msgstr "«article 14» no troba «article 140»"
 msgid "«Buscar en todos los documentos» busca a la vez en todos, con las reglas del buscador."
 msgstr "«Cercar a tots els documents» cerca alhora a tots, amb les regles del cercador."
 
+#: app/ui/search_panel.py
+msgid "«casa» no encuentra «casas»"
+msgstr "«casa» no troba «cases»"
+
 #: app/ui/help_topics.py
 msgid "«Cuáles» imprime solo las impares o solo las pares: para las dos caras a mano, primero las impares, da la vuelta al papel y luego las pares."
 msgstr "«Quines d'elles» imprimeix només les senars o només les parells: per a les dues cares a mà, primer les senars, gira el paper i després les parells."
@@ -10821,10 +10825,6 @@ msgstr "«Fullet» posa dues pàgines per cara en l'ordre just: doblega els full
 #: app/ui/help_topics.py
 msgid "«Guardar solo mientras trabajo» guarda tras un rato sin editar."
 msgstr "«Desar sol mentre treballo» desa després d'una estona sense editar."
-
-#: app/ui/search_panel.py
-msgid "«ley» no encuentra «leyes»"
-msgstr "«llei» no troba «lleis»"
 
 #: app/ui/help_topics.py
 msgid "«Mis datos» guarda también los de tu empresa (CIF, IBAN, representante)."
@@ -10867,8 +10867,8 @@ msgid "«Recibido» pone la fecha, la hora y el número de entrada, uno más cad
 msgstr "«Rebut» posa la data, l'hora i el número d'entrada, un més cada vegada."
 
 #: app/ui/help_topics.py
-msgid "«Reconocer texto» lee también los escaneados en inglés, como un «bill of lading»."
-msgstr "«Reconèixer el text» llegeix també els escanejats en anglès, com un «bill of lading»."
+msgid "«Reconocer texto» lee también los escaneados en inglés."
+msgstr "«Reconèixer el text» també llegeix els escanejats en anglès."
 
 #: app/ui/help_topics.py
 msgid "«Restablecer todas» vuelve a las de siempre."
@@ -11099,10 +11099,6 @@ msgid "¿Sabías que…? {0}"
 msgstr "Sabies que…? {0}"
 
 #: app/ui/help_topics.py
-msgid "¿Te piden el temario? «Copia sin anotaciones» lo guarda limpio, sin tus subrayados ni notas, y el tuyo no cambia."
-msgstr "Et demanen el temari? «Còpia sense anotacions» el desa net, sense els teus subratllats ni notes, i el teu no canvia."
-
-#: app/ui/help_topics.py
 msgid "¿Una copia para entregar? «Números y marca de agua» numera las páginas y le pone «COPIA» en diagonal."
 msgstr "Una còpia per lliurar? «Números i marca d'aigua» numera les pàgines i hi posa «CÒPIA» en diagonal."
 
@@ -11113,6 +11109,10 @@ msgstr "Una errata al document? Selecciona-la i prem «Corregir el text»."
 #: app/ui/help_topics.py
 msgid "¿Una factura electrónica en PDF? «Adjuntos» te enseña el XML que lleva dentro y lo guarda en una carpeta."
 msgstr "Una factura electrònica en PDF? «Adjunts» et mostra l'XML que porta a dins i el desa en una carpeta."
+
+#: app/ui/help_topics.py
+msgid "¿Vas a pasar un documento? «Copia sin anotaciones» lo guarda limpio, sin tus subrayados ni notas, y el tuyo no cambia."
+msgstr "Has de passar un document? «Còpia sense anotacions» el desa net, sense els teus subratllats ni notes, i el teu no canvia."
 
 #: app/ui/main_window.py
 msgid "Ábrelo en el programa con su contraseña y vuelve a firmar."

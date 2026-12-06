@@ -233,9 +233,9 @@ FEATURES: list[Feature] = [
     _f(
         "go_to_article",
         STUDY,
-        "Ir a artículo",
-        "Saltar a un artículo, apartado o capítulo escribiendo su número («art. 14», «3.2»)",
-        "saltar número apartado capítulo título sección disposición ley boe tema",
+        "Ir a apartado",
+        "Saltar a un apartado, capítulo o artículo escribiendo su número («3.2», «capítulo II»)",
+        "saltar número apartado capítulo título sección artículo disposición ley boe tema",
     ),
     _f(
         "ocr",
@@ -270,14 +270,14 @@ FEATURES: list[Feature] = [
         "beside",
         STUDY,
         "Ver al lado",
-        "Ver dos documentos a la vez, uno junto al otro (por ejemplo, el tema y la ley)",
-        "dos documentos lado a lado dividir pantalla comparar tema ley",
+        "Ver dos documentos a la vez, uno junto al otro",
+        "dos documentos lado a lado dividir pantalla comparar a la vez tema ley",
     ),
     _f(
         "link",
         STUDY,
         "Enlazar a…",
-        "Unas palabras que llevan al sitio exacto de otro documento (p. ej. un artículo de la ley)",
+        "Unas palabras que llevan al sitio exacto de otro documento",
         "enlace enlazar vincular otro documento artículo ley ir a remitir referencia",
     ),
     _f(

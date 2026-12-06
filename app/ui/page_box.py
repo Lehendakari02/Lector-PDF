@@ -27,11 +27,11 @@ class PageBox(QWidget):
         self.edit.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.edit.setFixedWidth(72)
         self.edit.setMaxLength(MAX_TYPED)
-        self.edit.setAccessibleName(self.tr("Página, artículo o apartado"))
+        self.edit.setAccessibleName(self.tr("Página o apartado"))
         self.edit.setToolTip(
             self.tr(
-                "Escribe un número de página (también el del libro: «vii»), o un artículo "
-                "o apartado («art. 14», «3.2», «capítulo II»), y pulsa Intro (Ctrl+G)"
+                "Escribe un número de página (también el del libro: «vii»), o un apartado "
+                "(«3.2», «capítulo II», «art. 14»), y pulsa Intro (Ctrl+G)"
             )
         )
         # Any number can be typed: one past the end goes to the last page.
@@ -70,7 +70,7 @@ class PageBox(QWidget):
             self.edit.setFocus()
             if place:
                 self.edit.clear()
-                self.edit.setPlaceholderText(self.tr("art. 14"))
+                self.edit.setPlaceholderText(self.tr("3.2"))
             self.edit.selectAll()
 
     def _go(self) -> None:
@@ -85,7 +85,7 @@ class PageBox(QWidget):
             self._asked = text
         elif text:
             self.told.emit(
-                self.tr("Escribe un número de página, o un artículo o apartado: «art. 14», «3.2»…")
+                self.tr("Escribe un número de página o de apartado: «12», «3.2», «capítulo II»…")
             )
         self.go_to.emit()
         self.refresh()
