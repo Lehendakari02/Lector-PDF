@@ -29,19 +29,23 @@ UninstallDisplayIcon={app}\Lector-PDF.exe
 ; The program is offered for PDFs ("Abrir con", default programs): see [Registry].
 ChangesAssociations=yes
 
-; In the language of Windows: Spanish, or English for any other (task R.7).
+; In the language of Windows: Spanish, Catalan or English. Inno Setup has no
+; official Basque or Galician: there it asks which language (task R.7).
 ShowLanguageDialog=auto
 LanguageDetectionMethod=uilanguage
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "catalan"; MessagesFile: "compiler:Languages\Catalan.isl"
 
 [CustomMessages]
 english.PdfDocument=PDF document
 spanish.PdfDocument=Documento PDF
+catalan.PdfDocument=Document PDF
 english.AppDescription=Read, annotate, fill in and sign your PDFs. Everything stays on your computer.
 spanish.AppDescription=Lee, anota, rellena y firma tus PDF. Todo se queda en tu ordenador.
+catalan.AppDescription=Llegeix, anota, emplena i signa els teus PDF. Tot es queda al teu ordinador.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"

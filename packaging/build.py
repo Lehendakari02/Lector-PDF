@@ -70,8 +70,11 @@ def check_qt_spanish() -> None:
     found = list((ROOT / "dist" / PROGRAM_NAME).rglob("qtbase_es.qm"))
     if not found:
         raise SystemExit("qtbase_es.qm is missing: Qt's buttons would be in English")
-    if not list((ROOT / "dist" / PROGRAM_NAME).rglob("idiomas/en.po")):
-        raise SystemExit("idiomas/en.po is missing: the interface could not be in English")
+    if not list((ROOT / "dist" / PROGRAM_NAME).rglob("qtbase_ca.qm")):
+        raise SystemExit("qtbase_ca.qm is missing: Qt's buttons would be in English in Catalan")
+    for code in ("en", "ca", "eu", "gl"):
+        if not list((ROOT / "dist" / PROGRAM_NAME).rglob(f"idiomas/{code}.po")):
+            raise SystemExit(f"idiomas/{code}.po is missing: the interface could not be in it")
 
 
 def remove_unused_folders() -> None:

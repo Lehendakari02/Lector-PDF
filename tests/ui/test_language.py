@@ -7,10 +7,11 @@ import sys
 from pathlib import Path
 
 import pytest
+from PySide6.QtCore import QLibraryInfo, QLocale, QTranslator
 from PySide6.QtWidgets import QAbstractButton, QApplication, QLabel, QWidget
 
 from app.core import i18n
-from app.ui import features, help_topics
+from app.ui import features, help_topics, language
 from app.ui.language import _CatalogTranslator
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -143,3 +144,44 @@ def test_a_draft_is_not_offered_and_an_offered_language_is_not_a_draft():
     for code in _CATALOGS:
         draft = tool.DRAFT_NOTE in i18n.catalog_path(code).read_text(encoding="utf-8")
         assert draft == (code not in i18n.LANGUAGES), code
+
+
+@pytest.mark.parametrize("code", [code for code in i18n.LANGUAGES if code != "en"])
+def test_qt_buttons_come_out_in_every_language(qt_app, code):
+    """Sí/No/Cancelar of Qt's own windows: from Qt's translation, or, for the
+    languages Qt does not translate (Galician, Basque), from the program."""
+    own = language.own_qt_words(code)
+    if own:
+        assert own[("QPlatformTheme", "&Yes")] and own[("QPlatformTheme", "Cancel")]
+        assert own[("QLineEdit", "&Copy")].replace("&", "")
+        return
+    folder = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
+    translator = QTranslator()
+    assert translator.load(QLocale(code), "qtbase", "_", folder), code
+    assert translator.translate("QPlatformTheme", "&Yes")
+
+
+def test_windows_in_catalan_basque_or_galician_chooses_it():
+    assert i18n.choose(i18n.SYSTEM, ["ca-ES", "es-ES"]) == "ca"
+    assert i18n.choose(i18n.SYSTEM, ["eu-ES"]) == "eu"
+    assert i18n.choose(i18n.SYSTEM, ["gl-ES"]) == "gl"
+
+
+@pytest.mark.parametrize("code", ["ca", "eu", "gl"])
+def test_the_window_comes_out_in_catalan_basque_and_galician(qt_app, settings, code):
+    from app.ui.main_window import MainWindow
+
+    translator = _CatalogTranslator(qt_app)
+    i18n.use(code)
+    qt_app.installTranslator(translator)
+    window = MainWindow(settings)
+    try:
+        catalog = i18n.read_po(i18n.catalog_path(code).read_text(encoding="utf-8"))
+        spanish = {source for source, done in catalog.items() if source != done}
+        assert [text for text in _visible_texts(window) if text in spanish] == []
+    finally:
+        window.unsaved_answer = "discard"
+        window.close()
+        window.deleteLater()
+        qt_app.removeTranslator(translator)
+        i18n.use(i18n.SOURCE)

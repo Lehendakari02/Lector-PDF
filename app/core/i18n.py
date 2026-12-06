@@ -27,11 +27,14 @@ SOURCE = "es"  # the language the program is written in
 FALLBACK = "en"  # for a Windows in a language the program does not have
 
 # The languages the interface can be in, with their names in their own
-# language (as a language is always offered). Catalan, Basque and Galician are
-# added when someone who speaks them has read the translation.
+# language (as a language is always offered). Catalan, Basque and Galician:
+# offered since 06/12/2026 (Julen's decision; no native review).
 LANGUAGES: dict[str, str] = {
     "es": "Español",
     "en": "English",
+    "ca": "Català",
+    "eu": "Euskara",
+    "gl": "Galego",
 }
 
 # In the source tree or in the packaged program (as the OCR language files).

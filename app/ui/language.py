@@ -64,11 +64,170 @@ class _CatalogTranslator(QTranslator):
         return False
 
 
+# Qt brings no translation of its own words in Galician or Basque: the ones
+# the program can show (the buttons of its standard windows, the menu of a
+# text box, the colour window, the cancel of a progress window).
+_BUTTONS = (
+    "OK",
+    "Save",
+    "Save All",
+    "Open",
+    "&Yes",
+    "Yes to &All",
+    "&No",
+    "N&o to All",
+    "Abort",
+    "Retry",
+    "Ignore",
+    "Close",
+    "Cancel",
+    "Discard",
+    "Help",
+    "Apply",
+    "Reset",
+    "Restore Defaults",
+)
+_EDITING = ("&Undo", "&Redo", "Cu&t", "&Copy", "&Paste", "Delete", "Select All")
+_COLOURS = (
+    "Hu&e:",
+    "&Sat:",
+    "&Val:",
+    "&Red:",
+    "&Green:",
+    "Bl&ue:",
+    "A&lpha channel:",
+    "Select Color",
+    "&Basic colors",
+    "&Custom colors",
+    "&Add to Custom Colors",
+    "&Pick Screen Color",
+    "&HTML:",
+    "Cursor at %1, %2\nPress ESC to cancel",
+)
+_OWN_QT_WORDS = {
+    "gl": (
+        (
+            "Aceptar",
+            "Gardar",
+            "Gardar todo",
+            "Abrir",
+            "&Si",
+            "Si a &todo",
+            "&Non",
+            "N&on a todo",
+            "Abortar",
+            "Reintentar",
+            "Ignorar",
+            "Pechar",
+            "Cancelar",
+            "Descartar",
+            "Axuda",
+            "Aplicar",
+            "Restablecer",
+            "Restaurar os valores por defecto",
+        ),
+        ("&Desfacer", "&Refacer", "Cor&tar", "&Copiar", "&Pegar", "Eliminar", "Seleccionar todo"),
+        (
+            "&Matiz:",
+            "&Sat.:",
+            "&Val.:",
+            "&Vermello:",
+            "V&erde:",
+            "A&zul:",
+            "Canle a&lfa:",
+            "Escoller cor",
+            "Cores &básicas",
+            "Cores &personalizadas",
+            "&Engadir ás cores personalizadas",
+            "&Coller unha cor da pantalla",
+            "&HTML:",
+            "Cursor en %1, %2\nPreme Esc para cancelar",
+        ),
+    ),
+    "eu": (
+        (
+            "Ados",
+            "Gorde",
+            "Gorde dena",
+            "Ireki",
+            "&Bai",
+            "Bai &guztiei",
+            "&Ez",
+            "E&z guztiei",
+            "Abortatu",
+            "Saiatu berriro",
+            "Ez ikusi",
+            "Itxi",
+            "Utzi",
+            "Baztertu",
+            "Laguntza",
+            "Aplikatu",
+            "Berrezarri",
+            "Leheneratu lehenetsiak",
+        ),
+        ("&Desegin", "&Berregin", "&Ebaki", "&Kopiatu", "&Itsatsi", "Ezabatu", "Hautatu dena"),
+        (
+            "Ñ&abardura:",
+            "&Sat.:",
+            "&Bal.:",
+            "&Gorria:",
+            "&Berdea:",
+            "&Urdina:",
+            "A&lfa kanala:",
+            "Aukeratu kolorea",
+            "Oinarrizko &koloreak",
+            "&Kolore pertsonalizatuak",
+            "&Gehitu kolore pertsonalizatuetara",
+            "&Hartu pantailako kolore bat",
+            "&HTML:",
+            "Kurtsorea hemen: %1, %2\nSakatu Esc uzteko",
+        ),
+    ),
+}
+
+
+def own_qt_words(code: str) -> dict[tuple[str, str], str]:
+    """{(context, Qt's English text): translation} for a language Qt has no
+    translation for; empty for the others."""
+    if code not in _OWN_QT_WORDS:
+        return {}
+    buttons, editing, colours = _OWN_QT_WORDS[code]
+    words = {}
+    for context in ("QPlatformTheme", "QDialogButtonBox"):
+        words.update(
+            {(context, source): done for source, done in zip(_BUTTONS, buttons, strict=True)}
+        )
+    for context in ("QLineEdit", "QWidgetTextControl"):
+        words.update(
+            {(context, source): done for source, done in zip(_EDITING, editing, strict=True)}
+        )
+    words.update({("QColorDialog", s): done for s, done in zip(_COLOURS, colours, strict=True)})
+    words[("QProgressDialog", "Cancel")] = buttons[_BUTTONS.index("Cancel")]
+    return words
+
+
+class _OwnQtWords(QTranslator):
+    """Qt's words from ``own_qt_words``."""
+
+    def __init__(self, parent, words: dict[tuple[str, str], str]) -> None:
+        super().__init__(parent)
+        self._words = words
+
+    def translate(self, context, source_text, disambiguation=None, n=-1):
+        return self._words.get((context, source_text))
+
+    def isEmpty(self) -> bool:  # noqa: N802 - Qt's name
+        return False
+
+
 def install_qt_words(app: QApplication, code: str) -> bool:
     """Load Qt's words in language ``code``. Without them its standard buttons
     say «Yes», «No» and «OK» whatever language Windows is in."""
     if code == "en":
         return True  # Qt is written in English
+    words = own_qt_words(code)
+    if words:
+        return app.installTranslator(_OwnQtWords(app, words))
     translator = _QtWords(app)  # kept alive by its parent
     folder = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
     if not translator.load(QLocale(code), "qtbase", "_", folder):

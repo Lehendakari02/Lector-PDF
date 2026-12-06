@@ -1,5 +1,4 @@
 # Lector-PDF: Català
-# Borrador: traducción sin revisar. El programa no ofrece este idioma hasta que lo revise alguien que lo hable.
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: ca\nX-Source-Language: es\n"
 
@@ -176,7 +175,7 @@ msgstr "&On:"
 
 #: app/ui/main_window.py
 msgid "&Editar"
-msgstr "&Edita"
+msgstr "&Editar"
 
 #: app/ui/scan_dialog.py
 msgid "&Escanear"
@@ -452,7 +451,7 @@ msgstr "&Títol:"
 #: app/ui/main_window.py
 #: app/ui/versions_dialog.py
 msgid "&Ver"
-msgstr "&Visualitza"
+msgstr "&Veure"
 
 #: app/ui/main_window.py
 msgid "&Volver a como estaba al abrirlo"
@@ -3786,8 +3785,8 @@ msgid "En «Descripción» cambia el título, el autor, el asunto o las palabras
 msgstr "A «Descripció» canvia el títol, l'autor, l'assumpte o les paraules clau i prem «Aplicar»; el fitxer canvia en desar."
 
 #: app/ui/help_topics.py
-msgid "En «Idioma» eliges el idioma del programa (español o inglés). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas."
-msgstr "A «Idioma» tries l'idioma del programa (castellà o anglès). Al principi és el del Windows. Canvia en reiniciar, i les teves pestanyes tornen soles."
+msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas."
+msgstr "A «Idioma» tries l'idioma del programa (castellà, anglès, català, basc o gallec). Al principi és el del Windows. Canvia en reiniciar, i les teves pestanyes tornen soles."
 
 #: app/ui/help_topics.py
 msgid "En «Organizar», pulsa «Números y marca de agua»."
@@ -7186,8 +7185,8 @@ msgid "Oscuro"
 msgstr "Fosc"
 
 #: app/ui/help_topics.py
-msgid "oscuro claro grande pequeño letra tamaño iconos accesibilidad idioma inglés english language"
-msgstr "fosc clar gran petit lletra mida icones accessibilitat idioma anglès english language català"
+msgid "oscuro claro grande pequeño letra tamaño iconos accesibilidad idioma inglés english language catalán català euskera gallego galego"
+msgstr "fosc clar gran petit lletra mida icones accessibilitat idioma anglès english language català castellà basc gallec"
 
 #: app/ui/my_data_dialog.py
 msgid "Otra persona"

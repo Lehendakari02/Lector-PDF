@@ -1,5 +1,4 @@
 # Lector-PDF: Galego
-# Borrador: traducción sin revisar. El programa no ofrece este idioma hasta que lo revise alguien que lo hable.
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: gl\nX-Source-Language: es\n"
 
@@ -3786,8 +3785,8 @@ msgid "En «Descripción» cambia el título, el autor, el asunto o las palabras
 msgstr "En «Descrición» cambia o título, o autor, o asunto ou as palabras clave e preme «Aplicar»; o ficheiro cambia ao gardar."
 
 #: app/ui/help_topics.py
-msgid "En «Idioma» eliges el idioma del programa (español o inglés). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas."
-msgstr "En «Idioma» escolles o idioma do programa (español ou inglés). Ao principio é o de Windows. Cámbiase ao reiniciar, e as túas lapelas volven soas."
+msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas."
+msgstr "En «Idioma» escolles o idioma do programa (español, inglés, catalán, éuscaro ou galego). Ao principio é o de Windows. Cámbiase ao reiniciar, e as túas lapelas volven soas."
 
 #: app/ui/help_topics.py
 msgid "En «Organizar», pulsa «Números y marca de agua»."
@@ -7186,8 +7185,8 @@ msgid "Oscuro"
 msgstr "Escuro"
 
 #: app/ui/help_topics.py
-msgid "oscuro claro grande pequeño letra tamaño iconos accesibilidad idioma inglés english language"
-msgstr "escuro claro grande pequeno letra tamaño iconas accesibilidade idioma inglés english language galego"
+msgid "oscuro claro grande pequeño letra tamaño iconos accesibilidad idioma inglés english language catalán català euskera gallego galego"
+msgstr "escuro claro grande pequeno letra tamaño iconas accesibilidade idioma inglés english language galego catalán éuscaro español"
 
 #: app/ui/my_data_dialog.py
 msgid "Otra persona"

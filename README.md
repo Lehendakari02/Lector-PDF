@@ -34,6 +34,8 @@ Versión 1.1: **todo lo previsto para leer, estudiar, rellenar, firmar, organiza
   de empresa y «Recibido» numerado, «Preparar para enviar» a una sede (también
   PDF/A), rellenar en serie desde Excel, números de página y marca de agua,
   archivos adjuntos.
+- **Idiomas**: el programa, la ayuda y el instalador en español, inglés, catalán,
+  euskera y gallego (por defecto, el de Windows).
 - **Otros formatos**: abre Word (.docx y .doc), Excel, PowerPoint, LibreOffice,
   RTF, libros electrónicos, texto e imágenes, aunque no tengas Office.
 - **Organizar**: ordenar, girar, eliminar e insertar páginas; unir, dividir y

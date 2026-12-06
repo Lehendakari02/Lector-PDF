@@ -3785,8 +3785,8 @@ msgid "En «Descripción» cambia el título, el autor, el asunto o las palabras
 msgstr "In “Description” change the title, the author, the subject or the keywords and press “Apply”; the file changes when you save."
 
 #: app/ui/help_topics.py
-msgid "En «Idioma» eliges el idioma del programa (español o inglés). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas."
-msgstr "In “Language” you choose the language of the program (Spanish or English). At first it is that of Windows. It changes when the program restarts, and your tabs come back by themselves."
+msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas."
+msgstr "In “Language” you choose the language of the program (Spanish, English, Catalan, Basque or Galician). At first it is that of Windows. It changes when the program restarts, and your tabs come back by themselves."
 
 #: app/ui/help_topics.py
 msgid "En «Organizar», pulsa «Números y marca de agua»."
@@ -7185,8 +7185,8 @@ msgid "Oscuro"
 msgstr "Dark"
 
 #: app/ui/help_topics.py
-msgid "oscuro claro grande pequeño letra tamaño iconos accesibilidad idioma inglés english language"
-msgstr "dark light big small letters size icons accessibility language english spanish idioma"
+msgid "oscuro claro grande pequeño letra tamaño iconos accesibilidad idioma inglés english language catalán català euskera gallego galego"
+msgstr "dark light big small font size icons accessibility language english spanish catalan basque galician"
 
 #: app/ui/my_data_dialog.py
 msgid "Otra persona"

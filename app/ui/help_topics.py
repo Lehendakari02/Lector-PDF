@@ -1452,11 +1452,12 @@ _EXTRA: list[Topic] = [
         ),
         (
             "En «Barra de herramientas» puedes dejar solo los iconos para ganar sitio.",
-            "En «Idioma» eliges el idioma del programa (español o inglés). Al principio es "
-            "el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas.",
+            "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o "
+            "gallego). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas "
+            "vuelven solas.",
         ),
         "oscuro claro grande pequeño letra tamaño iconos accesibilidad idioma inglés "
-        "english language",
+        "english language catalán català euskera gallego galego",
         command="settings",
     ),
     Topic(

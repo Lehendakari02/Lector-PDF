@@ -414,10 +414,14 @@ ver «Trabajo de oficina».)
   `app/recursos/idiomas/<código>.po` (formato estándar, se abre con Poedit). Tras
   añadir textos: `python tools/idiomas.py` y traducir lo nuevo; una prueba falla si
   falta alguno. Idioma en Ajustes → General; por defecto, el de Windows (español si
-  Windows está en español; si no, inglés). Catalán, euskera y gallego solo se
-  publican cuando los haya revisado alguien que los hable: hasta entonces sus
-  catálogos son borradores (lo dicen arriba), se mantienen al día y se prueban
-  como el inglés, pero no están en `i18n.LANGUAGES` y Ajustes no los ofrece.
+  Windows está en español, catalán, euskera o gallego, ese; si no, inglés).
+  Idiomas: español, inglés, catalán, euskera y gallego. Los tres últimos se
+  ofrecen sin revisión de hablantes nativos (decidido por Julen el 06/12/2026:
+  proyecto gratuito, sin dinero para revisores); por eso cada texto nuevo se
+  traduce con el mismo cuidado en los cuatro catálogos. Un idioma nuevo puede
+  empezar como borrador (fuera de `i18n.LANGUAGES`, con la nota arriba del
+  catálogo). Qt no trae sus propios botones en gallego ni euskera: los pone
+  `app/ui/language.py` (`own_qt_words`).
 - Pruebas automáticas para la lógica PDF; carpeta `tests/ejemplos/` con PDFs de prueba
   (formulario, BOE, escaneado, con OCR malo, con contraseña, muy largo, firmado).
 - No añadir dependencias sin justificarlo (licencia, tamaño, mantenimiento).
