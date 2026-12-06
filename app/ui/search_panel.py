@@ -58,7 +58,7 @@ class SearchPanel(QWidget):
         )
 
         self.whole_word = QCheckBox(self.tr("Palabra completa"))
-        self.whole_word.setToolTip(self.tr("«ley» no encuentra «leyes»"))
+        self.whole_word.setToolTip(self.tr("«casa» no encuentra «casas»"))
         self.exact = QCheckBox(self.tr("Coincidencia exacta"))
         self.exact.setToolTip(self.tr("Tiene en cuenta las tildes y las mayúsculas"))
         self.approximate = QCheckBox(self.tr("Aproximada, para escaneados"))

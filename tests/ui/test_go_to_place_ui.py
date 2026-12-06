@@ -66,4 +66,4 @@ def test_ir_a_articulo_of_the_study_mode_leaves_the_box_ready(window, sample, wa
     view, box = open_boe(window, sample, wait_until)
     window.feature_actions["go_to_article"].trigger()
     assert box.edit.hasFocus() and box.edit.text() == ""
-    assert box.edit.placeholderText() == "art. 14"
+    assert box.edit.placeholderText() == "3.2"

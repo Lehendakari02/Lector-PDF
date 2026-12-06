@@ -70,7 +70,7 @@ class LinkDialog(QDialog):
         layout.addWidget(QLabel(self.tr("¿Dónde? (si lo sabes)")))
         self.where = QLineEdit()
         self.where.setPlaceholderText(
-            self.tr("art. 14, 3.2, capítulo II, 12 (una página)… o vacío para buscarlo tú")
+            self.tr("3.2, capítulo II, 12 (una página)… o vacío para buscarlo tú")
         )
         layout.addWidget(self.where)
         buttons = QDialogButtonBox(

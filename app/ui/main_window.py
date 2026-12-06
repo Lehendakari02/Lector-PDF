@@ -3856,7 +3856,7 @@ class MainWindow(QMainWindow):
         title = QLabel(APP_NAME)
         title.setObjectName("welcomeTitle")
         tagline = QLabel(
-            self.tr("Lee, estudia, rellena y firma tus PDF.\nTodo se queda en tu ordenador.")
+            self.tr("Lee, anota, rellena y firma tus PDF.\nTodo se queda en tu ordenador.")
         )
         tagline.setObjectName("welcomeTagline")
         tagline.setAlignment(Qt.AlignmentFlag.AlignCenter)

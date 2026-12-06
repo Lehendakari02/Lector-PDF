@@ -88,7 +88,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "diapositiva como una página (de un .ppt antiguo, solo su texto).",
             "Ese PDF es una copia: para conservarlo con tus cambios, «Guardar» o "
             "«Guardar como» lo guarda junto al original, con el mismo nombre y «.pdf».",
-            "La pestaña lleva el nombre del original («Tema.doc», «Tema.docx»), para "
+            "La pestaña lleva el nombre del original («Informe.doc», «Informe.docx»), para "
             "distinguirlos aunque se llamen igual.",
             "Esas copias se hacen en la carpeta temporal de Windows y el programa las borra "
             "solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin "
@@ -111,7 +111,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "clic te lleva a él.",
         ),
         (
-            "No distingue tildes ni mayúsculas: «articulo» encuentra «Artículo». La ñ "
+            "No distingue tildes ni mayúsculas: «camion» encuentra «CAMIÓN». La ñ "
             "no es una n: «año» no encuentra «ano».",
             "Encuentra palabras partidas con guion al final de línea y frases que "
             "pasan a la línea o a la página siguiente.",
@@ -215,7 +215,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     "go_to_page": (
         (
             "Abajo, en «Página [12] de 39», escribe el número y pulsa Intro.",
-            "Si escribes «art. 14» o «3.2», te lleva a ese artículo o apartado.",
+            "Si escribes el número de un apartado («3.2», «capítulo II»), te lleva a él.",
         ),
         (
             "Si el libro numera sus páginas a su manera (el prólogo en «i, ii, iii»), "
@@ -270,7 +270,8 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         (
             "Arriba del todo salen tus marcadores («Mis marcadores»).",
-            "Si el PDF no trae índice, lo dice. Para ir a un artículo, usa «Ir a artículo».",
+            "Si el PDF no trae índice, lo dice. Para ir a un apartado por su número, usa "
+            "«Ir a apartado».",
         ),
         "apartados capítulos panel lateral",
     ),
@@ -456,8 +457,8 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     ),
     "go_to_article": (
         (
-            "Pulsa «Ir a artículo» y escribe, por ejemplo, «art. 14», «3.2», «capítulo "
-            "II» o «disposición adicional primera».",
+            "Pulsa «Ir a apartado» y escribe su número, por ejemplo «3.2», «capítulo II», "
+            "«anexo 1» o «art. 14».",
         ),
         (
             "También funciona en la casilla de la página, abajo.",
@@ -526,7 +527,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         (
             "Selecciona unas palabras, botón derecho → «Enlazar a…».",
             "Elige el documento (de los abiertos, de la Carpeta de documentos u otro) y, si lo "
-            "sabes, el sitio («art. 14»).",
+            "sabes, el sitio («3.2», «capítulo II»).",
             "El otro documento se abre al lado: ajusta el sitio y pulsa «Enlazar aquí».",
         ),
         (
@@ -547,7 +548,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         (
             "«Buscar en todos los documentos» busca a la vez en todos, con las reglas "
             "del buscador.",
-            "Sirve igual para un temario que para los contratos o las facturas de una carpeta.",
+            "Sirve para cualquier carpeta: apuntes, contratos, facturas, manuales…",
         ),
         "biblioteca temario temas carpeta progreso buscar en todos",
     ),
@@ -1277,7 +1278,7 @@ _EXTRA: list[Topic] = [
         "ocr_language",
         Mode.STUDY.value,
         "Reconocer texto en inglés",
-        "Los escaneados en inglés (conocimientos de embarque, manifiestos) se leen en inglés.",
+        "Los escaneados en inglés (cartas, contratos, facturas) se leen en inglés.",
         (
             "Pulsa «Reconocer texto» como siempre: el programa mira en qué idioma está "
             "cada página y la lee en español o en inglés.",
@@ -1517,7 +1518,7 @@ _EXTRA: list[Topic] = [
         "pen_touch",
         COMFORT,
         "Lápiz y pantalla táctil",
-        "Estudia en una tableta o un Surface como en papel.",
+        "Escribe y dibuja en una tableta o un Surface como en papel.",
         (
             "El lápiz hace todo lo que hace el ratón; la palma de la mano no pinta.",
             "Con un dedo mueves la página; con dos, la mueves y haces zoom.",
@@ -1574,7 +1575,7 @@ _EXTRA: list[Topic] = [
 TIPS: list[tuple[str, str]] = [
     ("Puedes convertir fotos de documentos en un PDF recto y limpio.", "photo_to_pdf"),
     (
-        "Los apuntes en Word, Excel o PowerPoint se abren aquí como un PDF: subráyalos "
+        "Los documentos de Word, Excel o PowerPoint se abren aquí como un PDF: subráyalos "
         "como el resto.",
         "open",
     ),
@@ -1587,9 +1588,12 @@ TIPS: list[tuple[str, str]] = [
         "«Pasar a Word» convierte un PDF en un documento de Word para cambiarlo a tu gusto.",
         "to_word",
     ),
-    ("Escribe «art. 14» en la casilla de la página y te lleva a ese artículo.", "go_to_article"),
+    (
+        "Escribe «3.2» o «capítulo II» en la casilla de la página y te lleva a ese apartado.",
+        "go_to_article",
+    ),
     ("Si dijiste «No guardar» con prisa, aún puedes recuperar los cambios.", "recover_discarded"),
-    ("Puedes ver el tema y la ley a la vez, uno al lado del otro.", "beside"),
+    ("Puedes ver dos documentos a la vez, uno al lado del otro.", "beside"),
     ("Guarda tu firma una vez y firma contratos con un clic.", "sign_drawn"),
     ("Con «Mis datos» rellenas tu DNI y tu dirección en un formulario de una vez.", "my_data"),
     (
@@ -1600,14 +1604,14 @@ TIPS: list[tuple[str, str]] = [
     ("Exporta un resumen con todo lo que has subrayado, en PDF o en Word.", "summary"),
     ("Puedes añadir margen a las páginas para escribir tus apuntes.", "margins"),
     (
-        "¿Te piden el temario? «Copia sin anotaciones» lo guarda limpio, sin tus "
+        "¿Vas a pasar un documento? «Copia sin anotaciones» lo guarda limpio, sin tus "
         "subrayados ni notas, y el tuyo no cambia.",
         "clean_copy",
     ),
     ("Mete una hoja de rayas o cuadriculada entre páginas para hacer esquemas.", "insert_sheet"),
     ("Los documentos escaneados se pueden reconocer para buscar y subrayar en ellos.", "ocr"),
     ("Guarda tus herramientas favoritas, como «rotulador amarillo fino».", "favourites"),
-    ("Un enlace puede abrir otro PDF justo en el artículo que citas.", "link"),
+    ("Un enlace puede abrir otro PDF justo en la página o el apartado que citas.", "link"),
     ("«Versiones anteriores» te deja volver a como estaba un PDF esta mañana.", "versions"),
     ("Puedes tapar un DNI de verdad antes de enviar un documento.", "redact"),
     (
@@ -1643,7 +1647,7 @@ TIPS: list[tuple[str, str]] = [
     ("Guarda el sello de tu empresa una vez y ponlo con un clic, sin fondo.", "company_stamp"),
     ("«Recibido» pone la fecha, la hora y el número de entrada, uno más cada vez.", "received"),
     (
-        "«Reconocer texto» lee también los escaneados en inglés, como un «bill of lading».",
+        "«Reconocer texto» lee también los escaneados en inglés.",
         "ocr_language",
     ),
 ]

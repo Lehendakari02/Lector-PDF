@@ -198,7 +198,7 @@ class SettingsDialog(QDialog):
         self.ocr_language_box.setToolTip(
             self.tr(
                 "Con «Español o inglés» cada página se lee en el idioma en que está "
-                "escrita: un temario en español, un conocimiento de embarque en inglés."
+                "escrita: una carta en español, un contrato en inglés."
             )
         )
         for choice, name in (
@@ -259,7 +259,7 @@ class SettingsDialog(QDialog):
             self.tr(
                 "Como en Edge: un documento que llevas un rato sin mirar deja de "
                 "gastar memoria. La pestaña sigue ahí y al volver aparece en su página "
-                "con todo lo hecho. Sirve si tienes muchos temas abiertos."
+                "con todo lo hecho. Sirve si tienes muchos documentos abiertos."
             )
         )
         self.sleep_box.setChecked(tab_sleep.sleep_wanted(self.settings))

@@ -83,7 +83,7 @@ def registry_entries(program: str | Path) -> list[tuple[str, str, str]]:
         (
             _CAPABILITIES,
             "ApplicationDescription",
-            tr("Lee, estudia, rellena y firma tus PDF. Todo se queda en tu ordenador."),
+            tr("Lee, anota, rellena y firma tus PDF. Todo se queda en tu ordenador."),
         ),
         (rf"{_CAPABILITIES}\FileAssociations", ".pdf", PROG_ID),
         (_REGISTERED, PROGRAM, _CAPABILITIES),

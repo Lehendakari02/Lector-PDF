@@ -550,6 +550,14 @@ msgstr "1 kenduta"
 msgid "1 versión anterior guardada dentro"
 msgstr "aurreko bertsio 1 barruan gordeta"
 
+#: app/ui/page_box.py
+msgid "3.2"
+msgstr "3.2"
+
+#: app/ui/link_dialog.py
+msgid "3.2, capítulo II, 12 (una página)… o vacío para buscarlo tú"
+msgstr "3.2, capítulo II, 12 (orrialde bat)… edo hutsik zuk bilatzeko"
+
 #: app/ui/margin_dialog.py
 msgid "<b>Cuánto</b>"
 msgstr "<b>Zenbat</b>"
@@ -1346,14 +1354,6 @@ msgstr "Goian:"
 #: app/ui/help_topics.py
 msgid "Arrástralo para moverlo, o usa las flechas. Los tiradores cambian el tamaño."
 msgstr "Arrastatu mugitzeko, edo erabili geziak. Heldulekuek tamaina aldatzen dute."
-
-#: app/ui/page_box.py
-msgid "art. 14"
-msgstr "art. 14"
-
-#: app/ui/link_dialog.py
-msgid "art. 14, 3.2, capítulo II, 12 (una página)… o vacío para buscarlo tú"
-msgstr "art. 14, 3.2, II. kapitulua, 12 (orrialde bat)… edo hutsik zuk bilatzeko"
 
 #: app/ui/help_topics.py
 msgid "artículo apartado sección capítulo ley boe tema"
@@ -2159,8 +2159,8 @@ msgid "Como en Edge y Chrome: con las flechas te mueves por el texto de la pági
 msgstr "Edge eta Chrome-n bezala: geziekin orrialdeko testuan mugitzen zara, Maius-ekin hautatzen duzu (eta R-rekin nabarmentzen duzu). Azken lerrotik pasatzeak hurrengo orrialdera eramaten du."
 
 #: app/ui/settings_dialog.py
-msgid "Como en Edge: un documento que llevas un rato sin mirar deja de gastar memoria. La pestaña sigue ahí y al volver aparece en su página con todo lo hecho. Sirve si tienes muchos temas abiertos."
-msgstr "Edge-n bezala: denbora batez begiratu ez duzun dokumentu batek memoria gastatzeari uzten dio. Fitxak hor jarraitzen du eta itzultzean bere orrialdean agertzen da egindako guztiarekin. Gai asko irekita badituzu balio du."
+msgid "Como en Edge: un documento que llevas un rato sin mirar deja de gastar memoria. La pestaña sigue ahí y al volver aparece en su página con todo lo hecho. Sirve si tienes muchos documentos abiertos."
+msgstr "Edge-n bezala: denbora batez begiratu ez duzun dokumentu batek memoria gastatzeari uzten dio. Fitxak hor jarraitzen du eta itzultzean bere orrialdean agertzen da egindako guztiarekin. Dokumentu asko irekita badituzu balio du."
 
 #: app/ui/versions_dialog.py
 msgid "Como estaba {0}  ·  {1}"
@@ -2310,8 +2310,8 @@ msgid "Con varios perfiles, «Mis datos» ofrece rellenar con cada uno: eliges c
 msgstr "Hainbat profilekin, «Nire datuak» aukerak bakoitzarekin betetzea eskaintzen du: inprimakia zeintzuekin betetzen den aukeratzen duzu."
 
 #: app/ui/settings_dialog.py
-msgid "Con «Español o inglés» cada página se lee en el idioma en que está escrita: un temario en español, un conocimiento de embarque en inglés."
-msgstr "«Gaztelania edo ingelesa» aukerarekin orrialde bakoitza idatzita dagoen hizkuntzan irakurtzen da: gai-zerrenda bat gaztelaniaz, ontziratze-ezagutza bat ingelesez."
+msgid "Con «Español o inglés» cada página se lee en el idioma en que está escrita: una carta en español, un contrato en inglés."
+msgstr "«Gaztelania edo ingelesa» aukerarekin, orrialde bakoitza idatzita dagoen hizkuntzan irakurtzen da: gutun bat gaztelaniaz, kontratu bat ingelesez."
 
 #: app/ui/settings_dialog.py
 msgid "Con «Guardar solo» activado, al cerrar también se guarda sin preguntar."
@@ -3108,8 +3108,8 @@ msgstr "bi dokumentu batera gaia eta legea konparatu"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "dos documentos lado a lado dividir pantalla comparar tema ley"
-msgstr "bi dokumentu alboz albo pantaila zatitu konparatu gaia legea"
+msgid "dos documentos lado a lado dividir pantalla comparar a la vez tema ley"
+msgstr "bi dokumentu elkarren ondoan pantaila zatitu alderatu batera gaia legea"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -3517,8 +3517,8 @@ msgid "Elige el certificado con el que quieres firmar. Si está protegido, Windo
 msgstr "Aukeratu sinatzeko erabili nahi duzun ziurtagiria. Babestuta badago, Windows-ek bere pasahitza edo PINa eskatuko dizu; programak ez du inoiz ikusten."
 
 #: app/ui/help_topics.py
-msgid "Elige el documento (de los abiertos, de la Carpeta de documentos u otro) y, si lo sabes, el sitio («art. 14»)."
-msgstr "Aukeratu dokumentua (irekietatik, Dokumentuen karpetatik edo beste bat) eta, jakinez gero, lekua («art. 14»)."
+msgid "Elige el documento (de los abiertos, de la Carpeta de documentos u otro) y, si lo sabes, el sitio («3.2», «capítulo II»)."
+msgstr "Aukeratu dokumentua (irekitakoetatik, Dokumentuen karpetatik edo beste bat) eta, badakizu, lekua («3.2», «capítulo II»)."
 
 #: app/ui/help_topics.py
 msgid "Elige el escáner y de dónde salen las hojas: el cristal (una hoja cada vez) o el alimentador (todas seguidas, por una cara o por las dos)."
@@ -4050,12 +4050,12 @@ msgid "Escribe qué páginas quieres, por ejemplo: 1-5, 8, 12-"
 msgstr "Idatzi zein orrialde nahi dituzun, adibidez: 1-5, 8, 12-"
 
 #: app/ui/page_box.py
-msgid "Escribe un número de página (también el del libro: «vii»), o un artículo o apartado («art. 14», «3.2», «capítulo II»), y pulsa Intro (Ctrl+G)"
-msgstr "Idatzi orrialde-zenbaki bat (liburukoa ere bai: «vii»), edo artikulu edo atal bat («art. 14», «3.2», «capítulo II»), eta sakatu Sartu (Ctrl+G)"
+msgid "Escribe un número de página (también el del libro: «vii»), o un apartado («3.2», «capítulo II», «art. 14»), y pulsa Intro (Ctrl+G)"
+msgstr "Idatzi orrialde-zenbaki bat (liburuarena ere bai: «vii») edo atal bat («3.2», «capítulo II», «art. 14») eta sakatu Sartu (Ctrl+G)"
 
 #: app/ui/page_box.py
-msgid "Escribe un número de página, o un artículo o apartado: «art. 14», «3.2»…"
-msgstr "Idatzi orrialde-zenbaki bat, edo artikulu edo atal bat: «art. 14», «3.2»…"
+msgid "Escribe un número de página o de apartado: «12», «3.2», «capítulo II»…"
+msgstr "Idatzi orrialde- edo atal-zenbaki bat: «12», «3.2», «capítulo II»…"
 
 #: app/ui/help_topics.py
 msgid "Escribe un texto en la página, una nota o un campo de un formulario."
@@ -4066,6 +4066,10 @@ msgid "Escribe una palabra o una frase. No hacen falta tildes ni mayúsculas. In
 msgstr "Idatzi hitz bat edo esaldi bat. Ez dira azentuak ez maiuskulak behar. Sartu: hurrengo emaitza."
 
 #: app/ui/help_topics.py
+msgid "Escribe y dibuja en una tableta o un Surface como en papel."
+msgstr "Idatzi eta marraztu tableta batean edo Surface batean paperean bezala."
+
+#: app/ui/help_topics.py
 msgid "Escribe y pulsa Guardar (o Ctrl+Intro). Esc la descarta."
 msgstr "Idatzi eta sakatu Gorde (edo Ctrl+Sartu). Esc-ek baztertzen du."
 
@@ -4074,8 +4078,8 @@ msgid "Escribe y pulsa Tab para pasar al siguiente campo; Esc para terminar."
 msgstr "Idatzi eta sakatu Tab hurrengo eremura pasatzeko; Esc amaitzeko."
 
 #: app/ui/help_topics.py
-msgid "Escribe «art. 14» en la casilla de la página y te lleva a ese artículo."
-msgstr "Idatzi «art. 14» orrialdearen laukian eta artikulu horretara eramango zaitu."
+msgid "Escribe «3.2» o «capítulo II» en la casilla de la página y te lleva a ese apartado."
+msgstr "Idatzi «3.2» edo «capítulo II» orrialdearen laukian eta atal horretara eramango zaitu."
 
 #: app/ui/main_window.py
 msgid "Escribiendo el documento de Word…"
@@ -4368,10 +4372,6 @@ msgstr "{0} dokumentu hauek gorde gabeko aldaketak dituzte:"
 #: app/ui/margin_dialog.py
 msgid "Estrecho (3 cm)"
 msgstr "Estua (3 cm)"
-
-#: app/ui/help_topics.py
-msgid "Estudia en una tableta o un Surface como en papel."
-msgstr "Ikasi tableta batean edo Surface batean paperean bezala."
 
 #: app/ui/help_topics.py
 msgid "Está apagado cuando no hay nada pendiente."
@@ -5463,8 +5463,8 @@ msgstr "Ikusezina: irakurgailuaren sinaduren panelean bakarrik ikusten da"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "Ir a artículo"
-msgstr "Joan artikulura"
+msgid "Ir a apartado"
+msgstr "Joan atalera"
 
 #: app/ui/updater.py
 msgid "Ir a la descarga"
@@ -5610,8 +5610,8 @@ msgid "La impresora «{0}» no responde. Comprueba que está encendida."
 msgstr "«{0}» inprimagailuak ez du erantzuten. Egiaztatu piztuta dagoela."
 
 #: app/ui/help_topics.py
-msgid "La pestaña lleva el nombre del original («Tema.doc», «Tema.docx»), para distinguirlos aunque se llamen igual."
-msgstr "Fitxak jatorrizkoaren izena darama («Tema.doc», «Tema.docx»), berdin deitu arren bereizteko."
+msgid "La pestaña lleva el nombre del original («Informe.doc», «Informe.docx»), para distinguirlos aunque se llamen igual."
+msgstr "Fitxak jatorrizkoaren izena darama («Informe.doc», «Informe.docx»), izen bera izan arren bereizteko."
 
 #: app/ui/page_marks_dialog.py
 msgid "La primera lleva el &número:"
@@ -5832,12 +5832,12 @@ msgid "Lee las letras de las páginas escaneadas para poder buscar, subrayar y c
 msgstr "Eskaneatutako orrialdeetako letrak irakurtzen ditu bilatu, azpimarratu eta kopiatu ahal izateko. Zure ordenagailuan egiten da; orrialdea berdin ikusten da."
 
 #: app/ui/main_window.py
-msgid "Lee, estudia, rellena y firma tus PDF.\nTodo se queda en tu ordenador."
-msgstr "Irakurri, ikasi, bete eta sinatu zure PDFak.\nDena zure ordenagailuan geratzen da."
+msgid "Lee, anota, rellena y firma tus PDF.\nTodo se queda en tu ordenador."
+msgstr "Irakurri, ohartu, bete eta sinatu zure PDFak.\nDena zure ordenagailuan geratzen da."
 
 #: app/core/file_association.py
-msgid "Lee, estudia, rellena y firma tus PDF. Todo se queda en tu ordenador."
-msgstr "Irakurri, ikasi, bete eta sinatu zure PDFak. Dena zure ordenagailuan geratzen da."
+msgid "Lee, anota, rellena y firma tus PDF. Todo se queda en tu ordenador."
+msgstr "Irakurri, ohartu, bete eta sinatu zure PDFak. Dena zure ordenagailuan geratzen da."
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -6027,10 +6027,6 @@ msgstr "Herria"
 msgid "Los adjuntos se ven igual en Adobe Reader (el clip de la barra de la izquierda). «Preparar para enviar» puede quitarlos, si la sede no los quiere."
 msgstr "Eranskinak berdin ikusten dira Adobe Readerren (ezkerreko barrako klipa). «Prestatu bidaltzeko» aukerak ken ditzake, egoitzak nahi ez baditu."
 
-#: app/ui/help_topics.py
-msgid "Los apuntes en Word, Excel o PowerPoint se abren aquí como un PDF: subráyalos como el resto."
-msgstr "Word, Excel edo PowerPoint-eko apunteak PDF bat bezala irekitzen dira hemen: azpimarratu gainerakoak bezala."
-
 #: app/ui/recovery_dialog.py
 msgid "Los cambios descartados se conservan {0}."
 msgstr "Baztertutako aldaketak {0} gordetzen dira."
@@ -6068,6 +6064,10 @@ msgid "Los datos se han puesto en {0} campos. Ctrl+Z lo deshace."
 msgstr "Datuak {0} eremutan jarri dira. Ctrl+Z-k desegiten du."
 
 #: app/ui/help_topics.py
+msgid "Los documentos de Word, Excel o PowerPoint se abren aquí como un PDF: subráyalos como el resto."
+msgstr "Word, Excel edo PowerPoint dokumentuak PDF bat bezala irekitzen dira hemen: azpimarratu besteak bezala."
+
+#: app/ui/help_topics.py
 msgid "Los documentos escaneados se pueden reconocer para buscar y subrayar en ellos."
 msgstr "Eskaneatutako dokumentuak ezagut daitezke haietan bilatu eta azpimarratzeko."
 
@@ -6076,8 +6076,8 @@ msgid "Los documentos se abren ajustados al ancho, pero nunca a más del 125 %, 
 msgstr "Dokumentuak zabalerara doituta irekitzen dira, baina inoiz ez % 125 baino gehiagora, eroso irakur daitezen."
 
 #: app/ui/help_topics.py
-msgid "Los escaneados en inglés (conocimientos de embarque, manifiestos) se leen en inglés."
-msgstr "Ingelesezko eskaneatuak (ontziratze-ezagutzak, manifestuak) ingelesez irakurtzen dira."
+msgid "Los escaneados en inglés (cartas, contratos, facturas) se leen en inglés."
+msgstr "Ingelesezko eskaneatuak (gutunak, kontratuak, fakturak) ingelesez irakurtzen dira."
 
 #: app/ui/crop_dialog.py
 msgid "Los márgenes &blancos (hasta lo impreso)"
@@ -6531,8 +6531,8 @@ msgid "No cuenta como cambio dónde se parten las líneas o las páginas, ni el 
 msgstr "Ez da aldaketatzat hartzen lerroak edo orrialdeak non zatitzen diren, ezta komatxo mota ere. Letra batek, azentu batek edo koma batek bai."
 
 #: app/ui/help_topics.py
-msgid "No distingue tildes ni mayúsculas: «articulo» encuentra «Artículo». La ñ no es una n: «año» no encuentra «ano»."
-msgstr "Ez ditu azentuak ez maiuskulak bereizten: «articulo» bilatuta «Artículo» aurkitzen du. Ñ ez da n: «año» bilatuta ez du «ano» aurkitzen."
+msgid "No distingue tildes ni mayúsculas: «camion» encuentra «CAMIÓN». La ñ no es una n: «año» no encuentra «ano»."
+msgstr "Ez ditu bereizten azentuak eta maiuskulak: «camion» bilatuta «CAMIÓN» aurkitzen da. Ñ ez da n: «año» bilatuta ez da «ano» aurkitzen."
 
 #: app/ui/page_box.py
 msgid "No encuentro «{0}» en este documento."
@@ -7832,8 +7832,8 @@ msgid "Puedes unir varios PDF en uno, o dividir uno en partes."
 msgstr "Hainbat PDF bakarrean batu ditzakezu, edo bat zatitan zatitu."
 
 #: app/ui/help_topics.py
-msgid "Puedes ver el tema y la ley a la vez, uno al lado del otro."
-msgstr "Gaia eta legea batera ikus ditzakezu, bata bestearen ondoan."
+msgid "Puedes ver dos documentos a la vez, uno al lado del otro."
+msgstr "Bi dokumentu batera ikus ditzakezu, bata bestearen ondoan."
 
 #: app/ui/main_window.py
 msgid "Puesto. Se guarda en el PDF al guardar; Deshacer lo quita."
@@ -8000,8 +8000,8 @@ msgid "Pulsa «Insertar páginas» y elige PDF o imágenes (varios a la vez)."
 msgstr "Sakatu «Txertatu orrialdeak» eta aukeratu PDFak edo irudiak (hainbat batera)."
 
 #: app/ui/help_topics.py
-msgid "Pulsa «Ir a artículo» y escribe, por ejemplo, «art. 14», «3.2», «capítulo II» o «disposición adicional primera»."
-msgstr "Sakatu «Joan artikulura» eta idatzi, adibidez, «art. 14», «3.2», «capítulo II» edo «disposición adicional primera»."
+msgid "Pulsa «Ir a apartado» y escribe su número, por ejemplo «3.2», «capítulo II», «anexo 1» o «art. 14»."
+msgstr "Sakatu «Joan atalera» eta idatzi haren zenbakia, adibidez «3.2», «capítulo II», «anexo 1» edo «art. 14»."
 
 #: app/ui/help_topics.py
 msgid "Pulsa «Marcador» y se guarda el sitio que estás leyendo, con el nombre del primer título que se ve."
@@ -8133,6 +8133,10 @@ msgstr "orrialdea"
 msgid "página en blanco rayas cuadros esquema"
 msgstr "orrialde zuri marrak laukiak eskema"
 
+#: app/ui/page_box.py
+msgid "Página o apartado"
+msgstr "Orrialdea edo atala"
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 msgid "página rayas cuadrícula"
@@ -8166,10 +8170,6 @@ msgstr "{página}. orrialdea"
 #: app/core/page_marks.py
 msgid "Página {página} de {total}"
 msgstr "{página}/{total}. orrialdea"
-
-#: app/ui/page_box.py
-msgid "Página, artículo o apartado"
-msgstr "Orrialdea, artikulua edo atala"
 
 #: app/ui/print_dialog.py
 msgid "Páginas"
@@ -8850,8 +8850,8 @@ msgstr "Bere PDF guztiak ateratzen dira beren aurrerapenarekin: irakurrita, azpi
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "Saltar a un artículo, apartado o capítulo escribiendo su número («art. 14», «3.2»)"
-msgstr "Joan artikulu, atal edo kapitulu batera bere zenbakia idatziz («art. 14», «3.2»)"
+msgid "Saltar a un apartado, capítulo o artículo escribiendo su número («3.2», «capítulo II»)"
+msgstr "Joan atal, kapitulu edo artikulu batera haren zenbakia idatzita («3.2», «capítulo II»)"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -8860,8 +8860,8 @@ msgstr "Joan orrialde-zenbaki batera"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "saltar número apartado capítulo título sección disposición ley boe tema"
-msgstr "salto zenbaki atal kapitulu titulu sekzio xedapen lege boe gai"
+msgid "saltar número apartado capítulo título sección artículo disposición ley boe tema"
+msgstr "joan zenbakia atala kapitulua titulua sekzioa artikulua xedapena legea boe gaia"
 
 #: app/ui/settings_dialog.py
 msgid "Se &conservan:"
@@ -9256,8 +9256,8 @@ msgid "Si el PDF lleva archivos dentro, al abrirlo sale una franja arriba que lo
 msgstr "PDFak fitxategiak baditu barruan, irekitzean goian marra bat ateratzen da hala esanez: sakatu «Ikusi eranskinak». Bestela, «Antolatu» atalean, sakatu «Eranskinak»."
 
 #: app/ui/help_topics.py
-msgid "Si el PDF no trae índice, lo dice. Para ir a un artículo, usa «Ir a artículo»."
-msgstr "PDFak aurkibiderik ez badu, esaten du. Artikulu batera joateko, erabili «Joan artikulura»."
+msgid "Si el PDF no trae índice, lo dice. Para ir a un apartado por su número, usa «Ir a apartado»."
+msgstr "PDFak aurkibiderik ez badu, esan egiten du. Atal batera haren zenbakiaz joateko, erabili «Joan atalera»."
 
 #: app/ui/help_topics.py
 msgid "Si el PDF tenía contraseña, la copia la conserva."
@@ -9284,8 +9284,8 @@ msgid "Si escribes algo que no es una cantidad o una fecha, el campo se queda co
 msgstr "Kopurua edo data ez den zerbait idazten baduzu, eremua zegoen bezala geratzen da eta behean azaltzen da zer doan bertan."
 
 #: app/ui/help_topics.py
-msgid "Si escribes «art. 14» o «3.2», te lleva a ese artículo o apartado."
-msgstr "«art. 14» edo «3.2» idazten baduzu, artikulu edo atal horretara eramango zaitu."
+msgid "Si escribes el número de un apartado («3.2», «capítulo II»), te lleva a él."
+msgstr "Atal baten zenbakia idazten baduzu («3.2», «capítulo II»), hara eramango zaitu."
 
 #: app/ui/help_topics.py
 msgid "Si hay que firmarlo con certificado, prepáralo primero y firma la copia: preparar un documento ya firmado quita la validez de las firmas."
@@ -9468,8 +9468,8 @@ msgid "Sirve en cualquier PDF, también escaneado o sin campos."
 msgstr "Edozein PDFtan balio du, baita eskaneatuan edo eremurik gabekoan ere."
 
 #: app/ui/help_topics.py
-msgid "Sirve igual para un temario que para los contratos o las facturas de una carpeta."
-msgstr "Berdin balio du gai-zerrenda baterako zein karpeta bateko kontratu edo fakturetarako."
+msgid "Sirve para cualquier carpeta: apuntes, contratos, facturas, manuales…"
+msgstr "Edozein karpetatarako balio du: apunteak, kontratuak, fakturak, eskuliburuak…"
 
 #: app/ui/help_topics.py
 msgid "Sirve, por ejemplo, para cambiar la última hoja por la misma firmada a mano y escaneada, o un anexo por su versión nueva."
@@ -10109,8 +10109,8 @@ msgid "Un enlace lleva a otro documento: elige uno distinto de este."
 msgstr "Esteka batek beste dokumentu batera eramaten du: aukeratu hau ez den bat."
 
 #: app/ui/help_topics.py
-msgid "Un enlace puede abrir otro PDF justo en el artículo que citas."
-msgstr "Esteka batek beste PDF bat ireki dezake aipatzen duzun artikuluan bertan."
+msgid "Un enlace puede abrir otro PDF justo en la página o el apartado que citas."
+msgstr "Esteka batek beste PDF bat ireki dezake aipatzen duzun orrialdean edo atalean bertan."
 
 #: app/ui/help_topics.py
 msgid "Un PDF firmado nunca se guarda solo."
@@ -10186,8 +10186,8 @@ msgstr "Dokumentu honetako orrialde bat eskaneatuta dago (irudi bat da, testurik
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "Unas palabras que llevan al sitio exacto de otro documento (p. ej. un artículo de la ley)"
-msgstr "Beste dokumentu bateko leku zehatzera eramaten duten hitz batzuk (adib. legearen artikulu bat)"
+msgid "Unas palabras que llevan al sitio exacto de otro documento"
+msgstr "Beste dokumentu baten leku zehatzera eramaten duten hitz batzuk"
 
 #: app/ui/main_window.py
 msgid "Unido"
@@ -10283,8 +10283,8 @@ msgstr "Ikusi nola egiten den"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "Ver dos documentos a la vez, uno junto al otro (por ejemplo, el tema y la ley)"
-msgstr "Ikusi bi dokumentu aldi berean, bata bestearen ondoan (adibidez, gaia eta legea)"
+msgid "Ver dos documentos a la vez, uno junto al otro"
+msgstr "Ikusi bi dokumentu batera, bata bestearen ondoan"
 
 #: app/ui/about_dialog.py
 msgid "Ver el &código fuente"
@@ -10874,6 +10874,10 @@ msgstr "«14. artikulua» bilatuta ez da «140. artikulua» aurkitzen"
 msgid "«Buscar en todos los documentos» busca a la vez en todos, con las reglas del buscador."
 msgstr "«Bilatu dokumentu guztietan» aukerak guztietan batera bilatzen du, bilatzailearen arauekin."
 
+#: app/ui/search_panel.py
+msgid "«casa» no encuentra «casas»"
+msgstr "«etxe» bilatuta ez da «etxeak» aurkitzen"
+
 #: app/ui/help_topics.py
 msgid "«Cuáles» imprime solo las impares o solo las pares: para las dos caras a mano, primero las impares, da la vuelta al papel y luego las pares."
 msgstr "«Horietako zeintzuk» aukerak bakoitiak edo bikoitiak bakarrik inprimatzen ditu: bi aldeak eskuz egiteko, lehenik bakoitiak, eman buelta paperari eta gero bikoitiak."
@@ -10897,10 +10901,6 @@ msgstr "«Liburuxka» aukerak bi orrialde jartzen ditu alde bakoitzeko ordena eg
 #: app/ui/help_topics.py
 msgid "«Guardar solo mientras trabajo» guarda tras un rato sin editar."
 msgstr "«Gorde berez lanean ari naizen bitartean» aukerak editatu gabeko denbora tarte baten ondoren gordetzen du."
-
-#: app/ui/search_panel.py
-msgid "«ley» no encuentra «leyes»"
-msgstr "«lege» bilatuta ez da «legeak» aurkitzen"
 
 #: app/ui/help_topics.py
 msgid "«Mis datos» guarda también los de tu empresa (CIF, IBAN, representante)."
@@ -10947,8 +10947,8 @@ msgid "«Recibido» pone la fecha, la hora y el número de entrada, uno más cad
 msgstr "«Jasota» zigiluak data, ordua eta sarrera-zenbakia jartzen ditu, bakoitzean bat gehiago."
 
 #: app/ui/help_topics.py
-msgid "«Reconocer texto» lee también los escaneados en inglés, como un «bill of lading»."
-msgstr "«Ezagutu testua» aukerak ingelesez eskaneatutakoak ere irakurtzen ditu, «bill of lading» bat adibidez."
+msgid "«Reconocer texto» lee también los escaneados en inglés."
+msgstr "«Ezagutu testua» aukerak ingelesezko eskaneatuak ere irakurtzen ditu."
 
 #: app/ui/help_topics.py
 msgid "«Restablecer todas» vuelve a las de siempre."
@@ -11179,10 +11179,6 @@ msgid "¿Sabías que…? {0}"
 msgstr "Ba al zenekien…? {0}"
 
 #: app/ui/help_topics.py
-msgid "¿Te piden el temario? «Copia sin anotaciones» lo guarda limpio, sin tus subrayados ni notas, y el tuyo no cambia."
-msgstr "Gai-zerrenda eskatzen dizute? «Oharrik gabeko kopia» aukerak garbi gordetzen du, zure azpimarrarik eta oharrik gabe, eta zurea ez da aldatzen."
-
-#: app/ui/help_topics.py
 msgid "¿Una copia para entregar? «Números y marca de agua» numera las páginas y le pone «COPIA» en diagonal."
 msgstr "Kopia bat entregatzeko? «Zenbakiak eta ur-marka» aukerak orrialdeak zenbakitzen ditu eta «KOPIA» jartzen dio diagonalean."
 
@@ -11193,6 +11189,10 @@ msgstr "Akats bat dokumentuan? Hautatu eta sakatu «Zuzendu testua»."
 #: app/ui/help_topics.py
 msgid "¿Una factura electrónica en PDF? «Adjuntos» te enseña el XML que lleva dentro y lo guarda en una carpeta."
 msgstr "Faktura elektroniko bat PDFan? «Eranskinak» atalak barruan daraman XMLa erakusten dizu eta karpeta batean gordetzen du."
+
+#: app/ui/help_topics.py
+msgid "¿Vas a pasar un documento? «Copia sin anotaciones» lo guarda limpio, sin tus subrayados ni notas, y el tuyo no cambia."
+msgstr "Dokumentu bat pasatu behar duzu? «Oharrik gabeko kopia» aukerak garbi gordetzen du, zure azpimarrarik eta oharrik gabe, eta zurea ez da aldatzen."
 
 #: app/ui/main_window.py
 msgid "Ábrelo en el programa con su contraseña y vuelve a firmar."
