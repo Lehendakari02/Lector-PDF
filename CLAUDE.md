@@ -277,6 +277,8 @@ que el OCR es una pieza central y se hace antes de las herramientas de estudio.
 - **De foto a PDF**: convertir fotos de documentos en un PDF recortado, enderezado y
   legible (estilo escáner).
 - **Exportar** páginas como imagen (PNG/JPG) o el documento como texto.
+- **Pasar a Word** (tarea R.8): un documento de Word editable, hecho sin
+  dependencias nuevas (ver notas de R.8 en `PLAN.md`).
 - **Tapar datos de verdad** (opcional, solo cuando se use): borrar definitivamente
   texto e imágenes de una zona (DNI, cuenta bancaria…) antes de enviar, de forma que
   no se pueda recuperar.

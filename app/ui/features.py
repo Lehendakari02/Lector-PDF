@@ -541,7 +541,19 @@ FEATURES: list[Feature] = [
         "escáner scanner impresora multifunción alimentador doble cara digitalizar wia papel",
     ),
     _f(
-        "export", ORGANIZE, "Exportar", "Guardar páginas como imagen o como texto", "imagen png jpg"
+        "export",
+        ORGANIZE,
+        "Exportar",
+        "Guardar páginas como imagen, como texto o como documento de Word",
+        "imagen png jpg texto txt word",
+    ),
+    _f(
+        "to_word",
+        ORGANIZE,
+        "Pasar a Word",
+        "Convertir el PDF en un documento de Word que se puede editar",
+        "word docx convertir editar editable office documento cambiar texto exportar "
+        "libreoffice writer",
     ),
     _f(
         "edit_text",
@@ -659,7 +671,7 @@ GROUPS = {
             "convert",
             ORGANIZE,
             QT_TRANSLATE_NOOP("Features", "Convertir"),
-            QT_TRANSLATE_NOOP("Features", "De foto a PDF, escanear y exportar"),
+            QT_TRANSLATE_NOOP("Features", "De foto a PDF, escanear, exportar y pasar a Word"),
         ),
         Group(
             "more_organize",
@@ -691,6 +703,7 @@ IN_MENU = {
     "photo_to_pdf": "convert",
     "scan": "convert",
     "export": "convert",
+    "to_word": "convert",
     "attachments": "more_organize",
     "compress": "more_organize",
     "password": "more_organize",

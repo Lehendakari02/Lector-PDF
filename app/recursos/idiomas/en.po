@@ -713,6 +713,10 @@ msgid "Abre el formulario o la carta en este programa. En «Rellenar y firmar»,
 msgstr "Open the form or the letter in this program. In “Fill and Sign”, open “Fill in bulk” (or look for it with the function finder) and choose the table: the Excel file (.xlsx) as it is, or a CSV."
 
 #: app/ui/help_topics.py
+msgid "Abre el PDF y elige «Pasar a Word» (en Organizar, en «Convertir»)."
+msgstr "Open the PDF and choose “Convert to Word” (in Organize, under “Convert”)."
+
+#: app/ui/help_topics.py
 msgid "Abre el programa otra vez: vuelven tus pestañas, cada una en su página."
 msgstr "Open the program again: your tabs come back, each on its page."
 
@@ -1776,6 +1780,10 @@ msgstr "Each image is an A4 sheet with the whole photo."
 msgid "Cada PDF se abre en su pestaña. Un clic en una pestaña la pone delante."
 msgstr "Each PDF opens in its tab. A click on a tab brings it to the front."
 
+#: app/ui/organize_dialogs.py
+msgid "Cada página del PDF &empieza una página de Word"
+msgstr "&Each PDF page starts a Word page"
+
 #: app/ui/help_topics.py
 msgid "Cada página se hace más grande o más pequeña sin deformarse y se centra en el papel; las tumbadas siguen tumbadas."
 msgstr "Each page gets bigger or smaller without being distorted and is centred on the paper; landscape pages stay landscape."
@@ -2256,6 +2264,10 @@ msgstr "With Shift: straight lines, squares and circles"
 msgid "Con mis &anotaciones (subrayados, notas, dibujos)"
 msgstr "With my &annotations (underlines, notes, drawings)"
 
+#: app/ui/organize_dialogs.py
+msgid "Con mis &subrayados y mis textos escritos en la página"
+msgstr "With my &highlights and the texts I wrote on the page"
+
 #: app/ui/help_topics.py
 msgid "Con mucho zoom solo se dibuja lo que se ve, así que sigue yendo fluido."
 msgstr "When zoomed in a lot only what is seen is drawn, so it stays smooth."
@@ -2338,6 +2350,11 @@ msgstr "New password"
 #: app/ui/features.py
 msgid "Convertir"
 msgstr "Convert"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "Convertir el PDF en un documento de Word que se puede editar"
+msgstr "Turn the PDF into a Word document you can edit"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -2652,8 +2669,8 @@ msgid "De foto a PDF"
 msgstr "Photo to PDF"
 
 #: app/ui/features.py
-msgid "De foto a PDF, escanear y exportar"
-msgstr "Photo to PDF, scan and export"
+msgid "De foto a PDF, escanear, exportar y pasar a Word"
+msgstr "Photo to PDF, scan, export and convert to Word"
 
 #: app/ui/link_dialog.py
 msgid "De la carpeta de documentos"
@@ -3308,6 +3325,10 @@ msgstr "The other document opens beside: adjust the place and press “Link here
 #: app/ui/help_topics.py
 msgid "El papel blanco se quita solo. Ponle un nombre y pulsa «Guardar»."
 msgstr "The white paper is removed by itself. Give it a name and press “Save”."
+
+#: app/ui/help_topics.py
+msgid "El PDF no cambia, y nada sale del ordenador."
+msgstr "The PDF does not change, and nothing leaves the computer."
 
 #: app/ui/help_topics.py
 msgid "El PDF no cambia. Al terminar se abre el resumen."
@@ -4046,6 +4067,10 @@ msgstr "Type and press Tab to go to the next field; Esc to finish."
 #: app/ui/help_topics.py
 msgid "Escribe «art. 14» en la casilla de la página y te lleva a ese artículo."
 msgstr "Type “art. 14” in the page box and it takes you to that article."
+
+#: app/ui/main_window.py
+msgid "Escribiendo el documento de Word…"
+msgstr "Writing the Word document…"
 
 #: app/ui/keys_tab.py
 msgid "Escribiendo sobre la página: -> o --> da →, <- da ←, <-> da ↔, => da ⇒ y <=> da ⇔. Ctrl+Z justo después lo deja como se tecleó."
@@ -4903,6 +4928,10 @@ msgid "Guardar como &PDF/A (para archivar)"
 msgstr "Save as &PDF/A (for archiving)"
 
 #: app/ui/main_window.py
+msgid "Guardar como documento de Word"
+msgstr "Save as a Word document"
+
+#: app/ui/main_window.py
 msgid "Guardar como «-firmado»"
 msgstr "Save as “-signed”"
 
@@ -5003,8 +5032,8 @@ msgstr "Save the changes in the same file (Ctrl+S)"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "Guardar páginas como imagen o como texto"
-msgstr "Save pages as images or as text"
+msgid "Guardar páginas como imagen, como texto o como documento de Word"
+msgstr "Save pages as images, as text or as a Word document"
 
 #: app/ui/settings_dialog.py
 msgid "Guardar siempre, sin preguntar"
@@ -5256,12 +5285,12 @@ msgstr "image images photo logo move remove delete replace substitute change siz
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "imagen png jpg"
-msgstr "image png jpg"
+msgid "imagen png jpg texto txt word"
+msgstr "image png jpg text txt word"
 
 #: app/ui/help_topics.py
-msgid "imagen png jpg txt texto convertir"
-msgstr "image png jpg txt text convert"
+msgid "imagen png jpg txt texto convertir word"
+msgstr "image png jpg txt text convert word"
 
 #: app/ui/main_window.py
 msgid "Imagen sustituida. Deshacer (Ctrl+Z) la deja como estaba."
@@ -5740,6 +5769,10 @@ msgstr "Pages scanned before are kept."
 #: app/ui/help_topics.py
 msgid "Las páginas escaneadas son una foto: su texto no se puede cambiar."
 msgstr "Scanned pages are a photo: their text cannot be changed."
+
+#: app/ui/help_topics.py
+msgid "Las páginas escaneadas van como imagen: reconoce antes el texto para poder editarlas."
+msgstr "Scanned pages go in as pictures: recognize their text first to be able to edit them."
 
 #: app/ui/help_topics.py
 msgid "Las páginas salen de dos en dos, como un libro abierto. El mismo botón vuelve a una debajo de otra."
@@ -7369,6 +7402,12 @@ msgstr "Stop"
 msgid "Pasa por encima de un dibujo, una marca o una nota para borrarlo (Esc: dejarlo)."
 msgstr "Pass over a drawing, a mark or a note to delete it (Esc: leave it)."
 
+#: app/ui/features.py
+#: app/ui/help_topics.py
+#: app/ui/main_window.py
+msgid "Pasar a Word"
+msgstr "Convert to Word"
+
 #: app/ui/help_topics.py
 msgid "pasar mover otro documento pestaña"
 msgstr "pass move another document tab"
@@ -7904,8 +7943,12 @@ msgid "Pulsa «Exportar resumen» y elige si lo quieres en PDF o en Word."
 msgstr "Press “Export summary” and choose whether you want it as a PDF or a Word file."
 
 #: app/ui/help_topics.py
-msgid "Pulsa «Exportar» y elige: las páginas como imagen (PNG o JPG) o el texto en un archivo .txt."
-msgstr "Press “Export” and choose: the pages as images (PNG or JPG) or the text in a .txt file."
+msgid "Pulsa «Exportar» y elige dónde guardarlo. El documento se abre en Word (o en el programa que abra los .docx) para editarlo."
+msgstr "Press “Export” and choose where to save it. The document opens in Word (or the program that opens .docx files) for editing."
+
+#: app/ui/help_topics.py
+msgid "Pulsa «Exportar» y elige: las páginas como imagen (PNG o JPG), el texto en un archivo .txt o un documento de Word para editarlo."
+msgstr "Press “Export” and choose: the pages as images (PNG or JPG), the text in a .txt file or a Word document to edit."
 
 #: app/ui/help_topics.py
 msgid "Pulsa «Firmar con certificado» y haz clic donde quieres el recuadro de la firma (si el documento trae un hueco de firma, haz clic dentro)."
@@ -8789,6 +8832,10 @@ msgid "Salen en el «Índice», dentro de «Mis marcadores»: un clic te devuelv
 msgstr "They appear in the “Contents”, inside “My bookmarks”: one click takes you back there."
 
 #: app/ui/help_topics.py
+msgid "Salen los párrafos enteros, con su letra, negritas, colores y sangrías; los títulos como títulos de Word (se ven en el panel de navegación), las tablas como tablas, las dos columnas como columnas, las imágenes, los enlaces y el encabezado y el pie con el número de página."
+msgstr "Paragraphs come out whole, with their font, bold, colours and indents; headings as Word headings (they show in the navigation pane), tables as tables, two columns as columns, pictures, links, and the header and footer with the page number."
+
+#: app/ui/help_topics.py
 msgid "Salen todos sus PDF con su progreso: leído, subrayados y repasado."
 msgstr "All its PDFs appear with their progress: read, underlined and reviewed."
 
@@ -9370,6 +9417,14 @@ msgstr "without annotations"
 #: app/ui/properties_dialog.py
 msgid "Sin letras: las páginas son imágenes (escaneadas)."
 msgstr "No letters: the pages are images (scanned)."
+
+#: app/ui/help_topics.py
+msgid "Sin marcar «Cada página del PDF empieza una página de Word», el texto sigue de una página a otra y Word lo reparte al editarlo. Márcalo si quieres las mismas páginas que en el PDF."
+msgstr "With “Each PDF page starts a Word page” unticked, the text flows from page to page and Word lays it out as you edit. Tick it to keep the same pages as in the PDF."
+
+#: app/ui/organize_dialogs.py
+msgid "Sin marcar, el texto sigue de una página a otra y Word lo reparte al editarlo."
+msgstr "Unticked, the text flows from page to page and Word lays it out as you edit."
 
 #: app/ui/help_topics.py
 msgid "Sin nada seleccionado, el rotulador se queda en la mano: todo lo que selecciones queda resaltado. Esc lo suelta."
@@ -9987,6 +10042,10 @@ msgstr "Your bookmarks. Right-click to change them."
 msgid "Tus notas, enlaces y campos se quedan sobre el mismo texto, y el texto se sigue pudiendo buscar y copiar."
 msgstr "Your notes, links and fields stay on the same text, and the text can still be searched and copied."
 
+#: app/ui/help_topics.py
+msgid "Tus subrayados y los textos que escribiste en la página pueden ir o no."
+msgstr "Your highlights and the texts you wrote on the page can go in or not."
+
 #: app/ui/main_window.py
 msgid "Título, autor, versión, tamaño de página, letras y protección"
 msgstr "Title, author, version, page size, fonts and protection"
@@ -10019,6 +10078,10 @@ msgstr "A click takes you to its place."
 #: app/ui/help_topics.py
 msgid "Un documento con páginas en los dos idiomas sale bien: cada página va aparte."
 msgstr "A document with pages in both languages comes out right: each page goes on its own."
+
+#: app/ui/organize_dialogs.py
+msgid "Un documento de &Word (.docx) para editarlo"
+msgstr "A &Word document (.docx) to edit"
 
 #: app/ui/main_window.py
 msgid "Un documento de una página no se sustituye: abre el otro."
@@ -10462,6 +10525,15 @@ msgstr "Windows has no program to open “{0}”. Save it with “Save…” and
 msgid "Windows ya no ofrece Lector-PDF para los PDF."
 msgstr "Windows no longer offers Lector-PDF for PDFs."
 
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "word docx convertir editar editable office documento cambiar texto exportar libreoffice writer"
+msgstr "word docx convert edit editable office document change text export libreoffice writer"
+
+#: app/ui/help_topics.py
+msgid "word docx convertir editar editable office documento cambiar texto libreoffice"
+msgstr "word docx convert edit editable office document change text libreoffice"
+
 #: app/ui/help_topics.py
 msgid "xfa livecycle adobe please wait espere formulario vacío en blanco no se ve hacienda seguridad social sede electrónica no puedo rellenar"
 msgstr "xfa livecycle adobe please wait form empty blank cannot see tax office social security government website cannot fill in"
@@ -10706,6 +10778,10 @@ msgid "{0} no tienen texto: son imágenes. Reconoce el texto antes de exportarlo
 msgstr "{0} have no text: they are images. Recognize the text before exporting it."
 
 #: app/ui/main_window.py
+msgid "{0} no tienen texto: van como imagen. Reconoce el texto antes para poder editarlas."
+msgstr "{0} have no text: they go in as pictures. Recognize the text first to be able to edit them."
+
+#: app/ui/main_window.py
 msgid "{0} páginas"
 msgstr "{0} pages"
 
@@ -10840,6 +10916,10 @@ msgstr "“New stamp…” keeps a stamp with your words. “Size” chooses how
 #: app/ui/help_topics.py
 msgid "«Ocultar anotaciones» solo cambia lo que ves: lo que guardas sigue llevándolas. Para pasar el documento limpio, usa esta función."
 msgstr "“Hide annotations” only changes what you see: what you save still has them. To pass on the document clean, use this function."
+
+#: app/ui/help_topics.py
+msgid "«Pasar a Word» convierte un PDF en un documento de Word para cambiarlo a tu gusto."
+msgstr "“Convert to Word” turns a PDF into a Word document you can change as you like."
 
 #: app/ui/help_topics.py
 msgid "«Páginas por hoja» pone 2, 4, 6, 9 o 16 páginas en cada cara, más pequeñas, para gastar menos papel con los apuntes."

@@ -97,6 +97,7 @@ from app.core import (
     symbols,
     tab_sleep,
     text_edit,
+    word_export,
     xfa,
 )
 from app.core.commands import HIGHLIGHT, MARKUP_KINDS, STRIKEOUT, UNDERLINE, CommandError
@@ -197,6 +198,7 @@ from app.ui.my_data_dialog import MyDataDialog, datum_names, profile_title
 from app.ui.organize_dialogs import (
     IMAGES,
     INTERLEAVE,
+    WORD,
     CompressDialog,
     ExportDialog,
     InsertWhereDialog,
@@ -711,6 +713,7 @@ class MainWindow(QMainWindow):
             "photo_to_pdf": lambda: self.photo_to_pdf(),
             "scan": lambda: self.scan_document(),
             "export": lambda: self.export_pages(),
+            "to_word": lambda: self.export_pages(preset={"what": WORD}),
             "edit_text": lambda: self.correct_text(),
             "edit_images": self.take_image_tool,
             "redact": lambda: self.cover_data(),
@@ -2210,9 +2213,11 @@ class MainWindow(QMainWindow):
             self.recognize_text(page)
         return True
 
-    def export_pages(self, choice: dict | None = None) -> bool:
-        """«Exportar»: pages as pictures (PNG or JPG) or the text as a text
-        file. Uses the saved file: with changes, offers to save them first."""
+    def export_pages(self, choice: dict | None = None, preset: dict | None = None) -> bool:
+        """«Exportar»: pages as pictures (PNG or JPG), the text as a text file
+        or a Word document to edit («Pasar a Word» comes with ``preset``
+        choosing Word). Uses the saved file: with changes, offers to save
+        them first."""
         page = self.current_document
         view = self.pdf_view
         if view.page_count == 0 or page.path is None:
@@ -2225,13 +2230,16 @@ class MainWindow(QMainWindow):
                 else []
             )
             remembered = self.settings.get(EXPORT_SETTING)
+            remembered = remembered if isinstance(remembered, dict) else {}
             dialog = ExportDialog(
                 self,
                 view.page_count,
                 max(0, view.current_page),
                 picked,
-                remembered if isinstance(remembered, dict) else None,
+                {**remembered, **(preset or {})},
             )
+            if choice is None and preset and preset.get("what") == WORD:
+                dialog.setWindowTitle(self.tr("Pasar a Word"))
             if self.export_answer is not None:
                 go_on = self.export_answer(dialog)
                 if go_on and not dialog.pages:
@@ -2250,7 +2258,22 @@ class MainWindow(QMainWindow):
         pages = list(choice["pages"])
         stem = page.path.stem
         images = choice["what"] == IMAGES
-        if images:
+        word = choice["what"] == WORD
+        suffix = (
+            "" if len(pages) in (1, view.page_count) else f" - {pages_text(pages, self.tr).lower()}"
+        )
+        if word:
+            suggested = combine.free_name(page.path.with_name(f"{stem}{suffix}.docx"))
+            target = self._export_target(
+                suggested,
+                self.tr("Guardar como documento de Word"),
+                self.tr("Documento de Word (*.docx)"),
+            )
+            if target is None:
+                return False
+            if target.suffix.lower() != ".docx":
+                target = target.with_name(target.name + ".docx")
+        elif images:
             names = export.image_names(stem, pages, view.page_count, choice["kind"])
             if len(pages) == 1:
                 suggested = combine.free_name(page.path.with_name(names[0]))
@@ -2266,11 +2289,6 @@ class MainWindow(QMainWindow):
             if not targets:
                 return False
         else:
-            suffix = (
-                ""
-                if len(pages) in (1, view.page_count)
-                else f" - {pages_text(pages, self.tr).lower()}"
-            )
             suggested = combine.free_name(page.path.with_name(f"{stem}{suffix}.txt"))
             target = self._export_target(
                 suggested, self.tr("Guardar el texto como"), self.tr("Texto (*.txt)")
@@ -2282,12 +2300,17 @@ class MainWindow(QMainWindow):
         progress = QProgressDialog(self)
         progress.setWindowTitle(self.tr("Exportar"))
         progress.setCancelButtonText(self.tr("Cancelar"))
-        progress.setRange(0, len(pages))
+        progress.setRange(0, len(pages) + (1 if word else 0))
         progress.setMinimumDuration(400)
         progress.setWindowModality(Qt.WindowModality.WindowModal)
 
         def step(done: int, total: int) -> bool:
-            progress.setLabelText(self.tr("Página {0} de {1}…").format(min(done + 1, total), total))
+            if word and done >= len(pages):
+                progress.setLabelText(self.tr("Escribiendo el documento de Word…"))
+            else:
+                progress.setLabelText(
+                    self.tr("Página {0} de {1}…").format(min(done + 1, len(pages)), len(pages))
+                )
             progress.setValue(done)
             QApplication.processEvents()
             return not progress.wasCanceled()
@@ -2305,6 +2328,16 @@ class MainWindow(QMainWindow):
                     step,
                 )
                 empty: list[int] = []
+            elif word:
+                word_file, empty = word_export.export_word(
+                    source,
+                    pages,
+                    target,
+                    choice.get("word_annotations", True),
+                    choice.get("keep_pages", False),
+                    step,
+                )
+                written = [word_file]
             else:
                 text_file, empty = export.export_text(source, pages, target, step)
                 written = [text_file]
@@ -2321,11 +2354,18 @@ class MainWindow(QMainWindow):
             )
         else:
             message = self.tr("Guardado «{0}».").format(written[0].name)
-        if empty:
+        if empty and word:
+            message += " " + self.tr(
+                "{0} no tienen texto: van como imagen. Reconoce el texto antes para "
+                "poder editarlas."
+            ).format(pages_text(empty, self.tr))
+        elif empty:
             message += " " + self.tr(
                 "{0} no tienen texto: son imágenes. Reconoce el texto antes de exportarlo."
             ).format(pages_text(empty, self.tr))
         self.statusBar().showMessage(message, STATUS_MESSAGE_MS)
+        if word and self.open_exported:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(written[0])))
         return True
 
     def compress_document(self, level: str | None = None) -> bool:

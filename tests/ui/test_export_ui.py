@@ -125,3 +125,43 @@ def test_changes_not_saved_are_saved_first(window, opened, tmp_path, wait_until)
     wait_until(lambda: (tmp_path / "boe - página 01.png").exists())
     picture = pymupdf.Pixmap(tmp_path / "boe - página 01.png")
     assert picture.width > picture.height, "the page turned is exported turned"
+
+
+def test_pass_to_word_makes_a_docx_of_the_whole_document(window, opened, tmp_path):
+    import zipfile
+
+    from app.ui.organize_dialogs import WORD
+
+    view, _path = opened()
+    window.open_exported = False
+    seen = []
+
+    def answer(dialog):
+        seen.append((dialog.what, dialog.windowTitle()))
+        dialog.all_pages.setChecked(True)
+        return True
+
+    window.export_answer = answer
+    window.export_target_answer = lambda proposal: proposal
+    window.set_mode(Mode.ORGANIZE)
+    window.feature_actions["to_word"].trigger()
+    assert seen == [(WORD, "Pasar a Word")]
+    target = tmp_path / "boe.docx"
+    with zipfile.ZipFile(target) as package:
+        assert "Constitución Española" in package.read("word/document.xml").decode()
+    assert "boe.docx" in window.statusBar().currentMessage()
+    assert window.settings.get(EXPORT_SETTING)["what"] == WORD
+
+
+def test_the_word_choices_come_back(qt_app):
+    from app.ui.organize_dialogs import WORD
+
+    dialog = ExportDialog(
+        None, 5, 0, [], {"what": WORD, "keep_pages": True, "word_annotations": False}
+    )
+    assert dialog.what == WORD and dialog.word_options.isEnabled()
+    assert dialog.remembered()["keep_pages"] is True
+    assert dialog.remembered()["word_annotations"] is False
+    dialog.as_images.setChecked(True)
+    assert not dialog.word_options.isEnabled()
+    dialog.deleteLater()

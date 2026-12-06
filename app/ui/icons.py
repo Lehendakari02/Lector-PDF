@@ -297,6 +297,10 @@ ICONS: dict[str, str] = {
     "export": (
         '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>'
     ),
+    "to_word": (
+        '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>'
+        '<path d="M8.5 11l1.5 6 2-4.5 2 4.5 1.5-6"/>'
+    ),
     "edit_images": (
         '<rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M3 13l4-4 4 4 2-2 4 4"/>'
         '<path d="M18 13.5l2.5 2.5-4.5 4.5H13.5V18z"/>'
