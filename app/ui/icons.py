@@ -350,18 +350,44 @@ ICONS: dict[str, str] = {
     "next": '<path d="M6 9.5l6 6 6-6"/>',
 }
 
+# The logo: a papyrus scroll (the program is called Papiro PDF).
 LOGO = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" stop-color="#5a6df0"/><stop offset="1" stop-color="#2f3da8"/>
+</linearGradient>
+<linearGradient id="p" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fbf3dc"/><stop offset="1" stop-color="#f1e2b8"/>
+</linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#e9d39a"/><stop offset=".5" stop-color="#fff6dc"/>
+<stop offset="1" stop-color="#d7bb78"/>
 </linearGradient></defs>
 <rect x="3" y="3" width="58" height="58" rx="14" fill="url(#g)"/>
-<path fill="#ffffff"
- d="M21 12.5h14.5L46 23v25.5a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3v-33a3 3 0 0 1 3-3z"/>
-<path d="M35.5 12.5V20a3 3 0 0 0 3 3H46z" fill="#c5ccf5"/>
-<rect x="22" y="28" width="18" height="6.5" rx="1.8" fill="#ffd43b"/>
-<rect x="24" y="30.3" width="14" height="2" rx="1" fill="#2f3da8"/>
-<rect x="24" y="38.5" width="16" height="2" rx="1" fill="#aab2d8"/>
-<rect x="24" y="43.5" width="11" height="2" rx="1" fill="#aab2d8"/>
+<rect x="17" y="15" width="30" height="34" fill="url(#p)"/>
+<rect x="13" y="11" width="38" height="7" rx="3.5" fill="url(#r)"/>
+<rect x="13" y="46" width="38" height="7" rx="3.5" fill="url(#r)"/>
+<rect x="21" y="23" width="22" height="6" rx="1.6" fill="#ffd43b"/>
+<rect x="22.5" y="25" width="19" height="2" rx="1" fill="#2f3da8"/>
+<rect x="22.5" y="33" width="19" height="2" rx="1" fill="#b59a5e"/>
+<rect x="22.5" y="38" width="13" height="2" rx="1" fill="#b59a5e"/>
+</svg>"""
+
+# The icon Windows shows on PDF files when this is their program: a page with
+# "PDF" on it, so that the program and its documents look different.
+# packaging/make_images.py turns it into packaging/documento-pdf.ico.
+FILE_ICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#5a6df0"/><stop offset="1" stop-color="#2f3da8"/>
+</linearGradient></defs>
+<path d="M14 3h25l13 13v42a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"
+ fill="#ffffff" stroke="#c9cde3" stroke-width="1.2"/>
+<path d="M39 3v10a3 3 0 0 0 3 3h10z" fill="#dfe3f7"/>
+<rect x="17" y="21" width="22" height="2" rx="1" fill="#c3c8de"/>
+<rect x="17" y="26" width="28" height="2" rx="1" fill="#c3c8de"/>
+<rect x="11" y="37" width="34" height="16" rx="3" fill="url(#g)"/>
+<path d="M16.5 49.5v-9h3.2a2.6 2.6 0 0 1 0 5.2h-3.2
+ M25 40.5v9h2.3a4.5 4.5 0 0 0 0-9zM34 49.5v-9h5M34 45h4"
+ fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>"""
 
 # Which colour of the appearance an icon is painted with.

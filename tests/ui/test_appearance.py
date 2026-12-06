@@ -87,8 +87,9 @@ def test_the_style_sheet_images_exist():
         assert Path(path).is_file()
 
 
-def test_program_icon_file_has_every_size():
-    data = (ROOT / "packaging" / "papiro-pdf.ico").read_bytes()
+@pytest.mark.parametrize("name", ["papiro-pdf.ico", "documento-pdf.ico"])
+def test_program_icon_file_has_every_size(name):
+    data = (ROOT / "packaging" / name).read_bytes()
     reserved, kind, count = struct.unpack_from("<HHH", data)
     assert (reserved, kind) == (0, 1)
     sizes = set()
@@ -102,17 +103,20 @@ def test_program_icon_file_has_every_size():
     assert {16, 32, 48, 256} <= sizes
 
 
-def test_program_icon_file_matches_the_logo(qt_app):
+@pytest.mark.parametrize(
+    ("name", "drawing"), [("papiro-pdf.ico", icons.LOGO), ("documento-pdf.ico", icons.FILE_ICON)]
+)
+def test_program_icon_file_matches_the_logo(qt_app, name, drawing):
     """If the logo changes, packaging/make_images.py has to be run again."""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location("make_images", ROOT / "packaging/make_images.py")
     make_images = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(make_images)
-    data = (ROOT / "packaging" / "papiro-pdf.ico").read_bytes()
+    data = (ROOT / "packaging" / name).read_bytes()
     _side, _h, _c, _r, _planes, _bits, length, offset = struct.unpack_from("<BBBBHHII", data, 6)
     stored = QImage.fromData(data[offset : offset + length], "PNG")
-    assert stored == make_images.render(icons.LOGO, 16).convertToFormat(stored.format())
+    assert stored == make_images.render(drawing, 16).convertToFormat(stored.format())
 
 
 def test_welcome_button_opens_the_file_chooser(window, monkeypatch):

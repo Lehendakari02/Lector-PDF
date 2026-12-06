@@ -98,3 +98,18 @@ def test_registering_twice_is_harmless(scratch):
     assert fa.register(PROGRAM, scratch)
     assert fa.register(PROGRAM, scratch)
     assert fa.is_registered(PROGRAM, scratch)
+
+
+def test_pdf_files_get_the_page_icon_when_it_is_next_to_the_program(tmp_path):
+    program = tmp_path / "Papiro-PDF.exe"
+    assert fa.file_icon(program) == f'"{program}",0'  # without it, the program's own
+    (tmp_path / fa.FILE_ICON_NAME).write_bytes(b"")
+    assert fa.file_icon(program) == f'"{tmp_path / fa.FILE_ICON_NAME}"'
+
+
+def test_the_build_puts_the_page_icon_next_to_the_program():
+    build = (ROOT / "packaging" / "build.py").read_text(encoding="utf-8")
+    assert fa.FILE_ICON_NAME in build
+    assert (ROOT / "packaging" / fa.FILE_ICON_NAME).is_file()
+    script = (ROOT / "packaging" / "instalador.iss").read_text(encoding="utf-8")
+    assert rf"{{app}}\{fa.FILE_ICON_NAME}" in script

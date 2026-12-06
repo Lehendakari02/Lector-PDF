@@ -52,6 +52,9 @@ DATA_FOLDERS = [
     "app/recursos/idiomas",  # the interface in other languages (English…)
 ]
 ICON = ROOT / "packaging" / "papiro-pdf.ico"  # drawn by packaging/make_images.py
+# The icon of PDF files opened with the program; goes next to the .exe, where
+# the installer and app/core/file_association.py point Windows to it.
+FILE_ICON = ROOT / "packaging" / "documento-pdf.ico"
 
 
 def write_build_info(label: str) -> None:
@@ -179,6 +182,7 @@ def main() -> int:
             remove_unused_folders()
             check_qt_spanish()
             copy_licences(ROOT / "dist" / PROGRAM_NAME / LICENCE_FOLDER)
+            shutil.copyfile(FILE_ICON, ROOT / "dist" / PROGRAM_NAME / FILE_ICON.name)
     finally:
         # Never leave the generated file behind in a working copy.
         BUILD_INFO.unlink(missing_ok=True)

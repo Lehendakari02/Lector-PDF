@@ -70,6 +70,15 @@ def available() -> bool:
     return sys.platform == "win32" and is_packaged()
 
 
+FILE_ICON_NAME = "documento-pdf.ico"  # next to the program (packaging/build.py)
+
+
+def file_icon(program: str | Path) -> str:
+    """The icon of PDF files: the page with "PDF", or the program's own if it is missing."""
+    icon = Path(program).parent / FILE_ICON_NAME
+    return f'"{icon}"' if icon.is_file() else f'"{program}",0'
+
+
 def open_command(program: str | Path) -> str:
     return f'"{program}" "%1"'
 
@@ -79,7 +88,7 @@ def registry_entries(program: str | Path) -> list[tuple[str, str, str]]:
     command = open_command(program)
     return [
         (rf"{_CLASSES}\{PROG_ID}", "", tr("Documento PDF")),
-        (rf"{_CLASSES}\{PROG_ID}\DefaultIcon", "", f'"{program}",0'),
+        (rf"{_CLASSES}\{PROG_ID}\DefaultIcon", "", file_icon(program)),
         (rf"{_CLASSES}\{PROG_ID}\shell\open\command", "", command),
         (rf"{_CLASSES}\.pdf\OpenWithProgids", PROG_ID, ""),
         (rf"{_CLASSES}\Applications\{EXE_NAME}", "FriendlyAppName", PROGRAM),

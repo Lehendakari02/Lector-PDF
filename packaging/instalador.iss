@@ -64,7 +64,7 @@ Name: "{autodesktop}\Papiro PDF"; Filename: "{app}\Papiro-PDF.exe"; Tasks: deskt
 ; itself the default program: Windows asks the user. Keep these lines the same as
 ; app/core/file_association.py (a test compares them).
 Root: HKA; Subkey: "Software\Classes\LectorPDF.Documento"; ValueType: string; ValueData: "{cm:PdfDocument}"; Flags: uninsdeletekey
-Root: HKA; Subkey: "Software\Classes\LectorPDF.Documento\DefaultIcon"; ValueType: string; ValueData: """{app}\Papiro-PDF.exe"",0"
+Root: HKA; Subkey: "Software\Classes\LectorPDF.Documento\DefaultIcon"; ValueType: string; ValueData: """{app}\documento-pdf.ico"""
 Root: HKA; Subkey: "Software\Classes\LectorPDF.Documento\shell\open\command"; ValueType: string; ValueData: """{app}\Papiro-PDF.exe"" ""%1"""
 Root: HKA; Subkey: "Software\Classes\.pdf\OpenWithProgids"; ValueType: string; ValueName: "LectorPDF.Documento"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\Applications\Papiro-PDF.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Papiro PDF"; Flags: uninsdeletekey

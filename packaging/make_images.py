@@ -5,6 +5,7 @@ Usage (from the repository root, only after changing the logo or the colours):
 
 Result:
 - ``packaging/papiro-pdf.ico``: the icon of the program file and the installer.
+- ``packaging/documento-pdf.ico``: the icon of PDF files opened with the program.
 - ``app/recursos/interfaz/marca-*.png``: the tick of a checked box, one per theme.
 - ``app/recursos/interfaz/flecha-*.png``: the arrow of a drop-down list, one per theme.
 """
@@ -23,6 +24,7 @@ from PySide6.QtSvg import QSvgRenderer  # noqa: E402
 from app.ui import icons, theme  # noqa: E402
 
 ICO_SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
+FILE_ICON_NAME = "documento-pdf.ico"  # next to the .exe (packaging/build.py)
 TICK = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" fill="none" stroke="{colour}" '
     'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
@@ -69,6 +71,8 @@ def main() -> int:
     app = QGuiApplication.instance() or QGuiApplication(["make_images", "-platform", "offscreen"])
     logos = [png_bytes(render(icons.LOGO, size)) for size in ICO_SIZES]
     (ROOT / "packaging" / "papiro-pdf.ico").write_bytes(ico_bytes(logos, ICO_SIZES))
+    pages = [png_bytes(render(icons.FILE_ICON, size)) for size in ICO_SIZES]
+    (ROOT / "packaging" / FILE_ICON_NAME).write_bytes(ico_bytes(pages, ICO_SIZES))
     folder = ROOT / "app" / "recursos" / "interfaz"
     folder.mkdir(parents=True, exist_ok=True)
     for name, colours in (("clara", theme.LIGHT), ("oscura", theme.DARK)):
