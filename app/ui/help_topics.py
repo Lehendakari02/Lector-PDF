@@ -341,8 +341,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Si tienes cambios sin guardar, primero se guardan, para que vayan en el correo.",
             "Si el PDF ocupa más de 20 MB, ofrece enviar una copia más ligera, porque muchos "
             "correos no admiten adjuntos tan grandes. Tu documento no cambia.",
-            "El programa no envía nada por su cuenta: el correo sale cuando tú pulsas "
-            "«Enviar».",
+            "El programa no envía nada por su cuenta: el correo sale cuando tú pulsas «Enviar».",
             "Para una sede electrónica o para quitar datos ocultos antes de enviarlo, usa "
             "«Preparar para enviar» (en Organizar).",
         ),
