@@ -40,8 +40,8 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 [CustomMessages]
 english.PdfDocument=PDF document
 spanish.PdfDocument=Documento PDF
-english.AppDescription=Read, study, fill in and sign your PDFs. Everything stays on your computer.
-spanish.AppDescription=Lee, estudia, rellena y firma tus PDF. Todo se queda en tu ordenador.
+english.AppDescription=Read, annotate, fill in and sign your PDFs. Everything stays on your computer.
+spanish.AppDescription=Lee, anota, rellena y firma tus PDF. Todo se queda en tu ordenador.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
