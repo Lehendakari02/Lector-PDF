@@ -1,4 +1,4 @@
-# Lector-PDF: Euskara
+# Papiro PDF: Euskara
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: eu\nX-Source-Language: es\n"
 
@@ -813,8 +813,8 @@ msgid "Abrir la carpeta de &licencias"
 msgstr "Ireki &lizentzien karpeta"
 
 #: app/ui/settings_dialog.py
-msgid "Abrir los PDF con Lector-PDF"
-msgstr "Ireki PDFak Lector-PDFrekin"
+msgid "Abrir los PDF con Papiro PDF"
+msgstr "Ireki PDFak Papiro PDFrekin"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -1430,8 +1430,8 @@ msgid "Ayuda"
 msgstr "Laguntza"
 
 #: app/ui/help_window.py
-msgid "Ayuda de Lector-PDF"
-msgstr "Lector-PDFren laguntza"
+msgid "Ayuda de Papiro PDF"
+msgstr "Papiro PDFren laguntza"
 
 #: app/ui/main_window.py
 msgid "Ayuda: qué hace el programa y cómo se usa cada función (F1)"
@@ -5122,8 +5122,8 @@ msgid "Hay formularios XFA que también traen campos normales. Esos se pueden re
 msgstr "Badaude eremu arruntak ere dituzten XFA inprimakiak. Horiek hemen bete daitezke, baina Adobe Readerren, eta jasotzen duenarentzat, hutsik atera daitezke. Administraziora edo banku batera bidali behar baduzu, bete Adobe Readerren."
 
 #: app/ui/updater.py
-msgid "Hay una versión nueva de Lector-PDF: la {0}."
-msgstr "Lector-PDFren bertsio berri bat dago: {0}."
+msgid "Hay una versión nueva de Papiro PDF: la {0}."
+msgstr "Papiro PDFren bertsio berri bat dago: {0}."
 
 #: app/ui/main_window.py
 msgid "Hay {0} en blanco: {1}.\n\n¿Las quito? Deshacer (Ctrl+Z) las devuelve."
@@ -5210,12 +5210,12 @@ msgid "Hecho con:"
 msgstr "Honekin egina:"
 
 #: app/ui/settings_dialog.py
-msgid "Hecho. Ahora, clic derecho en un PDF → Abrir con → Elegir otra aplicación → Lector-PDF → Siempre."
-msgstr "Eginda. Orain, eskuineko klik PDF batean → Ireki honekin → Aukeratu beste aplikazio bat → Lector-PDF → Beti."
+msgid "Hecho. Ahora, clic derecho en un PDF → Abrir con → Elegir otra aplicación → Papiro PDF → Siempre."
+msgstr "Eginda. Orain, eskuineko klik PDF batean → Ireki honekin → Aukeratu beste aplikazio bat → Papiro PDF → Beti."
 
 #: app/ui/settings_dialog.py
-msgid "Hecho. En la ventana de Windows, busca Lector-PDF y elígelo para .pdf."
-msgstr "Eginda. Windows-en leihoan, bilatu Lector-PDF eta aukeratu .pdf-rako."
+msgid "Hecho. En la ventana de Windows, busca Papiro PDF y elígelo para .pdf."
+msgstr "Eginda. Windows-en leihoan, bilatu Papiro PDF eta aukeratu .pdf-rako."
 
 #: app/ui/scan_dialog.py
 msgid "Hecho. Pon la hoja siguiente y pulsa «Escanear otra hoja», o «Crear PDF»."
@@ -5819,8 +5819,8 @@ msgid "Lector de pantalla (NVDA)"
 msgstr "Pantaila-irakurgailua (NVDA)"
 
 #: app/ui/about_dialog.py
-msgid "Lector de PDF gratuito y libre. Tus documentos no salen de tu ordenador: sin cuentas, sin anuncios y sin enviar datos."
-msgstr "PDF irakurgailu doakoa eta librea. Zure dokumentuak ez dira zure ordenagailutik ateratzen: konturik gabe, iragarkirik gabe eta daturik bidali gabe."
+msgid "Editor de PDF gratuito y libre. Tus documentos no salen de tu ordenador: sin cuentas, sin anuncios y sin enviar datos."
+msgstr "PDF editore doakoa eta librea. Zure dokumentuak ez dira zure ordenagailutik ateratzen: konturik gabe, iragarkirik gabe eta daturik bidali gabe."
 
 #: app/ui/help_topics.py
 msgid "Lee español e inglés: cada página en el idioma en que está escrita."
@@ -7310,8 +7310,8 @@ msgid "papel impresora pares impares folleto libro varias por hoja inverso dos c
 msgstr "paper inprimagailu bikoitiak bakoitiak liburuxka liburu hainbat orriko alderantzizko bi alde"
 
 #: app/ui/help_topics.py
-msgid "Para abrirlos con doble clic, haz que Lector-PDF sea tu programa de PDF (Ajustes → General → «Usar Lector-PDF para abrir los PDF…»)."
-msgstr "Klik bikoitzez irekitzeko, egin Lector-PDF zure PDF programa (Ezarpenak → Orokorra → «Erabili Lector-PDF PDFak irekitzeko…»)."
+msgid "Para abrirlos con doble clic, haz que Papiro PDF sea tu programa de PDF (Ajustes → General → «Usar Papiro PDF para abrir los PDF…»)."
+msgstr "Klik bikoitzez irekitzeko, egin Papiro PDF zure PDF programa (Ezarpenak → Orokorra → «Erabili Papiro PDF PDFak irekitzeko…»)."
 
 #: app/ui/help_topics.py
 msgid "Para buscar en todos tus documentos a la vez, usa la «Carpeta de documentos» (modo Anotar)."
@@ -10219,8 +10219,8 @@ msgid "Usar la foto entera, sin recortar"
 msgstr "Erabili argazki osoa, moztu gabe"
 
 #: app/ui/settings_dialog.py
-msgid "Usar Lector-PDF para abrir los PDF…"
-msgstr "Erabili Lector-PDF PDFak irekitzeko…"
+msgid "Usar Papiro PDF para abrir los PDF…"
+msgstr "Erabili Papiro PDF PDFak irekitzeko…"
 
 #: app/ui/sign_dialog.py
 msgid "Usar un archivo .p12 o .pfx…"
@@ -10506,8 +10506,8 @@ msgid "Windows deja de ofrecer este programa para abrir los PDF"
 msgstr "Windows-ek programa hau PDFak irekitzeko eskaintzeari uzten dio"
 
 #: app/ui/settings_dialog.py
-msgid "Windows no deja que un programa se elija solo: se abrirá la ventana de Windows y allí eliges Lector-PDF para los archivos .pdf."
-msgstr "Windows-ek ez du uzten programa batek bere burua aukeratzea: Windows-en leihoa irekiko da eta han Lector-PDF aukeratzen duzu .pdf fitxategietarako."
+msgid "Windows no deja que un programa se elija solo: se abrirá la ventana de Windows y allí eliges Papiro PDF para los archivos .pdf."
+msgstr "Windows-ek ez du uzten programa batek bere burua aukeratzea: Windows-en leihoa irekiko da eta han Papiro PDF aukeratzen duzu .pdf fitxategietarako."
 
 #: app/ui/main_window.py
 msgid "Windows no ha dejado usar el certificado. Prueba otra vez o firma con la copia del certificado en un archivo .p12 o .pfx."
@@ -10530,8 +10530,8 @@ msgid "Windows no tiene un programa para abrir «{0}». Guárdalo con «Guardar�
 msgstr "Windows-ek ez du «{0}» irekitzeko programarik. Gorde «Gorde…» aukerarekin eta ireki karpetatik."
 
 #: app/ui/settings_dialog.py
-msgid "Windows ya no ofrece Lector-PDF para los PDF."
-msgstr "Windows-ek jada ez du Lector-PDF eskaintzen PDFetarako."
+msgid "Windows ya no ofrece Papiro PDF para los PDF."
+msgstr "Windows-ek jada ez du Papiro PDF eskaintzen PDFetarako."
 
 #: app/ui/features.py
 #: app/ui/help_topics.py

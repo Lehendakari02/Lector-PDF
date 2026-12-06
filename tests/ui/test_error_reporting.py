@@ -75,7 +75,7 @@ def test_copy_button_puts_the_report_on_the_clipboard(qt_app, reporter):
     )
     copy_button.click()
     text = QGuiApplication.clipboard().text()
-    assert text.startswith("Informe de error de Lector-PDF")
+    assert text.startswith("Informe de error de Papiro PDF")
     assert "RuntimeError: para copiar" in text
     assert "Qt: " in text
 

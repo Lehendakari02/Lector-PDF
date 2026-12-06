@@ -18,7 +18,7 @@ The pages become a PDF (``write_pdf``), each page as large as the paper
 was, since the scanner says how many dots per inch it read.
 
 For the tests (and to try the window without a scanner) a made-up scanner
-can be used: ``LECTOR_PDF_TEST_SCANNER`` names a folder of pictures, which
+can be used: ``PAPIRO_PDF_TEST_SCANNER`` names a folder of pictures, which
 the made-up scanner gives as its pages (the feeder, all of them; the glass,
 the next one each time).
 
@@ -44,7 +44,7 @@ NORMAL_DPI = 200  # enough to read and to recognise the text, and small
 HIGH_DPI = 300  # for small print
 DPIS = (NORMAL_DPI, HIGH_DPI)
 
-TEST_SCANNER = "LECTOR_PDF_TEST_SCANNER"  # a folder of pictures (see above)
+TEST_SCANNER = "PAPIRO_PDF_TEST_SCANNER"  # a folder of pictures (see above)
 TEST_SCANNER_ID = "prueba"
 
 # Why a scan failed, for the window to say it in words.
@@ -396,7 +396,7 @@ def write_pdf(pages: list[ScannedPage], target: Path, progress=None) -> Path:
                 raise ScanError(OTHER, "stopped")
             new = doc.new_page(width=page.width, height=page.height)
             new.insert_image(new.rect, filename=str(page.path))
-        doc.set_metadata({"creator": "Lector-PDF", "producer": "Lector-PDF"})
+        doc.set_metadata({"creator": "Papiro PDF", "producer": "Papiro PDF"})
         temporary = target.with_name(f".{target.name}.tmp")
         try:
             doc.save(temporary, garbage=3, deflate=True)

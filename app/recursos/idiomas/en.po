@@ -1,4 +1,4 @@
-# Lector-PDF: English
+# Papiro PDF: English
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\nLanguage: en\nX-Source-Language: es\n"
 
@@ -813,8 +813,8 @@ msgid "Abrir la carpeta de &licencias"
 msgstr "Open the &licences folder"
 
 #: app/ui/settings_dialog.py
-msgid "Abrir los PDF con Lector-PDF"
-msgstr "Open PDFs with Lector-PDF"
+msgid "Abrir los PDF con Papiro PDF"
+msgstr "Open PDFs with Papiro PDF"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -1430,8 +1430,8 @@ msgid "Ayuda"
 msgstr "Help"
 
 #: app/ui/help_window.py
-msgid "Ayuda de Lector-PDF"
-msgstr "Lector-PDF help"
+msgid "Ayuda de Papiro PDF"
+msgstr "Papiro PDF help"
 
 #: app/ui/main_window.py
 msgid "Ayuda: qué hace el programa y cómo se usa cada función (F1)"
@@ -5122,8 +5122,8 @@ msgid "Hay formularios XFA que también traen campos normales. Esos se pueden re
 msgstr "Some XFA forms also have normal fields. Those can be filled in here, but in Adobe Reader, and for whoever receives it, they may come out empty. If you are going to send it to the administration or a bank, fill it in in Adobe Reader."
 
 #: app/ui/updater.py
-msgid "Hay una versión nueva de Lector-PDF: la {0}."
-msgstr "There is a new version of Lector-PDF: {0}."
+msgid "Hay una versión nueva de Papiro PDF: la {0}."
+msgstr "There is a new version of Papiro PDF: {0}."
 
 #: app/ui/main_window.py
 msgid "Hay {0} en blanco: {1}.\n\n¿Las quito? Deshacer (Ctrl+Z) las devuelve."
@@ -5210,12 +5210,12 @@ msgid "Hecho con:"
 msgstr "Made with:"
 
 #: app/ui/settings_dialog.py
-msgid "Hecho. Ahora, clic derecho en un PDF → Abrir con → Elegir otra aplicación → Lector-PDF → Siempre."
-msgstr "Done. Now, right-click a PDF → Open with → Choose another app → Lector-PDF → Always."
+msgid "Hecho. Ahora, clic derecho en un PDF → Abrir con → Elegir otra aplicación → Papiro PDF → Siempre."
+msgstr "Done. Now, right-click a PDF → Open with → Choose another app → Papiro PDF → Always."
 
 #: app/ui/settings_dialog.py
-msgid "Hecho. En la ventana de Windows, busca Lector-PDF y elígelo para .pdf."
-msgstr "Done. In the Windows window, look for Lector-PDF and choose it for .pdf."
+msgid "Hecho. En la ventana de Windows, busca Papiro PDF y elígelo para .pdf."
+msgstr "Done. In the Windows window, look for Papiro PDF and choose it for .pdf."
 
 #: app/ui/scan_dialog.py
 msgid "Hecho. Pon la hoja siguiente y pulsa «Escanear otra hoja», o «Crear PDF»."
@@ -5819,8 +5819,8 @@ msgid "Lector de pantalla (NVDA)"
 msgstr "Screen reader (NVDA)"
 
 #: app/ui/about_dialog.py
-msgid "Lector de PDF gratuito y libre. Tus documentos no salen de tu ordenador: sin cuentas, sin anuncios y sin enviar datos."
-msgstr "Free and open-source PDF reader. Your documents do not leave your computer: no accounts, no ads and no data sent."
+msgid "Editor de PDF gratuito y libre. Tus documentos no salen de tu ordenador: sin cuentas, sin anuncios y sin enviar datos."
+msgstr "Free and open-source PDF editor. Your documents do not leave your computer: no accounts, no ads and no data sent."
 
 #: app/ui/help_topics.py
 msgid "Lee español e inglés: cada página en el idioma en que está escrita."
@@ -7310,8 +7310,8 @@ msgid "papel impresora pares impares folleto libro varias por hoja inverso dos c
 msgstr "paper printer even odd booklet book several per sheet reverse two sides"
 
 #: app/ui/help_topics.py
-msgid "Para abrirlos con doble clic, haz que Lector-PDF sea tu programa de PDF (Ajustes → General → «Usar Lector-PDF para abrir los PDF…»)."
-msgstr "To open them with a double click, make Lector-PDF your PDF program (Settings → General → “Use Lector-PDF to open PDFs…”)."
+msgid "Para abrirlos con doble clic, haz que Papiro PDF sea tu programa de PDF (Ajustes → General → «Usar Papiro PDF para abrir los PDF…»)."
+msgstr "To open them with a double click, make Papiro PDF your PDF program (Settings → General → “Use Papiro PDF to open PDFs…”)."
 
 #: app/ui/help_topics.py
 msgid "Para buscar en todos tus documentos a la vez, usa la «Carpeta de documentos» (modo Anotar)."
@@ -10219,8 +10219,8 @@ msgid "Usar la foto entera, sin recortar"
 msgstr "Use the whole photo, without cropping"
 
 #: app/ui/settings_dialog.py
-msgid "Usar Lector-PDF para abrir los PDF…"
-msgstr "Use Lector-PDF to open PDFs…"
+msgid "Usar Papiro PDF para abrir los PDF…"
+msgstr "Use Papiro PDF to open PDFs…"
 
 #: app/ui/sign_dialog.py
 msgid "Usar un archivo .p12 o .pfx…"
@@ -10506,8 +10506,8 @@ msgid "Windows deja de ofrecer este programa para abrir los PDF"
 msgstr "Windows stops offering this program to open PDFs"
 
 #: app/ui/settings_dialog.py
-msgid "Windows no deja que un programa se elija solo: se abrirá la ventana de Windows y allí eliges Lector-PDF para los archivos .pdf."
-msgstr "Windows does not let a program choose itself: the Windows window will open and there you choose Lector-PDF for .pdf files."
+msgid "Windows no deja que un programa se elija solo: se abrirá la ventana de Windows y allí eliges Papiro PDF para los archivos .pdf."
+msgstr "Windows does not let a program choose itself: the Windows window will open and there you choose Papiro PDF for .pdf files."
 
 #: app/ui/main_window.py
 msgid "Windows no ha dejado usar el certificado. Prueba otra vez o firma con la copia del certificado en un archivo .p12 o .pfx."
@@ -10530,8 +10530,8 @@ msgid "Windows no tiene un programa para abrir «{0}». Guárdalo con «Guardar�
 msgstr "Windows has no program to open “{0}”. Save it with “Save…” and open it from the folder."
 
 #: app/ui/settings_dialog.py
-msgid "Windows ya no ofrece Lector-PDF para los PDF."
-msgstr "Windows no longer offers Lector-PDF for PDFs."
+msgid "Windows ya no ofrece Papiro PDF para los PDF."
+msgstr "Windows no longer offers Papiro PDF for PDFs."
 
 #: app/ui/features.py
 #: app/ui/help_topics.py

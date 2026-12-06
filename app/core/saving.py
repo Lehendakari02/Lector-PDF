@@ -31,7 +31,7 @@ REPLACE_TRIES = 6
 REPLACE_PAUSE = 0.25  # seconds; antivirus and sync programs let go in a moment
 # Only for the automatic tests: file names that behave as if another program
 # held them (separated by "|"), on systems where a file in use can be replaced.
-TEST_LOCKED_FILES = "LECTOR_PDF_TEST_LOCKED_FILES"
+TEST_LOCKED_FILES = "PAPIRO_PDF_TEST_LOCKED_FILES"
 
 
 class SaveError(Exception):

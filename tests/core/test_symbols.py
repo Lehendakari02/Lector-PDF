@@ -163,11 +163,11 @@ def test_symbols_on_a_turned_page():
 def test_the_built_program_can_check_its_symbols(monkeypatch, tmp_path):
     from app.main import CHECK_SYMBOLS_FLAG, EXIT_SYMBOLS_FAILED, main
 
-    assert main(["lector-pdf", CHECK_SYMBOLS_FLAG]) == 0
+    assert main(["papiro-pdf", CHECK_SYMBOLS_FLAG]) == 0
     monkeypatch.setattr(symbols, "font_file", lambda bold=False: tmp_path / "no-esta.ttf")
     symbols._font.cache_clear()
     try:
-        assert main(["lector-pdf", CHECK_SYMBOLS_FLAG]) == EXIT_SYMBOLS_FAILED
+        assert main(["papiro-pdf", CHECK_SYMBOLS_FLAG]) == EXIT_SYMBOLS_FAILED
     finally:
         symbols._font.cache_clear()
 

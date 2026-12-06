@@ -44,7 +44,7 @@ PAGE = "page"  # attached to a spot of a page (a paperclip annotation)
 
 NOTICE_SETTING = "avisar_adjuntos"  # say it when a PDF opened carries files
 MAX_SIZE = 100 * 1024 * 1024  # bytes: one file added; it also travels in the journal
-OPENED_FOLDER = "Lector-PDF adjuntos abiertos"
+OPENED_FOLDER = "Papiro PDF adjuntos abiertos"
 FORGET_OPENED_HOURS = 24.0
 
 # Files that are programs or run something when opened: Adobe Reader does not

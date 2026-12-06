@@ -41,7 +41,7 @@ TEXT = "text"  # .txt
 PICTURE = "picture"  # .jpg, .png, .tif, .bmp, .gif, .webp…
 UNKNOWN = "unknown"
 
-CONVERTED_FOLDER = "Lector-PDF convertidos"  # in the temporary folder of Windows
+CONVERTED_FOLDER = "Papiro PDF convertidos"  # in the temporary folder of Windows
 FORGET_CONVERTED_HOURS = 24.0  # unused for a day: deleted when the program starts
 
 # How each is called to the user, in a sentence such as «Abierto un {0}»

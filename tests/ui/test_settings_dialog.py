@@ -185,7 +185,7 @@ def test_the_button_offers_the_program_to_windows_and_opens_its_settings(window,
     assert not dialog.forget_button.isVisibleTo(dialog)
     dialog.default_button.click()
     assert state == {"registered": True, "settings_opened": 1}
-    assert "Lector-PDF" in dialog.default_status.text()
+    assert "Papiro PDF" in dialog.default_status.text()
     assert not dialog.forget_button.isVisibleTo(dialog)  # the installer removes it itself
     dialog.close()
 

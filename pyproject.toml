@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lector-pdf"
+name = "papiro-pdf"
 description = "Free, offline PDF reader, study tool, form filler and signer for Windows."
 readme = "README.md"
 license = "AGPL-3.0-or-later"
@@ -40,7 +40,7 @@ build = [
 ]
 
 [project.gui-scripts]
-lector-pdf = "app.main:main"
+papiro-pdf = "app.main:main"
 
 [tool.setuptools]
 packages = ["app", "app.core", "app.ui"]

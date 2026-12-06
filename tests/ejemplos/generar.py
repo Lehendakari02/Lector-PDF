@@ -71,7 +71,7 @@ HYPHENATED_LINES = [
 
 def new_document(title: str) -> pymupdf.Document:
     doc = pymupdf.open()
-    doc.set_metadata({"title": title, "author": "Lector-PDF (documento de prueba)"})
+    doc.set_metadata({"title": title, "author": "Papiro-PDF (documento de prueba)"})
     return doc
 
 
@@ -531,7 +531,7 @@ def make_test_certificate() -> Path:
     name = x509.Name(
         [
             x509.NameAttribute(NameOID.COUNTRY_NAME, "ES"),
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Lector-PDF (pruebas)"),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Papiro-PDF (pruebas)"),
             x509.NameAttribute(NameOID.COMMON_NAME, "PERSONA DE PRUEBA FICTICIA - 00000000T"),
         ]
     )
@@ -564,7 +564,7 @@ def make_test_certificate() -> Path:
     path = HERE / "certificado-prueba.p12"
     path.write_bytes(
         pkcs12.serialize_key_and_certificates(
-            b"lector-pdf-prueba",
+            b"papiro-pdf-prueba",
             key,
             certificate,
             None,

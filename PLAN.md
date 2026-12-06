@@ -1,4 +1,6 @@
-# Plan de Lector-PDF
+# Plan de Papiro PDF
+
+> El programa se llamó Lector-PDF hasta la versión 1.1.1 (ver la tarea R.12).
 
 > Plan aprobado (revisado el 11/11/2026). Las instrucciones completas están en `CLAUDE.md`.
 > Cada tarea va en su propio pull request con un `.exe` de prueba.
@@ -84,7 +86,7 @@ y no un único `.exe`: la carpeta abre en menos de 1 segundo y el `.exe` único 
   Si ya tuviera firmas, no se toca y se avisa.
 - **Alternativas si el certificado instalado no funcionara** (plan B): 1) firmar con el
   archivo `.p12`/`.pfx` exportado, que ya funciona y está en la misma ventana; 2) apoyarse
-  en AutoFirma (programa del Gobierno) para la firma, dejando el resto al Lector-PDF.
+  en AutoFirma (programa del Gobierno) para la firma, dejando el resto al Papiro PDF.
 - Queda para la Fase 4: firma visible, sello de tiempo, DNIe con lector, firmar varios
   documentos, guardar sobre el mismo archivo y PDFs con contraseña.
 - Aviso para la Fase 2 (guardado): mientras un PDF está abierto, Windows no deja
@@ -151,7 +153,7 @@ y no un único `.exe`: la carpeta abre en menos de 1 segundo y el `.exe` único 
 | 1.7 | Pestañas (varios PDFs a la vez) | Tengo 3 temas abiertos y cambio entre ellos | ✅ |
 | 1.8 | Reabrir la sesión anterior, recordar página, archivos recientes | Cierro y reabro: vuelven mis pestañas, cada una en su página | ✅ |
 | 1.9 | Modo oscuro, modo lectura (sepia), tamaño de interfaz | Cambio de modo y se ve bien | ✅ |
-| 1.10 | Abrir con doble clic / "Abrir con" / arrastrar / programa predeterminado | Doble clic en un PDF lo abre en Lector-PDF | ✅ |
+| 1.10 | Abrir con doble clic / "Abrir con" / arrastrar / programa predeterminado | Doble clic en un PDF lo abre en Papiro PDF | ✅ |
 | 1.11 | PDFs con contraseña o dañados | Pide la contraseña; un PDF roto da un aviso y no cierra el programa | ✅ |
 | 1.12 | Imprimir | Imprimo unas páginas concretas | ✅ |
 | 1.13 | Aviso de nuevas versiones y **actualizar con un clic** (desactivable) | Si hay versión nueva en GitHub, me avisa; pulso "Actualizar ahora", se descarga, se instala y el programa se reinicia ya actualizado, sin perder ajustes ni pestañas (necesita el repositorio público) | ✅ |
@@ -240,7 +242,7 @@ Notas de la Fase 1:
   - El instalador ofrece el programa a Windows para los PDF (sale en "Abrir con" y
     en la lista de programas predeterminados), solo para el usuario y sin permisos
     de administrador. Windows no deja que un programa se ponga él mismo como
-    predeterminado: en Ajustes hay un botón "Usar Lector-PDF para abrir los PDF…"
+    predeterminado: en Ajustes hay un botón "Usar Papiro PDF para abrir los PDF…"
     que abre la ventana de Windows donde se elige. En la versión portátil ese botón
     apunta el programa en Windows solo si se pulsa, y "Quitar de «Abrir con»" lo
     deshace.
@@ -314,7 +316,7 @@ Notas de la Fase 1:
   pasa a decir 0.1.1, que se publicará solo para probar de verdad la actualización
   con un clic desde la 0.1.0. **Probado por Julen el 13/11/2026 con la versión
   instalada: funcionó como debía.** Falta probarlo con la portátil.
-  - **Acerca de** (Ayuda → Acerca de Lector-PDF): versión, que es software libre,
+  - **Acerca de** (Ayuda → Acerca de Papiro PDF): versión, que es software libre,
     enlace al código y lista en lenguaje llano de las piezas que usa con su
     licencia. La carpeta `licencias` del programa lleva el texto de todas (M8); la
     compilación las recoge sola y comprueba que están.
@@ -1906,9 +1908,9 @@ Notas de la Fase 5:
   Las pruebas en Windows ya tardan unos 14 minutos y se cortaban a los 15
   (también en `main` tras la 5.8): el límite sube a 30 (`pruebas.yml`).
 - **Enlace para compartir (25/11/2026, pedido por Julen).** Cada versión
-  publicada lleva además `Instalar-Lector-PDF.exe` (el mismo instalador con
+  publicada lleva además `Instalar-Papiro-PDF.exe` (el mismo instalador con
   nombre fijo), así que
-  https://github.com/Lehendakari02/Lector-PDF/releases/latest/download/Instalar-Lector-PDF.exe
+  https://github.com/Lehendakari02/Papiro-PDF/releases/latest/download/Instalar-Papiro-PDF.exe
   baja siempre la última. El programa no lo usa para actualizarse (su nombre no
   acaba en `-instalador.exe`; lo comprueba una prueba). Funciona desde la
   primera versión publicada después de este cambio.
@@ -2066,7 +2068,7 @@ Notas del trabajo de oficina:
   - `core/other_formats.py`: `kind_of` mira los primeros bytes (PDF, zip de
     Word/ePub/XPS/CBZ, PNG/JPEG/GIF/TIFF/BMP/WebP, MOBI, FB2; .txt por el
     nombre). Lo que no es PDF se convierte a un PDF en la carpeta temporal
-    («Lector-PDF convertidos», una subcarpeta por original) y se abre ese.
+    («Papiro PDF convertidos», una subcarpeta por original) y se abre ese.
     El original nunca se toca. La pestaña no vuelve al abrir el programa
     (es una copia), pero el original queda en «Recientes» y abrirlo otra vez
     lo convierte de nuevo. «Guardar» (Ctrl+S, aunque no haya cambios) y
@@ -2212,7 +2214,7 @@ Notas del trabajo de oficina:
     prohibidas, `CON`/`NUL`… con `_` delante, cortado a 150 letras) y nunca
     se escribe encima de otro archivo salvo el que elige el usuario en
     «Guardar…» («factura (2).xml»). «Abrir» deja una copia de solo lectura
-    en `%TEMP%\Lector-PDF adjuntos abiertos\<carpeta propia>` y la abre con
+    en `%TEMP%\Papiro PDF adjuntos abiertos\<carpeta propia>` y la abre con
     su programa (avisa de que es una copia); las de hace más de un día se
     borran al abrir otra. Un PDF adjunto se abre en una pestaña propia (no
     va a recientes; al guardarlo se ofrece «Guardar como»). **Los programas
@@ -2334,7 +2336,7 @@ Notas del trabajo de oficina:
   aspecto, calidad (200 o 300 ppp), casillas y carpeta (`escaner/…`). Al
   crear el PDF lo abre y reconoce el texto (casilla, activada por defecto).
   Botón «Escanear» en «Organizar», ayuda (F1) y consejo del día. Escáner de
-  mentira para las pruebas: `LECTOR_PDF_TEST_SCANNER` (carpeta de imágenes).
+  mentira para las pruebas: `PAPIRO_PDF_TEST_SCANNER` (carpeta de imágenes).
   **Sin probar con un escáner de verdad**: lo tiene que probar Julen (o
   alguien con un escáner o una multifunción en Windows).
 - **O.7 hecho (preparar para enviar).** `core/prepare_send.py`;
@@ -2527,14 +2529,15 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.4 | Pruebas en el ordenador de Julen (Claude) y las de sus manos | `docs/pruebas-pendientes.md`, apartado «Revisión final» | 🔄 las de Claude, hechas el 01/12/2026 (resultados debajo); faltan las de las manos de Julen |
 | R.4a | Arreglos de las pruebas R.4: los Word en Cambria salían en negrita; Excel, Word (.doc) y PowerPoint nunca se pasaban con Office (Office añadía «.pdf» al nombre temporal y no se encontraba); Ctrl+Z y Ctrl+Y no hacían nada tras un menú de la barra o una ventana hasta hacer clic en la página; los botones propios de Qt salían en inglés («Yes», «No», «OK») | Abro un Word en Cambria y se ve como en Word; abro un Excel y lo pasa Excel; Ordenar ▸ Duplicar y Ctrl+Z lo deshace; «Quitar páginas en blanco» pregunta «Sí / No» | ✅ |
 | R.4b | Versión 1.1.1 (01/12/2026): lleva a Julen los arreglos de R.4a con «Actualizar ahora» | Actualizo con un clic a la 1.1.1 y un Word en Cambria se ve normal | 🔶 fusionada (PR 154); falta crear la Release v1.1.1 |
-| R.6 | Detalles de las pruebas R.4: el programa vacía solo las carpetas temporales «Lector-PDF convertidos» y «Lector-PDF adjuntos abiertos» (lo que tenga más de unos días); «Recortar márgenes blancos» deja un poco de aire; un logotipo no se sale de la página al agrandarlo; un .doc y un .docx con el mismo nombre no dan dos pestañas iguales; un archivo vacío dice que está vacío | Abro los mismos archivos de la prueba R.4 y todo se ve bien; las carpetas temporales no crecen | ✅ (ver notas de R.6) |
+| R.6 | Detalles de las pruebas R.4: el programa vacía solo las carpetas temporales «Papiro PDF convertidos» y «Papiro PDF adjuntos abiertos» (lo que tenga más de unos días); «Recortar márgenes blancos» deja un poco de aire; un logotipo no se sale de la página al agrandarlo; un .doc y un .docx con el mismo nombre no dan dos pestañas iguales; un archivo vacío dice que está vacío | Abro los mismos archivos de la prueba R.4 y todo se ve bien; las carpetas temporales no crecen | ✅ (ver notas de R.6) |
 | R.7 | Interfaz en inglés (G8), y después catalán, euskera y gallego. Ajuste del idioma; por defecto, el de Windows | Pongo Windows en inglés y todo el programa, la ayuda y los consejos salen en inglés | ✅ Inglés (R.7a: Ajustes → Idioma, instalador en inglés). R.7b: catalán, euskera y gallego completos (2.675 textos cada uno, mismas pruebas que el inglés), activados el 06/12/2026 por decisión de Julen sin revisión de hablantes (proyecto gratuito); antes, repaso de términos, textos sin traducir y menús. Instalador también en catalán (Inno Setup no trae euskera ni gallego: pregunta el idioma); botones propios de Qt en los cinco idiomas. Los nombres «-firmado» y «_para_enviar» salen en el idioma de la interfaz |
 | R.7c | Ayuda y consejos para cualquier persona (pedido por Julen el 04/12/2026): los consejos «¿Sabías que…?», la ayuda (F1), las descripciones de los botones y los textos de ejemplo dejan de hablar de temas, leyes y artículos y enseñan trucos generales; «Ir a artículo» pasa a llamarse «Ir a apartado» (sigue entendiendo «art. 14») | Abro el programa varias veces y los consejos sirven para cualquiera; en la ayuda no sale «el tema y la ley» | ✅ (ver notas de R.7c) |
 | R.8 | Pasar un PDF a Word editable (G11, aprobado por Julen el 01/12/2026: «mucha gente lo usa»): párrafos, tablas, imágenes, negritas y columnas. Antes de elegir la pieza, comparar tamaño y resultado de las opciones; puede descargarse la primera vez que se usa | Paso un tema del BOE y un contrato a Word y los edito en Word sin rehacerlos | 🔶 hecha (ver notas de R.8); falta probarla en el ordenador de Julen con Word |
 | R.9 | Crear formularios (G12): añadir campos de texto, casillas, opciones, listas, fecha y hueco de firma a un PDF; detectar los huecos de un PDF plano | Convierto un impreso escaneado en un formulario que se rellena en Adobe y en Edge | ⬜ |
 | R.10 | «Enviar por correo»: guarda y abre un correo nuevo con el PDF adjunto en Outlook o Correo de Windows; con Gmail u otro correo web, abre un correo nuevo y la carpeta con el PDF marcado para arrastrarlo | Pulso «Enviar por correo» y solo tengo que escribir a quién | ⬜ |
 | R.11 | Traducir (excepción a «Sin IA» aceptada por Julen el 01/12/2026, ver CLAUDE.md §2.8): traducción dentro del ordenador con un modelo libre y gratuito (como el de Firefox), sin internet una vez descargado cada idioma (solo cuando se pide); traducir lo seleccionado y la página en un panel al lado, sin cambiar el PDF | Traduzco una página de un PDF en inglés sin internet y el texto no sale del ordenador | ⬜ |
-| R.5 | Preparar la publicación (decidido por Julen el 30/11, sin promoción personal y sin ánimo de lucro): página de GitHub con capturas, GitHub Sponsors y Ko-fi en la página y en «Acerca de», y subirlo a winget, AlternativeTo y Uptodown | Busco «Lector-PDF» en winget y en Uptodown y lo instalo desde allí | ⬜ |
+| R.12 | Cambiar el nombre a **Papiro PDF** (decidido por Julen el 06/12/2026: ya es un editor completo, y «Lector-PDF» se queda corto y no se distingue al buscarlo). Versión 1.2.0. El programa pasa a ser `Papiro-PDF.exe`, el repositorio `Lehendakari02/Papiro-PDF` y la carpeta de datos `%LOCALAPPDATA%\Papiro-PDF` (la antigua se renombra sola al arrancar). El instalador conserva el AppId, así que instalar Papiro encima de Lector-PDF es una actualización: se instala en `Programs\Papiro-PDF`, borra la carpeta y los accesos directos antiguos y quita las entradas antiguas de «Abrir con». Sin repositorio puente (decidido por Julen: solo lo tienen unos pocos amigos y familiares, que instalan la 1.2.0 a mano una vez; la 1.1.1 no encuentra versiones en el repositorio renombrado). No se renombran las marcas internas `LectorPDF…`/`lectorpdf-…` de los PDF ni el ProgId `LectorPDF.Documento` (ver CLAUDE.md §1). Logo nuevo con un rollo de papiro (elegido por Julen el 06/12/2026) y un icono propio para los archivos PDF (una hoja con «PDF», `documento-pdf.ico`, junto al programa) | Instalo la 1.2.0 encima de la 1.1.1: se llama Papiro PDF, vuelven mis pestañas y ajustes, el doble clic en un PDF sigue abriéndolo y en «Abrir con» no sale dos veces; los PDF se ven con la hoja «PDF» y el programa con el rollo | 🔄 |
+| R.5 | Preparar la publicación (decidido por Julen el 30/11, sin promoción personal y sin ánimo de lucro): página de GitHub con capturas, GitHub Sponsors y Ko-fi en la página y en «Acerca de», y subirlo a winget, AlternativeTo y Uptodown | Busco «Papiro PDF» en winget y en Uptodown y lo instalo desde allí | ⬜ |
 
 ### Resultados de las pruebas R.4 (01/12/2026, Claude en el ordenador de Julen)
 Versión 1.1.0 instalada con «Actualizar ahora»: volvieron las pestañas y la
@@ -2568,7 +2571,7 @@ cuatro fallos arreglados en R.4a:
 
 Notas de R.6 (decisiones de detalle de Claude):
 - Carpetas temporales: al abrir el programa, en segundo plano, se borra lo que
-  lleva más de un día sin usarse en «Lector-PDF convertidos» y «Lector-PDF
+  lleva más de un día sin usarse en «Papiro PDF convertidos» y «Papiro PDF
   adjuntos abiertos» (antes la segunda solo se vaciaba al abrir «Adjuntos» y
   la primera nunca). Un PDF convertido con cambios en el diario de recuperación
   (pendientes o descartados) no se borra. Lo que otro programa tiene abierto se
@@ -2857,8 +2860,8 @@ Notas de la Fase 7:
   - Teclas: Cmd en lugar de Ctrl (Cmd+S, Cmd+K, Cmd+1…4); F1 suele no estar a
     mano, así que la ayuda también va en el menú «Ayuda» de Mac.
   - El menú va arriba en la barra de Mac, no dentro de la ventana.
-  - Carpeta de datos: `~/Library/Application Support/Lector-PDF` (Mac) y
-    `~/.local/share/lector-pdf` (Linux). Versión portátil: solo en Windows
+  - Carpeta de datos: `~/Library/Application Support/Papiro-PDF` (Mac) y
+    `~/.local/share/papiro-pdf` (Linux). Versión portátil: solo en Windows
     (en Mac no se usa).
   - Imprimir: se usa el diálogo de impresión del sistema a través de Qt.
   - Fuentes para «Corregir texto»: se buscan también en las carpetas de fuentes

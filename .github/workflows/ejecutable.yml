@@ -5,7 +5,7 @@ name: Crear programa
 # - when a version is published in "Releases": the installer and the portable
 #   version are attached to that release, plus a copy of the installer with a
 #   fixed name, so that one link always downloads the latest version:
-#   https://github.com/Lehendakari02/Lector-PDF/releases/latest/download/Instalar-Lector-PDF.exe
+#   https://github.com/Lehendakari02/Papiro-PDF/releases/latest/download/Instalar-Papiro-PDF.exe
 on:
   pull_request:
   release:
@@ -78,73 +78,73 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "The installer could not be built." }
 
       - name: Make the portable version
-        run: Copy-Item packaging\portable.txt dist\Lector-PDF\
+        run: Copy-Item packaging\portable.txt dist\Papiro-PDF\
 
       - name: Check it starts and measure it
         run: |
-          python packaging/measure.py "Versión portátil (carpeta)" dist\Lector-PDF\Lector-PDF.exe --size-of dist\Lector-PDF
+          python packaging/measure.py "Versión portátil (carpeta)" dist\Papiro-PDF\Papiro-PDF.exe --size-of dist\Papiro-PDF
           if ($LASTEXITCODE -ne 0) { throw "The program does not start." }
-          python packaging/measure.py "Abrir un PDF de 520 páginas" dist\Lector-PDF\Lector-PDF.exe --size-of dist\Lector-PDF --open tests\ejemplos\largo.pdf
+          python packaging/measure.py "Abrir un PDF de 520 páginas" dist\Papiro-PDF\Papiro-PDF.exe --size-of dist\Papiro-PDF --open tests\ejemplos\largo.pdf
           if ($LASTEXITCODE -ne 0) { throw "The program cannot show a PDF." }
-          python packaging/measure.py "Abrir un PDF escaneado" dist\Lector-PDF\Lector-PDF.exe --size-of dist\Lector-PDF --open tests\ejemplos\escaneado.pdf
+          python packaging/measure.py "Abrir un PDF escaneado" dist\Papiro-PDF\Papiro-PDF.exe --size-of dist\Papiro-PDF --open tests\ejemplos\escaneado.pdf
           if ($LASTEXITCODE -ne 0) { throw "The program cannot show a scanned PDF." }
-          $installer = (Get-Item dist\Lector-PDF-instalador.exe).Length / 1MB
+          $installer = (Get-Item dist\Papiro-PDF-instalador.exe).Length / 1MB
           "" >> $env:GITHUB_STEP_SUMMARY
           ("Instalador: {0:N0} MB" -f $installer) >> $env:GITHUB_STEP_SUMMARY
 
       - name: Check the packaged program can sign, recognise text and print
         run: |
-          python packaging/run_check.py dist\Lector-PDF\Lector-PDF.exe --check-signing tests\ejemplos\formulario.pdf tests\ejemplos\certificado-prueba.p12 prueba
+          python packaging/run_check.py dist\Papiro-PDF\Papiro-PDF.exe --check-signing tests\ejemplos\formulario.pdf tests\ejemplos\certificado-prueba.p12 prueba
           if ($LASTEXITCODE -ne 0) { throw "The packaged program cannot sign." }
-          python packaging/run_check.py dist\Lector-PDF\Lector-PDF.exe --check-ocr tests\ejemplos\escaneado.pdf Artículo
+          python packaging/run_check.py dist\Papiro-PDF\Papiro-PDF.exe --check-ocr tests\ejemplos\escaneado.pdf Artículo
           if ($LASTEXITCODE -ne 0) { throw "The packaged program cannot recognise text." }
-          python packaging/run_check.py dist\Lector-PDF\Lector-PDF.exe --check-symbols
+          python packaging/run_check.py dist\Papiro-PDF\Papiro-PDF.exe --check-symbols
           if ($LASTEXITCODE -ne 0) { throw "The packaged program cannot write arrows and symbols." }
-          python packaging/run_check.py dist\Lector-PDF\Lector-PDF.exe --check-print tests\ejemplos\boe.pdf "$env:RUNNER_TEMP\impreso.pdf"
+          python packaging/run_check.py dist\Papiro-PDF\Papiro-PDF.exe --check-print tests\ejemplos\boe.pdf "$env:RUNNER_TEMP\impreso.pdf"
           if ($LASTEXITCODE -ne 0) { throw "The packaged program cannot print." }
 
       - name: Check a second start joins the window already open
         run: |
-          python packaging/check_single_copy.py dist\Lector-PDF\Lector-PDF.exe tests\ejemplos\boe.pdf tests\ejemplos\largo.pdf
+          python packaging/check_single_copy.py dist\Papiro-PDF\Papiro-PDF.exe tests\ejemplos\boe.pdf tests\ejemplos\largo.pdf
           if ($LASTEXITCODE -ne 0) { throw "A second start does not join the first window." }
 
       - name: Check the licences are inside the program
         run: |
           foreach ($file in "AVISOS.txt", "AGPL-3.0.txt", "LGPL-3.0.txt", "Apache-2.0.txt", "DejaVu-Bitstream-Vera.txt") {
-            if (-not (Test-Path "dist\Lector-PDF\licencias\$file")) { throw "Missing licence file: $file" }
+            if (-not (Test-Path "dist\Papiro-PDF\licencias\$file")) { throw "Missing licence file: $file" }
           }
-          if ((Get-ChildItem dist\Lector-PDF\licencias\paquetes -Directory).Count -lt 8) {
+          if ((Get-ChildItem dist\Papiro-PDF\licencias\paquetes -Directory).Count -lt 8) {
             throw "The licences of the packages inside the program were not collected."
           }
 
       - name: Check the portable version can update itself
         run: |
-          python packaging/check_update.py dist\Lector-PDF
+          python packaging/check_update.py dist\Papiro-PDF
           if ($LASTEXITCODE -ne 0) { throw "The portable version cannot update itself." }
 
       - name: Check the portable version left nothing outside its folder
         run: |
-          if (Test-Path "$env:LOCALAPPDATA\Lector-PDF") {
+          if (Test-Path "$env:LOCALAPPDATA\Papiro-PDF") {
             throw "The portable version wrote to LOCALAPPDATA."
           }
 
       - name: Remove what the checks left in the portable folder
         run: |
-          if (Test-Path dist\Lector-PDF\datos) { Remove-Item dist\Lector-PDF\datos -Recurse -Force }
+          if (Test-Path dist\Papiro-PDF\datos) { Remove-Item dist\Papiro-PDF\datos -Recurse -Force }
 
       - name: Upload program folder
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: Lector-PDF-${{ steps.info.outputs.suffix }}
-          path: dist/Lector-PDF
+          name: Papiro-PDF-${{ steps.info.outputs.suffix }}
+          path: dist/Papiro-PDF
           retention-days: 5
           if-no-files-found: error
 
       - name: Upload installer
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: Lector-PDF-instalador-${{ steps.info.outputs.suffix }}
-          path: dist/Lector-PDF-instalador.exe
+          name: Papiro-PDF-instalador-${{ steps.info.outputs.suffix }}
+          path: dist/Papiro-PDF-instalador.exe
           retention-days: 5
           compression-level: 0
           if-no-files-found: error
@@ -168,16 +168,16 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           version="${RELEASE_TAG#v}"
-          mv "descargas/Lector-PDF-$version" Lector-PDF
-          zip -qr "Lector-PDF-$version-portatil.zip" Lector-PDF
-          mv "descargas/Lector-PDF-instalador-$version/Lector-PDF-instalador.exe" \
-            "Lector-PDF-$version-instalador.exe"
+          mv "descargas/Papiro-PDF-$version" Papiro-PDF
+          zip -qr "Papiro-PDF-$version-portatil.zip" Papiro-PDF
+          mv "descargas/Papiro-PDF-instalador-$version/Papiro-PDF-instalador.exe" \
+            "Papiro-PDF-$version-instalador.exe"
           # The program checks every download against these before installing it.
-          sha256sum "Lector-PDF-$version-portatil.zip" "Lector-PDF-$version-instalador.exe" \
+          sha256sum "Papiro-PDF-$version-portatil.zip" "Papiro-PDF-$version-instalador.exe" \
             > SHA256SUMS.txt
           # Same installer under a fixed name, for the "latest" link to share. Its name
           # must not end in "-instalador.exe", so the program never picks it to update.
-          cp "Lector-PDF-$version-instalador.exe" Instalar-Lector-PDF.exe
+          cp "Papiro-PDF-$version-instalador.exe" Instalar-Papiro-PDF.exe
           gh release upload "$RELEASE_TAG" \
-            "Lector-PDF-$version-portatil.zip" "Lector-PDF-$version-instalador.exe" \
-            Instalar-Lector-PDF.exe SHA256SUMS.txt --clobber
+            "Papiro-PDF-$version-portatil.zip" "Papiro-PDF-$version-instalador.exe" \
+            Instalar-Papiro-PDF.exe SHA256SUMS.txt --clobber

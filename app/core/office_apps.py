@@ -30,7 +30,7 @@ from app.core import wia
 
 TIME_LIMIT = 180.0
 WORD, EXCEL, POWERPOINT = "Word.Application", "Excel.Application", "PowerPoint.Application"
-_WRONG_PASSWORD = "lector-pdf-sin-clave"  # a document without a password ignores it
+_WRONG_PASSWORD = "papiro-pdf-sin-clave"  # a document without a password ignores it
 _IS_WINDOWS = sys.platform == "win32"
 _found: dict[str, bool] = {}
 
@@ -164,7 +164,7 @@ def convert_with_office(program_id: str, source: Path, target: Path) -> None:
     if not has_office_app(program_id):
         raise AppError(f"{program_id} is not installed")
     target.unlink(missing_ok=True)
-    with tempfile.TemporaryDirectory(prefix="lector-pdf-", ignore_cleanup_errors=True) as work:
+    with tempfile.TemporaryDirectory(prefix="papiro-pdf-", ignore_cleanup_errors=True) as work:
         written = Path(work) / "documento.pdf"
         _in_thread(lambda: _with_office(program_id, source, written), TIME_LIMIT)
         if not written.is_file() or written.stat().st_size == 0:
@@ -182,7 +182,7 @@ def convert_with_libreoffice(source: Path, target: Path, suffix: str) -> None:
     program = libreoffice()
     if program is None:
         raise AppError("LibreOffice is not installed")
-    with tempfile.TemporaryDirectory(prefix="lector-pdf-lo-") as folder:
+    with tempfile.TemporaryDirectory(prefix="papiro-pdf-lo-") as folder:
         work = Path(folder)
         copy = work / f"documento{suffix}"
         shutil.copyfile(source, copy)

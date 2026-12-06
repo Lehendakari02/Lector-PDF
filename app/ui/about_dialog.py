@@ -46,7 +46,7 @@ class AboutDialog(QDialog):
 
         self.summary = QLabel(
             self.tr(
-                "Lector de PDF gratuito y libre. Tus documentos no salen de tu ordenador: "
+                "Editor de PDF gratuito y libre. Tus documentos no salen de tu ordenador: "
                 "sin cuentas, sin anuncios y sin enviar datos."
             )
         )

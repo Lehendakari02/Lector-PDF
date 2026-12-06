@@ -44,7 +44,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "veraPDF could not be downloaded." }
           $java = Join-Path $env:JAVA_HOME_21_X64 "bin\java.exe"
           if (-not (Test-Path $java)) { throw "Java 21 is missing on the runner." }
-          "LECTOR_PDF_VERAPDF=$folder" >> $env:GITHUB_ENV
-          "LECTOR_PDF_JAVA=$java" >> $env:GITHUB_ENV
+          "PAPIRO_PDF_VERAPDF=$folder" >> $env:GITHUB_ENV
+          "PAPIRO_PDF_JAVA=$java" >> $env:GITHUB_ENV
       - name: Run tests
         run: python -m pytest

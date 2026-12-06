@@ -107,11 +107,11 @@ def test_a_stamp_picture_is_not_a_signature(tmp_path):
     png = stamps.clean_picture(seal_scan())
     doc = pymupdf.open()
     doc.new_page()
-    order = pictures.AddPicture(0, (100, 100, 210, 150), png, "lector-pdf-sello", "Sello", False)
+    order = pictures.AddPicture(0, (100, 100, 210, 150), png, "papiro-pdf-sello", "Sello", False)
     assert not pictures.puts_picture(order), "saving does not propose «-firmado»"
     again = command_from_dict(json.loads(json.dumps(order.to_dict())))
     assert again == order, "the journal keeps it as it is"
-    signature = pictures.AddPicture(0, (100, 100, 210, 150), png, "lector-pdf-firma", "Firma")
+    signature = pictures.AddPicture(0, (100, 100, 210, 150), png, "papiro-pdf-firma", "Firma")
     assert pictures.puts_picture(signature)
     assert "signs" not in signature.to_dict(), "journals written before read the same"
     order.apply(doc)

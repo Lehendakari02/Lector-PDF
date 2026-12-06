@@ -17,6 +17,9 @@ from pathlib import Path
 from app.core.i18n import tr
 from app.core.paths import is_packaged
 
+# The program was called Lector-PDF until version 1.2.0. This internal name
+# never shows, and Windows remembers it when someone chose the program as the
+# default for PDFs, so it stays: renaming it would undo that choice.
 PROG_ID = "LectorPDF.Documento"
 # Besides PDF, «Abrir con» offers the program for these (task O.12).
 OTHER_TYPES = (
@@ -34,10 +37,10 @@ OTHER_TYPES = (
     ".xps",
     ".oxps",
 )
-PROGRAM = "Lector-PDF"
-EXE_NAME = "Lector-PDF.exe"
+PROGRAM = "Papiro PDF"  # the name Windows shows
+EXE_NAME = "Papiro-PDF.exe"
 _CLASSES = r"Software\Classes"
-_CAPABILITIES = rf"Software\{PROGRAM}\Capabilities"
+_CAPABILITIES = r"Software\Papiro-PDF\Capabilities"
 _REGISTERED = r"Software\RegisteredApplications"
 
 # Keys that belong only to this program: removed whole when unregistering.
@@ -51,11 +54,29 @@ SHARED_VALUES = (
     (rf"{_CLASSES}\.pdf\OpenWithProgids", PROG_ID),
     (_REGISTERED, PROGRAM),
 )
+# What versions called Lector-PDF wrote and this one no longer does: removed when
+# registering, so that Windows does not offer the program twice under two names.
+# The installer removes the same (packaging/instalador.iss, lines "Root: HKCU").
+OLD_KEYS = (
+    rf"{_CLASSES}\Applications\Lector-PDF.exe",
+    r"Software\Lector-PDF\Capabilities",
+    r"Software\Lector-PDF",
+)
+OLD_SHARED_VALUES = ((_REGISTERED, "Lector-PDF"),)
 
 
 def available() -> bool:
     """True where registering makes sense: the built program, on Windows."""
     return sys.platform == "win32" and is_packaged()
+
+
+FILE_ICON_NAME = "documento-pdf.ico"  # next to the program (packaging/build.py)
+
+
+def file_icon(program: str | Path) -> str:
+    """The icon of PDF files: the page with "PDF", or the program's own if it is missing."""
+    icon = Path(program).parent / FILE_ICON_NAME
+    return f'"{icon}"' if icon.is_file() else f'"{program}",0'
 
 
 def open_command(program: str | Path) -> str:
@@ -67,7 +88,7 @@ def registry_entries(program: str | Path) -> list[tuple[str, str, str]]:
     command = open_command(program)
     return [
         (rf"{_CLASSES}\{PROG_ID}", "", tr("Documento PDF")),
-        (rf"{_CLASSES}\{PROG_ID}\DefaultIcon", "", f'"{program}",0'),
+        (rf"{_CLASSES}\{PROG_ID}\DefaultIcon", "", file_icon(program)),
         (rf"{_CLASSES}\{PROG_ID}\shell\open\command", "", command),
         (rf"{_CLASSES}\.pdf\OpenWithProgids", PROG_ID, ""),
         (rf"{_CLASSES}\Applications\{EXE_NAME}", "FriendlyAppName", PROGRAM),
@@ -109,6 +130,7 @@ def register(program: str | Path | None = None, prefix: str = "") -> bool:
     import winreg
 
     program = program if program is not None else sys.executable
+    _remove(winreg, OLD_KEYS, OLD_SHARED_VALUES, prefix)
     try:
         for key, name, value in registry_entries(program):
             with winreg.CreateKeyEx(
@@ -155,15 +177,11 @@ def _delete_tree(winreg, key: str) -> None:
         return
 
 
-def unregister(prefix: str = "") -> bool:
-    """Remove everything ``register`` wrote. Other programs' entries are not touched."""
-    if sys.platform != "win32":
-        return False
-    import winreg
-
-    for key in OWN_KEYS:
+def _remove(winreg, keys, values, prefix: str) -> None:
+    """Delete ``keys`` whole and the single ``values`` (key, value name)."""
+    for key in keys:
         _delete_tree(winreg, prefix + key)
-    for key, name in SHARED_VALUES:
+    for key, name in values:
         with (
             contextlib.suppress(OSError),
             winreg.OpenKey(
@@ -171,6 +189,15 @@ def unregister(prefix: str = "") -> bool:
             ) as handle,
         ):
             winreg.DeleteValue(handle, name)
+
+
+def unregister(prefix: str = "") -> bool:
+    """Remove everything ``register`` wrote. Other programs' entries are not touched."""
+    if sys.platform != "win32":
+        return False
+    import winreg
+
+    _remove(winreg, OWN_KEYS + OLD_KEYS, SHARED_VALUES + OLD_SHARED_VALUES, prefix)
     if not prefix:
         _tell_windows()
     return True

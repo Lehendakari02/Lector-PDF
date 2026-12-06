@@ -68,7 +68,7 @@ MAX_PIXELS_PER_PAGE = 60_000_000
 # the cause: stop restarting it and report the document as unreadable.
 MAX_CRASHES_PER_DOCUMENT = 3
 GOOD_PAGES_TO_FORGET_CRASHES = 3
-TEST_CRASH_PAGES = "LECTOR_PDF_TEST_CRASH_PAGES"
+TEST_CRASH_PAGES = "PAPIRO_PDF_TEST_CRASH_PAGES"
 # A search stops after this many results ("a" in a long book has 100 000).
 MAX_SEARCH_HITS = 5000
 # Pages whose letters are kept ready, so the next search is much faster.
@@ -1359,7 +1359,7 @@ class RenderService:
         context = multiprocessing.get_context("spawn")
         parent_end, child_end = context.Pipe()
         process = context.Process(
-            target=_worker_main, args=(child_end,), name="lector-pdf-render", daemon=True
+            target=_worker_main, args=(child_end,), name="papiro-pdf-render", daemon=True
         )
         process.start()
         child_end.close()

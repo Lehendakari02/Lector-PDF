@@ -47,7 +47,7 @@ CATALOG_FOLDER = (
 CONTEXT_SEPARATOR = "\x04"  # between a context and its text, as gettext does
 # Tells the helper processes (the one that draws the pages, text recognition…)
 # the language of the window that started them.
-ENVIRONMENT = "LECTOR_PDF_IDIOMA"
+ENVIRONMENT = "PAPIRO_PDF_IDIOMA"
 
 _catalog: dict[str, str] = {}
 _language = SOURCE

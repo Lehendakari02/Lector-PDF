@@ -485,7 +485,7 @@ def write_pdf(pages, target: Path, look: str = DOCUMENT, progress=None) -> Path:
             width, height = page_size(pix.width, pix.height)
             page = doc.new_page(width=width, height=height)
             page.insert_image(page.rect, stream=picture_bytes(pix, look))
-        doc.set_metadata({"creator": "Lector-PDF", "producer": "Lector-PDF"})
+        doc.set_metadata({"creator": "Papiro PDF", "producer": "Papiro PDF"})
         temporary = target.with_name(f".{target.name}.tmp")
         try:
             doc.save(temporary, garbage=3, deflate=True)

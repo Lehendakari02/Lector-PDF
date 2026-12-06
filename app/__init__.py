@@ -1,7 +1,7 @@
-"""Lector-PDF: free, offline PDF reader, study tool, form filler and signer."""
+"""Papiro PDF: free, offline PDF reader, study tool, form filler and signer."""
 
-APP_NAME = "Lector-PDF"
-__version__ = "1.1.1"
+APP_NAME = "Papiro PDF"
+__version__ = "1.2.0"
 
 try:
     # Written by packaging/build.py when a Windows build is created.

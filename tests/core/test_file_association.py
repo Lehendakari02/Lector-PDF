@@ -10,7 +10,7 @@ import pytest
 from app.core import file_association as fa
 
 ROOT = Path(__file__).resolve().parents[2]
-PROGRAM = r"C:\Programas\Lector-PDF\Lector-PDF.exe"
+PROGRAM = r"C:\Programas\Papiro-PDF\Papiro-PDF.exe"
 windows_only = pytest.mark.skipif(sys.platform != "win32", reason="needs the Windows registry")
 
 
@@ -23,7 +23,7 @@ def test_entries_offer_the_program_for_pdf_and_nothing_else():
     keys = [key for key, _name, _value in entries]
     assert rf"Software\Classes\{fa.PROG_ID}\shell\open\command" in keys
     assert (r"Software\Classes\.pdf\OpenWithProgids", fa.PROG_ID, "") in entries
-    assert (r"Software\RegisteredApplications", "Lector-PDF", fa._CAPABILITIES) in entries
+    assert (r"Software\RegisteredApplications", "Papiro PDF", fa._CAPABILITIES) in entries
     # It never makes itself the default program: the ".pdf" key itself is not written.
     assert all(key.lower() != r"software\classes\.pdf" for key in keys)
     assert all(key.startswith("Software\\") for key in keys)
@@ -63,7 +63,7 @@ def scratch():
     """A corner of the registry only for this test, removed afterwards."""
     import winreg
 
-    prefix = rf"Software\Lector-PDF-pruebas\{uuid.uuid4().hex}" + "\\"
+    prefix = rf"Software\Papiro-PDF-pruebas\{uuid.uuid4().hex}" + "\\"
     yield prefix
     fa._delete_tree(winreg, prefix.rstrip("\\"))
 
@@ -75,7 +75,7 @@ def test_register_check_and_unregister(scratch):
     assert not fa.is_registered(PROGRAM, scratch)
     assert fa.register(PROGRAM, scratch)
     assert fa.is_registered(PROGRAM, scratch)
-    assert not fa.is_registered(r"D:\otro\Lector-PDF.exe", scratch)  # the folder was moved
+    assert not fa.is_registered(r"D:\otro\Papiro-PDF.exe", scratch)  # the folder was moved
 
     # Another program's entry in a shared key must survive.
     shared = scratch + r"Software\Classes\.pdf\OpenWithProgids"
@@ -98,3 +98,18 @@ def test_registering_twice_is_harmless(scratch):
     assert fa.register(PROGRAM, scratch)
     assert fa.register(PROGRAM, scratch)
     assert fa.is_registered(PROGRAM, scratch)
+
+
+def test_pdf_files_get_the_page_icon_when_it_is_next_to_the_program(tmp_path):
+    program = tmp_path / "Papiro-PDF.exe"
+    assert fa.file_icon(program) == f'"{program}",0'  # without it, the program's own
+    (tmp_path / fa.FILE_ICON_NAME).write_bytes(b"")
+    assert fa.file_icon(program) == f'"{tmp_path / fa.FILE_ICON_NAME}"'
+
+
+def test_the_build_puts_the_page_icon_next_to_the_program():
+    build = (ROOT / "packaging" / "build.py").read_text(encoding="utf-8")
+    assert fa.FILE_ICON_NAME in build
+    assert (ROOT / "packaging" / fa.FILE_ICON_NAME).is_file()
+    script = (ROOT / "packaging" / "instalador.iss").read_text(encoding="utf-8")
+    assert rf"{{app}}\{fa.FILE_ICON_NAME}" in script

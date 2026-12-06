@@ -100,7 +100,7 @@ class ScanDialog(QDialog):
         self.settings = settings
         self.setWindowTitle(self.tr("Escanear"))
         self.setMinimumSize(760, 520)
-        self.folder = Path(tempfile.mkdtemp(prefix="lector-pdf-escaner-"))
+        self.folder = Path(tempfile.mkdtemp(prefix="papiro-pdf-escaner-"))
         self.scanners: list[Scanner] = []
         self.busy = False  # a sheet is going through
         self.searching = False

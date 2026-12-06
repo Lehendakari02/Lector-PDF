@@ -214,7 +214,7 @@ class UpdateBanner(QFrame):
         """Say that ``release`` exists and offer to install it."""
         self.page = release.page
         self.message.setText(
-            self.tr("Hay una versión nueva de Lector-PDF: la {0}.").format(release.version)
+            self.tr("Hay una versión nueva de Papiro PDF: la {0}.").format(release.version)
         )
         self.update_button.setText(
             self.tr("Actualizar ahora") if can_install else self.tr("Ir a la descarga")

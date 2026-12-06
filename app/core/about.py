@@ -4,7 +4,7 @@ from pathlib import Path
 
 from app.core.paths import is_packaged, program_dir
 
-SOURCE_URL = "https://github.com/Lehendakari02/Lector-PDF"
+SOURCE_URL = "https://github.com/Lehendakari02/Papiro-PDF"
 OWN_LICENCE_NAME = "AGPL-3.0.txt"
 NOTICES_NAME = "AVISOS.txt"
 # In the built program the licences sit in plain view, next to the ``.exe``.
@@ -21,7 +21,7 @@ def licence_folder() -> Path:
 
 
 def own_licence_file() -> Path:
-    """The licence of Lector-PDF itself."""
+    """The licence of Papiro PDF itself."""
     if is_packaged():
         return licence_folder() / OWN_LICENCE_NAME
     return _SOURCE_FOLDER.parents[2] / "LICENSE"

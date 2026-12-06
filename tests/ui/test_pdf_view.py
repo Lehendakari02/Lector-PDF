@@ -278,11 +278,11 @@ def test_closing_the_window_stops_the_helper(qt_app, settings, sample, wait_unti
 
 
 def test_program_opens_the_file_it_is_given_and_shows_its_first_page(sample):
-    assert main(["lector-pdf", AUTOCLOSE_FLAG, str(sample("largo.pdf"))]) == 0
+    assert main(["papiro-pdf", AUTOCLOSE_FLAG, str(sample("largo.pdf"))]) == 0
 
 
 def test_program_reports_a_file_it_cannot_show(tmp_path):
-    assert main(["lector-pdf", AUTOCLOSE_FLAG, str(tmp_path / "nada.pdf")]) == EXIT_PAGE_NOT_SHOWN
+    assert main(["papiro-pdf", AUTOCLOSE_FLAG, str(tmp_path / "nada.pdf")]) == EXIT_PAGE_NOT_SHOWN
 
 
 # ---- turning the view, full screen and going to a page ----------------------

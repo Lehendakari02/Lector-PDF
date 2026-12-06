@@ -1,11 +1,11 @@
-Lector-PDF es software libre. Se publica bajo la licencia GNU Affero General
+Papiro PDF es software libre. Se publica bajo la licencia GNU Affero General
 Public License, versión 3 o posterior (archivo AGPL-3.0.txt). Puedes usarlo,
 copiarlo, compartirlo y modificarlo. Se ofrece sin ninguna garantía.
 
 El código fuente completo está en:
-https://github.com/Lehendakari02/Lector-PDF
+https://github.com/Lehendakari02/Papiro-PDF
 
-Lector-PDF funciona gracias a estas piezas de software libre, cada una con su
+Papiro PDF funciona gracias a estas piezas de software libre, cada una con su
 propia licencia:
 
 PyMuPDF y MuPDF (Artifex Software)

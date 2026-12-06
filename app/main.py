@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QApplication
 from app import APP_NAME, __version__
 from app.core import i18n
 from app.core.interface_size import NORMAL_SIZE, apply_before_start
-from app.core.paths import data_dir, program_dir
+from app.core.paths import data_dir, move_old_data, program_dir
 from app.core.restart import relaunch, relaunch_environment
 from app.core.settings import Settings
 from app.core.single_instance import InstanceServer, become_main_copy
@@ -97,7 +97,7 @@ def _run_check(check, failure_code: int) -> int:
 
     The packaged program has no console: an error that escaped would open a
     message box and wait there for ever. The details go to the file named in
-    ``LECTOR_PDF_CHECK_LOG``, if set.
+    ``PAPIRO_PDF_CHECK_LOG``, if set.
     """
     import os
     import traceback
@@ -105,7 +105,7 @@ def _run_check(check, failure_code: int) -> int:
     try:
         return check()
     except BaseException:
-        log = os.environ.get("LECTOR_PDF_CHECK_LOG")
+        log = os.environ.get("PAPIRO_PDF_CHECK_LOG")
         if log:
             with open(log, "a", encoding="utf-8") as out:
                 out.write(traceback.format_exc())
@@ -232,6 +232,11 @@ def main(argv: list[str] | None = None) -> int:
     autoclose = AUTOCLOSE_FLAG in args
     if autoclose:
         args.remove(AUTOCLOSE_FLAG)
+
+    # The program was called Lector-PDF: its data folder takes the new name now,
+    # before anything reads it.
+    if not autoclose:
+        move_old_data()
 
     # A file given on the command line ("Abrir con…", double click) is opened.
     files = [arg for arg in args[1:] if not arg.startswith("-")]

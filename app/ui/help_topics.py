@@ -69,8 +69,8 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Pulsa «Abrir» y elige el PDF.",
             "También puedes arrastrar uno o varios PDF a la ventana: cada uno se abre "
             "en su pestaña.",
-            "Para abrirlos con doble clic, haz que Lector-PDF sea tu programa de PDF "
-            "(Ajustes → General → «Usar Lector-PDF para abrir los PDF…»).",
+            "Para abrirlos con doble clic, haz que Papiro PDF sea tu programa de PDF "
+            "(Ajustes → General → «Usar Papiro PDF para abrir los PDF…»).",
         ),
         (
             "Menú → Archivo → Abrir recientes guarda los 12 últimos; los 5 últimos "

@@ -111,31 +111,31 @@ def test_a_release_is_read_with_its_files():
     release = parse_release(
         github_release(
             assets=[
-                github_asset("Lector-PDF-0.2.0-instalador.exe"),
-                github_asset("Lector-PDF-0.2.0-portatil.zip", digest=False),
+                github_asset("Papiro-PDF-0.2.0-instalador.exe"),
+                github_asset("Papiro-PDF-0.2.0-portatil.zip", digest=False),
             ]
         )
     )
     assert release.version == "0.2.0"
     assert release.page.endswith("/releases/tag/v0.2.0")
-    assert release.asset(portable=False).name == "Lector-PDF-0.2.0-instalador.exe"
+    assert release.asset(portable=False).name == "Papiro-PDF-0.2.0-instalador.exe"
     assert len(release.asset(portable=False).sha256) == 64
     assert release.asset(portable=True).sha256 == ""
 
 
 def test_the_fixed_name_copy_is_never_taken_for_updating():
-    # Releases also carry "Instalar-Lector-PDF.exe" for the link that always
+    # Releases also carry "Instalar-Papiro-PDF.exe" for the link that always
     # downloads the latest version; the program updates from the named one.
     release = parse_release(
         github_release(
             assets=[
-                github_asset("Instalar-Lector-PDF.exe"),
-                github_asset("Lector-PDF-0.2.0-instalador.exe"),
+                github_asset("Instalar-Papiro-PDF.exe"),
+                github_asset("Papiro-PDF-0.2.0-instalador.exe"),
             ]
         )
     )
-    assert release.asset(portable=False).name == "Lector-PDF-0.2.0-instalador.exe"
-    only_copy = parse_release(github_release(assets=[github_asset("Instalar-Lector-PDF.exe")]))
+    assert release.asset(portable=False).name == "Papiro-PDF-0.2.0-instalador.exe"
+    only_copy = parse_release(github_release(assets=[github_asset("Instalar-Papiro-PDF.exe")]))
     assert only_copy.asset(portable=False) is None
 
 
@@ -158,7 +158,7 @@ def test_files_from_somewhere_else_are_ignored():
     release = parse_release(
         github_release(
             assets=[
-                github_asset("Lector-PDF-0.2.0-instalador.exe", url="https://malo.example/x.exe"),
+                github_asset("Papiro-PDF-0.2.0-instalador.exe", url="https://malo.example/x.exe"),
                 {"name": "sin-datos"},
                 "texto",
             ]
@@ -184,8 +184,8 @@ def test_a_version_without_its_files_yet_is_not_announced():
         data = json.dumps(github_release(assets=assets)).encode()
         return FakeGitHub({updates.LATEST_URL: data})
 
-    installer = github_asset("Lector-PDF-0.2.0-instalador.exe")
-    portable = github_asset("Lector-PDF-0.2.0-portatil.zip", digest=False)
+    installer = github_asset("Papiro-PDF-0.2.0-instalador.exe")
+    portable = github_asset("Papiro-PDF-0.2.0-portatil.zip", digest=False)
     sums = github_asset(updates.CHECKSUMS_NAME, digest=False)
     assert newer_release("0.1.0", latest([]), portable=False) is None
     assert newer_release("0.1.0", latest([]), portable=True) is None
@@ -223,14 +223,14 @@ def test_requests_say_only_the_name_of_the_program(monkeypatch):
     fetch_latest()
     assert seen["url"] == updates.LATEST_URL
     assert seen["data"] is None
-    assert seen["headers"]["User-agent"] == "Lector-PDF"
+    assert seen["headers"]["User-agent"] == "Papiro-PDF"
     assert set(seen["headers"]) == {"User-agent", "Accept"}
 
 
 # ---- downloading ----
 
 
-def published(content, name="Lector-PDF-0.2.0-instalador.exe", digest=True):
+def published(content, name="Papiro-PDF-0.2.0-instalador.exe", digest=True):
     release = parse_release(github_release(assets=[github_asset(name, content, digest)]))
     return release, release.assets[name]
 
@@ -294,7 +294,7 @@ def test_without_a_published_fingerprint_nothing_is_installed(tmp_path):
 
 def test_the_sums_file_also_serves_as_fingerprint(tmp_path):
     content = b"programa nuevo"
-    name = "Lector-PDF-0.2.0-portatil.zip"
+    name = "Papiro-PDF-0.2.0-portatil.zip"
     sums = f"{'0' * 64}  otro.exe\n{hashlib.sha256(content).hexdigest()}  {name}\n".encode()
     release = parse_release(
         github_release(
@@ -344,11 +344,11 @@ def test_the_installer_script_waits_for_the_program_and_starts_it_again():
 def test_unpacking_the_portable_version(tmp_path):
     archive = tmp_path / "p.zip"
     with zipfile.ZipFile(archive, "w") as packed:
-        packed.writestr("Lector-PDF/Lector-PDF.exe", "nuevo")
-        packed.writestr("Lector-PDF/_internal/base.dll", "pieza")
-        packed.writestr("Lector-PDF/portable.txt", "")
+        packed.writestr("Papiro-PDF/Papiro-PDF.exe", "nuevo")
+        packed.writestr("Papiro-PDF/_internal/base.dll", "pieza")
+        packed.writestr("Papiro-PDF/portable.txt", "")
     program = unpack_portable(archive, tmp_path / "nueva")
-    assert program.name == "Lector-PDF"
+    assert program.name == "Papiro-PDF"
     assert (program / "_internal" / "base.dll").read_text() == "pieza"
 
 
@@ -356,7 +356,7 @@ def test_a_pack_that_writes_outside_its_folder_is_refused(tmp_path):
     archive = tmp_path / "p.zip"
     with zipfile.ZipFile(archive, "w") as packed:
         packed.writestr("../fuera.txt", "malo")
-        packed.writestr("Lector-PDF/Lector-PDF.exe", "nuevo")
+        packed.writestr("Papiro-PDF/Papiro-PDF.exe", "nuevo")
     with pytest.raises(UpdateError):
         unpack_portable(archive, tmp_path / "nueva")
     assert not (tmp_path / "fuera.txt").exists()
@@ -376,7 +376,7 @@ def test_a_pack_without_the_program_is_refused(tmp_path, content):
 
 
 def test_the_new_version_takes_the_place_of_the_old_and_the_data_stay(tmp_path):
-    target = make_program(tmp_path / "Lector-PDF", "viejo", extra=["sobra.dll", "portable.txt"])
+    target = make_program(tmp_path / "Papiro-PDF", "viejo", extra=["sobra.dll", "portable.txt"])
     (target / "datos").mkdir()
     (target / "datos" / "ajustes.json").write_text("mis ajustes")
     new = make_program(tmp_path / "nueva", "nuevo", extra=["portable.txt"])
@@ -394,7 +394,7 @@ def test_the_new_version_takes_the_place_of_the_old_and_the_data_stay(tmp_path):
 
 
 def test_if_putting_it_in_place_fails_the_old_version_comes_back(tmp_path, monkeypatch):
-    target = make_program(tmp_path / "Lector-PDF", "viejo")
+    target = make_program(tmp_path / "Papiro-PDF", "viejo")
     (target / "datos").mkdir()
     new = make_program(tmp_path / "nueva", "nuevo")
     real_copy = updates.shutil.copy2
@@ -411,7 +411,7 @@ def test_if_putting_it_in_place_fails_the_old_version_comes_back(tmp_path, monke
 
 
 def test_a_new_version_without_the_program_changes_nothing(tmp_path):
-    target = make_program(tmp_path / "Lector-PDF", "viejo")
+    target = make_program(tmp_path / "Papiro-PDF", "viejo")
     (tmp_path / "nueva").mkdir()
     with pytest.raises(UpdateError):
         replace_program(tmp_path / "nueva", target, tmp_path / "copia")
@@ -419,8 +419,8 @@ def test_a_new_version_without_the_program_changes_nothing(tmp_path):
 
 
 def test_applying_an_update_waits_replaces_and_starts(tmp_path, monkeypatch):
-    target = make_program(tmp_path / "Lector-PDF", "viejo")
-    new = make_program(target / "datos" / "actualizacion" / "nueva" / "Lector-PDF", "nuevo")
+    target = make_program(tmp_path / "Papiro-PDF", "viejo")
+    new = make_program(target / "datos" / "actualizacion" / "nueva" / "Papiro-PDF", "nuevo")
     old_program = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(0.4)"])
     started = []
     monkeypatch.setattr(
@@ -438,7 +438,7 @@ def test_applying_an_update_waits_replaces_and_starts(tmp_path, monkeypatch):
 
 
 def test_a_failed_update_still_starts_the_old_program(tmp_path, monkeypatch):
-    target = make_program(tmp_path / "Lector-PDF", "viejo")
+    target = make_program(tmp_path / "Papiro-PDF", "viejo")
     (tmp_path / "vacia").mkdir()
     started = []
     monkeypatch.setattr(updates.subprocess, "Popen", lambda command, **o: started.append(command))
@@ -448,11 +448,11 @@ def test_a_failed_update_still_starts_the_old_program(tmp_path, monkeypatch):
 
 
 def test_the_command_that_hands_over_to_the_new_version(tmp_path):
-    command = portable_update_command(tmp_path / "nueva", tmp_path / "Lector-PDF", 1234)
+    command = portable_update_command(tmp_path / "nueva", tmp_path / "Papiro-PDF", 1234)
     assert command == [
         str(tmp_path / "nueva" / updates.EXE_NAME),
         updates.APPLY_FLAG,
-        str(tmp_path / "Lector-PDF"),
+        str(tmp_path / "Papiro-PDF"),
         "1234",
     ]
 

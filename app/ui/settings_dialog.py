@@ -817,18 +817,18 @@ class SettingsDialog(QDialog):
         return label
 
     def _build_default_program(self, layout: QVBoxLayout) -> None:
-        layout.addWidget(self._heading(self.tr("Abrir los PDF con Lector-PDF")))
+        layout.addWidget(self._heading(self.tr("Abrir los PDF con Papiro PDF")))
         note = QLabel(
             self.tr(
                 "Windows no deja que un programa se elija solo: se abrirá la ventana de "
-                "Windows y allí eliges Lector-PDF para los archivos .pdf."
+                "Windows y allí eliges Papiro PDF para los archivos .pdf."
             )
         )
         note.setObjectName("dialogNote")
         note.setWordWrap(True)
         layout.addWidget(note)
         row = QHBoxLayout()
-        self.default_button = QPushButton(self.tr("Usar Lector-PDF para abrir los PDF…"))
+        self.default_button = QPushButton(self.tr("Usar Papiro PDF para abrir los PDF…"))
         self.default_button.clicked.connect(self._make_default)
         row.addWidget(self.default_button)
         # The portable version leaves nothing behind unless asked: it can undo it.
@@ -857,18 +857,18 @@ class SettingsDialog(QDialog):
             return
         opened = file_association.open_windows_default_programs()
         self.default_status.setText(
-            self.tr("Hecho. En la ventana de Windows, busca Lector-PDF y elígelo para .pdf.")
+            self.tr("Hecho. En la ventana de Windows, busca Papiro PDF y elígelo para .pdf.")
             if opened
             else self.tr(
                 "Hecho. Ahora, clic derecho en un PDF → Abrir con → Elegir otra aplicación "
-                "→ Lector-PDF → Siempre."
+                "→ Papiro PDF → Siempre."
             )
         )
         self._refresh_default_program()
 
     def _forget_default(self) -> None:
         file_association.unregister()
-        self.default_status.setText(self.tr("Windows ya no ofrece Lector-PDF para los PDF."))
+        self.default_status.setText(self.tr("Windows ya no ofrece Papiro PDF para los PDF."))
         self._refresh_default_program()
 
     def _size_chosen(self, _index: int) -> None:

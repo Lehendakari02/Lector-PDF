@@ -29,15 +29,15 @@ from pathlib import Path
 
 from app.core.restart import relaunch_environment
 
-REPOSITORY = "Lehendakari02/Lector-PDF"
+REPOSITORY = "Lehendakari02/Papiro-PDF"
 LATEST_URL = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
 DOWNLOAD_PREFIX = f"https://github.com/{REPOSITORY}/releases/download/"
 RELEASES_PAGE = f"https://github.com/{REPOSITORY}/releases"
-USER_AGENT = "Lector-PDF"
+USER_AGENT = "Papiro-PDF"
 INSTALLER_SUFFIX = "-instalador.exe"
 PORTABLE_SUFFIX = "-portatil.zip"
 CHECKSUMS_NAME = "SHA256SUMS.txt"
-EXE_NAME = "Lector-PDF.exe"
+EXE_NAME = "Papiro-PDF.exe"
 UPDATE_FOLDER = "actualizacion"  # inside the program's data folder
 KEPT_ENTRIES = ("datos", "portable.txt")  # of the portable folder: never replaced
 CHECK_SETTING = "avisar_de_versiones"  # True: look for new versions when starting
@@ -49,7 +49,7 @@ EXIT_WAIT_SECONDS = 60
 # While the program runs it holds this Windows "mutex" (a name that exists as
 # long as its owner lives). The installer waits for it to disappear before it
 # replaces the files. The same name is written in packaging/instalador.iss.
-INSTANCE_MUTEX = "LectorPDF-6F6C2C0B-en-marcha"
+INSTANCE_MUTEX = "PapiroPDF-6F6C2C0B-en-marcha"
 
 Opener = Callable[[str, float], object]
 
