@@ -1,0 +1,65 @@
+name: Modelos de traducción
+
+# Makes the translation models that «Traducir» downloads (task R.11) with
+# tools/modelos_traduccion.py and publishes them in the release
+# «modelos-traduccion-1», marked as a pre-release so that the program never
+# takes it for a new version (it only looks at the latest normal release).
+# Runs when the list of models or this file changes, or by hand.
+on:
+  push:
+    paths:
+      - tools/modelos_traduccion.py
+      - .github/workflows/modelos-traduccion.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: modelos-traduccion
+  cancel-in-progress: false
+
+env:
+  TAG: modelos-traduccion-1
+
+jobs:
+  models:
+    name: Convertir y publicar los modelos
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+      - name: Install the converter (only here, never in the program)
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install ctranslate2==4.9.2 sentencepiece==0.2.3 transformers huggingface_hub sacremoses
+      - name: Convert and check every model
+        run: python tools/modelos_traduccion.py salida
+      - name: Show sizes and fingerprints
+        if: always()
+        run: |
+          cat salida/SHA256SUMS.txt || true
+          cat salida/tamanos.json >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Publish in the release
+        # Also when some model failed: the ones made are published.
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
+              --title "Modelos de traducción (no es una versión del programa)" \
+              --notes "Idiomas que descarga «Traducir» de Papiro PDF cuando se piden. No hace falta descargarlos a mano. Modelos OPUS-MT de la Universidad de Helsinki (licencia CC-BY 4.0), convertidos a CTranslate2 (int8)."
+          fi
+          # A file already published is never replaced: the program checks
+          # each download against the fingerprint written in its code.
+          published=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          for file in salida/*.zip; do
+            if ! grep -qx "$(basename "$file")" <<< "$published"; then
+              gh release upload "$TAG" "$file"
+            fi
+          done
+          gh release upload "$TAG" salida/SHA256SUMS.txt --clobber
