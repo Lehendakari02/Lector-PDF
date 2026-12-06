@@ -61,6 +61,7 @@ from app.core import (
     doc_links,
     drawing,
     form_calc,
+    form_design,
     margins,
     notes,
     page_images,
@@ -117,6 +118,7 @@ from app.core.stamps import (
 from app.core.text_layer import AddTextLayer, PageLayer
 from app.ui import theme
 from app.ui.field_editor import FieldEditor
+from app.ui.form_designer import FormDesigner
 from app.ui.note_panel import NotePanel
 from app.ui.page_reader import PageReader
 from app.ui.picked_bar import PickedBar
@@ -191,6 +193,8 @@ SNAPSHOT_TOOL = "snapshot"
 # «Editar imágenes»: the pictures of the document itself are picked, dragged,
 # resized by a corner, taken away or swapped.
 IMAGE_TOOL = "images"
+# «Crear formulario»: fields are put, picked, moved and changed (form_designer).
+FORM_TOOL = "form"
 TOOLS = (
     *MARKUP_KINDS,
     NOTE,
@@ -204,6 +208,7 @@ TOOLS = (
     REDACT_TOOL,
     SNAPSHOT_TOOL,
     IMAGE_TOOL,
+    FORM_TOOL,
 )
 DATE_SIZE = 10.0  # points: the date put under a signature
 ERASER_REACH = 5.0  # screen units around the pointer that the eraser takes
@@ -416,6 +421,7 @@ class PdfView(QAbstractScrollArea):
     text_corrected = Signal(str)
     picked_changed = Signal()  # an annotation is picked, or not any more
     _images_ready = Signal(int, object)
+    _design_ready = Signal(int, object)
     image_picked_changed = Signal()  # «Editar imágenes»: a picture is picked, or not
     image_swap_wanted = Signal()  # the picked picture: choose another to put in its place
     no_image_here = Signal()  # «Editar imágenes»: a click on a page with no pictures to change
@@ -553,6 +559,7 @@ class PdfView(QAbstractScrollArea):
             on_blank_pages=self._blank_ready.emit,
             on_page_copy=self._copy_ready.emit,
             on_page_images=self._images_ready.emit,
+            on_form_design=self._design_ready.emit,
             on_attachments_exported=self.attachments_exported.emit,
         )
         self._attachments_id = 0
@@ -563,6 +570,9 @@ class PdfView(QAbstractScrollArea):
         self._blank_id = 0
         self._copy_ready.connect(self._copy_came)
         self._images_ready.connect(self._images_came)
+        # «Crear formulario»: what is on the pages and what is done with it.
+        self.form_designer = FormDesigner(self)
+        self._design_ready.connect(self.form_designer.came)
         self._images: dict[int, list] = {}  # the pictures each page draws (page_images)
         self._asked_images: set[int] = set()
         self._image_picked: tuple[int, int] | None = None  # (page, index)
@@ -778,6 +788,8 @@ class PdfView(QAbstractScrollArea):
         if kind != TEXT_BOX:
             self.text_to_put = ""  # a datum waiting for its place is let go too
         if kind != self._markup_tool:
+            if self._markup_tool == FORM_TOOL:
+                self.form_designer.stop()
             self._sketch = None
             self._erasing = False
             self._grab = None
@@ -787,6 +799,10 @@ class PdfView(QAbstractScrollArea):
             if kind:
                 self.pick(None)
             self._markup_tool = kind
+            if kind == FORM_TOOL:
+                self._end_field_editing()
+                self._field_focus = None
+                self.form_designer.start()
             self.markup_tool_changed.emit(kind)
             self._update_pointer(self.viewport().mapFromGlobal(QCursor.pos()))
 
@@ -912,6 +928,8 @@ class PdfView(QAbstractScrollArea):
         if self._images or self._asked_images:
             self._images.clear()  # where the pictures are is asked again
             self._asked_images.clear()
+        if self._markup_tool == FORM_TOOL:
+            self.form_designer.forget()  # the fields are read again
         # The pictures of those pages are old: they stay on screen until the
         # new ones arrive, so nothing blinks.
         self._mark_stale(page for page in pages if 0 <= page < self.page_count)
@@ -2239,13 +2257,15 @@ class PdfView(QAbstractScrollArea):
                 self._paint_reading_caret(painter, page, target, zoom, scale)
             if self._annotations_shown and self._doc_links.get(page):
                 self._paint_doc_links(painter, page, target, zoom)
-            if self._fields.get(page):
+            if self._fields.get(page) and self._markup_tool != FORM_TOOL:
                 self._paint_fields(painter, page, target, zoom)
             if self._review:
                 self._paint_covers(painter, page, target, zoom)
             self._paint_sketches(painter, page, target, zoom)
             if self._markup_tool == IMAGE_TOOL:
                 self._paint_images(painter, page, target, zoom)
+            if self._markup_tool == FORM_TOOL:
+                self.form_designer.paint(painter, page, target, zoom)
             if self._markup_tool == PLACE_TOOL:
                 # The empty signature fields: a place ready for the signature.
                 for _name, field in self.signature_fields.get(page, ()):
@@ -3187,6 +3207,13 @@ class PdfView(QAbstractScrollArea):
             and self._field_key(event)
         ):
             return True
+        if (
+            event.type() == QEvent.Type.KeyPress
+            and event.key() in (Qt.Key.Key_Tab, Qt.Key.Key_Backtab)
+            and self._markup_tool == FORM_TOOL
+            and self.form_designer.key(event)
+        ):
+            return True  # Tab goes from field to field while making a form
         return super().event(event)
 
     def _paint_fields(self, painter: QPainter, page: int, target: QRect, zoom: float) -> None:
@@ -4511,6 +4538,8 @@ class PdfView(QAbstractScrollArea):
 
     def remove_picked(self) -> bool:
         """Take away what is picked."""
+        if self._markup_tool == FORM_TOOL:
+            return self.form_designer.remove_picked()
         item = self.picked_item()
         if item is None:
             return False
@@ -4543,6 +4572,8 @@ class PdfView(QAbstractScrollArea):
 
     def duplicate_picked(self) -> bool:
         """Put a copy of what is picked next to it."""
+        if self._markup_tool == FORM_TOOL:
+            return self.form_designer.duplicate_picked()
         item = self.picked_item()
         if item is None:
             return False
@@ -4669,6 +4700,9 @@ class PdfView(QAbstractScrollArea):
         if self._markup_tool == IMAGE_TOOL:
             self._press_image(position)
             return
+        if self._markup_tool == FORM_TOOL:
+            self.form_designer.press(position)
+            return
         if self._markup_tool == STAMP_TOOL:
             point = self._point_on_page(position)
             if point is not None and self.stamp is not None:
@@ -4774,6 +4808,8 @@ class PdfView(QAbstractScrollArea):
         if self._image_grab is not None:
             self._drag_image(position, modifiers)
             return
+        if self._markup_tool == FORM_TOOL and self.form_designer.move(position, modifiers):
+            return
         if not self._selecting:
             self._update_pointer(position)
             return
@@ -4805,6 +4841,8 @@ class PdfView(QAbstractScrollArea):
         if self._image_grab is not None:
             self._drag_image(position, modifiers)
             self._end_image_grab()
+        if self._markup_tool == FORM_TOOL:
+            self.form_designer.release(position, modifiers)
         was_selecting, self._selecting = self._selecting, False
         pressed_link, self._link_pressed = self._link_pressed, None
         self._autoscroll.stop()
@@ -4832,6 +4870,7 @@ class PdfView(QAbstractScrollArea):
         self._erasing = False
         self._grab = None
         self._image_grab = None
+        self.form_designer.cancel_drag()
         self._link_pressed = None
         if self._selecting:
             self._selecting = False
@@ -5066,6 +5105,10 @@ class PdfView(QAbstractScrollArea):
 
     def _double_press(self, position: QPoint, modifiers=Qt.KeyboardModifier.NoModifier) -> None:
         """A double click, or the pen or a finger twice on the same place."""
+        if self._markup_tool == FORM_TOOL:
+            if not self.form_designer.double_click(position):
+                self._press(position, modifiers)
+            return
         if self._markup_tool in (DRAW, SHAPE_TOOL, ERASER):
             self._press(position, modifiers)  # a quick second stroke, not a double click
             return
@@ -5116,6 +5159,9 @@ class PdfView(QAbstractScrollArea):
                 self.viewport().update()
         if self._markup_tool == IMAGE_TOOL:
             self.viewport().setCursor(self._image_cursor(position))
+            return
+        if self._markup_tool == FORM_TOOL:
+            self.viewport().setCursor(self.form_designer.cursor(position))
             return
         if self._markup_tool in (STAMP_TOOL, SIGN_TOOL, PLACE_TOOL):
             on_page = self._point_on_page(position) is not None
@@ -5193,9 +5239,16 @@ class PdfView(QAbstractScrollArea):
         menu.exec(event.globalPos())
         menu.deleteLater()
 
+    def form_menu(self, menu: QMenu, where: QPoint) -> None:
+        """What the right button offers while making a form."""
+        self.form_designer.fill_menu(menu, where)
+
     def context_menu(self, where: QPoint) -> QMenu:
         """What the right button offers at a place of the window."""
         menu = QMenu(self)
+        if self._markup_tool == FORM_TOOL:
+            self.form_menu(menu, where)
+            return menu
         if self._markup_tool == IMAGE_TOOL:
             found = self._image_under(where)
             if found is not None:
@@ -5337,6 +5390,8 @@ class PdfView(QAbstractScrollArea):
         key = event.key()
         if self._field_focus is not None and self._field_key(event):
             return
+        if self._markup_tool == FORM_TOOL and self.form_designer.key(event):
+            return
         if self.picked_item() is not None and self._picked_key(event):
             return
         if self.picked_image() is not None and self._image_key(event):
@@ -5436,6 +5491,10 @@ def _breaks_signatures(order) -> bool:
             crop.CropPages,
             page_size.ResizePages,
             page_images.ChangeImage,
+            form_design.AddField,
+            form_design.RemoveField,
+            form_design.MoveField,
+            form_design.EditField,
         ),
     )
 

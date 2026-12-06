@@ -214,7 +214,7 @@ from app.ui.page_box import PageBox
 from app.ui.page_marks_dialog import SETTING as PAGE_MARKS_SETTING
 from app.ui.page_marks_dialog import PageMarksDialog
 from app.ui.password_dialog import PasswordDialog
-from app.ui.pdf_view import IMAGE_TOOL, REDACT_TOOL, SIGN_TOOL, SNAPSHOT_TOOL, PdfView
+from app.ui.pdf_view import FORM_TOOL, IMAGE_TOOL, REDACT_TOOL, SIGN_TOOL, SNAPSHOT_TOOL, PdfView
 from app.ui.photo_scan_dialog import LOOK_SETTING, PhotoScanDialog, photo_types
 from app.ui.prepare_dialog import PrepareDialog
 from app.ui.print_dialog import PrintChoices, PrintDialog
@@ -673,6 +673,7 @@ class MainWindow(QMainWindow):
             # On a document without fields (a scan, a letter) one writes anywhere:
             # it is the same text, in the mode of filling.
             "type_text": lambda: self.use_writing_tool(TEXT_BOX),
+            "create_form": self.create_form,
             "draw": lambda: self.use_writing_tool(DRAW),
             "shapes": lambda: self.use_writing_tool(SHAPE_TOOL),
             "eraser": lambda: self.use_writing_tool(ERASER),
@@ -4242,6 +4243,10 @@ class MainWindow(QMainWindow):
         picked = view.picked_item()
         self.delete_action.setEnabled(picked is not None)
         self.duplicate_action.setEnabled(picked is not None and picked.kind not in MARKUP_KINDS)
+        if view.markup_tool == FORM_TOOL:  # a field of the form is picked instead
+            field = view.form_designer.picked()
+            self.delete_action.setEnabled(field is not None and not field.locked)
+            self.duplicate_action.setEnabled(field is not None and field.editable)
         self.paste_action.setEnabled(PdfView.copied is not None and view.page_count > 0)
         if hasattr(self, "favourites_bar"):
             self.favourites_bar.set_current(self._current_favourite())
@@ -4264,6 +4269,9 @@ class MainWindow(QMainWindow):
         imaging = self.feature_actions["edit_images"]
         imaging.setCheckable(True)
         imaging.setChecked(view.markup_tool == IMAGE_TOOL)
+        forming = self.feature_actions["create_form"]
+        forming.setCheckable(True)
+        forming.setChecked(view.markup_tool == FORM_TOOL)
         typing = self.feature_actions["type_text"]
         typing.setCheckable(True)
         typing.setChecked(view.markup_tool == TEXT_BOX)
@@ -4299,6 +4307,85 @@ class MainWindow(QMainWindow):
         )
         self._refresh_edit_actions()
         return True
+
+    # ---- «Crear formulario» (R.9) ----------------------------------------------
+
+    def create_form(self) -> bool:
+        """«Crear formulario»: the fields of the document are shown to be
+        picked, moved and changed, and new ones are put from the bar over the
+        pages. On a document without fields its gaps are looked for at once
+        (Ajustes → Formularios). The button again, «Terminar» or Esc leave it."""
+        view = self.pdf_view
+        if view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        if view.markup_tool == FORM_TOOL:
+            view.set_markup_tool("")
+            self._refresh_edit_actions()
+            return False
+        view.clear_selection()
+        view.form_designer.settings = self.settings
+        view.set_markup_tool(FORM_TOOL)
+        self.statusBar().showMessage(
+            self.tr(
+                "Elige en la barra qué campo poner y haz clic donde va. Con «Seleccionar», "
+                "un clic elige un campo para moverlo o cambiarlo."
+            ),
+            STATUS_MESSAGE_MS * 2,
+        )
+        view.form_designer.find_on_start()
+        self._refresh_edit_actions()
+        return True
+
+    def change_form_field(self, answer=None) -> bool:
+        """«Cambiar…» the picked field of the form: what it is like, in a window.
+        ``answer``: for the tests, the FieldSpec the window would give."""
+        view = self.pdf_view
+        designer = view.form_designer
+        field = designer.picked()
+        if field is None or not field.editable:
+            self.statusBar().showMessage(
+                self.tr("Elige antes un campo haciendo clic en él."), STATUS_MESSAGE_MS
+            )
+            return False
+        if answer is None:
+            from app.core.form_design import RADIO
+            from app.ui.field_dialog import FieldDialog
+
+            groups = sorted(name for name, kind in (designer.names or {}).items() if kind == RADIO)
+            dialog = FieldDialog(
+                field.spec, designer.taken_names(), groups, designer.kind_names(), self
+            )
+            if dialog.exec() != dialog.DialogCode.Accepted or dialog.spec is None:
+                return False
+            answer = dialog.spec
+        return designer.change_picked(answer)
+
+    def try_form(self) -> None:
+        """«Probar»: leave «Crear formulario» and fill the form, to see it work."""
+        view = self.pdf_view
+        view.set_markup_tool("")
+        self._refresh_edit_actions()
+        self.statusBar().showMessage(
+            self.tr(
+                "Rellena el formulario para probarlo. Deshacer (Ctrl+Z) quita lo escrito; "
+                "«Crear formulario» vuelve a la barra."
+            ),
+            STATUS_MESSAGE_MS * 2,
+        )
+
+    def _form_gaps_found(self, count: int) -> None:
+        if count:
+            text = self.tr(
+                "Se han puesto {count} campos en los huecos. Revísalos: Supr quita el "
+                "elegido y Deshacer (Ctrl+Z) los quita todos."
+            ).format(count=count)
+        else:
+            text = self.tr(
+                "No se han encontrado huecos. Pon los campos a mano: elige en la barra qué "
+                "es y haz clic donde va."
+            )
+        self.statusBar().showMessage(text, STATUS_MESSAGE_MS * 2)
 
     def take_image_tool(self) -> bool:
         """«Editar imágenes»: the pictures of the document get a frame; one
@@ -5730,6 +5817,17 @@ class MainWindow(QMainWindow):
         view.pages_copied.connect(lambda found, v=view: self._pages_copied(v, found))
         view.image_swap_wanted.connect(lambda: self.swap_picked_image())
         view.no_image_here.connect(self._no_image_here)
+        designer = view.form_designer
+        designer.told.connect(
+            lambda text: self.statusBar().showMessage(text, STATUS_MESSAGE_MS * 2)
+        )
+        designer.found.connect(self._form_gaps_found)
+        designer.edit_wanted.connect(lambda: self.change_form_field())
+        designer.picked_changed.connect(lambda p=page: self._edit_state_changed(p))
+        page.form_bar.change_wanted.connect(lambda: self.change_form_field())
+        page.form_bar.try_wanted.connect(self.try_form)
+        page.form_bar.help_wanted.connect(lambda: self.open_help("create_form"))
+        page.form_bar.done_wanted.connect(self._refresh_edit_actions)
         view.certificate_place.connect(
             lambda number, rect, p=page: self._certificate_placed(p, number, rect)
         )
@@ -7067,7 +7165,7 @@ class MainWindow(QMainWindow):
         return menu
 
     def _form_found(self, page: DocumentPage) -> None:
-        if page is self.current_document:
+        if page is self.current_document and page.view.markup_tool != FORM_TOOL:
             self.statusBar().showMessage(
                 self.tr(
                     "Este documento es un formulario: haz clic en un campo para rellenarlo "

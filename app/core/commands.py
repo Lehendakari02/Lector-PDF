@@ -222,6 +222,7 @@ def command_from_dict(data: dict) -> Command:
     import app.core.crop  # noqa: F401
     import app.core.drawing  # noqa: F401  (their orders register themselves)
     import app.core.foreign  # noqa: F401
+    import app.core.form_design  # noqa: F401
     import app.core.forms  # noqa: F401
     import app.core.margins  # noqa: F401
     import app.core.notes  # noqa: F401

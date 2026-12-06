@@ -326,6 +326,16 @@ FEATURES: list[Feature] = [
         "formulario rellenar campos casilla solicitud impreso instancia",
     ),
     _f(
+        "create_form",
+        FILL,
+        "Crear formulario",
+        "Convertir un PDF en un formulario que se rellena: cajas para escribir, casillas, "
+        "opciones, listas, fechas y huecos para firmar",
+        "formulario crear campos añadir poner diseñar preparar plantilla rellenable "
+        "interactivo editable casilla opción lista desplegable fecha firma acroform hacer "
+        "convertir escaneado impreso modelo huecos detectar",
+    ),
+    _f(
         "type_text",
         FILL,
         "Escribir",

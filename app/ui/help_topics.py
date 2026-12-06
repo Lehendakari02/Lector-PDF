@@ -613,6 +613,42 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "formulario campos casillas instancia solicitud",
     ),
+    "create_form": (
+        (
+            "Abre el PDF que quieres convertir en formulario (también uno escaneado) y "
+            "pulsa «Crear formulario». Arriba sale su barra.",
+            "Si el documento no tiene campos, el programa busca solo sus huecos (líneas "
+            "para escribir, recuadros, tablas y casillas) y pone un campo en cada uno, con "
+            "el nombre de lo que pone al lado («Nombre:», «DNI:»). Revísalos: quita los que "
+            "sobren con Supr.",
+            "Para poner otro, elige en la barra qué es (Texto, Casilla, Opción, "
+            "Desplegable, Lista, Fecha o Firma) y haz clic donde va, o arrastra un "
+            "recuadro del tamaño que quieras.",
+            "Con «Seleccionar», haz clic en un campo para moverlo, tira de una esquina para "
+            "cambiar su tamaño, o pulsa Intro (o doble clic) para cambiar su nombre, sus "
+            "opciones, si es obligatorio y demás.",
+            "Pulsa «Terminar» y guarda: cualquiera puede rellenarlo en Adobe Reader, Edge, "
+            "el navegador o este programa.",
+        ),
+        (
+            "Las opciones que pones seguidas forman un grupo: quien rellena solo puede "
+            "marcar una (Sí o No, Hombre o Mujer…).",
+            "«Probar» deja de crear y te deja rellenarlo para ver cómo queda; vuelve con "
+            "«Crear formulario».",
+            "Ctrl+D duplica el campo elegido; las flechas lo mueven (con Mayús, más); Tab "
+            "pasa de un campo a otro.",
+            "En un escaneado, reconocer antes el texto («Reconocer texto») hace que cada "
+            "campo tome el nombre que pone al lado.",
+            "Una fecha se escribe y se ve como elijas (31/03/2026…), y la firma deja un "
+            "hueco donde firmar con certificado.",
+            "En Ajustes → Formularios eliges si busca los huecos solo, si los campos llevan "
+            "borde, el tamaño de la letra y cómo se escriben las fechas.",
+            "En un documento firmado con certificado, añadir campos quita la validez de las "
+            "firmas (el programa avisa al guardar).",
+        ),
+        "crear formulario campos poner añadir diseñar plantilla rellenable casilla opción "
+        "desplegable lista fecha firma huecos detectar escaneado",
+    ),
     "type_text": (
         (
             "Pulsa «Escribir» y haz clic donde quieras poner el texto: se escribe en la "
@@ -1619,6 +1655,11 @@ TIPS: list[tuple[str, str]] = [
         "¿Una copia para entregar? «Números y marca de agua» numera las páginas y le pone "
         "«COPIA» en diagonal.",
         "page_marks",
+    ),
+    (
+        "¿Un impreso en papel o en PDF sin campos? «Crear formulario» le pone cajas, "
+        "casillas y listas para que otros lo rellenen en cualquier lector.",
+        "create_form",
     ),
     (
         "¿El mismo formulario para 20 clientes? «Rellenar en serie» saca un PDF por cada "

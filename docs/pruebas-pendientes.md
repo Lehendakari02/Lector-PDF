@@ -319,3 +319,20 @@ pasar.
 6. Un escaneado sin reconocer → aviso «van como imagen»; tras «Reconocer
    texto», sale el texto.
 7. Abrir el .docx también en LibreOffice Writer → se ve igual.
+
+
+## Crear formulario (R.9, 06/12/2026)
+
+1. Abrir un impreso sin campos (una solicitud del ayuntamiento, por ejemplo) →
+   Rellenar y firmar → «Crear formulario» → sale la barra arriba y, en unos
+   segundos, un campo en cada línea, recuadro y casilla, con el nombre de lo
+   que pone al lado. Quitar los que sobren con Supr; Deshacer los quita todos.
+2. Elegir «Texto» y hacer clic junto a «Nombre:» → campo «Nombre». Arrastrarlo,
+   tirar de una esquina, Intro → cambiar el nombre y marcar «Obligatorio».
+3. Poner dos «Opción» seguidas → solo se puede marcar una. Una «Fecha» y una
+   «Firma».
+4. «Probar» → rellenarlo; guardar. Abrirlo en Adobe Reader y en Edge → se
+   rellena igual, Tab va en orden, la fecha pide el formato y la firma deja
+   firmar con certificado.
+5. Un impreso escaneado: «Reconocer texto» y luego «Crear formulario» → los
+   campos salen en las líneas y con nombre.

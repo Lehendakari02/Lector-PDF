@@ -267,6 +267,10 @@ que el OCR es una pieza central y se hace antes de las herramientas de estudio.
 - Fecha automática junto a la firma; iniciales en todas las páginas con un clic.
 - Al guardar un documento que se acaba de firmar (a mano o con certificado), el
   programa propone el nombre con "-firmado" al final, para no pisar el original.
+- **Crear formularios** (tarea R.9): poner campos de texto, casillas, opciones,
+  listas, fechas y huecos de firma en cualquier PDF, y buscar solos los huecos de
+  un impreso sin campos (también escaneado). La búsqueda mira líneas, recuadros y
+  palabras, sin modelos entrenados (principio «Sin IA»). Campos AcroForm estándar.
 
 ### Fase 4 – Firma con certificado digital (validez legal)
 - Firmar con el certificado instalado en Windows (p. ej. FNMT), con archivo .p12/.pfx
