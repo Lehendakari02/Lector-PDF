@@ -729,6 +729,10 @@ msgid "Abre el formulario o la carta en este programa. En «Rellenar y firmar»,
 msgstr "Ireki inprimakia edo gutuna programa honetan. «Bete eta sinatu» atalean, ireki «Bete seriean» (edo bilatu funtzio-bilatzailearekin) eta aukeratu taula: Excel fitxategia (.xlsx) dagoen bezala, edo CSV bat."
 
 #: app/ui/help_topics.py
+msgid "Abre el PDF y elige «Pasar a Word» (en Organizar, en «Convertir»)."
+msgstr "Ireki PDFa eta aukeratu «Word-era pasatu» (Antolatu atalean, «Bihurtu» barruan)."
+
+#: app/ui/help_topics.py
 msgid "Abre el programa otra vez: vuelven tus pestañas, cada una en su página."
 msgstr "Ireki berriro programa: zure fitxak itzultzen dira, bakoitza bere orrialdean."
 
@@ -1784,6 +1788,10 @@ msgstr "Irudi bakoitza A4 orri bat da argazki osoarekin."
 msgid "Cada PDF se abre en su pestaña. Un clic en una pestaña la pone delante."
 msgstr "PDF bakoitza bere fitxan irekitzen da. Fitxa batean klik eginez aurrean jartzen da."
 
+#: app/ui/organize_dialogs.py
+msgid "Cada página del PDF &empieza una página de Word"
+msgstr "PDFaren orrialde &bakoitzak Word-eko orrialde bat hasten du"
+
 #: app/ui/help_topics.py
 msgid "Cada página se hace más grande o más pequeña sin deformarse y se centra en el papel; las tumbadas siguen tumbadas."
 msgstr "Orrialde bakoitza handiagoa edo txikiagoa egiten da deformatu gabe eta paperean erdiratzen da; etzanak etzanda jarraitzen dute."
@@ -2264,6 +2272,10 @@ msgstr "Maius-ekin: lerro zuzenak, karratuak eta zirkuluak"
 msgid "Con mis &anotaciones (subrayados, notas, dibujos)"
 msgstr "Nire &oharrekin (azpimarrak, oharrak, marrazkiak)"
 
+#: app/ui/organize_dialogs.py
+msgid "Con mis &subrayados y mis textos escritos en la página"
+msgstr "Nire &azpimarrekin eta orrialdean idatzitako testuekin"
+
 #: app/ui/help_topics.py
 msgid "Con mucho zoom solo se dibuja lo que se ve, así que sigue yendo fluido."
 msgstr "Zoom handiarekin ikusten dena bakarrik marrazten da, beraz arin doa."
@@ -2346,6 +2358,11 @@ msgstr "Pasahitz berria"
 #: app/ui/features.py
 msgid "Convertir"
 msgstr "Bihurtu"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "Convertir el PDF en un documento de Word que se puede editar"
+msgstr "PDFa edita daitekeen Word dokumentu bihurtu"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -2660,8 +2677,8 @@ msgid "De foto a PDF"
 msgstr "Argazkitik PDFra"
 
 #: app/ui/features.py
-msgid "De foto a PDF, escanear y exportar"
-msgstr "Argazkitik PDFra, eskaneatu eta esportatu"
+msgid "De foto a PDF, escanear, exportar y pasar a Word"
+msgstr "Argazkitik PDFra, eskaneatu, esportatu eta Word-era pasatu"
 
 #: app/ui/link_dialog.py
 msgid "De la carpeta de documentos"
@@ -3316,6 +3333,10 @@ msgstr "Beste dokumentua ondoan irekitzen da: doitu lekua eta sakatu «Estekatu 
 #: app/ui/help_topics.py
 msgid "El papel blanco se quita solo. Ponle un nombre y pulsa «Guardar»."
 msgstr "Paper zuria berez kentzen da. Jarri izen bat eta sakatu «Gorde»."
+
+#: app/ui/help_topics.py
+msgid "El PDF no cambia, y nada sale del ordenador."
+msgstr "PDFa ez da aldatzen, eta ezer ez da ordenagailutik ateratzen."
 
 #: app/ui/help_topics.py
 msgid "El PDF no cambia. Al terminar se abre el resumen."
@@ -4058,6 +4079,10 @@ msgstr "Idatzi eta sakatu Tab hurrengo eremura pasatzeko; Esc amaitzeko."
 #: app/ui/help_topics.py
 msgid "Escribe «3.2» o «capítulo II» en la casilla de la página y te lleva a ese apartado."
 msgstr "Idatzi «3.2» edo «capítulo II» orrialdearen laukian eta atal horretara eramango zaitu."
+
+#: app/ui/main_window.py
+msgid "Escribiendo el documento de Word…"
+msgstr "Word dokumentua idazten…"
 
 #: app/ui/keys_tab.py
 msgid "Escribiendo sobre la página: -> o --> da →, <- da ←, <-> da ↔, => da ⇒ y <=> da ⇔. Ctrl+Z justo después lo deja como se tecleó."
@@ -4911,6 +4936,10 @@ msgid "Guardar como &PDF/A (para archivar)"
 msgstr "Gorde &PDF/A gisa (artxibatzeko)"
 
 #: app/ui/main_window.py
+msgid "Guardar como documento de Word"
+msgstr "Gorde Word dokumentu gisa"
+
+#: app/ui/main_window.py
 msgid "Guardar como «-firmado»"
 msgstr "Gorde «-sinatua» gisa"
 
@@ -5011,8 +5040,8 @@ msgstr "Gorde aldaketak fitxategi berean (Ctrl+S)"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "Guardar páginas como imagen o como texto"
-msgstr "Gorde orrialdeak irudi edo testu gisa"
+msgid "Guardar páginas como imagen, como texto o como documento de Word"
+msgstr "Gorde orrialdeak irudi, testu edo Word dokumentu gisa"
 
 #: app/ui/settings_dialog.py
 msgid "Guardar siempre, sin preguntar"
@@ -5264,12 +5293,12 @@ msgstr "irudi irudiak argazki logotipo logo mugitu kendu ezabatu ordeztu ordezka
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "imagen png jpg"
-msgstr "irudi png jpg"
+msgid "imagen png jpg texto txt word"
+msgstr "irudia png jpg testua txt word"
 
 #: app/ui/help_topics.py
-msgid "imagen png jpg txt texto convertir"
-msgstr "irudi png jpg txt testu bihurtu"
+msgid "imagen png jpg txt texto convertir word"
+msgstr "irudia png jpg txt testua bihurtu word"
 
 #: app/ui/main_window.py
 msgid "Imagen sustituida. Deshacer (Ctrl+Z) la deja como estaba."
@@ -5748,6 +5777,10 @@ msgstr "Lehenago eskaneatutako orrialdeak gordetzen dira."
 #: app/ui/help_topics.py
 msgid "Las páginas escaneadas son una foto: su texto no se puede cambiar."
 msgstr "Eskaneatutako orrialdeak argazki bat dira: beren testua ezin da aldatu."
+
+#: app/ui/help_topics.py
+msgid "Las páginas escaneadas van como imagen: reconoce antes el texto para poder editarlas."
+msgstr "Eskaneatutako orrialdeak irudi gisa doaz: ezagutu testua lehenago, editatu ahal izateko."
 
 #: app/ui/help_topics.py
 msgid "Las páginas salen de dos en dos, como un libro abierto. El mismo botón vuelve a una debajo de otra."
@@ -7377,6 +7410,12 @@ msgstr "Gelditu"
 msgid "Pasa por encima de un dibujo, una marca o una nota para borrarlo (Esc: dejarlo)."
 msgstr "Pasatu marrazki, marka edo ohar baten gainetik ezabatzeko (Esc: utzi)."
 
+#: app/ui/features.py
+#: app/ui/help_topics.py
+#: app/ui/main_window.py
+msgid "Pasar a Word"
+msgstr "Word-era pasatu"
+
 #: app/ui/help_topics.py
 msgid "pasar mover otro documento pestaña"
 msgstr "pasatu mugitu beste dokumentu fitxa"
@@ -7912,8 +7951,12 @@ msgid "Pulsa «Exportar resumen» y elige si lo quieres en PDF o en Word."
 msgstr "Sakatu «Esportatu laburpena» eta aukeratu PDFan edo Word-en nahi duzun."
 
 #: app/ui/help_topics.py
-msgid "Pulsa «Exportar» y elige: las páginas como imagen (PNG o JPG) o el texto en un archivo .txt."
-msgstr "Sakatu «Esportatu» eta aukeratu: orrialdeak irudi gisa (PNG edo JPG) edo testua .txt fitxategi batean."
+msgid "Pulsa «Exportar» y elige dónde guardarlo. El documento se abre en Word (o en el programa que abra los .docx) para editarlo."
+msgstr "Sakatu «Esportatu» eta aukeratu non gorde. Dokumentua Word-en irekitzen da (edo .docx fitxategiak irekitzen dituen programan) editatzeko."
+
+#: app/ui/help_topics.py
+msgid "Pulsa «Exportar» y elige: las páginas como imagen (PNG o JPG), el texto en un archivo .txt o un documento de Word para editarlo."
+msgstr "Sakatu «Esportatu» eta aukeratu: orrialdeak irudi gisa (PNG edo JPG), testua .txt fitxategi batean edo Word dokumentu bat editatzeko."
 
 #: app/ui/help_topics.py
 msgid "Pulsa «Firmar con certificado» y haz clic donde quieres el recuadro de la firma (si el documento trae un hueco de firma, haz clic dentro)."
@@ -8797,6 +8840,10 @@ msgid "Salen en el «Índice», dentro de «Mis marcadores»: un clic te devuelv
 msgstr "«Aurkibidea» atalean ateratzen dira, «Nire laster-markak» barruan: klik batek hara itzultzen zaitu."
 
 #: app/ui/help_topics.py
+msgid "Salen los párrafos enteros, con su letra, negritas, colores y sangrías; los títulos como títulos de Word (se ven en el panel de navegación), las tablas como tablas, las dos columnas como columnas, las imágenes, los enlaces y el encabezado y el pie con el número de página."
+msgstr "Paragrafoak osorik ateratzen dira, beren letra, lodiak, koloreak eta koskekin; izenburuak Word-eko izenburu gisa (nabigazio-panelean ikusten dira), taulak taula gisa, bi zutabeak zutabe gisa, irudiak, estekak eta goiburua eta orri-oina orrialde-zenbakiarekin."
+
+#: app/ui/help_topics.py
 msgid "Salen todos sus PDF con su progreso: leído, subrayados y repasado."
 msgstr "Bere PDF guztiak ateratzen dira beren aurrerapenarekin: irakurrita, azpimarrak eta errepasatuta."
 
@@ -9378,6 +9425,14 @@ msgstr "oharrik gabe"
 #: app/ui/properties_dialog.py
 msgid "Sin letras: las páginas son imágenes (escaneadas)."
 msgstr "Letrarik gabe: orrialdeak irudiak dira (eskaneatuak)."
+
+#: app/ui/help_topics.py
+msgid "Sin marcar «Cada página del PDF empieza una página de Word», el texto sigue de una página a otra y Word lo reparte al editarlo. Márcalo si quieres las mismas páginas que en el PDF."
+msgstr "«PDFaren orrialde bakoitzak Word-eko orrialde bat hasten du» markatu gabe, testua orrialde batetik bestera jarraitzen du eta Word-ek banatzen du editatzean. Markatu PDFko orrialde berberak nahi badituzu."
+
+#: app/ui/organize_dialogs.py
+msgid "Sin marcar, el texto sigue de una página a otra y Word lo reparte al editarlo."
+msgstr "Markatu gabe, testua orrialde batetik bestera jarraitzen du eta Word-ek banatzen du editatzean."
 
 #: app/ui/help_topics.py
 msgid "Sin nada seleccionado, el rotulador se queda en la mano: todo lo que selecciones queda resaltado. Esc lo suelta."
@@ -9995,6 +10050,10 @@ msgstr "Zure markagailuak. Eskuineko klik aldatzeko."
 msgid "Tus notas, enlaces y campos se quedan sobre el mismo texto, y el texto se sigue pudiendo buscar y copiar."
 msgstr "Zure oharrak, estekak eta eremuak testu beraren gainean geratzen dira, eta testuan bilatu eta kopiatu daiteke oraindik."
 
+#: app/ui/help_topics.py
+msgid "Tus subrayados y los textos que escribiste en la página pueden ir o no."
+msgstr "Zure azpimarrak eta orrialdean idatzi zenituen testuak joan daitezke edo ez."
+
 #: app/ui/main_window.py
 msgid "Título, autor, versión, tamaño de página, letras y protección"
 msgstr "Izenburua, egilea, bertsioa, orrialde-tamaina, letrak eta babesa"
@@ -10027,6 +10086,10 @@ msgstr "Klik batek bere lekura eramaten zaitu."
 #: app/ui/help_topics.py
 msgid "Un documento con páginas en los dos idiomas sale bien: cada página va aparte."
 msgstr "Bi hizkuntzetako orrialdeak dituen dokumentu bat ondo ateratzen da: orrialde bakoitza bere aldetik doa."
+
+#: app/ui/organize_dialogs.py
+msgid "Un documento de &Word (.docx) para editarlo"
+msgstr "&Word dokumentu bat (.docx) editatzeko"
 
 #: app/ui/main_window.py
 msgid "Un documento de una página no se sustituye: abre el otro."
@@ -10470,6 +10533,15 @@ msgstr "Windows-ek ez du «{0}» irekitzeko programarik. Gorde «Gorde…» auke
 msgid "Windows ya no ofrece Lector-PDF para los PDF."
 msgstr "Windows-ek jada ez du Lector-PDF eskaintzen PDFetarako."
 
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "word docx convertir editar editable office documento cambiar texto exportar libreoffice writer"
+msgstr "word docx bihurtu editatu editagarria office dokumentua aldatu testua esportatu libreoffice writer"
+
+#: app/ui/help_topics.py
+msgid "word docx convertir editar editable office documento cambiar texto libreoffice"
+msgstr "word docx bihurtu editatu editagarria office dokumentua aldatu testua libreoffice"
+
 #: app/ui/help_topics.py
 msgid "xfa livecycle adobe please wait espere formulario vacío en blanco no se ve hacienda seguridad social sede electrónica no puedo rellenar"
 msgstr "xfa livecycle adobe please wait espere itxaron formulario hutsa zuri ez da ikusten ogasuna gizarte segurantza egoitza elektronikoa ezin dut bete"
@@ -10714,6 +10786,10 @@ msgid "{0} no tienen texto: son imágenes. Reconoce el texto antes de exportarlo
 msgstr "{0}: ez dute testurik, irudiak dira. Ezagutu testua esportatu aurretik."
 
 #: app/ui/main_window.py
+msgid "{0} no tienen texto: van como imagen. Reconoce el texto antes para poder editarlas."
+msgstr "{0}: ez dute testurik, irudi gisa doaz. Ezagutu testua lehenago, editatu ahal izateko."
+
+#: app/ui/main_window.py
 msgid "{0} páginas"
 msgstr "{0} orrialde"
 
@@ -10848,6 +10924,10 @@ msgstr "«Zigilu berria…» aukerak zure hitzekin zigilu bat gordetzen du. «Ta
 #: app/ui/help_topics.py
 msgid "«Ocultar anotaciones» solo cambia lo que ves: lo que guardas sigue llevándolas. Para pasar el documento limpio, usa esta función."
 msgstr "«Ezkutatu oharrak» aukerak ikusten duzuna bakarrik aldatzen du: gordetzen duzunak oharrak eramaten jarraitzen du. Dokumentua garbi pasatzeko, erabili funtzio hau."
+
+#: app/ui/help_topics.py
+msgid "«Pasar a Word» convierte un PDF en un documento de Word para cambiarlo a tu gusto."
+msgstr "«Word-era pasatu» aukerak PDF bat Word dokumentu bihurtzen du, zure gustura aldatzeko."
 
 #: app/ui/help_topics.py
 msgid "«Páginas por hoja» pone 2, 4, 6, 9 o 16 páginas en cada cara, más pequeñas, para gastar menos papel con los apuntes."

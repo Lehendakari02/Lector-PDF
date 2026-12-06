@@ -377,12 +377,14 @@ class InsertWhereDialog(QDialog):
 
 IMAGES = "imagenes"
 TEXT = "texto"
+WORD = "word"
 
 
 class ExportDialog(QDialog):
     """What to take out of the document and which pages. After ``exec()``
-    returns ``Accepted``: ``what`` (IMAGES or TEXT), ``pages`` (counting
-    from 0), ``kind``, ``resolution`` and ``annotations``."""
+    returns ``Accepted``: ``what`` (IMAGES, TEXT or WORD), ``pages`` (counting
+    from 0), ``kind``, ``resolution`` and ``annotations`` for pictures, and
+    ``word_annotations`` and ``keep_pages`` for Word."""
 
     def __init__(
         self,
@@ -400,7 +402,29 @@ class ExportDialog(QDialog):
 
         self.as_images = QRadioButton(self.tr("Las páginas como &imagen"))
         self.as_text = QRadioButton(self.tr("El &texto, en un archivo de texto"))
-        (self.as_text if remembered.get("what") == TEXT else self.as_images).setChecked(True)
+        self.as_word = QRadioButton(self.tr("Un documento de &Word (.docx) para editarlo"))
+        chosen = {TEXT: self.as_text, WORD: self.as_word}.get(remembered.get("what"))
+        (chosen or self.as_images).setChecked(True)
+
+        self.word_annotations_box = QCheckBox(
+            self.tr("Con mis &subrayados y mis textos escritos en la página")
+        )
+        self.word_annotations_box.setChecked(bool(remembered.get("word_annotations", True)))
+        self.keep_pages_box = QCheckBox(self.tr("Cada página del PDF &empieza una página de Word"))
+        self.keep_pages_box.setToolTip(
+            self.tr(
+                "Sin marcar, el texto sigue de una página a otra y Word lo reparte al editarlo."
+            )
+        )
+        self.keep_pages_box.setChecked(bool(remembered.get("keep_pages", False)))
+        word_options = QVBoxLayout()
+        word_options.addWidget(self.word_annotations_box)
+        word_options.addWidget(self.keep_pages_box)
+        word_options.setContentsMargins(24, 0, 0, 0)
+        self.word_options = QWidget()
+        self.word_options.setLayout(word_options)
+        self.as_word.toggled.connect(self.word_options.setEnabled)
+        self.word_options.setEnabled(self.as_word.isChecked())
 
         self.kind_box = QComboBox()
         self.kind_box.setAccessibleName(self.tr("Formato de la imagen"))
@@ -469,6 +493,7 @@ class ExportDialog(QDialog):
         what_group = QButtonGroup(self)
         what_group.addButton(self.as_images)
         what_group.addButton(self.as_text)
+        what_group.addButton(self.as_word)
         pages_group = QButtonGroup(self)
         for button in (self.current_page, self.picked_pages, self.all_pages, self.these_pages):
             pages_group.addButton(button)
@@ -484,6 +509,8 @@ class ExportDialog(QDialog):
         layout.addWidget(self.as_images)
         layout.addWidget(self.image_options)
         layout.addWidget(self.as_text)
+        layout.addWidget(self.as_word)
+        layout.addWidget(self.word_options)
         layout.addSpacing(8)
         layout.addWidget(QLabel(self.tr("¿De qué páginas?")))
         layout.addLayout(pages_grid)
@@ -492,6 +519,8 @@ class ExportDialog(QDialog):
 
     @property
     def what(self) -> str:
+        if self.as_word.isChecked():
+            return WORD
         return TEXT if self.as_text.isChecked() else IMAGES
 
     @property
@@ -528,6 +557,8 @@ class ExportDialog(QDialog):
             "kind": self.kind,
             "resolution": self.resolution,
             "annotations": self.annotations,
+            "word_annotations": self.word_annotations_box.isChecked(),
+            "keep_pages": self.keep_pages_box.isChecked(),
         }
 
     def accept(self) -> None:

@@ -729,6 +729,10 @@ msgid "Abre el formulario o la carta en este programa. En «Rellenar y firmar»,
 msgstr "Obre el formulari o la carta en aquest programa. A «Emplenar i signar», obre «Emplenar en sèrie» (o cerca-ho amb el cercador de funcions) i tria la taula: el fitxer d'Excel (.xlsx) tal qual, o un CSV."
 
 #: app/ui/help_topics.py
+msgid "Abre el PDF y elige «Pasar a Word» (en Organizar, en «Convertir»)."
+msgstr "Obre el PDF i tria «Passar a Word» (a Organitzar, a «Convertir»)."
+
+#: app/ui/help_topics.py
 msgid "Abre el programa otra vez: vuelven tus pestañas, cada una en su página."
 msgstr "Torna a obrir el programa: tornen les teves pestanyes, cadascuna a la seva pàgina."
 
@@ -1784,6 +1788,10 @@ msgstr "Cada imatge és un full A4 amb la foto sencera."
 msgid "Cada PDF se abre en su pestaña. Un clic en una pestaña la pone delante."
 msgstr "Cada PDF s'obre a la seva pestanya. Un clic en una pestanya la posa al davant."
 
+#: app/ui/organize_dialogs.py
+msgid "Cada página del PDF &empieza una página de Word"
+msgstr "Cada pàgina del PDF &comença una pàgina de Word"
+
 #: app/ui/help_topics.py
 msgid "Cada página se hace más grande o más pequeña sin deformarse y se centra en el papel; las tumbadas siguen tumbadas."
 msgstr "Cada pàgina es fa més gran o més petita sense deformar-se i es centra al paper; les apaïsades continuen apaïsades."
@@ -2264,6 +2272,10 @@ msgstr "Amb Maj: línies rectes, quadrats i cercles"
 msgid "Con mis &anotaciones (subrayados, notas, dibujos)"
 msgstr "Amb les meves &anotacions (subratllats, notes, dibuixos)"
 
+#: app/ui/organize_dialogs.py
+msgid "Con mis &subrayados y mis textos escritos en la página"
+msgstr "Amb els meus &subratllats i els meus textos escrits a la pàgina"
+
 #: app/ui/help_topics.py
 msgid "Con mucho zoom solo se dibuja lo que se ve, así que sigue yendo fluido."
 msgstr "Amb molt de zoom només es dibuixa el que es veu, així que continua anant fluid."
@@ -2346,6 +2358,11 @@ msgstr "Contrasenya nova"
 #: app/ui/features.py
 msgid "Convertir"
 msgstr "Convertir"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "Convertir el PDF en un documento de Word que se puede editar"
+msgstr "Convertir el PDF en un document de Word que es pot editar"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -2660,8 +2677,8 @@ msgid "De foto a PDF"
 msgstr "De foto a PDF"
 
 #: app/ui/features.py
-msgid "De foto a PDF, escanear y exportar"
-msgstr "De foto a PDF, escanejar i exportar"
+msgid "De foto a PDF, escanear, exportar y pasar a Word"
+msgstr "De foto a PDF, escanejar, exportar i passar a Word"
 
 #: app/ui/link_dialog.py
 msgid "De la carpeta de documentos"
@@ -3316,6 +3333,10 @@ msgstr "L'altre document s'obre al costat: ajusta el lloc i prem «Enllaçar aqu
 #: app/ui/help_topics.py
 msgid "El papel blanco se quita solo. Ponle un nombre y pulsa «Guardar»."
 msgstr "El paper blanc es treu sol. Posa-li un nom i prem «Desar»."
+
+#: app/ui/help_topics.py
+msgid "El PDF no cambia, y nada sale del ordenador."
+msgstr "El PDF no canvia, i res no surt de l'ordinador."
 
 #: app/ui/help_topics.py
 msgid "El PDF no cambia. Al terminar se abre el resumen."
@@ -4058,6 +4079,10 @@ msgstr "Escriu i prem Tab per passar al camp següent; Esc per acabar."
 #: app/ui/help_topics.py
 msgid "Escribe «3.2» o «capítulo II» en la casilla de la página y te lleva a ese apartado."
 msgstr "Escriu «3.2» o «capítulo II» a la casella de la pàgina i et porta a aquell apartat."
+
+#: app/ui/main_window.py
+msgid "Escribiendo el documento de Word…"
+msgstr "S'està escrivint el document de Word…"
 
 #: app/ui/keys_tab.py
 msgid "Escribiendo sobre la página: -> o --> da →, <- da ←, <-> da ↔, => da ⇒ y <=> da ⇔. Ctrl+Z justo después lo deja como se tecleó."
@@ -4911,6 +4936,10 @@ msgid "Guardar como &PDF/A (para archivar)"
 msgstr "Desar com a &PDF/A (per arxivar)"
 
 #: app/ui/main_window.py
+msgid "Guardar como documento de Word"
+msgstr "Desa com a document de Word"
+
+#: app/ui/main_window.py
 msgid "Guardar como «-firmado»"
 msgstr "Desar com a «-signat»"
 
@@ -5011,8 +5040,8 @@ msgstr "Desar els canvis al mateix fitxer (Ctrl+S)"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "Guardar páginas como imagen o como texto"
-msgstr "Desar pàgines com a imatge o com a text"
+msgid "Guardar páginas como imagen, como texto o como documento de Word"
+msgstr "Desar pàgines com a imatge, com a text o com a document de Word"
 
 #: app/ui/settings_dialog.py
 msgid "Guardar siempre, sin preguntar"
@@ -5264,12 +5293,12 @@ msgstr "imatge imatges foto logotip logo moure treure esborrar substituir reempl
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
-msgid "imagen png jpg"
-msgstr "imatge png jpg"
+msgid "imagen png jpg texto txt word"
+msgstr "imatge png jpg text txt word"
 
 #: app/ui/help_topics.py
-msgid "imagen png jpg txt texto convertir"
-msgstr "imatge png jpg txt text convertir"
+msgid "imagen png jpg txt texto convertir word"
+msgstr "imatge png jpg txt text convertir word"
 
 #: app/ui/main_window.py
 msgid "Imagen sustituida. Deshacer (Ctrl+Z) la deja como estaba."
@@ -5748,6 +5777,10 @@ msgstr "Les pàgines escanejades abans es conserven."
 #: app/ui/help_topics.py
 msgid "Las páginas escaneadas son una foto: su texto no se puede cambiar."
 msgstr "Les pàgines escanejades són una foto: el seu text no es pot canviar."
+
+#: app/ui/help_topics.py
+msgid "Las páginas escaneadas van como imagen: reconoce antes el texto para poder editarlas."
+msgstr "Les pàgines escanejades hi van com a imatge: reconeix abans el text per poder-les editar."
 
 #: app/ui/help_topics.py
 msgid "Las páginas salen de dos en dos, como un libro abierto. El mismo botón vuelve a una debajo de otra."
@@ -7377,6 +7410,12 @@ msgstr "Aturar"
 msgid "Pasa por encima de un dibujo, una marca o una nota para borrarlo (Esc: dejarlo)."
 msgstr "Passa per sobre d'un dibuix, una marca o una nota per esborrar-lo (Esc: deixar-ho)."
 
+#: app/ui/features.py
+#: app/ui/help_topics.py
+#: app/ui/main_window.py
+msgid "Pasar a Word"
+msgstr "Passar a Word"
+
 #: app/ui/help_topics.py
 msgid "pasar mover otro documento pestaña"
 msgstr "passar moure un altre document pestanya"
@@ -7912,8 +7951,12 @@ msgid "Pulsa «Exportar resumen» y elige si lo quieres en PDF o en Word."
 msgstr "Prem «Exportar el resum» i tria si el vols en PDF o en Word."
 
 #: app/ui/help_topics.py
-msgid "Pulsa «Exportar» y elige: las páginas como imagen (PNG o JPG) o el texto en un archivo .txt."
-msgstr "Prem «Exportar» i tria: les pàgines com a imatge (PNG o JPG) o el text en un fitxer .txt."
+msgid "Pulsa «Exportar» y elige dónde guardarlo. El documento se abre en Word (o en el programa que abra los .docx) para editarlo."
+msgstr "Prem «Exportar» i tria on desar-lo. El document s'obre al Word (o al programa que obri els .docx) per editar-lo."
+
+#: app/ui/help_topics.py
+msgid "Pulsa «Exportar» y elige: las páginas como imagen (PNG o JPG), el texto en un archivo .txt o un documento de Word para editarlo."
+msgstr "Prem «Exportar» i tria: les pàgines com a imatge (PNG o JPG), el text en un fitxer .txt o un document de Word per editar-lo."
 
 #: app/ui/help_topics.py
 msgid "Pulsa «Firmar con certificado» y haz clic donde quieres el recuadro de la firma (si el documento trae un hueco de firma, haz clic dentro)."
@@ -8797,6 +8840,10 @@ msgid "Salen en el «Índice», dentro de «Mis marcadores»: un clic te devuelv
 msgstr "Surten a l'«Índex», dins d'«Els meus marcadors»: un clic t'hi torna."
 
 #: app/ui/help_topics.py
+msgid "Salen los párrafos enteros, con su letra, negritas, colores y sangrías; los títulos como títulos de Word (se ven en el panel de navegación), las tablas como tablas, las dos columnas como columnas, las imágenes, los enlaces y el encabezado y el pie con el número de página."
+msgstr "Surten els paràgrafs sencers, amb la seva lletra, negretes, colors i sagnats; els títols com a títols de Word (es veuen al panell de navegació), les taules com a taules, les dues columnes com a columnes, les imatges, els enllaços i la capçalera i el peu amb el número de pàgina."
+
+#: app/ui/help_topics.py
 msgid "Salen todos sus PDF con su progreso: leído, subrayados y repasado."
 msgstr "Surten tots els seus PDF amb el seu progrés: llegit, subratllats i repassat."
 
@@ -9378,6 +9425,14 @@ msgstr "sense anotacions"
 #: app/ui/properties_dialog.py
 msgid "Sin letras: las páginas son imágenes (escaneadas)."
 msgstr "Sense lletres: les pàgines són imatges (escanejades)."
+
+#: app/ui/help_topics.py
+msgid "Sin marcar «Cada página del PDF empieza una página de Word», el texto sigue de una página a otra y Word lo reparte al editarlo. Márcalo si quieres las mismas páginas que en el PDF."
+msgstr "Sense marcar «Cada pàgina del PDF comença una pàgina de Word», el text continua d'una pàgina a l'altra i el Word el reparteix en editar-lo. Marca-ho si vols les mateixes pàgines que al PDF."
+
+#: app/ui/organize_dialogs.py
+msgid "Sin marcar, el texto sigue de una página a otra y Word lo reparte al editarlo."
+msgstr "Sense marcar, el text continua d'una pàgina a l'altra i el Word el reparteix en editar-lo."
 
 #: app/ui/help_topics.py
 msgid "Sin nada seleccionado, el rotulador se queda en la mano: todo lo que selecciones queda resaltado. Esc lo suelta."
@@ -9995,6 +10050,10 @@ msgstr "Els teus marcadors. Clic dret per canviar-los."
 msgid "Tus notas, enlaces y campos se quedan sobre el mismo texto, y el texto se sigue pudiendo buscar y copiar."
 msgstr "Les teves notes, enllaços i camps es queden sobre el mateix text, i el text es continua podent cercar i copiar."
 
+#: app/ui/help_topics.py
+msgid "Tus subrayados y los textos que escribiste en la página pueden ir o no."
+msgstr "Els teus subratllats i els textos que vas escriure a la pàgina poden anar-hi o no."
+
 #: app/ui/main_window.py
 msgid "Título, autor, versión, tamaño de página, letras y protección"
 msgstr "Títol, autor, versió, mida de pàgina, lletres i protecció"
@@ -10027,6 +10086,10 @@ msgstr "Un clic et porta al seu lloc."
 #: app/ui/help_topics.py
 msgid "Un documento con páginas en los dos idiomas sale bien: cada página va aparte."
 msgstr "Un document amb pàgines en els dos idiomes surt bé: cada pàgina va a part."
+
+#: app/ui/organize_dialogs.py
+msgid "Un documento de &Word (.docx) para editarlo"
+msgstr "Un document de &Word (.docx) per editar-lo"
 
 #: app/ui/main_window.py
 msgid "Un documento de una página no se sustituye: abre el otro."
@@ -10470,6 +10533,15 @@ msgstr "Windows no té cap programa per obrir «{0}». Desa'l amb «Desar…» i
 msgid "Windows ya no ofrece Lector-PDF para los PDF."
 msgstr "Windows ja no ofereix Lector-PDF per als PDF."
 
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "word docx convertir editar editable office documento cambiar texto exportar libreoffice writer"
+msgstr "word docx convertir editar editable office document canviar text exportar libreoffice writer"
+
+#: app/ui/help_topics.py
+msgid "word docx convertir editar editable office documento cambiar texto libreoffice"
+msgstr "word docx convertir editar editable office document canviar text libreoffice"
+
 #: app/ui/help_topics.py
 msgid "xfa livecycle adobe please wait espere formulario vacío en blanco no se ve hacienda seguridad social sede electrónica no puedo rellenar"
 msgstr "xfa livecycle adobe please wait espere espereu formulari buit en blanc no es veu hisenda seguretat social seu electrònica no puc emplenar"
@@ -10714,6 +10786,10 @@ msgid "{0} no tienen texto: son imágenes. Reconoce el texto antes de exportarlo
 msgstr "{0} no tenen text: són imatges. Reconeix el text abans d'exportar-lo."
 
 #: app/ui/main_window.py
+msgid "{0} no tienen texto: van como imagen. Reconoce el texto antes para poder editarlas."
+msgstr "{0} no tenen text: hi van com a imatge. Reconeix el text abans per poder-les editar."
+
+#: app/ui/main_window.py
 msgid "{0} páginas"
 msgstr "{0} pàgines"
 
@@ -10848,6 +10924,10 @@ msgstr "«Segell nou…» desa un segell amb les teves paraules. «Mida» tria c
 #: app/ui/help_topics.py
 msgid "«Ocultar anotaciones» solo cambia lo que ves: lo que guardas sigue llevándolas. Para pasar el documento limpio, usa esta función."
 msgstr "«Amagar les anotacions» només canvia el que veus: el que desis continua portant-les. Per passar el document net, fes servir aquesta funció."
+
+#: app/ui/help_topics.py
+msgid "«Pasar a Word» convierte un PDF en un documento de Word para cambiarlo a tu gusto."
+msgstr "«Passar a Word» converteix un PDF en un document de Word per canviar-lo al teu gust."
 
 #: app/ui/help_topics.py
 msgid "«Páginas por hoja» pone 2, 4, 6, 9 o 16 páginas en cada cara, más pequeñas, para gastar menos papel con los apuntes."

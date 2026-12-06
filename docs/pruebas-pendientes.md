@@ -302,3 +302,20 @@ pasar.
 5. Ctrl+F «apuntes» → lo encuentra.
 6. Guardar y abrir en Edge y en Adobe → las marcas se ven igual.
 
+
+## Pasar a Word (R.8, 06/12/2026)
+
+1. Abrir un tema del BOE → Organizar → Convertir → «Pasar a Word» → Todas →
+   Exportar → se abre en Word. Los artículos son párrafos enteros (no una
+   línea cada uno), los títulos salen en el panel de navegación (Vista → Panel
+   de navegación) y el encabezado del BOE está una vez, con el número de página.
+2. Escribir una frase en medio de un párrafo → el resto se mueve solo, sin
+   saltos raros.
+3. Un PDF con una tabla con líneas → en Word es una tabla (se puede añadir una
+   fila con Tab en la última celda).
+4. Un contrato a dos columnas → dos columnas en Word.
+5. Un tema con subrayados tuyos → en Word siguen resaltados. Con la casilla
+   «Con mis subrayados…» quitada, no.
+6. Un escaneado sin reconocer → aviso «van como imagen»; tras «Reconocer
+   texto», sale el texto.
+7. Abrir el .docx también en LibreOffice Writer → se ve igual.

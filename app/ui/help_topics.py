@@ -977,12 +977,33 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     ),
     "export": (
         (
-            "Pulsa «Exportar» y elige: las páginas como imagen (PNG o JPG) o el texto "
-            "en un archivo .txt.",
+            "Pulsa «Exportar» y elige: las páginas como imagen (PNG o JPG), el texto "
+            "en un archivo .txt o un documento de Word para editarlo.",
             "Elige qué páginas: la que lees, las elegidas, todas o las que escribas.",
         ),
         ("Las imágenes pueden salir con o sin tus anotaciones.",),
-        "imagen png jpg txt texto convertir",
+        "imagen png jpg txt texto convertir word",
+    ),
+    "to_word": (
+        (
+            "Abre el PDF y elige «Pasar a Word» (en Organizar, en «Convertir»).",
+            "Elige qué páginas: la que lees, las elegidas, todas o las que escribas.",
+            "Pulsa «Exportar» y elige dónde guardarlo. El documento se abre en Word "
+            "(o en el programa que abra los .docx) para editarlo.",
+        ),
+        (
+            "Salen los párrafos enteros, con su letra, negritas, colores y sangrías; "
+            "los títulos como títulos de Word (se ven en el panel de navegación), las "
+            "tablas como tablas, las dos columnas como columnas, las imágenes, los "
+            "enlaces y el encabezado y el pie con el número de página.",
+            "Sin marcar «Cada página del PDF empieza una página de Word», el texto sigue "
+            "de una página a otra y Word lo reparte al editarlo. Márcalo si quieres las "
+            "mismas páginas que en el PDF.",
+            "Tus subrayados y los textos que escribiste en la página pueden ir o no.",
+            "Las páginas escaneadas van como imagen: reconoce antes el texto para poder editarlas.",
+            "El PDF no cambia, y nada sale del ordenador.",
+        ),
+        "word docx convertir editar editable office documento cambiar texto libreoffice",
     ),
     "edit_images": (
         (
@@ -1564,6 +1585,10 @@ TIPS: list[tuple[str, str]] = [
         "scan",
     ),
     ("El modo repaso tapa lo subrayado para que intentes recordarlo.", "review"),
+    (
+        "«Pasar a Word» convierte un PDF en un documento de Word para cambiarlo a tu gusto.",
+        "to_word",
+    ),
     (
         "Escribe «3.2» o «capítulo II» en la casilla de la página y te lleva a ese apartado.",
         "go_to_article",

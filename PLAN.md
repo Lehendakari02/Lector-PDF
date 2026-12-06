@@ -2530,7 +2530,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.6 | Detalles de las pruebas R.4: el programa vacía solo las carpetas temporales «Lector-PDF convertidos» y «Lector-PDF adjuntos abiertos» (lo que tenga más de unos días); «Recortar márgenes blancos» deja un poco de aire; un logotipo no se sale de la página al agrandarlo; un .doc y un .docx con el mismo nombre no dan dos pestañas iguales; un archivo vacío dice que está vacío | Abro los mismos archivos de la prueba R.4 y todo se ve bien; las carpetas temporales no crecen | ✅ (ver notas de R.6) |
 | R.7 | Interfaz en inglés (G8), y después catalán, euskera y gallego. Ajuste del idioma; por defecto, el de Windows | Pongo Windows en inglés y todo el programa, la ayuda y los consejos salen en inglés | ✅ Inglés (R.7a: Ajustes → Idioma, instalador en inglés). R.7b: catalán, euskera y gallego completos (2.675 textos cada uno, mismas pruebas que el inglés), activados el 06/12/2026 por decisión de Julen sin revisión de hablantes (proyecto gratuito); antes, repaso de términos, textos sin traducir y menús. Instalador también en catalán (Inno Setup no trae euskera ni gallego: pregunta el idioma); botones propios de Qt en los cinco idiomas. Los nombres «-firmado» y «_para_enviar» salen en el idioma de la interfaz |
 | R.7c | Ayuda y consejos para cualquier persona (pedido por Julen el 04/12/2026): los consejos «¿Sabías que…?», la ayuda (F1), las descripciones de los botones y los textos de ejemplo dejan de hablar de temas, leyes y artículos y enseñan trucos generales; «Ir a artículo» pasa a llamarse «Ir a apartado» (sigue entendiendo «art. 14») | Abro el programa varias veces y los consejos sirven para cualquiera; en la ayuda no sale «el tema y la ley» | ✅ (ver notas de R.7c) |
-| R.8 | Pasar un PDF a Word editable (G11, aprobado por Julen el 01/12/2026: «mucha gente lo usa»): párrafos, tablas, imágenes, negritas y columnas. Antes de elegir la pieza, comparar tamaño y resultado de las opciones; puede descargarse la primera vez que se usa | Paso un tema del BOE y un contrato a Word y los edito en Word sin rehacerlos | ⬜ |
+| R.8 | Pasar un PDF a Word editable (G11, aprobado por Julen el 01/12/2026: «mucha gente lo usa»): párrafos, tablas, imágenes, negritas y columnas. Antes de elegir la pieza, comparar tamaño y resultado de las opciones; puede descargarse la primera vez que se usa | Paso un tema del BOE y un contrato a Word y los edito en Word sin rehacerlos | 🔶 hecha (ver notas de R.8); falta probarla en el ordenador de Julen con Word |
 | R.9 | Crear formularios (G12): añadir campos de texto, casillas, opciones, listas, fecha y hueco de firma a un PDF; detectar los huecos de un PDF plano | Convierto un impreso escaneado en un formulario que se rellena en Adobe y en Edge | ⬜ |
 | R.10 | «Enviar por correo»: guarda y abre un correo nuevo con el PDF adjunto en Outlook o Correo de Windows; con Gmail u otro correo web, abre un correo nuevo y la carpeta con el PDF marcado para arrastrarlo | Pulso «Enviar por correo» y solo tengo que escribir a quién | ⬜ |
 | R.11 | Traducir (excepción a «Sin IA» aceptada por Julen el 01/12/2026, ver CLAUDE.md §2.8): traducción dentro del ordenador con un modelo libre y gratuito (como el de Firefox), sin internet una vez descargado cada idioma (solo cuando se pide); traducir lo seleccionado y la página en un panel al lado, sin cambiar el PDF | Traduzco una página de un PDF en inglés sin internet y el texto no sale del ordenador | ⬜ |
@@ -2598,6 +2598,43 @@ Notas de R.7c (decisiones de detalle de Claude):
   apartado; los documentos de Word…; el OCR en inglés sin «bill of lading».
   Ejemplos: «casa»/«casas», «camion»/«CAMIÓN», «Informe.doc», «una carta en
   español, un contrato en inglés».
+
+Notas de R.8 (decisiones de detalle de Claude):
+- **Pieza propia, sin dependencias.** Comparadas: pdf2docx (MIT) trae OpenCV y
+  fontTools (unos 110 MB más en el instalador, y numpy, que el programa deja
+  fuera) y la tabla de PyMuPDF con su análisis por modelo entrenado (no va en el
+  programa; «Sin IA»). Se hace con lo que ya trae PyMuPDF (letras, dibujos,
+  tablas por sus líneas con `find_tables(use_layout=False)`) y el .docx se
+  escribe a mano, como el resumen (`core/word_export.py`). Una prueba comprueba
+  que no se carga ningún modelo.
+- **Dónde está:** Organizar → «Convertir» → «Pasar a Word», y «Exportar» tiene
+  la opción «Un documento de Word». Se recuerda lo elegido; al terminar el
+  documento se abre en Word (o en el programa de los .docx). El PDF no cambia.
+- **Qué sale:** párrafos enteros (las líneas unidas, y las palabras partidas
+  con guion juntas), con alineación, sangrías y espacio entre párrafos; letra,
+  tamaño, negrita, cursiva, color, superíndices y enlaces; los títulos (más
+  grandes, o cortos y en negrita) como «Título 1–3» de Word, para el panel de
+  navegación; tablas con líneas (celdas unidas y de color); filas con huecos
+  (impresos, facturas sin líneas) con tabulaciones; los índices con puntos
+  («Título I ....... 4») con tabulación de puntos y el número a la derecha; dos
+  columnas como columnas de Word; imágenes (cada una una sola vez, y nunca más
+  nítida que 220 ppp a su tamaño en la página); dibujos con pocas letras
+  (esquemas, gráficos) como imagen; lo escrito en los campos de un formulario;
+  el encabezado y el pie que se repiten, una vez, con el número de página como
+  campo de Word.
+- **Por defecto el texto sigue de una página a otra** (como Adobe al exportar
+  «con flujo»): un párrafo cortado por el final de la página o de la columna
+  sale entero, y al editar Word reparte las páginas. «Cada página del PDF
+  empieza una página de Word» deja las mismas páginas.
+- **Lo propio:** tus subrayados, resaltados y tachados salen marcados igual en
+  Word, y tus textos escritos en la página como texto (desmarcable). Las notas
+  adhesivas y los dibujos a mano no salen.
+- **Escaneados:** una página sin texto reconocido va como imagen (a 150 ppp, en
+  JPEG si ocupa mucho menos) y el aviso dice que se reconozca el texto antes. Con
+  texto reconocido sale el texto y no la imagen del escaneo.
+- **Tamaño:** el BOE de ejemplo (39 páginas, 322 KB) da un Word de 58 KB en
+  menos de un segundo; el tema escaneado de Julen (20 páginas, 6,4 MB, con texto
+  reconocido), 31 KB.
 
 Notas:
 - **R.2 otros formatos:** los conversores (Word, LibreOffice, RTF, Word 97,
