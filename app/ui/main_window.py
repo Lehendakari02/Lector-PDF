@@ -75,6 +75,7 @@ from app.core import (
     export,
     file_work,
     i18n,
+    mail,
     my_data,
     my_signature,
     ocr,
@@ -192,6 +193,7 @@ from app.ui.help_window import HelpWindow, TipBanner
 from app.ui.key_names import KeyCommand, key_hint
 from app.ui.library_window import LibraryWindow
 from app.ui.link_dialog import LinkDialog
+from app.ui.mail_dialog import MailChoiceDialog
 from app.ui.margin_dialog import MarginChoice, MarginDialog
 from app.ui.margin_dialog import remember as remember_margin
 from app.ui.margin_dialog import remembered as remembered_margin
@@ -538,6 +540,16 @@ class MainWindow(QMainWindow):
         self.page_marks_answer = None
         # Tests replace this: given the window of attached files instead of showing it.
         self.attachments_answer = None
+        # «Enviar por correo»: the tests answer «¿Con qué correo?» (given the
+        # window, says whether to go on) and «¿Una copia más ligera?»
+        # ("lighter", "as_is" or "" to cancel), and replace what reaches Windows.
+        self.mail_choice_answer = None
+        self.big_mail_answer: str | None = None
+        self.find_mail_program = mail.default_program
+        self.mail_program_send = mail.send_with_program
+        self.open_mail_address = lambda address: QDesktopServices.openUrl(QUrl(address))
+        self.show_file_in_folder = mail.show_in_folder
+        self.last_mail: tuple | None = None  # (how, file attached), for the tests
         self.summary_target: Path | None = None  # the tests choose the file without asking
         self.library: LibraryWindow | None = None
         self.library_asks_folder = True  # the first time, it asks for the folder at once
@@ -665,6 +677,7 @@ class MainWindow(QMainWindow):
             "annotations": lambda: self.toggle_side_panel(Tab.ANNOTATIONS),
             "reading_mode": self.toggle_reading_mode,
             "print": self.print_document,
+            "email": lambda: self.send_by_mail(),
             "highlight": lambda: self.use_marker(HIGHLIGHT),
             "underline": lambda: self.use_marker(UNDERLINE),
             "strikeout": lambda: self.use_marker(STRIKEOUT),
@@ -827,6 +840,7 @@ class MainWindow(QMainWindow):
             ("save_as", self.save_as_action, file_group),
             ("revert", self.revert_action, file_group),
             ("print", self.print_action, file_group),
+            ("email", self.email_action, file_group),
             ("properties", self.properties_action, file_group),
             ("sign_many", self.sign_many_action, file_group),
             ("versions", self.versions_action, file_group),
@@ -2480,6 +2494,187 @@ class MainWindow(QMainWindow):
             file_work.PREPARE, source, target, options.as_text(), self.tr("Preparando…")
         )
 
+    def send_by_mail(self) -> bool:
+        """«Enviar por correo»: a new mail with the document attached, as
+        Acrobat does. Uses the saved file: with changes, offers to save them
+        first. Nothing is sent without the person pressing «Enviar»."""
+        title = self.tr("Enviar por correo")
+        page = self.current_document
+        if self.pdf_view.page_count == 0 or page is None or page.path is None:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        if not self._with_saved_file(page, title, self.send_by_mail):
+            return False
+        path = page.path
+        if not path.is_file():
+            self._show_problem(
+                title, self.tr("No se encuentra el archivo «{0}».").format(path.name)
+            )
+            return False
+        folder = self.settings.path.parent / mail.FOLDER
+        mail.tidy(folder)
+        attached = self._lighter_for_mail(page, folder, title)
+        if attached is None:
+            return False
+        program = self.find_mail_program()
+        how = mail.choice(self.settings)
+        if how is None and program:
+            how = mail.PROGRAM
+        if how is None or (how == mail.PROGRAM and not program):
+            how = self._ask_how_to_mail(program, how)
+            if how is None:
+                return False
+        if how == mail.PROGRAM:
+            self._mail_with_program(program, attached)
+        else:
+            self._mail_on_the_web(how, attached)
+        return True
+
+    def _lighter_for_mail(self, page: DocumentPage, folder: Path, title: str) -> Path | None:
+        """The file to attach: the document, or a lighter copy of it when it
+        is too big for most mail (asked). None: cancelled."""
+        path = page.path
+        size = path.stat().st_size
+        if size <= mail.BIG or not mail.lighter_wanted(self.settings):
+            return path
+        source = self._source_of(page)
+        signed = save_checks.is_signed(source.path, source.password)
+        text = self.tr(
+            "«{0}» ocupa {1}. Muchos correos no admiten adjuntos de más de 20 o 25 MB."
+        ).format(path.name, compress.size_text(size))
+        if self.big_mail_answer is not None:
+            answer = self.big_mail_answer
+        else:
+            box = QMessageBox(self)
+            box.setIcon(QMessageBox.Icon.Question)
+            box.setWindowTitle(title)
+            if signed:
+                box.setText(
+                    text
+                    + "\n\n"
+                    + self.tr(
+                        "Está firmado con certificado, así que va tal cual: una copia más "
+                        "ligera ya no tendría la firma válida."
+                    )
+                )
+                lighter = None
+            else:
+                box.setText(text)
+                box.setInformativeText(
+                    self.tr(
+                        "La copia más ligera tiene las fotos y los escaneados a menos "
+                        "resolución; se lee e imprime bien. Tu documento no cambia."
+                    )
+                )
+                lighter = box.addButton(
+                    self.tr("Enviar una copia más ligera"), QMessageBox.ButtonRole.AcceptRole
+                )
+            as_is = box.addButton(self.tr("Enviar así"), QMessageBox.ButtonRole.AcceptRole)
+            box.addButton(self.tr("Cancelar"), QMessageBox.ButtonRole.RejectRole)
+            box.setDefaultButton(as_is if lighter is None else lighter)
+            box.exec()
+            clicked = box.clickedButton()
+            answer = ""
+            if lighter is not None and clicked is lighter:
+                answer = "lighter"
+            elif clicked is as_is:
+                answer = "as_is"
+            box.deleteLater()
+        if not answer:
+            return None
+        if answer != "lighter" or signed:
+            return path
+        target = mail.copy_target(folder, path.name)
+        if (
+            self._write_copy_apart(
+                file_work.COMPRESS,
+                source,
+                target,
+                compress.STRONG,
+                self.tr("Preparando una copia más ligera…"),
+            )
+            and target.is_file()
+        ):
+            return target
+        if self.last_file_work and self.last_file_work[0] == "cancelled":
+            return None
+        return path  # it could not be made lighter: the document as it is
+
+    def _ask_how_to_mail(
+        self, program: str | None, current: str | None, reason: str = ""
+    ) -> str | None:
+        """«¿Con qué correo escribes?»; remembered if wanted. None: cancelled."""
+        dialog = MailChoiceDialog(self, program, current, reason)
+        if self.mail_choice_answer is not None:
+            go_on = self.mail_choice_answer(dialog)
+        else:
+            go_on = dialog.exec() == MailChoiceDialog.DialogCode.Accepted
+        how, remember = dialog.chosen, dialog.remember
+        dialog.deleteLater()
+        if not go_on:
+            return None
+        if remember:
+            self.settings.set(mail.SETTING, how)
+        return how
+
+    def _mail_with_program(self, program: str, attached: Path) -> None:
+        """Hand the file to the mail program. Outlook only answers once the
+        mail is sent or closed, so it is asked apart and the window goes on."""
+        self.last_mail = (mail.PROGRAM, attached)
+        self.statusBar().showMessage(
+            self.tr("Abriendo un correo nuevo en {0} con «{1}»…").format(program, attached.name),
+            STATUS_MESSAGE_MS,
+        )
+        answer: list[int] = []
+        subject = mail.subject_for(attached)
+        sender = self.mail_program_send
+
+        def send() -> None:
+            try:
+                answer.append(sender(attached, subject))
+            except Exception:  # noqa: BLE001 - any failure: offer the web instead
+                answer.append(-1)
+
+        threading.Thread(target=send, daemon=True, name="correo").start()
+        timer = QTimer(self)
+        timer.setInterval(150)
+
+        def look() -> None:
+            if not answer:
+                return
+            timer.stop()
+            timer.deleteLater()
+            if answer[0] in (mail.SUCCESS, mail.USER_ABORT):
+                return
+            error = mail.MailError(f"mail program {program!r} answered {answer[0]}")
+            self.reporter.log.record(type(error), error, None, "enviar por correo")
+            how = self._ask_how_to_mail(
+                None,
+                mail.choice(self.settings),
+                self.tr(
+                    "{0} no ha podido abrir el correo nuevo. Puedes escribirlo en el "
+                    "navegador y adjuntar el PDF arrastrándolo."
+                ).format(program),
+            )
+            if how is not None:
+                self._mail_on_the_web(how, attached)
+
+        timer.timeout.connect(look)
+        timer.start()
+
+    def _mail_on_the_web(self, how: str, attached: Path) -> None:
+        """A new mail in the browser (a web page cannot take a file) and the
+        folder with the file picked, to drag it into the mail."""
+        self.last_mail = (how, attached)
+        self.open_mail_address(mail.compose_url(how, mail.subject_for(attached)))
+        shown = self.show_file_in_folder(attached)
+        message = (
+            self.tr("Arrastra «{0}» desde la carpeta que se ha abierto hasta el correo nuevo.")
+            if shown
+            else self.tr("Adjunta «{0}» al correo nuevo con el clip de adjuntar.")
+        )
+        self.statusBar().showMessage(message.format(attached.name), STATUS_MESSAGE_MS * 2)
+
     def save_clean_copy(self, options: clean_copy.Options | None = None) -> bool:
         """«Copia sin anotaciones»: a copy without one's marks, notes and
         drawings, to pass it on; the document does not change. Uses the
@@ -3613,6 +3808,10 @@ class MainWindow(QMainWindow):
         self.print_action.triggered.connect(lambda _checked=False: self.print_document())
         self.addAction(self.print_action)
         file_menu.addAction(self.print_action)
+        self.email_action = QAction(self.tr("Enviar por &correo…"), self)
+        self.email_action.setStatusTip(self.tr("Abrir un correo nuevo con el documento adjunto"))
+        self.email_action.triggered.connect(lambda _checked=False: self.send_by_mail())
+        file_menu.addAction(self.email_action)
         self.clean_copy_action = QAction(self.tr("Guardar una copia &sin anotaciones…"), self)
         self.clean_copy_action.setStatusTip(
             self.tr("Una copia limpia para pasarla a otra persona; tu documento no cambia")

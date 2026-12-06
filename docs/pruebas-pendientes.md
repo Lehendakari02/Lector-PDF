@@ -336,3 +336,20 @@ pasar.
    firmar con certificado.
 5. Un impreso escaneado: «Reconocer texto» y luego «Crear formulario» → los
    campos salen en las líneas y con nombre.
+
+
+## Enviar por correo (R.10, 06/12/2026)
+
+1. Con Outlook (o Thunderbird) instalado: abrir un PDF → Leer → «Correo» → se
+   abre un correo nuevo con el PDF adjunto y su nombre de asunto. El programa
+   sigue funcionando mientras el correo está abierto. Cerrar el correo sin
+   enviarlo → no sale ningún aviso.
+2. Subrayar algo y, sin guardar, «Correo» → pregunta «Guardar y seguir»; el
+   PDF adjunto lleva el subrayado.
+3. Ajustes → General → Enviar por correo → «Gmail, en el navegador» →
+   «Correo» → se abre Gmail con un correo nuevo y la carpeta con el PDF
+   marcado; arrastrarlo al correo → se adjunta.
+4. Un PDF de más de 20 MB (un escaneado en color) → ofrece «Enviar una copia
+   más ligera»: el adjunto ocupa menos y el PDF original no cambia.
+5. Con el Outlook nuevo: si no adjunta el PDF, dice que no ha podido y ofrece
+   el navegador.
