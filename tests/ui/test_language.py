@@ -33,6 +33,18 @@ _LITERAL_BRACES = (
     "{Name}",
     "{Address}",
     "{, to the left }",
+    "{Nom}",
+    "{Adreça}",
+    "{Izena}",
+    "{Helbidea}",
+    "{Nome}",
+    "{Enderezo}",
+)
+
+# Every catalog in the folder: the published languages and the drafts that
+# wait for a review (Catalan, Basque, Galician) are checked alike.
+_CATALOGS = sorted(
+    path.stem for path in i18n.CATALOG_FOLDER.glob("*.po") if path.stem != i18n.SOURCE
 )
 
 
@@ -51,7 +63,7 @@ def texts():
     return _tool().all_texts()
 
 
-@pytest.mark.parametrize("code", [code for code in i18n.LANGUAGES if code != i18n.SOURCE])
+@pytest.mark.parametrize("code", _CATALOGS)
 def test_the_catalog_is_up_to_date_and_complete(code, texts):
     """A new text of the interface needs its translation: run
     ``python tools/idiomas.py`` and translate what it adds."""
@@ -62,7 +74,7 @@ def test_the_catalog_is_up_to_date_and_complete(code, texts):
     assert tool.missing(code, texts) == []
 
 
-@pytest.mark.parametrize("code", [code for code in i18n.LANGUAGES if code != i18n.SOURCE])
+@pytest.mark.parametrize("code", _CATALOGS)
 def test_translations_keep_the_numbers_marks_and_keys(code):
     catalog = i18n.read_po(i18n.catalog_path(code).read_text(encoding="utf-8"))
     for source, done in catalog.items():
@@ -121,3 +133,13 @@ def test_the_help_and_the_finder_answer_in_english(english):
 def test_in_spanish_nothing_changes(qt_app):
     assert QApplication.translate("Features", "Anotar") == "Anotar"
     assert i18n.tr("Abrir") == "Abrir"
+
+
+def test_a_draft_is_not_offered_and_an_offered_language_is_not_a_draft():
+    """Catalan, Basque and Galician wait for someone who speaks them: their
+    catalog says so at the top and Ajustes does not offer them."""
+    tool = _tool()
+    assert {"ca", "eu", "gl"} <= set(_CATALOGS)
+    for code in _CATALOGS:
+        draft = tool.DRAFT_NOTE in i18n.catalog_path(code).read_text(encoding="utf-8")
+        assert draft == (code not in i18n.LANGUAGES), code

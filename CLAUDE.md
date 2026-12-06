@@ -412,7 +412,9 @@ ver «Trabajo de oficina».)
   añadir textos: `python tools/idiomas.py` y traducir lo nuevo; una prueba falla si
   falta alguno. Idioma en Ajustes → General; por defecto, el de Windows (español si
   Windows está en español; si no, inglés). Catalán, euskera y gallego solo se
-  publican cuando los haya revisado alguien que los hable.
+  publican cuando los haya revisado alguien que los hable: hasta entonces sus
+  catálogos son borradores (lo dicen arriba), se mantienen al día y se prueban
+  como el inglés, pero no están en `i18n.LANGUAGES` y Ajustes no los ofrece.
 - Pruebas automáticas para la lógica PDF; carpeta `tests/ejemplos/` con PDFs de prueba
   (formulario, BOE, escaneado, con OCR malo, con contraseña, muy largo, firmado).
 - No añadir dependencias sin justificarlo (licencia, tamaño, mantenimiento).

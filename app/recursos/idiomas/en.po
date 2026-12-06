@@ -485,6 +485,10 @@ msgstr "(empty)"
 msgid "({0} de {1})"
 msgstr "({0} of {1})"
 
+#: app/ui/main_window.py
+msgid "-firmado"
+msgstr "-signed"
+
 #: app/ui/search_panel.py
 msgid ". En un escaneado, prueba la búsqueda aproximada: encuentra palabras mal reconocidas."
 msgstr ". In a scanned document, try the approximate search: it finds badly recognized words."
@@ -561,6 +565,10 @@ msgstr "<b>Pages</b>"
 #: app/ui/crop_dialog.py
 msgid "<b>Qué quitar</b>"
 msgstr "<b>What to remove</b>"
+
+#: app/ui/main_window.py
+msgid "_para_enviar"
+msgstr "_to_send"
 
 #: app/ui/organize_dialogs.py
 msgid "a"
