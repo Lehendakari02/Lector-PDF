@@ -53,6 +53,25 @@ openpyxl y et-xmlfile (Eric Gazoni, Charlie Clark)
   Licencia: MIT.
   https://foss.heptapod.net/openpyxl/openpyxl
 
+CTranslate2 (SYSTRAN y los autores de OpenNMT)
+  Para qué: traducir los documentos dentro del ordenador («Traducir»).
+  Licencia: MIT (MIT-CTranslate2.txt). Lleva dentro Intel OpenMP
+  (libiomp5md.dll), que Intel permite distribuir con los programas.
+  https://github.com/OpenNMT/CTranslate2
+
+SentencePiece (Google)
+  Para qué: partir el texto en trozos para traducirlo.
+  Licencia: Apache 2.0 (Apache-2.0.txt).
+  https://github.com/google/sentencepiece
+
+Modelos de traducción OPUS-MT (Jörg Tiedemann y la Universidad de Helsinki)
+  Para qué: los idiomas de «Traducir». No van dentro del programa: cada uno
+  se descarga solo cuando se pide. Convertidos a CTranslate2 (int8) para
+  Papiro PDF, sin otros cambios.
+  Licencia: Creative Commons Atribución 4.0 (CC-BY 4.0),
+  https://creativecommons.org/licenses/by/4.0/
+  https://github.com/Helsinki-NLP/Opus-MT
+
 Python (Python Software Foundation)
   Para qué: el lenguaje en el que está hecho el programa.
   Licencia: Python Software Foundation License.

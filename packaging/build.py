@@ -38,6 +38,11 @@ EXCLUDED_MODULES = [
     "onnxruntime",
     "numpy",
     "networkx",
+    # Only to make the translation models (tools/modelos_traduccion.py).
+    "ctranslate2.converters",
+    "ctranslate2.specs",
+    "torch",
+    "transformers",
     "tkinter",
     "unittest",
     "pydoc",
@@ -89,7 +94,14 @@ def remove_unused_folders() -> None:
 # next to the ``.exe`` (see app/core/about.py and the "Acerca de" window).
 LICENCE_FOLDER = "licencias"
 OWN_LICENCE_NAME = "AGPL-3.0.txt"
-DIRECT_DEPENDENCIES = ["PySide6_Essentials", "PyMuPDF", "pyHanko", "openpyxl"]
+DIRECT_DEPENDENCIES = [
+    "PySide6_Essentials",
+    "PyMuPDF",
+    "pyHanko",
+    "openpyxl",
+    "ctranslate2",
+    "sentencepiece",
+]
 # Installed with PyMuPDF but left out of the program (EXCLUDED_MODULES).
 NOT_SHIPPED = {"pymupdf-layout", "pymupdf4llm", "onnxruntime", "numpy", "networkx"}
 LICENCE_WORDS = ("licen", "copying", "notice", "authors")
@@ -159,6 +171,8 @@ def run_pyinstaller(onefile: bool) -> None:
     ]
     for module in EXCLUDED_MODULES:
         command += ["--exclude-module", module]
+    # CTranslate2 loads its DLLs by itself from its own folder (task R.11).
+    command += ["--collect-binaries", "ctranslate2"]
     for folder in DATA_FOLDERS:
         command += ["--add-data", f"{ROOT / folder}{os.pathsep}{folder}"]
     if onefile:

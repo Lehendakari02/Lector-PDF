@@ -121,6 +121,10 @@ msgstr "&Tresna-barra:"
 msgid "&Borrar anotación"
 msgstr "&Ezabatu oharra"
 
+#: app/ui/settings_dialog.py
+msgid "&Borrar el idioma"
+msgstr "&Ezabatu hizkuntza"
+
 #: app/ui/scan_dialog.py
 msgid "&Buscar"
 msgstr "&Bilatu"
@@ -522,6 +526,10 @@ msgstr "&Itzuli azken aldiko fitxetara"
 msgid "(dejarlo como está)"
 msgstr "(utzi dagoen bezala)"
 
+#: app/ui/translate_panel.py
+msgid "(detectado)"
+msgstr "(detektatua)"
+
 #: app/ui/spelling.py
 msgid "(Sin sugerencias)"
 msgstr "(Iradokizunik ez)"
@@ -687,6 +695,10 @@ msgstr "La&guntza:"
 msgid "a4 papel escalar"
 msgstr "a4 papera eskalatu"
 
+#: app/ui/translate_panel.py
+msgid "A:"
+msgstr "Nora:"
+
 #: app/ui/page_marks_dialog.py
 msgid "Aba&jo:"
 msgstr "&Behean:"
@@ -824,6 +836,7 @@ msgid "Abre primero un documento de varias páginas."
 msgstr "Ireki lehenik orrialde bat baino gehiagoko dokumentu bat."
 
 #: app/ui/main_window.py
+#: app/ui/translate_panel.py
 msgid "Abre primero un documento."
 msgstr "Ireki lehenik dokumentu bat."
 
@@ -1079,6 +1092,10 @@ msgstr "Programa irekitzean azken aldiko fitxak itzultzen dira."
 msgid "Al abrir un PDF firmado, la barra de abajo lo dice."
 msgstr "Sinatutako PDF bat irekitzean, beheko barrak esaten du."
 
+#: app/ui/translate_panel.py
+msgid "Al cambiar de página, se traduce la nueva sin pulsar nada"
+msgstr "Orrialdez aldatzean, berria itzultzen da ezer sakatu gabe"
+
 #: app/ui/settings_dialog.py
 msgid "Al cerrar con cambios sin guardar"
 msgstr "Gorde gabeko aldaketekin ixtean"
@@ -1140,6 +1157,10 @@ msgstr "Urrundu"
 #: app/ui/zoom_control.py
 msgid "Alejar (Ctrl+rueda)"
 msgstr "Urrundu (Ctrl+gurpila)"
+
+#: app/core/translation.py
+msgid "Alemán"
+msgstr "Alemana"
 
 #: app/ui/error_reporting.py
 msgid "Algo ha fallado, pero el programa sigue abierto."
@@ -1750,6 +1771,10 @@ msgstr "Jakitea ona da"
 msgid "buscador funciones dónde está"
 msgstr "funtzio-bilatzailea non dago"
 
+#: app/ui/translate_panel.py
+msgid "Buscando el idioma del documento…"
+msgstr "Dokumentuaren hizkuntza bilatzen…"
+
 #: app/ui/library_window.py
 msgid "Buscando en {0} documentos…"
 msgstr "{0} dokumentutan bilatzen…"
@@ -2170,6 +2195,10 @@ msgstr "Karpeta: {0}"
 msgid "Casilla"
 msgstr "Laukitxoa"
 
+#: app/core/translation.py
+msgid "Catalán"
+msgstr "Katalana"
+
 #: app/ui/field_dialog.py
 msgid "Centrado"
 msgstr "Erdian"
@@ -2187,6 +2216,7 @@ msgstr "Erdian"
 #: app/ui/settings_dialog.py
 #: app/ui/side_panel.py
 #: app/ui/signatures_dialog.py
+#: app/ui/translate_panel.py
 #: app/ui/versions_dialog.py
 msgid "Cerrar"
 msgstr "Itxi"
@@ -2198,6 +2228,10 @@ msgstr "Itxi panela (F4)"
 #: app/ui/search_panel.py
 msgid "Cerrar la búsqueda (Esc)"
 msgstr "Itxi bilaketa (Esc)"
+
+#: app/ui/translate_panel.py
+msgid "Cerrar la traducción (Esc)"
+msgstr "Itxi itzulpena (Esc)"
 
 #: app/ui/main_window.py
 msgid "Cerrar las de la derecha"
@@ -2489,6 +2523,10 @@ msgstr "«Azala bereizita» aukerarekin (Menua → Ikusi) lehen orrialdea bakarr
 msgid "Con «Seleccionar», haz clic en un campo para moverlo, tira de una esquina para cambiar su tamaño, o pulsa Intro (o doble clic) para cambiar su nombre, sus opciones, si es obligatorio y demás."
 msgstr "«Hautatu»-rekin, egin klik eremu batean mugitzeko, tiratu izkina batetik tamaina aldatzeko, edo sakatu Sartu (edo klik bikoitza) izena, aukerak, derrigorrezkoa den eta gainerakoa aldatzeko."
 
+#: app/ui/help_topics.py
+msgid "Con «Traducir cada página al pasar», al cambiar de página se traduce la nueva."
+msgstr "«Itzuli orrialde bakoitza pasatzean» aukerarekin, orrialdez aldatzean berria itzultzen da."
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 #: app/ui/main_window.py
@@ -2606,6 +2644,10 @@ msgstr "Kopiatu oharra"
 #: app/ui/main_window.py
 msgid "Copiar la ruta del archivo"
 msgstr "Kopiatu fitxategiaren bidea"
+
+#: app/ui/translate_panel.py
+msgid "Copiar la traducción"
+msgstr "Kopiatu itzulpena"
 
 #: app/ui/side_panel.py
 msgid "Copiar página"
@@ -2912,6 +2954,10 @@ msgstr "{0}(e)tik"
 msgid "De&sde la"
 msgstr "Hem&endik:"
 
+#: app/ui/translate_panel.py
+msgid "De:"
+msgstr "Nondik:"
+
 #: app/ui/help_topics.py
 msgid "Debajo se pone la fecha de hoy (se puede quitar en el menú de Firmar)."
 msgstr "Azpian gaurko data jartzen da (Sinatu menuan ken daiteke)."
@@ -2970,9 +3016,25 @@ msgstr "Eskuinean:"
 msgid "Descarga de la versión nueva"
 msgstr "Bertsio berriaren deskarga"
 
+#: app/ui/translate_panel.py
+msgid "Descarga detenida."
+msgstr "Deskarga geldituta."
+
+#: app/ui/translate_panel.py
+msgid "Descargando el idioma…"
+msgstr "Hizkuntza deskargatzen…"
+
+#: app/ui/translate_panel.py
+msgid "Descargando el idioma… {0} de {1}"
+msgstr "Hizkuntza deskargatzen… {0} / {1}"
+
 #: app/ui/updater.py
 msgid "Descargando la versión nueva… {0} %"
 msgstr "Bertsio berria deskargatzen… % {0}"
+
+#: app/ui/translate_panel.py
+msgid "Descargar ({0})"
+msgstr "Deskargatu ({0})"
 
 #: app/ui/help_topics.py
 msgid "descartar todo deshacer todo"
@@ -3097,6 +3159,14 @@ msgstr "Ondoren, «Bete inprimakia nire datuekin» aukerak datu bakoitza bere er
 #: app/ui/scan_dialog.py
 msgid "Detalle: {0}"
 msgstr "Xehetasuna: {0}"
+
+#: app/ui/translate_panel.py
+msgid "Detectar el idioma"
+msgstr "Detektatu hizkuntza"
+
+#: app/ui/translate_panel.py
+msgid "Detener"
+msgstr "Gelditu"
 
 #: app/ui/help_topics.py
 msgid "Di qué páginas de tu documento se quitan y cuáles del otro se ponen en su lugar, y pulsa «Sustituir»."
@@ -3524,9 +3594,25 @@ msgstr "Eskanerrak ez du erantzuten. Egiaztatu piztuta eta konektatuta dagoela, 
 msgid "El escáner se está calentando. Espera unos segundos y vuelve a probar."
 msgstr "Eskanerra berotzen ari da. Itxaron segundo batzuk eta saiatu berriro."
 
+#: app/ui/translate_panel.py
+msgid "El idioma al que se traduce"
+msgstr "Zein hizkuntzatara itzultzen den"
+
 #: app/ui/settings_dialog.py
 msgid "El idioma de los menús, las ventanas y la ayuda"
 msgstr "Menuen, leihoen eta laguntzaren hizkuntza"
+
+#: app/ui/help_topics.py
+msgid "El idioma del documento se reconoce solo. Si no acierta, elígelo en «De»."
+msgstr "Dokumentuaren hizkuntza berez ezagutzen da. Asmatzen ez badu, aukeratu «Nondik» atalean."
+
+#: app/ui/settings_dialog.py
+msgid "El idioma del programa"
+msgstr "Programaren hizkuntza"
+
+#: app/ui/translate_panel.py
+msgid "El idioma en que está escrito el texto"
+msgstr "Testua idatzita dagoen hizkuntza"
 
 #: app/ui/help_topics.py
 msgid "El lápiz hace todo lo que hace el ratón; la palma de la mano no pinta."
@@ -3631,6 +3717,10 @@ msgstr "Testu berria ez da sartzen lerro horretan. Saiatu laburrago batekin; ez 
 #: app/ui/recognize_again_dialog.py
 msgid "El texto que ya tienen estas páginas se sustituye por uno nuevo. La página se ve igual y, con Deshacer, vuelve el texto de antes."
 msgstr "Orrialde hauek duten testua berri batekin ordezten da. Orrialdea berdin ikusten da eta, Desegin-ekin, lehengo testua itzultzen da."
+
+#: app/ui/translate_panel.py
+msgid "El texto ya está en este idioma: {0}."
+msgstr "Testua hizkuntza honetan dago jada: {0}."
 
 #: app/ui/help_topics.py
 msgid "El título es lo que enseñan Adobe y el navegador arriba al abrirlo."
@@ -3956,6 +4046,10 @@ msgstr "Leku berrian zure apunteak idatzi eta marraztu ditzakezu."
 msgid "En el menú están «Relleno claro» y «Línea discontinua»."
 msgstr "Menuan daude «Betegarri argia» eta «Lerro etena»."
 
+#: app/ui/help_topics.py
+msgid "En el menú Ver, pulsa «Girar vista»: las páginas se giran solo en la pantalla."
+msgstr "Ikusi menuan, sakatu «Biratu ikuspegia»: orrialdeak pantailan bakarrik biratzen dira."
+
 #: app/ui/main_window.py
 msgid "En esta página no hay imágenes que se puedan cambiar (puede que formen parte de un dibujo)."
 msgstr "Orrialde honetan ez dago aldatu daitekeen irudirik (agian marrazki baten zati dira)."
@@ -4219,6 +4313,10 @@ msgstr "Adoberen inprimaki bat da (XFA): kopietan, Adobek ere hemen ikusten dena
 msgid "Es una página normal: en ella puedes escribir, dibujar y hacer esquemas."
 msgstr "Orrialde normal bat da: bertan idatzi, marraztu eta eskemak egin ditzakezu."
 
+#: app/ui/help_topics.py
+msgid "Es una traducción automática: sirve para entender un texto; para algo importante, revísala."
+msgstr "Itzulpen automatikoa da: testu bat ulertzeko balio du; zerbait garrantzitsua bada, berrikusi."
+
 #: app/ui/my_data_dialog.py
 msgid "ES00 0000 0000 0000 0000 0000"
 msgstr "ES00 0000 0000 0000 0000 0000"
@@ -4458,6 +4556,10 @@ msgstr "leku apunte zuri"
 msgid "Espacio para las versiones"
 msgstr "Bertsioetarako lekua"
 
+#: app/core/translation.py
+msgid "Español"
+msgstr "Gaztelania"
+
 #: app/ui/settings_dialog.py
 msgid "Español o inglés (lo averigua solo)"
 msgstr "Gaztelania edo ingelesa (berak asmatzen du)"
@@ -4499,9 +4601,17 @@ msgstr "Alde bakoitzeko &neurri hau (milimetroak):"
 msgid "Esta lista tiene varias opciones elegidas y este programa aún no sabe cambiarla sin perder alguna. Rellénala con otro lector."
 msgstr "Zerrenda honek hainbat aukera ditu hautatuta eta programa honek oraindik ez daki aldatzen bat ere galdu gabe. Bete beste irakurgailu batekin."
 
+#: app/ui/translate_panel.py
+msgid "Esta página"
+msgstr "Orrialde hau"
+
 #: app/ui/main_window.py
 msgid "Esta página es una imagen (un escaneado): no tiene texto que seleccionar. Prueba «Reconocer texto» en el modo Anotar."
 msgstr "Orrialde hau irudi bat da (eskaneatu bat): ez du hautatzeko testurik. Probatu «Ezagutu testua» Oharrak hartu moduan."
+
+#: app/ui/translate_panel.py
+msgid "Esta página no tiene texto que se pueda leer: parece escaneada. Reconoce el texto primero y después se podrá traducir."
+msgstr "Orrialde honek ez du irakur daitekeen testurik: eskaneatua dirudi. Ezagutu lehenik testua, eta gero itzuli ahal izango da."
 
 #: app/ui/main_window.py
 msgid "Esta tabla está en un formato antiguo de Excel (.xls) o de LibreOffice (.ods). Ábrela y usa «Archivo → Guardar como» con el tipo «Libro de Excel (.xlsx)» o «CSV»; luego elige ese archivo."
@@ -4631,6 +4741,10 @@ msgstr "Inprimaki hau Adobe Readerren bakarrik betetzen da (XFA inprimakia)."
 msgid "Este giro sí cambia el archivo al guardar (al contrario que «Girar vista»)."
 msgstr "Biraketa honek fitxategia aldatzen du gordetzean («Biratu ikuspegia» ez bezala)."
 
+#: app/ui/translate_panel.py
+msgid "Este idioma todavía no se puede descargar."
+msgstr "Hizkuntza hau ezin da oraindik deskargatu."
+
 #: app/ui/signatures_dialog.py
 msgid "Este ordenador no conoce la autoridad que emitió el certificado. No significa que sea falsa: compruébala en VALIDe."
 msgstr "Ordenagailu honek ez du ezagutzen ziurtagiria jaulki zuen agintaritza. Horrek ez du esan nahi faltsua denik: egiaztatu VALIDe-n."
@@ -4694,6 +4808,10 @@ msgstr "Ziurtagiriz sinatuta dago: kopian sinadura horrek ez du balioko, beste f
 #: app/ui/main_window.py
 msgid "Están dañadas y no se han podido imprimir: {0}. Las demás ({1}) se han enviado a la impresora."
 msgstr "Hondatuta daude eta ezin izan dira inprimatu: {0}. Besteak ({1}) inprimagailura bidali dira."
+
+#: app/core/translation.py
+msgid "Euskera"
+msgstr "Euskara"
 
 #: app/ui/help_topics.py
 msgid "excel csv tabla lista clientes combinar correspondencia lote masivo varios plantilla carta circular recibos certificados diplomas serie"
@@ -5050,6 +5168,10 @@ msgstr "Ukitu gabeko argazkia"
 msgid "Fotos, en el orden de las páginas"
 msgstr "Argazkiak, orrialdeen ordenan"
 
+#: app/core/translation.py
+msgid "Francés"
+msgstr "Frantsesa"
+
 #: app/ui/main_window.py
 msgid "Funciones   Ctrl+K"
 msgstr "Funtzioak   Ctrl+K"
@@ -5061,6 +5183,10 @@ msgstr "Aurkitutako funtzioak"
 #: app/ui/keys_tab.py
 msgid "Función"
 msgstr "Funtzioa"
+
+#: app/core/translation.py
+msgid "Gallego"
+msgstr "Galiziera"
 
 #: app/ui/settings_dialog.py
 msgid "General"
@@ -5606,12 +5732,24 @@ msgid "Idioma al e&scribir:"
 msgstr "&Idazteko hizkuntza:"
 
 #: app/ui/settings_dialog.py
+msgid "Idioma al que se traduce"
+msgstr "Itzulpenaren hizkuntza"
+
+#: app/ui/settings_dialog.py
 msgid "Idioma del corrector"
 msgstr "Zuzentzailearen hizkuntza"
+
+#: app/ui/translate_panel.py
+msgid "Idioma del documento"
+msgstr "Dokumentuaren hizkuntza"
 
 #: app/ui/settings_dialog.py
 msgid "Idioma del texto de los escaneados"
 msgstr "Eskaneatuen testuaren hizkuntza"
+
+#: app/ui/settings_dialog.py
+msgid "Idiomas descargados para traducir"
+msgstr "Itzultzeko deskargatutako hizkuntzak"
 
 #: app/core/other_formats.py
 msgid "imagen"
@@ -5709,6 +5847,10 @@ msgstr "Errore-txostena kopiatuta. Itsatsi nahi duzun lekuan Ctrl+V-rekin."
 #: app/core/error_log.py
 msgid "Informe de error de {0}"
 msgstr "{0}(r)en errore-txostena"
+
+#: app/core/translation.py
+msgid "Inglés"
+msgstr "Ingelesa"
 
 #: app/ui/help_topics.py
 msgid "inglés english idioma lengua conocimiento de embarque bill of lading manifiesto manifest naviera consignataria factura extranjera ocr escaneado"
@@ -5812,6 +5954,10 @@ msgstr "Joan orrialdera"
 #: app/ui/side_panel.py
 msgid "Ir allí"
 msgstr "Joan hara"
+
+#: app/core/translation.py
+msgid "Italiano"
+msgstr "Italiera"
 
 #: app/ui/crop_dialog.py
 msgid "Izquierda:"
@@ -5950,6 +6096,10 @@ msgstr "Fitxak jatorrizkoaren izena darama («Informe.doc», «Informe.docx»), 
 #: app/ui/page_marks_dialog.py
 msgid "La primera lleva el &número:"
 msgstr "Lehenak &zenbaki hau darama:"
+
+#: app/ui/help_topics.py
+msgid "La primera vez con cada idioma, pulsa «Descargar»: se descarga una sola vez y después se traduce sin internet."
+msgstr "Hizkuntza bakoitzarekin lehen aldian, sakatu «Deskargatu»: behin bakarrik deskargatzen da, eta gero internetik gabe itzultzen da."
 
 #: app/ui/help_topics.py
 msgid "La primera vez que guardas en cada sesión, se conserva una copia de cómo estaba."
@@ -6191,6 +6341,10 @@ msgstr "Irakurri"
 msgid "Leer el texto de las páginas escaneadas para poder buscar, subrayar y copiar"
 msgstr "Irakurri eskaneatutako orrialdeen testua bilatu, azpimarratu eta kopiatu ahal izateko"
 
+#: app/ui/translate_panel.py
+msgid "Leer el texto de las páginas escaneadas para poder traducirlo"
+msgstr "Irakurri orrialde eskaneatuen testua, itzuli ahal izateko"
+
 #: app/ui/pdf_view.py
 msgid "Leer el texto…"
 msgstr "Irakurri testua…"
@@ -6232,12 +6386,17 @@ msgid "Letras que usa el documento"
 msgstr "Dokumentuak erabiltzen dituen letra-tipoak"
 
 #: app/ui/page_reader.py
+#: app/ui/translate_panel.py
 msgid "Leyendo la página {0}…"
 msgstr "{0}. orrialdea irakurtzen…"
 
 #: app/ui/library_window.py
 msgid "Leído"
 msgstr "Irakurrita"
+
+#: app/ui/settings_dialog.py
+msgid "Libera el espacio que ocupa. Si hace falta, se puede descargar otra vez."
+msgstr "Hartzen duen lekua askatzen du. Behar izanez gero, berriro deskarga daiteke."
 
 #: app/ui/keys_tab.py
 msgid "Libre."
@@ -6366,9 +6525,17 @@ msgstr "Moztutakoa ezkutatu bakarrik egiten da: fitxategiaren barruan jarraitzen
 msgid "Lo rellenado queda fijo en la página: se ve igual en cualquier programa y nadie lo cambia sin querer. Si hay que corregir algo, cámbialo en el original y prepáralo otra vez."
 msgstr "Betetakoa orrialdean finko geratzen da: edozein programatan berdin ikusten da eta inork ez du nahi gabe aldatzen. Zerbait zuzendu behar bada, aldatu jatorrizkoan eta prestatu berriro."
 
+#: app/ui/translate_panel.py
+msgid "Lo seleccionado"
+msgstr "Hautatutakoa"
+
 #: app/ui/pdf_view.py
 msgid "lo seleccionado"
 msgstr "hautatutakoa"
+
+#: app/ui/translate_panel.py
+msgid "Lo seleccionado no tiene texto que traducir."
+msgstr "Hautatutakoak ez du itzultzeko testurik."
 
 #: app/ui/main_window.py
 msgid "Lo subrayado y anotado, página a página."
@@ -6437,6 +6604,10 @@ msgstr "Dokumentuak zabalerara doituta irekitzen dira, baina inoiz ez % 125 bain
 #: app/ui/help_topics.py
 msgid "Los escaneados en inglés (cartas, contratos, facturas) se leen en inglés."
 msgstr "Ingelesezko eskaneatuak (gutunak, kontratuak, fakturak) ingelesez irakurtzen dira."
+
+#: app/ui/help_topics.py
+msgid "Los idiomas descargados se pueden borrar en Ajustes → General → Traducir."
+msgstr "Deskargatutako hizkuntzak Ezarpenak → Orokorra → Itzuli atalean ezaba daitezke."
 
 #: app/ui/crop_dialog.py
 msgid "Los márgenes &blancos (hasta lo impreso)"
@@ -6885,6 +7056,10 @@ msgstr "Beltza"
 msgid "Ningún escáner"
 msgstr "Eskanerrik ez"
 
+#: app/ui/settings_dialog.py
+msgid "Ningún idioma descargado. Cada uno se descarga desde «Traducir» la primera vez que hace falta."
+msgstr "Ez dago hizkuntzarik deskargatuta. Bakoitza «Itzuli» aukeratik deskargatzen da behar den lehen aldian."
+
 #: app/ui/properties_dialog.py
 msgid "No"
 msgstr "Ez"
@@ -7137,6 +7312,10 @@ msgstr "Ezin izan da kontsultatu. Egiaztatu interneteko konexioa."
 msgid "No se ha podido crear el PDF"
 msgstr "Ezin izan da PDFa sortu"
 
+#: app/ui/translate_panel.py
+msgid "No se ha podido descargar el idioma. Comprueba la conexión a internet y vuelve a intentarlo."
+msgstr "Ezin izan da hizkuntza deskargatu. Egiaztatu interneterako konexioa eta saiatu berriro."
+
 #: app/ui/main_window.py
 msgid "No se ha podido descargar la versión nueva. Sigues con la de siempre."
 msgstr "Ezin izan da bertsio berria deskargatu. Betikoarekin jarraitzen duzu."
@@ -7204,6 +7383,10 @@ msgstr "Ezin izan da «{0}» PDFtik atera. Egiaztatu karpeta badagoela eta berta
 #: app/ui/main_window.py
 msgid "No se ha podido terminar"
 msgstr "Ezin izan da amaitu"
+
+#: app/ui/translate_panel.py
+msgid "No se ha podido traducir. Prueba a descargar otra vez el idioma en Ajustes → General → Traducir."
+msgstr "Ezin izan da itzuli. Saiatu hizkuntza berriro deskargatzen Ezarpenak → Orokorra → Itzuli atalean."
 
 #: app/ui/main_window.py
 msgid "No se ha podido usar el certificado. Ningún documento se ha tocado."
@@ -7297,6 +7480,10 @@ msgstr "Ezin da dokumentua erakutsi"
 msgid "No se puede reconocer el texto"
 msgstr "Ezin da testua ezagutu"
 
+#: app/ui/translate_panel.py
+msgid "No se puede traducir: {0} → {1}."
+msgstr "Ezin da itzuli: {0} → {1}."
+
 #: app/ui/prepare_dialog.py
 msgid "No se puede: quien hizo este documento lo protegió, y un PDF/A no puede llevar protección."
 msgstr "Ezin da: dokumentu hau egin zuenak babestu egin zuen, eta PDF/A batek ezin du babesik izan."
@@ -7316,6 +7503,10 @@ msgstr "Ezin dira irudi gisa irakurri: {0}."
 #: app/ui/organize_dialogs.py
 msgid "No se pueden sustituir todas las páginas: para eso, abre el otro documento."
 msgstr "Ezin dira orrialde guztiak ordeztu: horretarako, ireki beste dokumentua."
+
+#: app/ui/translate_panel.py
+msgid "No se reconoce el idioma del texto. Elígelo en «De»."
+msgstr "Ez da testuaren hizkuntza ezagutzen. Aukeratu «Nondik» atalean."
 
 #: app/ui/signature_dialog.py
 msgid "No se ve ninguna firma en esa imagen. Prueba con una foto de la firma en tinta oscura sobre papel blanco."
@@ -7559,6 +7750,10 @@ msgstr "Ezkutatu oharrak"
 #: app/ui/help_topics.py
 msgid "ocultar censurar"
 msgstr "ezkutatu zentsuratu"
+
+#: app/ui/settings_dialog.py
+msgid "Ocupan {0} en total."
+msgstr "Guztira {0} hartzen dituzte."
 
 #: app/ui/settings_dialog.py
 msgid "Ofrecer &reconocer el texto al abrir un documento escaneado"
@@ -7824,6 +8019,14 @@ msgstr "Beste bat jartzeko, aukeratu barran zer den (Testua, Laukitxoa, Aukera, 
 #: app/ui/help_topics.py
 msgid "Para quitarla, pulsa Supr. Para poner otra en su lugar, clic derecho y «Sustituir la imagen…»: la nueva se pone derecha y del mismo tamaño, sin deformarse."
 msgstr "Kentzeko, sakatu Supr. Haren ordez beste bat jartzeko, eskuineko klik eta «Ordeztu irudia…»: berria zuzen eta tamaina berean jartzen da, deformatu gabe."
+
+#: app/ui/help_topics.py
+msgid "Para traducir solo un trozo, selecciónalo con el ratón, pulsa con el botón derecho y elige «Traducir»."
+msgstr "Zati bat bakarrik itzultzeko, hautatu saguarekin, sakatu eskuineko botoia eta aukeratu «Itzuli»."
+
+#: app/ui/translate_panel.py
+msgid "Para traducir {0} → {1} hay que descargarlo una sola vez ({2}). Después se traduce sin internet y el texto nunca sale de tu ordenador."
+msgstr "{0} → {1} itzultzeko, behin bakarrik deskargatu behar da ({2}). Gero internetik gabe itzultzen da, eta testua ez da inoiz zure ordenagailutik ateratzen."
 
 #: app/ui/organize_dialogs.py
 msgid "Para un escáner que solo lee una cara: escanea las de delante, da la vuelta al montón y escanea las de detrás en el mismo documento."
@@ -8147,6 +8350,10 @@ msgstr "Segurtasunagatik, programak (.exe, .js, .bat…) ez dira PDF batetik ire
 msgid "Portada &aparte"
 msgstr "Azala &bereizita"
 
+#: app/core/translation.py
+msgid "Portugués"
+msgstr "Portugesa"
+
 #: app/ui/settings_dialog.py
 msgid "Preguntar la primera vez"
 msgstr "Galdetu lehen aldian"
@@ -8463,10 +8670,6 @@ msgid "Pulsa «Firmar» → «Poner mis iniciales en todas las páginas»."
 msgstr "Sakatu «Sinatu» → «Jarri nire inizialak orrialde guztietan»."
 
 #: app/ui/help_topics.py
-msgid "Pulsa «Girar vista»: las páginas se giran solo en la pantalla."
-msgstr "Sakatu «Biratu ikuspegia»: orrialdeak pantailan bakarrik biratzen dira."
-
-#: app/ui/help_topics.py
 msgid "Pulsa «Guardar como» y elige nombre y carpeta: se crea una copia nueva."
 msgstr "Sakatu «Gorde honela» eta aukeratu izena eta karpeta: kopia berri bat sortzen da."
 
@@ -8575,6 +8778,10 @@ msgid "Pulsa «Terminar» y guarda: cualquiera puede rellenarlo en Adobe Reader,
 msgstr "Sakatu «Amaitu» eta gorde: edonork bete dezake Adobe Readerren, Edgen, nabigatzailean edo programa honetan."
 
 #: app/ui/help_topics.py
+msgid "Pulsa «Traducir» (en Leer): al lado del documento sale la página que estás leyendo traducida a tu idioma."
+msgstr "Sakatu «Itzuli» (Irakurri atalean): dokumentuaren ondoan irakurtzen ari zaren orrialdea agertzen da, zure hizkuntzara itzulita."
+
+#: app/ui/help_topics.py
 msgid "Pulsa «Unir» y añade los documentos; ordénalos subiendo, bajando o arrastrando."
 msgstr "Sakatu «Batu» eta gehitu dokumentuak; ordenatu igoz, jaitsiz edo arrastatuz."
 
@@ -8657,6 +8864,10 @@ msgstr "{0}/{1}. orrialdea"
 #: app/ui/main_window.py
 msgid "Página {0} de {1}…"
 msgstr "{0}/{1}. orrialdea…"
+
+#: app/ui/translate_panel.py
+msgid "Página {0}: {1}{2} → {3}."
+msgstr "{0}. orrialdea: {1}{2} → {3}."
 
 #: app/core/page_marks.py
 msgid "Página {página}"
@@ -8993,6 +9204,7 @@ msgstr "Ezagutu testurik gabeko eskaneatutako orrialdeak"
 #: app/ui/features.py
 #: app/ui/help_topics.py
 #: app/ui/ocr_banner.py
+#: app/ui/translate_panel.py
 msgid "Reconocer texto"
 msgstr "Ezagutu testua"
 
@@ -9578,6 +9790,18 @@ msgstr "Zure azpimarrak, oharrak, testuak eta marrazkiak kentzen dira ({0})."
 msgid "Se quitan tus subrayados, notas, textos, dibujos y marcadores ({0})."
 msgstr "Zure azpimarrak, oharrak, testuak, marrazkiak eta laster-markak kentzen dira ({0})."
 
+#: app/ui/help_topics.py
+msgid "Se traduce al idioma del programa; puedes elegir otro en «A»."
+msgstr "Programaren hizkuntzara itzultzen da; beste bat aukera dezakezu «Nora» atalean."
+
+#: app/ui/translate_panel.py
+msgid "Se traduce en tu ordenador: el texto no sale de él. Es una traducción automática: para algo importante, revísala."
+msgstr "Zure ordenagailuan itzultzen da: testua ez da handik ateratzen. Itzulpen automatikoa da: zerbait garrantzitsua bada, berrikusi."
+
+#: app/ui/help_topics.py
+msgid "Se traduce entre español, inglés, francés, alemán, italiano, portugués, catalán, euskera y gallego."
+msgstr "Gaztelania, ingelesa, frantsesa, alemana, italiera, portugesa, katalana, euskara eta galiziera artean itzultzen da."
+
 #: app/ui/prepare_dialog.py
 msgid "Se ven igual, pero ya no se pueden mover ni borrar. De las notas adhesivas queda el icono, no el texto de dentro."
 msgstr "Berdin ikusten dira, baina ezin dira mugitu edo ezabatu. Ohar itsaskorretatik ikonoa geratzen da, ez barruko testua."
@@ -9605,6 +9829,10 @@ msgstr "Ziurtagiriaren arabera, Windows-ek PINa behin edo sinadura bakoitzean es
 #: app/ui/main_window.py
 msgid "Selecciona antes el texto arrastrando el ratón sobre él."
 msgstr "Hautatu lehenik testua sagua gainetik arrastatuz."
+
+#: app/ui/translate_panel.py
+msgid "Selecciona con el ratón el texto que quieres traducir y pulsa aquí."
+msgstr "Hautatu saguarekin itzuli nahi duzun testua eta sakatu hemen."
 
 #: app/ui/help_topics.py
 msgid "Selecciona el texto y pulsa «Resaltar»."
@@ -10575,6 +10803,10 @@ msgstr "Dena"
 msgid "Todo se hace en tu ordenador."
 msgstr "Dena zure ordenagailuan egiten da."
 
+#: app/ui/help_topics.py
+msgid "Todo se hace en tu ordenador: el texto nunca sale de él. El documento no cambia."
+msgstr "Dena zure ordenagailuan egiten da: testua ez da inoiz handik ateratzen. Dokumentua ez da aldatzen."
+
 #: app/ui/annotation_panel.py
 msgid "Todos"
 msgstr "Guztiak"
@@ -10587,6 +10819,63 @@ msgstr "Karpeta bateko dokumentu guztiak: guztietan batera bilatu eta bakoitzean
 #: app/ui/help_topics.py
 msgid "Totales e importes que se calculan solos"
 msgstr "Berez kalkulatzen diren guztizkoak eta zenbatekoak"
+
+#: app/ui/translate_panel.py
+msgid "Traducción"
+msgstr "Itzulpena"
+
+#: app/ui/translate_panel.py
+msgid "Traducción copiada."
+msgstr "Itzulpena kopiatuta."
+
+#: app/ui/translate_panel.py
+msgid "Traducción detenida."
+msgstr "Itzulpena geldituta."
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "traducción traductor idioma inglés francés alemán italiano portugués catalán euskera gallego english translate lengua extranjera"
+msgstr "itzulpena itzultzailea hizkuntza ingelesa frantsesa alemana italiera portugesa katalana euskara galiziera gaztelania atzerriko translate"
+
+#: app/ui/translate_panel.py
+msgid "Traduciendo: {0} → {1}…"
+msgstr "Itzultzen: {0} → {1}…"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+#: app/ui/pdf_view.py
+#: app/ui/settings_dialog.py
+#: app/ui/translate_panel.py
+msgid "Traducir"
+msgstr "Itzuli"
+
+#: app/ui/settings_dialog.py
+msgid "Traducir &a:"
+msgstr "Itzuli &hona:"
+
+#: app/ui/translate_panel.py
+msgid "Traducir al idioma"
+msgstr "Itzuli hizkuntza honetara"
+
+#: app/ui/settings_dialog.py
+msgid "Traducir cada &página al pasar"
+msgstr "Itzuli &orrialde bakoitza pasatzean"
+
+#: app/ui/translate_panel.py
+msgid "Traducir cada página al pasar"
+msgstr "Itzuli orrialde bakoitza pasatzean"
+
+#: app/ui/translate_panel.py
+msgid "Traducir de nuevo"
+msgstr "Itzuli berriro"
+
+#: app/ui/translate_panel.py
+msgid "Traducir el texto que has seleccionado con el ratón"
+msgstr "Itzuli saguarekin hautatu duzun testua"
+
+#: app/ui/translate_panel.py
+msgid "Traducir la página que estás leyendo"
+msgstr "Itzuli irakurtzen ari zaren orrialdea"
 
 #: app/ui/help_topics.py
 msgid "Tras un apagón o un cierre inesperado"
@@ -10789,6 +11078,10 @@ msgstr "Testuaren gaineko marka bat ezin da kopiatu: bere hitzekin doa."
 msgid "Una página de este documento está escaneada (es una imagen, sin texto)."
 msgstr "Dokumentu honetako orrialde bat eskaneatuta dago (irudi bat da, testurik gabe)."
 
+#: app/ui/help_topics.py
+msgid "Una página escaneada no tiene texto: usa antes «Reconocer texto»."
+msgstr "Orrialde eskaneatu batek ez du testurik: erabili lehenik «Ezagutu testua»."
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 msgid "Unas palabras que llevan al sitio exacto de otro documento"
@@ -10913,6 +11206,11 @@ msgstr "Ikusi dokumentua handiago"
 #: app/ui/help_topics.py
 msgid "Ver el documento más pequeño"
 msgstr "Ikusi dokumentua txikiago"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "Ver la página o lo seleccionado en otro idioma, al lado; se traduce en tu ordenador, sin enviar el texto a internet"
+msgstr "Ikusi orrialdea edo hautatutakoa beste hizkuntza batean, ondoan; zure ordenagailuan itzultzen da, testua internetera bidali gabe"
 
 #: app/ui/tool_strip.py
 msgid "Ver las herramientas de la izquierda"
@@ -11097,6 +11395,10 @@ msgstr "Ezagutu berriro testua"
 #: app/ui/help_topics.py
 msgid "Volver a reconocer texto"
 msgstr "Ezagutu testua berriro"
+
+#: app/ui/translate_panel.py
+msgid "Volver a traducir con los idiomas elegidos"
+msgstr "Itzuli berriro aukeratutako hizkuntzekin"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -11463,9 +11765,17 @@ msgstr "{0} · {1}. or."
 msgid "{0} · {1}"
 msgstr "{0} · {1}"
 
+#: app/ui/settings_dialog.py
+msgid "{0} → {1} ({2})"
+msgstr "{0} → {1} ({2})"
+
 #: app/ui/main_window.py
 msgid "{0}: selecciona texto y queda marcado. Esc para dejarlo."
 msgstr "{0}: hautatu testua eta markatuta geratzen da. Esc uzteko."
+
+#: app/ui/translate_panel.py
+msgid "{0}{1} → {2}."
+msgstr "{0}{1} → {2}."
 
 #: app/core/page_marks.py
 msgid "{página} de {total}"
@@ -11590,6 +11900,10 @@ msgstr "«Segurtasuna» atalak egileak zer egiten uzten duen esaten du; «Letra-
 #: app/ui/help_topics.py
 msgid "«Sello «Recibido»: número de entrada…» elige si lleva número y hora, el siguiente número y un nombre encima, como el de tu empresa."
 msgstr "««Jasota» zigilua: sarrera-zenbakia…» aukerarekin zenbakia eta ordua eramango dituen, hurrengo zenbakia eta gainean izen bat, zure enpresarena adibidez, aukeratzen dituzu."
+
+#: app/ui/help_topics.py
+msgid "«Traducir» enseña al lado la página en tu idioma, sin enviar el texto a internet."
+msgstr "«Itzuli» aukerak orrialdea zure hizkuntzan erakusten du ondoan, testua internetera bidali gabe."
 
 #: app/ui/help_topics.py
 msgid "«Versiones anteriores» te deja volver a como estaba un PDF esta mañana."

@@ -199,9 +199,27 @@ MODELS: dict[tuple[str, str], Model] = _models(
         91147631,
         "9c81715837eee98a8c66d7dd7b4e9c440588fbe7562cec4a86968c69958e3b30",
     ),
-    ("en-fr", "en", "fr"),
-    ("en-de", "en", "de"),
-    ("en-it", "en", "it"),
+    (
+        "en-fr",
+        "en",
+        "fr",
+        79349023,
+        "3452f3264b3a4f6f05a416b75153646dcdb9d89abf76151a7e71309d3a96cf1c",
+    ),
+    (
+        "en-de",
+        "en",
+        "de",
+        78539935,
+        "99106c64e79247bdd8219d7157be5fd6d44fff3201937d232d94a45ff8c309c0",
+    ),
+    (
+        "en-it",
+        "en",
+        "it",
+        90952148,
+        "fd6bb6ff3f4e313ad200ead56e5512a5a4fa9d33afb565a22f6cdf3514e59578",
+    ),
     (
         "ROMANCE-en",
         "pt",
@@ -209,7 +227,13 @@ MODELS: dict[tuple[str, str], Model] = _models(
         82294765,
         "8187199186ad2b2381cab5b58546c8e36f70dd88dcc0c214d033f51328e02e6e",
     ),
-    ("en-ROMANCE", "en", "pt"),
+    (
+        "en-ROMANCE",
+        "en",
+        "pt",
+        82290396,
+        "5aabfa97a98d08bff8e5d8e3b3b71ff9127869385ec29fc012a585d2c406f2b3",
+    ),
 )
 
 RELEASE_TAG = "modelos-traduccion-1"

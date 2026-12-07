@@ -359,7 +359,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         (
             "El idioma del documento se reconoce solo. Si no acierta, elígelo en «De».",
-            "Se traduce al idioma del programa; puedes elegir otro en «a».",
+            "Se traduce al idioma del programa; puedes elegir otro en «A».",
             "Con «Traducir cada página al pasar», al cambiar de página se traduce la nueva.",
             "Se traduce entre español, inglés, francés, alemán, italiano, portugués, "
             "catalán, euskera y gallego.",

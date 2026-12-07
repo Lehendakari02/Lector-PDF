@@ -121,6 +121,10 @@ msgstr "&Barra de ferramentas:"
 msgid "&Borrar anotación"
 msgstr "&Borrar anotación"
 
+#: app/ui/settings_dialog.py
+msgid "&Borrar el idioma"
+msgstr "&Borrar o idioma"
+
 #: app/ui/scan_dialog.py
 msgid "&Buscar"
 msgstr "&Buscar"
@@ -522,6 +526,10 @@ msgstr "&Volver ás lapelas da última vez"
 msgid "(dejarlo como está)"
 msgstr "(deixalo como está)"
 
+#: app/ui/translate_panel.py
+msgid "(detectado)"
+msgstr "(detectado)"
+
 #: app/ui/spelling.py
 msgid "(Sin sugerencias)"
 msgstr "(Sen suxestións)"
@@ -687,6 +695,10 @@ msgstr "A&xuda:"
 msgid "a4 papel escalar"
 msgstr "a4 papel escalar"
 
+#: app/ui/translate_panel.py
+msgid "A:"
+msgstr "A:"
+
 #: app/ui/page_marks_dialog.py
 msgid "Aba&jo:"
 msgstr "Abai&xo:"
@@ -824,6 +836,7 @@ msgid "Abre primero un documento de varias páginas."
 msgstr "Abre primeiro un documento de varias páxinas."
 
 #: app/ui/main_window.py
+#: app/ui/translate_panel.py
 msgid "Abre primero un documento."
 msgstr "Abre primeiro un documento."
 
@@ -1079,6 +1092,10 @@ msgstr "Ao abrir o programa volven as lapelas da última vez."
 msgid "Al abrir un PDF firmado, la barra de abajo lo dice."
 msgstr "Ao abrir un PDF asinado, a barra de abaixo dío."
 
+#: app/ui/translate_panel.py
+msgid "Al cambiar de página, se traduce la nueva sin pulsar nada"
+msgstr "Ao cambiar de páxina, tradúcese a nova sen premer nada"
+
 #: app/ui/settings_dialog.py
 msgid "Al cerrar con cambios sin guardar"
 msgstr "Ao pechar con cambios sen gardar"
@@ -1140,6 +1157,10 @@ msgstr "Afastar"
 #: app/ui/zoom_control.py
 msgid "Alejar (Ctrl+rueda)"
 msgstr "Afastar (Ctrl+roda)"
+
+#: app/core/translation.py
+msgid "Alemán"
+msgstr "Alemán"
 
 #: app/ui/error_reporting.py
 msgid "Algo ha fallado, pero el programa sigue abierto."
@@ -1750,6 +1771,10 @@ msgstr "Bo saber"
 msgid "buscador funciones dónde está"
 msgstr "buscador funcións onde está"
 
+#: app/ui/translate_panel.py
+msgid "Buscando el idioma del documento…"
+msgstr "Buscando o idioma do documento…"
+
 #: app/ui/library_window.py
 msgid "Buscando en {0} documentos…"
 msgstr "Buscando en {0} documentos…"
@@ -2170,6 +2195,10 @@ msgstr "Cartafol: {0}"
 msgid "Casilla"
 msgstr "Caixa"
 
+#: app/core/translation.py
+msgid "Catalán"
+msgstr "Catalán"
+
 #: app/ui/field_dialog.py
 msgid "Centrado"
 msgstr "Centrado"
@@ -2187,6 +2216,7 @@ msgstr "Centrado"
 #: app/ui/settings_dialog.py
 #: app/ui/side_panel.py
 #: app/ui/signatures_dialog.py
+#: app/ui/translate_panel.py
 #: app/ui/versions_dialog.py
 msgid "Cerrar"
 msgstr "Pechar"
@@ -2198,6 +2228,10 @@ msgstr "Pechar o panel (F4)"
 #: app/ui/search_panel.py
 msgid "Cerrar la búsqueda (Esc)"
 msgstr "Pechar a busca (Esc)"
+
+#: app/ui/translate_panel.py
+msgid "Cerrar la traducción (Esc)"
+msgstr "Pechar a tradución (Esc)"
 
 #: app/ui/main_window.py
 msgid "Cerrar las de la derecha"
@@ -2489,6 +2523,10 @@ msgstr "Con «Portada á parte» (Menú → Ver) a primeira páxina vai soa, com
 msgid "Con «Seleccionar», haz clic en un campo para moverlo, tira de una esquina para cambiar su tamaño, o pulsa Intro (o doble clic) para cambiar su nombre, sus opciones, si es obligatorio y demás."
 msgstr "Con «Seleccionar», fai clic nun campo para movelo, tira dunha esquina para cambiar o seu tamaño, ou preme Intro (ou dobre clic) para cambiar o seu nome, as súas opcións, se é obrigatorio e demais."
 
+#: app/ui/help_topics.py
+msgid "Con «Traducir cada página al pasar», al cambiar de página se traduce la nueva."
+msgstr "Con «Traducir cada páxina ao pasar», ao cambiar de páxina tradúcese a nova."
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 #: app/ui/main_window.py
@@ -2606,6 +2644,10 @@ msgstr "Copiar a anotación"
 #: app/ui/main_window.py
 msgid "Copiar la ruta del archivo"
 msgstr "Copiar a ruta do ficheiro"
+
+#: app/ui/translate_panel.py
+msgid "Copiar la traducción"
+msgstr "Copiar a tradución"
 
 #: app/ui/side_panel.py
 msgid "Copiar página"
@@ -2912,6 +2954,10 @@ msgstr "de {0}"
 msgid "De&sde la"
 msgstr "De&sde a"
 
+#: app/ui/translate_panel.py
+msgid "De:"
+msgstr "De:"
+
 #: app/ui/help_topics.py
 msgid "Debajo se pone la fecha de hoy (se puede quitar en el menú de Firmar)."
 msgstr "Debaixo ponse a data de hoxe (pódese quitar no menú de Asinar)."
@@ -2970,9 +3016,25 @@ msgstr "Dereita:"
 msgid "Descarga de la versión nueva"
 msgstr "Descarga da versión nova"
 
+#: app/ui/translate_panel.py
+msgid "Descarga detenida."
+msgstr "Descarga detida."
+
+#: app/ui/translate_panel.py
+msgid "Descargando el idioma…"
+msgstr "Descargando o idioma…"
+
+#: app/ui/translate_panel.py
+msgid "Descargando el idioma… {0} de {1}"
+msgstr "Descargando o idioma… {0} de {1}"
+
 #: app/ui/updater.py
 msgid "Descargando la versión nueva… {0} %"
 msgstr "Descargando a versión nova… {0} %"
+
+#: app/ui/translate_panel.py
+msgid "Descargar ({0})"
+msgstr "Descargar ({0})"
 
 #: app/ui/help_topics.py
 msgid "descartar todo deshacer todo"
@@ -3097,6 +3159,14 @@ msgstr "Despois, «Encher o formulario cos meus datos» pon cada dato no seu cam
 #: app/ui/scan_dialog.py
 msgid "Detalle: {0}"
 msgstr "Detalle: {0}"
+
+#: app/ui/translate_panel.py
+msgid "Detectar el idioma"
+msgstr "Detectar o idioma"
+
+#: app/ui/translate_panel.py
+msgid "Detener"
+msgstr "Deter"
 
 #: app/ui/help_topics.py
 msgid "Di qué páginas de tu documento se quitan y cuáles del otro se ponen en su lugar, y pulsa «Sustituir»."
@@ -3524,9 +3594,25 @@ msgstr "O escáner non responde. Comproba que está aceso e conectado, e preme �
 msgid "El escáner se está calentando. Espera unos segundos y vuelve a probar."
 msgstr "O escáner estase quentando. Agarda uns segundos e volve probar."
 
+#: app/ui/translate_panel.py
+msgid "El idioma al que se traduce"
+msgstr "O idioma ao que se traduce"
+
 #: app/ui/settings_dialog.py
 msgid "El idioma de los menús, las ventanas y la ayuda"
 msgstr "O idioma dos menús, as xanelas e a axuda"
+
+#: app/ui/help_topics.py
+msgid "El idioma del documento se reconoce solo. Si no acierta, elígelo en «De»."
+msgstr "O idioma do documento recoñécese só. Se non acerta, escólleo en «De»."
+
+#: app/ui/settings_dialog.py
+msgid "El idioma del programa"
+msgstr "O idioma do programa"
+
+#: app/ui/translate_panel.py
+msgid "El idioma en que está escrito el texto"
+msgstr "O idioma en que está escrito o texto"
 
 #: app/ui/help_topics.py
 msgid "El lápiz hace todo lo que hace el ratón; la palma de la mano no pinta."
@@ -3631,6 +3717,10 @@ msgstr "O texto novo non cabe nesa liña. Proba cun máis curto; non se cambiou 
 #: app/ui/recognize_again_dialog.py
 msgid "El texto que ya tienen estas páginas se sustituye por uno nuevo. La página se ve igual y, con Deshacer, vuelve el texto de antes."
 msgstr "O texto que xa teñen estas páxinas substitúese por un novo. A páxina vese igual e, con Desfacer, volve o texto de antes."
+
+#: app/ui/translate_panel.py
+msgid "El texto ya está en este idioma: {0}."
+msgstr "O texto xa está neste idioma: {0}."
 
 #: app/ui/help_topics.py
 msgid "El título es lo que enseñan Adobe y el navegador arriba al abrirlo."
@@ -3956,6 +4046,10 @@ msgstr "No espazo novo podes escribir e debuxar os teus apuntamentos."
 msgid "En el menú están «Relleno claro» y «Línea discontinua»."
 msgstr "No menú están «Recheo claro» e «Liña descontinua»."
 
+#: app/ui/help_topics.py
+msgid "En el menú Ver, pulsa «Girar vista»: las páginas se giran solo en la pantalla."
+msgstr "No menú Ver, preme «Xirar vista»: as páxinas xíranse só na pantalla."
+
 #: app/ui/main_window.py
 msgid "En esta página no hay imágenes que se puedan cambiar (puede que formen parte de un dibujo)."
 msgstr "Nesta páxina non hai imaxes que se poidan cambiar (pode que formen parte dun debuxo)."
@@ -4219,6 +4313,10 @@ msgstr "É un formulario de Adobe (XFA): nas copias, tamén Adobe amosará o que
 msgid "Es una página normal: en ella puedes escribir, dibujar y hacer esquemas."
 msgstr "É unha páxina normal: nela podes escribir, debuxar e facer esquemas."
 
+#: app/ui/help_topics.py
+msgid "Es una traducción automática: sirve para entender un texto; para algo importante, revísala."
+msgstr "É unha tradución automática: serve para entender un texto; para algo importante, revísaa."
+
 #: app/ui/my_data_dialog.py
 msgid "ES00 0000 0000 0000 0000 0000"
 msgstr "ES00 0000 0000 0000 0000 0000"
@@ -4458,6 +4556,10 @@ msgstr "espazo apuntamentos branco"
 msgid "Espacio para las versiones"
 msgstr "Espazo para as versións"
 
+#: app/core/translation.py
+msgid "Español"
+msgstr "Castelán"
+
 #: app/ui/settings_dialog.py
 msgid "Español o inglés (lo averigua solo)"
 msgstr "Español ou inglés (descóbreo só)"
@@ -4499,9 +4601,17 @@ msgstr "Esta &medida de cada lado (milímetros):"
 msgid "Esta lista tiene varias opciones elegidas y este programa aún no sabe cambiarla sin perder alguna. Rellénala con otro lector."
 msgstr "Esta lista ten varias opcións escollidas e este programa aínda non sabe cambiala sen perder algunha. Énchea con outro lector."
 
+#: app/ui/translate_panel.py
+msgid "Esta página"
+msgstr "Esta páxina"
+
 #: app/ui/main_window.py
 msgid "Esta página es una imagen (un escaneado): no tiene texto que seleccionar. Prueba «Reconocer texto» en el modo Anotar."
 msgstr "Esta páxina é unha imaxe (un escaneado): non ten texto que seleccionar. Proba «Recoñecer texto» no modo Anotar."
+
+#: app/ui/translate_panel.py
+msgid "Esta página no tiene texto que se pueda leer: parece escaneada. Reconoce el texto primero y después se podrá traducir."
+msgstr "Esta páxina non ten texto que se poida ler: parece escaneada. Recoñece primeiro o texto e despois poderase traducir."
 
 #: app/ui/main_window.py
 msgid "Esta tabla está en un formato antiguo de Excel (.xls) o de LibreOffice (.ods). Ábrela y usa «Archivo → Guardar como» con el tipo «Libro de Excel (.xlsx)» o «CSV»; luego elige ese archivo."
@@ -4631,6 +4741,10 @@ msgstr "Este formulario só se enche en Adobe Reader (formulario XFA)."
 msgid "Este giro sí cambia el archivo al guardar (al contrario que «Girar vista»)."
 msgstr "Este xiro si cambia o ficheiro ao gardar (ao contrario que «Xirar vista»)."
 
+#: app/ui/translate_panel.py
+msgid "Este idioma todavía no se puede descargar."
+msgstr "Este idioma aínda non se pode descargar."
+
 #: app/ui/signatures_dialog.py
 msgid "Este ordenador no conoce la autoridad que emitió el certificado. No significa que sea falsa: compruébala en VALIDe."
 msgstr "Este ordenador non coñece a autoridade que emitiu o certificado. Non significa que sexa falsa: compróbaa en VALIDe."
@@ -4694,6 +4808,10 @@ msgstr "Está asinado con certificado: na copia esa sinatura xa non valerá, por
 #: app/ui/main_window.py
 msgid "Están dañadas y no se han podido imprimir: {0}. Las demás ({1}) se han enviado a la impresora."
 msgstr "Están danadas e non se puideron imprimir: {0}. As demais ({1}) enviáronse á impresora."
+
+#: app/core/translation.py
+msgid "Euskera"
+msgstr "Éuscaro"
 
 #: app/ui/help_topics.py
 msgid "excel csv tabla lista clientes combinar correspondencia lote masivo varios plantilla carta circular recibos certificados diplomas serie"
@@ -5050,6 +5168,10 @@ msgstr "Foto sen retocar"
 msgid "Fotos, en el orden de las páginas"
 msgstr "Fotos, na orde das páxinas"
 
+#: app/core/translation.py
+msgid "Francés"
+msgstr "Francés"
+
 #: app/ui/main_window.py
 msgid "Funciones   Ctrl+K"
 msgstr "Funcións   Ctrl+K"
@@ -5061,6 +5183,10 @@ msgstr "Funcións atopadas"
 #: app/ui/keys_tab.py
 msgid "Función"
 msgstr "Función"
+
+#: app/core/translation.py
+msgid "Gallego"
+msgstr "Galego"
 
 #: app/ui/settings_dialog.py
 msgid "General"
@@ -5606,12 +5732,24 @@ msgid "Idioma al e&scribir:"
 msgstr "Idioma ao e&scribir:"
 
 #: app/ui/settings_dialog.py
+msgid "Idioma al que se traduce"
+msgstr "Idioma ao que se traduce"
+
+#: app/ui/settings_dialog.py
 msgid "Idioma del corrector"
 msgstr "Idioma do corrector"
+
+#: app/ui/translate_panel.py
+msgid "Idioma del documento"
+msgstr "Idioma do documento"
 
 #: app/ui/settings_dialog.py
 msgid "Idioma del texto de los escaneados"
 msgstr "Idioma do texto dos escaneados"
+
+#: app/ui/settings_dialog.py
+msgid "Idiomas descargados para traducir"
+msgstr "Idiomas descargados para traducir"
 
 #: app/core/other_formats.py
 msgid "imagen"
@@ -5709,6 +5847,10 @@ msgstr "Informe de erro copiado. Pégao onde queiras con Ctrl+V."
 #: app/core/error_log.py
 msgid "Informe de error de {0}"
 msgstr "Informe de erro de {0}"
+
+#: app/core/translation.py
+msgid "Inglés"
+msgstr "Inglés"
 
 #: app/ui/help_topics.py
 msgid "inglés english idioma lengua conocimiento de embarque bill of lading manifiesto manifest naviera consignataria factura extranjera ocr escaneado"
@@ -5812,6 +5954,10 @@ msgstr "Ir á páxina"
 #: app/ui/side_panel.py
 msgid "Ir allí"
 msgstr "Ir alí"
+
+#: app/core/translation.py
+msgid "Italiano"
+msgstr "Italiano"
 
 #: app/ui/crop_dialog.py
 msgid "Izquierda:"
@@ -5950,6 +6096,10 @@ msgstr "A lapela leva o nome do orixinal («Informe.doc», «Informe.docx»), pa
 #: app/ui/page_marks_dialog.py
 msgid "La primera lleva el &número:"
 msgstr "A primeira leva o &número:"
+
+#: app/ui/help_topics.py
+msgid "La primera vez con cada idioma, pulsa «Descargar»: se descarga una sola vez y después se traduce sin internet."
+msgstr "A primeira vez con cada idioma, preme «Descargar»: descárgase unha soa vez e despois tradúcese sen internet."
 
 #: app/ui/help_topics.py
 msgid "La primera vez que guardas en cada sesión, se conserva una copia de cómo estaba."
@@ -6191,6 +6341,10 @@ msgstr "Ler"
 msgid "Leer el texto de las páginas escaneadas para poder buscar, subrayar y copiar"
 msgstr "Ler o texto das páxinas escaneadas para poder buscar, subliñar e copiar"
 
+#: app/ui/translate_panel.py
+msgid "Leer el texto de las páginas escaneadas para poder traducirlo"
+msgstr "Ler o texto das páxinas escaneadas para poder traducilo"
+
 #: app/ui/pdf_view.py
 msgid "Leer el texto…"
 msgstr "Ler o texto…"
@@ -6232,12 +6386,17 @@ msgid "Letras que usa el documento"
 msgstr "Letras que usa o documento"
 
 #: app/ui/page_reader.py
+#: app/ui/translate_panel.py
 msgid "Leyendo la página {0}…"
 msgstr "Lendo a páxina {0}…"
 
 #: app/ui/library_window.py
 msgid "Leído"
 msgstr "Lido"
+
+#: app/ui/settings_dialog.py
+msgid "Libera el espacio que ocupa. Si hace falta, se puede descargar otra vez."
+msgstr "Libera o espazo que ocupa. Se fai falta, pódese descargar outra vez."
 
 #: app/ui/keys_tab.py
 msgid "Libre."
@@ -6366,9 +6525,17 @@ msgstr "O recortado só se agocha: segue dentro do ficheiro. Para borrar datos d
 msgid "Lo rellenado queda fijo en la página: se ve igual en cualquier programa y nadie lo cambia sin querer. Si hay que corregir algo, cámbialo en el original y prepáralo otra vez."
 msgstr "O enchido queda fixo na páxina: vese igual en calquera programa e ninguén o cambia sen querer. Se hai que corrixir algo, cámbiao no orixinal e prepárao outra vez."
 
+#: app/ui/translate_panel.py
+msgid "Lo seleccionado"
+msgstr "O seleccionado"
+
 #: app/ui/pdf_view.py
 msgid "lo seleccionado"
 msgstr "o seleccionado"
+
+#: app/ui/translate_panel.py
+msgid "Lo seleccionado no tiene texto que traducir."
+msgstr "O seleccionado non ten texto que traducir."
 
 #: app/ui/main_window.py
 msgid "Lo subrayado y anotado, página a página."
@@ -6437,6 +6604,10 @@ msgstr "Os documentos ábrense axustados ao ancho, pero nunca a máis do 125 %, 
 #: app/ui/help_topics.py
 msgid "Los escaneados en inglés (cartas, contratos, facturas) se leen en inglés."
 msgstr "Os escaneados en inglés (cartas, contratos, facturas) lense en inglés."
+
+#: app/ui/help_topics.py
+msgid "Los idiomas descargados se pueden borrar en Ajustes → General → Traducir."
+msgstr "Os idiomas descargados pódense borrar en Axustes → Xeral → Traducir."
 
 #: app/ui/crop_dialog.py
 msgid "Los márgenes &blancos (hasta lo impreso)"
@@ -6885,6 +7056,10 @@ msgstr "Negro"
 msgid "Ningún escáner"
 msgstr "Ningún escáner"
 
+#: app/ui/settings_dialog.py
+msgid "Ningún idioma descargado. Cada uno se descarga desde «Traducir» la primera vez que hace falta."
+msgstr "Ningún idioma descargado. Cada un descárgase desde «Traducir» a primeira vez que fai falta."
+
 #: app/ui/properties_dialog.py
 msgid "No"
 msgstr "Non"
@@ -7137,6 +7312,10 @@ msgstr "Non se puido consultar. Comproba a túa conexión a internet."
 msgid "No se ha podido crear el PDF"
 msgstr "Non se puido crear o PDF"
 
+#: app/ui/translate_panel.py
+msgid "No se ha podido descargar el idioma. Comprueba la conexión a internet y vuelve a intentarlo."
+msgstr "Non se puido descargar o idioma. Comproba a conexión a internet e volve intentalo."
+
 #: app/ui/main_window.py
 msgid "No se ha podido descargar la versión nueva. Sigues con la de siempre."
 msgstr "Non se puido descargar a versión nova. Segues coa de sempre."
@@ -7204,6 +7383,10 @@ msgstr "Non se puido sacar «{0}» do PDF. Comproba que o cartafol existe e que 
 #: app/ui/main_window.py
 msgid "No se ha podido terminar"
 msgstr "Non se puido rematar"
+
+#: app/ui/translate_panel.py
+msgid "No se ha podido traducir. Prueba a descargar otra vez el idioma en Ajustes → General → Traducir."
+msgstr "Non se puido traducir. Proba a descargar outra vez o idioma en Axustes → Xeral → Traducir."
 
 #: app/ui/main_window.py
 msgid "No se ha podido usar el certificado. Ningún documento se ha tocado."
@@ -7297,6 +7480,10 @@ msgstr "Non se pode amosar o documento"
 msgid "No se puede reconocer el texto"
 msgstr "Non se pode recoñecer o texto"
 
+#: app/ui/translate_panel.py
+msgid "No se puede traducir: {0} → {1}."
+msgstr "Non se pode traducir: {0} → {1}."
+
 #: app/ui/prepare_dialog.py
 msgid "No se puede: quien hizo este documento lo protegió, y un PDF/A no puede llevar protección."
 msgstr "Non se pode: quen fixo este documento protexeuno, e un PDF/A non pode levar protección."
@@ -7316,6 +7503,10 @@ msgstr "Non se poden ler como imaxe: {0}."
 #: app/ui/organize_dialogs.py
 msgid "No se pueden sustituir todas las páginas: para eso, abre el otro documento."
 msgstr "Non se poden substituír todas as páxinas: para iso, abre o outro documento."
+
+#: app/ui/translate_panel.py
+msgid "No se reconoce el idioma del texto. Elígelo en «De»."
+msgstr "Non se recoñece o idioma do texto. Escólleo en «De»."
 
 #: app/ui/signature_dialog.py
 msgid "No se ve ninguna firma en esa imagen. Prueba con una foto de la firma en tinta oscura sobre papel blanco."
@@ -7559,6 +7750,10 @@ msgstr "Agochar anotacións"
 #: app/ui/help_topics.py
 msgid "ocultar censurar"
 msgstr "agochar censurar"
+
+#: app/ui/settings_dialog.py
+msgid "Ocupan {0} en total."
+msgstr "Ocupan {0} en total."
 
 #: app/ui/settings_dialog.py
 msgid "Ofrecer &reconocer el texto al abrir un documento escaneado"
@@ -7824,6 +8019,14 @@ msgstr "Para poñer outro, escolle na barra que é (Texto, Caixa, Opción, Despr
 #: app/ui/help_topics.py
 msgid "Para quitarla, pulsa Supr. Para poner otra en su lugar, clic derecho y «Sustituir la imagen…»: la nueva se pone derecha y del mismo tamaño, sin deformarse."
 msgstr "Para quitala, preme Supr. Para poñer outra no seu lugar, clic dereito e «Substituír a imaxe…»: a nova ponse dereita e do mesmo tamaño, sen deformarse."
+
+#: app/ui/help_topics.py
+msgid "Para traducir solo un trozo, selecciónalo con el ratón, pulsa con el botón derecho y elige «Traducir»."
+msgstr "Para traducir só un anaco, selecciónao co rato, preme co botón dereito e escolle «Traducir»."
+
+#: app/ui/translate_panel.py
+msgid "Para traducir {0} → {1} hay que descargarlo una sola vez ({2}). Después se traduce sin internet y el texto nunca sale de tu ordenador."
+msgstr "Para traducir {0} → {1} hai que descargalo unha soa vez ({2}). Despois tradúcese sen internet e o texto nunca sae do teu ordenador."
 
 #: app/ui/organize_dialogs.py
 msgid "Para un escáner que solo lee una cara: escanea las de delante, da la vuelta al montón y escanea las de detrás en el mismo documento."
@@ -8147,6 +8350,10 @@ msgstr "Por seguridade, os programas (.exe, .js, .bat…) non se abren desde un 
 msgid "Portada &aparte"
 msgstr "Portada á &parte"
 
+#: app/core/translation.py
+msgid "Portugués"
+msgstr "Portugués"
+
 #: app/ui/settings_dialog.py
 msgid "Preguntar la primera vez"
 msgstr "Preguntar a primeira vez"
@@ -8463,10 +8670,6 @@ msgid "Pulsa «Firmar» → «Poner mis iniciales en todas las páginas»."
 msgstr "Preme «Asinar» → «Poñer as miñas iniciais en todas as páxinas»."
 
 #: app/ui/help_topics.py
-msgid "Pulsa «Girar vista»: las páginas se giran solo en la pantalla."
-msgstr "Preme «Xirar vista»: as páxinas xíranse só na pantalla."
-
-#: app/ui/help_topics.py
 msgid "Pulsa «Guardar como» y elige nombre y carpeta: se crea una copia nueva."
 msgstr "Preme «Gardar como» e escolle nome e cartafol: créase unha copia nova."
 
@@ -8575,6 +8778,10 @@ msgid "Pulsa «Terminar» y guarda: cualquiera puede rellenarlo en Adobe Reader,
 msgstr "Preme «Rematar» e garda: calquera pode enchelo en Adobe Reader, Edge, o navegador ou este programa."
 
 #: app/ui/help_topics.py
+msgid "Pulsa «Traducir» (en Leer): al lado del documento sale la página que estás leyendo traducida a tu idioma."
+msgstr "Preme «Traducir» (en Ler): ao lado do documento sae a páxina que estás a ler traducida ao teu idioma."
+
+#: app/ui/help_topics.py
 msgid "Pulsa «Unir» y añade los documentos; ordénalos subiendo, bajando o arrastrando."
 msgstr "Preme «Unir» e engade os documentos; ordénaos subindo, baixando ou arrastrando."
 
@@ -8657,6 +8864,10 @@ msgstr "Páxina {0} de {1}"
 #: app/ui/main_window.py
 msgid "Página {0} de {1}…"
 msgstr "Páxina {0} de {1}…"
+
+#: app/ui/translate_panel.py
+msgid "Página {0}: {1}{2} → {3}."
+msgstr "Páxina {0}: {1}{2} → {3}."
 
 #: app/core/page_marks.py
 msgid "Página {página}"
@@ -8993,6 +9204,7 @@ msgstr "Recoñecer as páxinas escaneadas sen texto"
 #: app/ui/features.py
 #: app/ui/help_topics.py
 #: app/ui/ocr_banner.py
+#: app/ui/translate_panel.py
 msgid "Reconocer texto"
 msgstr "Recoñecer texto"
 
@@ -9578,6 +9790,18 @@ msgstr "Quítanse os teus subliñados, notas, textos e debuxos ({0})."
 msgid "Se quitan tus subrayados, notas, textos, dibujos y marcadores ({0})."
 msgstr "Quítanse os teus subliñados, notas, textos, debuxos e marcadores ({0})."
 
+#: app/ui/help_topics.py
+msgid "Se traduce al idioma del programa; puedes elegir otro en «A»."
+msgstr "Tradúcese ao idioma do programa; podes escoller outro en «A»."
+
+#: app/ui/translate_panel.py
+msgid "Se traduce en tu ordenador: el texto no sale de él. Es una traducción automática: para algo importante, revísala."
+msgstr "Tradúcese no teu ordenador: o texto non sae del. É unha tradución automática: para algo importante, revísaa."
+
+#: app/ui/help_topics.py
+msgid "Se traduce entre español, inglés, francés, alemán, italiano, portugués, catalán, euskera y gallego."
+msgstr "Tradúcese entre castelán, inglés, francés, alemán, italiano, portugués, catalán, éuscaro e galego."
+
 #: app/ui/prepare_dialog.py
 msgid "Se ven igual, pero ya no se pueden mover ni borrar. De las notas adhesivas queda el icono, no el texto de dentro."
 msgstr "Vense igual, pero xa non se poden mover nin borrar. Das notas adhesivas queda a icona, non o texto de dentro."
@@ -9605,6 +9829,10 @@ msgstr "Segundo o certificado, Windows pide o PIN unha vez ou en cada sinatura."
 #: app/ui/main_window.py
 msgid "Selecciona antes el texto arrastrando el ratón sobre él."
 msgstr "Selecciona antes o texto arrastrando o rato sobre el."
+
+#: app/ui/translate_panel.py
+msgid "Selecciona con el ratón el texto que quieres traducir y pulsa aquí."
+msgstr "Selecciona co rato o texto que queres traducir e preme aquí."
 
 #: app/ui/help_topics.py
 msgid "Selecciona el texto y pulsa «Resaltar»."
@@ -10575,6 +10803,10 @@ msgstr "Todo"
 msgid "Todo se hace en tu ordenador."
 msgstr "Todo se fai no teu ordenador."
 
+#: app/ui/help_topics.py
+msgid "Todo se hace en tu ordenador: el texto nunca sale de él. El documento no cambia."
+msgstr "Todo se fai no teu ordenador: o texto nunca sae del. O documento non cambia."
+
 #: app/ui/annotation_panel.py
 msgid "Todos"
 msgstr "Todos"
@@ -10587,6 +10819,63 @@ msgstr "Todos os documentos dun cartafol: buscar en todos á vez e canto levas d
 #: app/ui/help_topics.py
 msgid "Totales e importes que se calculan solos"
 msgstr "Totais e importes que se calculan sós"
+
+#: app/ui/translate_panel.py
+msgid "Traducción"
+msgstr "Tradución"
+
+#: app/ui/translate_panel.py
+msgid "Traducción copiada."
+msgstr "Tradución copiada."
+
+#: app/ui/translate_panel.py
+msgid "Traducción detenida."
+msgstr "Tradución detida."
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "traducción traductor idioma inglés francés alemán italiano portugués catalán euskera gallego english translate lengua extranjera"
+msgstr "tradución tradutor idioma inglés francés alemán italiano portugués catalán éuscaro galego castelán lingua estranxeira translate"
+
+#: app/ui/translate_panel.py
+msgid "Traduciendo: {0} → {1}…"
+msgstr "Traducindo: {0} → {1}…"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+#: app/ui/pdf_view.py
+#: app/ui/settings_dialog.py
+#: app/ui/translate_panel.py
+msgid "Traducir"
+msgstr "Traducir"
+
+#: app/ui/settings_dialog.py
+msgid "Traducir &a:"
+msgstr "Traducir &a:"
+
+#: app/ui/translate_panel.py
+msgid "Traducir al idioma"
+msgstr "Traducir ao idioma"
+
+#: app/ui/settings_dialog.py
+msgid "Traducir cada &página al pasar"
+msgstr "Traducir cada &páxina ao pasar"
+
+#: app/ui/translate_panel.py
+msgid "Traducir cada página al pasar"
+msgstr "Traducir cada páxina ao pasar"
+
+#: app/ui/translate_panel.py
+msgid "Traducir de nuevo"
+msgstr "Traducir de novo"
+
+#: app/ui/translate_panel.py
+msgid "Traducir el texto que has seleccionado con el ratón"
+msgstr "Traducir o texto que seleccionaches co rato"
+
+#: app/ui/translate_panel.py
+msgid "Traducir la página que estás leyendo"
+msgstr "Traducir a páxina que estás a ler"
 
 #: app/ui/help_topics.py
 msgid "Tras un apagón o un cierre inesperado"
@@ -10789,6 +11078,10 @@ msgstr "Unha marca sobre o texto non se pode copiar: vai coas súas palabras."
 msgid "Una página de este documento está escaneada (es una imagen, sin texto)."
 msgstr "Unha páxina deste documento está escaneada (é unha imaxe, sen texto)."
 
+#: app/ui/help_topics.py
+msgid "Una página escaneada no tiene texto: usa antes «Reconocer texto»."
+msgstr "Unha páxina escaneada non ten texto: usa antes «Recoñecer texto»."
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 msgid "Unas palabras que llevan al sitio exacto de otro documento"
@@ -10913,6 +11206,11 @@ msgstr "Ver o documento máis grande"
 #: app/ui/help_topics.py
 msgid "Ver el documento más pequeño"
 msgstr "Ver o documento máis pequeno"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "Ver la página o lo seleccionado en otro idioma, al lado; se traduce en tu ordenador, sin enviar el texto a internet"
+msgstr "Ver a páxina ou o seleccionado noutro idioma, ao lado; tradúcese no teu ordenador, sen enviar o texto a internet"
 
 #: app/ui/tool_strip.py
 msgid "Ver las herramientas de la izquierda"
@@ -11097,6 +11395,10 @@ msgstr "Volver recoñecer o texto"
 #: app/ui/help_topics.py
 msgid "Volver a reconocer texto"
 msgstr "Volver recoñecer texto"
+
+#: app/ui/translate_panel.py
+msgid "Volver a traducir con los idiomas elegidos"
+msgstr "Volver traducir cos idiomas escollidos"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -11463,9 +11765,17 @@ msgstr "{0} · páx. {1}"
 msgid "{0} · {1}"
 msgstr "{0} · {1}"
 
+#: app/ui/settings_dialog.py
+msgid "{0} → {1} ({2})"
+msgstr "{0} → {1} ({2})"
+
 #: app/ui/main_window.py
 msgid "{0}: selecciona texto y queda marcado. Esc para dejarlo."
 msgstr "{0}: selecciona texto e queda marcado. Esc para deixalo."
+
+#: app/ui/translate_panel.py
+msgid "{0}{1} → {2}."
+msgstr "{0}{1} → {2}."
 
 #: app/core/page_marks.py
 msgid "{página} de {total}"
@@ -11590,6 +11900,10 @@ msgstr "«Seguridade» di que deixa facer o autor; «Letras», se van dentro do 
 #: app/ui/help_topics.py
 msgid "«Sello «Recibido»: número de entrada…» elige si lleva número y hora, el siguiente número y un nombre encima, como el de tu empresa."
 msgstr "«Selo «Recibido»: número de entrada…» escolle se leva número e hora, o seguinte número e un nome enriba, coma o da túa empresa."
+
+#: app/ui/help_topics.py
+msgid "«Traducir» enseña al lado la página en tu idioma, sin enviar el texto a internet."
+msgstr "«Traducir» amosa ao lado a páxina no teu idioma, sen enviar o texto a internet."
 
 #: app/ui/help_topics.py
 msgid "«Versiones anteriores» te deja volver a como estaba un PDF esta mañana."

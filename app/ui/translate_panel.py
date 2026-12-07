@@ -85,6 +85,10 @@ class TranslatePanel(QFrame):
         self._downloading = False
         self._busy = False
         self._done: OrderedDict[tuple, str] = OrderedDict()
+        # The language found in each document (by its view), for a few words
+        # selected that are too short to tell by themselves.
+        self._found_language: dict[int, str] = {}
+        self._detect_request: int | None = None
         # Tests replace this to download without the Internet.
         self.download_model = translation.download
         self._bridge = _Bridge(self)
@@ -179,9 +183,9 @@ class TranslatePanel(QFrame):
         header.addStretch(1)
         header.addWidget(self.close_button)
         languages = QHBoxLayout()
-        languages.addWidget(QLabel(self.tr("De")))
+        languages.addWidget(QLabel(self.tr("De:")))
         languages.addWidget(self.source_box, 1)
-        languages.addWidget(QLabel(self.tr("a")))
+        languages.addWidget(QLabel(self.tr("A:")))
         languages.addWidget(self.target_box, 1)
         what = QHBoxLayout()
         what.addWidget(self.page_button, 1)
@@ -380,6 +384,14 @@ class TranslatePanel(QFrame):
     # ---- the text arrives ------------------------------------------------
 
     def _text_given(self, request: int, text: str) -> None:
+        if request == self._detect_request:
+            self._detect_request = None
+            found = translation.detect_language(text)
+            if found is not None:
+                self._found_language[id(self.view)] = found
+            if self.source_text:
+                self._translate(self.source_text, may_look=False)
+            return
         if request != self._text_request:
             return
         self._text_request = None
@@ -407,11 +419,20 @@ class TranslatePanel(QFrame):
             self._busy = False
             self._working(False)
 
-    def _translate(self, text: str) -> None:
+    def _translate(self, text: str, may_look: bool = True) -> None:
         self._drop_running()
         self.recognise_button.hide()
         self.download_button.hide()
         source = self.source or translation.detect_language(text)
+        if source is not None and not self.source and self.view is not None:
+            self._found_language[id(self.view)] = source
+        if source is None and self.view is not None:
+            source = self._found_language.get(id(self.view))
+            if source is None and may_look and self.view.page_count:
+                # A few words: the language of the page they are on tells.
+                self._detect_request = self.view.request_page_text(self.view.current_page)
+                self._say(self.tr("Buscando el idioma del documento…"))
+                return
         if source is None:
             self._show_result("")
             self._say(self.tr("No se reconoce el idioma del texto. Elígelo en «De»."))
@@ -419,14 +440,16 @@ class TranslatePanel(QFrame):
         target = self.target
         if source == target:
             self._show_result(text)
-            self._say(self.tr("El texto ya está en {0}.").format(language_name(target).lower()))
+            self._say(
+                self.tr("El texto ya está en este idioma: {0}.").format(language_name(target))
+            )
             return
         models = translation.route(source, target)
         if models is None:
             self._show_result("")
             self._say(
-                self.tr("No se puede traducir del {0} al {1}.").format(
-                    language_name(source).lower(), language_name(target).lower()
+                self.tr("No se puede traducir: {0} → {1}.").format(
+                    language_name(source), language_name(target)
                 )
             )
             return
@@ -448,16 +471,16 @@ class TranslatePanel(QFrame):
         return (id(self.view), what, page)
 
     def _done_message(self, source: str, target: str) -> str:
-        detected = "" if self.source else self.tr(" (idioma detectado)")
+        detected = "" if self.source else " " + self.tr("(detectado)")
         if self.what == PAGE and self._asked and self._asked[1] is not None:
-            return self.tr("Página {0}, del {1}{2} al {3}.").format(
+            return self.tr("Página {0}: {1}{2} → {3}.").format(
                 self._asked[1] + 1,
-                language_name(source).lower(),
+                language_name(source),
                 detected,
-                language_name(target).lower(),
+                language_name(target),
             )
-        return self.tr("Del {0}{1} al {2}.").format(
-            language_name(source).lower(), detected, language_name(target).lower()
+        return self.tr("{0}{1} → {2}.").format(
+            language_name(source), detected, language_name(target)
         )
 
     # ---- translating in the background -----------------------------------
@@ -470,9 +493,7 @@ class TranslatePanel(QFrame):
         self._working(True)
         self.progress.setRange(0, 0)
         self._say(
-            self.tr("Traduciendo del {0} al {1}…").format(
-                language_name(source).lower(), language_name(target).lower()
-            )
+            self.tr("Traduciendo: {0} → {1}…").format(language_name(source), language_name(target))
         )
         self._running = (job, key, source, target)
         bridge = self._bridge
@@ -547,9 +568,9 @@ class TranslatePanel(QFrame):
         size = compress.size_text(translation.download_size(missing))
         self._say(
             self.tr(
-                "Para traducir del {0} al {1} hay que descargar este idioma una sola vez "
+                "Para traducir {0} → {1} hay que descargarlo una sola vez "
                 "({2}). Después se traduce sin internet y el texto nunca sale de tu ordenador."
-            ).format(language_name(source).lower(), language_name(target).lower(), size)
+            ).format(language_name(source), language_name(target), size)
         )
         self.download_button.setText(self.tr("Descargar ({0})").format(size))
         self.download_button.show()

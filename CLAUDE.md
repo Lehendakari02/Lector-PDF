@@ -41,7 +41,8 @@ Sin ánimo de lucro: se podrá compartir con familia, amigos o publicarse.
 1. **Todo en local.** Ningún documento sale del ordenador. Sin cuentas, sin nube, sin
    telemetría. Solo dos excepciones, ambas desactivables: el sello de tiempo de la
    firma con certificado y la comprobación (y descarga, si se pide) de nuevas
-   versiones en GitHub.
+   versiones en GitHub. (La descarga de un idioma de «Traducir», solo cuando
+   se pide y también desde GitHub, entra en la excepción del principio 8.)
    Para informar de fallos hay un registro de errores local y un botón "Copiar
    informe de error" que el usuario pega donde quiera; nunca se envía nada solo.
 2. **Sin muros de pago ni marcas de agua.**
@@ -371,6 +372,11 @@ ver «Trabajo de oficina».)
   y crear en GitHub una *Release* con la etiqueta `v` + ese número (p. ej. `v0.1.0`).
 - Licencia: **AGPL-3.0** (software libre, obligatoria por usar PyMuPDF; compatible con
   compartirlo gratis o hacerlo público).
+- **CTranslate2** (MIT) y **SentencePiece** (Apache 2.0): «Traducir» dentro
+  del ordenador (tarea R.11, elegido por Julen el 06/12/2026). Los modelos
+  OPUS-MT (CC-BY 4.0) no van en el programa: cada idioma se descarga cuando se
+  pide desde la Release `modelos-traduccion-1` del repositorio, con tamaño y
+  huella comprobados (ver «Notas de R.11» en `PLAN.md`).
 - **veraPDF** (validador de PDF/A, Java): solo en las pruebas de GitHub, para
   comprobar «Guardar como PDF/A». Nunca va dentro del programa.
 - **Tesseract** (Apache 2.0) con los idiomas español e inglés, incluido en el

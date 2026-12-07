@@ -113,6 +113,10 @@ ICONS: dict[str, str] = {
         '<path d="M7 17H6a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1"/>'
         '<path d="M7 14h10v6H7z"/>'
     ),
+    "translate": (
+        '<path d="M3 5h10M8 3v2M5 5c0 4 3 7 7 8M11 5c-1 4-4 7-8 8"/>'
+        '<path d="M13 21l4-10 4 10M14.5 17h5"/>'
+    ),
     "email": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
     # Anotar
     "undo": '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/>',

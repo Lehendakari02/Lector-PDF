@@ -353,3 +353,21 @@ pasar.
    más ligera»: el adjunto ocupa menos y el PDF original no cambia.
 5. Con el Outlook nuevo: si no adjunta el PDF, dice que no ha podido y ofrece
    el navegador.
+
+
+## Traducir (R.11, 07/12/2026)
+
+1. Abrir un PDF en inglés → Leer → «Traducir» → sale el panel a la derecha y
+   pide descargar el idioma (unos 80 MB). «Descargar» → al terminar sale la
+   página traducida al español y dice «Página 1: Inglés (detectado) →
+   Español».
+2. Desconectar el wifi → pasar de página → se traduce la nueva sin internet.
+3. Seleccionar un párrafo → clic derecho → «Traducir» → solo ese trozo.
+4. En «A» elegir Gallego → descarga el otro idioma y lo traduce pasando por
+   el español.
+5. Un PDF escaneado → «Traducir» → ofrece «Reconocer texto».
+6. Ajustes → General → Traducir → aparecen los idiomas descargados con lo que
+   ocupan; «Borrar el idioma» los quita.
+7. Comprobar que el programa va igual de rápido al abrir que antes (el motor
+   solo se carga al traducir) y cuánto tarda en traducir una página llena en
+   tu ordenador.
