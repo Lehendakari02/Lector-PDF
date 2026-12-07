@@ -99,7 +99,11 @@ def test_save_as_moves_the_document_to_the_new_file(copy_of, tmp_path):
     try:
         assert highlights(target) == 1
         assert path.read_bytes() == before, "the first file stays as it was"
-        assert Path(doc.name) == target
+        # The document goes on from what was written in the new file (read
+        # whole into memory, so that another program cannot spoil it).
+        assert sum(1 for annot in doc[0].annots() if annot.type[1] == "Highlight") == 1
+        target.write_bytes(b"%PDF-1.4 rewritten by another program")
+        assert doc[0].get_text() == pymupdf.open(path)[0].get_text()
     finally:
         doc.close()
 

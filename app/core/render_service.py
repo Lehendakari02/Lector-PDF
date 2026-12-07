@@ -328,14 +328,38 @@ def _same_file(first: str, second: str) -> bool:
         return os.path.normcase(os.path.abspath(first)) == os.path.normcase(os.path.abspath(second))
 
 
-def _open_checked(source, password: str | None):
-    """Open a PDF from a file name or from its bytes, with its password."""
+# Up to this size the open document is read whole into memory (see _open_pdf).
+IN_MEMORY_LIMIT = 512 * 1024 * 1024
+
+
+def _open_pdf(source):
+    """Open a PDF from its bytes or from a file name.
+
+    A file is read whole first. MuPDF otherwise keeps reading the file while
+    the document is open, a piece at a time as pages are needed, and when
+    another program rewrites the file meanwhile (the document is not locked)
+    those pieces come from the new file: the letters of a page not read yet
+    vanish. Read into memory, the document stays exactly as it was opened;
+    saving over a file changed outside is then asked (``save_checks``).
+    Only a huge file is still read from the disk, to spare the memory.
+    """
     import pymupdf
 
     if isinstance(source, bytes):
-        doc = pymupdf.open(stream=source, filetype="pdf")
-    else:
-        doc = pymupdf.open(source, filetype="pdf")
+        return pymupdf.open(stream=source, filetype="pdf")
+    try:
+        small = os.path.getsize(source) <= IN_MEMORY_LIMIT
+    except OSError:
+        small = False  # MuPDF gives the reason
+    if small:
+        with open(source, "rb") as file:
+            return pymupdf.open(stream=file.read(), filetype="pdf")
+    return pymupdf.open(source, filetype="pdf")
+
+
+def _open_checked(source, password: str | None):
+    """Open a PDF from a file name or from its bytes, with its password."""
+    doc = _open_pdf(source)
     if not doc.is_pdf:  # a picture or a web page with a PDF name (MuPDF opens it)
         doc.close()
         raise ValueError("not a PDF")
@@ -452,8 +476,6 @@ def _form_fields(doc) -> dict:
 
 def _worker_main(connection: Connection) -> None:
     """The helper process: open documents and draw the pages asked for."""
-    import pymupdf
-
     doc = None
     doc_path = doc_password = None  # where the open document lives, to save it
     wanted: list[tuple[int, float, int, bool]] = []
@@ -502,7 +524,7 @@ def _worker_main(connection: Connection) -> None:
                     doc.close()
                     doc = None
                 try:
-                    doc = pymupdf.open(path, filetype="pdf")
+                    doc = _open_pdf(path)
                     if doc.needs_pass and not (password and doc.authenticate(password)):
                         raise ValueError("password required")
                     if doc.page_count == 0:
