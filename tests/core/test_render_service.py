@@ -694,3 +694,39 @@ def test_after_writing_the_text_the_pages_are_searched_with_it(collector, sample
     collector.service.search("camion")
     collector.wait(lambda: hits)
     assert hits[0][0].page == 2
+
+
+def _rewritten_by_another_program(path):
+    """Write ``path`` again in place, as another program saving its changes
+    would: every page changed, every object somewhere else in the file."""
+    with pymupdf.open(path) as other:
+        for page in other:
+            page.draw_rect((50, 50, 300, 200), color=(0, 0, 0), fill=(0, 0, 0))
+        data = other.tobytes(garbage=4, deflate=True)
+    with open(path, "r+b") as file:  # in place, as Windows lets it be done
+        file.write(data)
+        file.truncate()
+
+
+def test_a_file_rewritten_by_another_program_keeps_its_text(collector, sample, tmp_path):
+    """Julen, 1.2.0: another program saved the PDF while it was open; each
+    page drawn afterwards came out blank (MuPDF read it from the new file)."""
+    path = tmp_path / "apuntes.pdf"
+    path.write_bytes(sample("boe.pdf").read_bytes())
+    collector.service.open(path)
+    collector.service.want([RenderRequest(0, 1.0)])
+    collector.wait(lambda: len(collector.pages) == 1)
+    _rewritten_by_another_program(path)
+    collector.service.want([RenderRequest(3, 1.0)])
+    collector.wait(lambda: len(collector.pages) == 2)
+    with pymupdf.open(sample("boe.pdf")) as doc:
+        assert collector.pages[1].samples == render_page(doc, 3, 1.0).samples
+
+
+def test_a_huge_file_is_still_read_from_the_disk(sample, monkeypatch):
+    monkeypatch.setattr(render_service, "IN_MEMORY_LIMIT", 10)
+    with render_service._open_pdf(str(sample("boe.pdf"))) as doc:
+        assert doc.name  # opened from the file, not from its bytes
+    monkeypatch.undo()
+    with render_service._open_pdf(str(sample("boe.pdf"))) as doc:
+        assert not doc.name
