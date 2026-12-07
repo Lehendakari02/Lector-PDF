@@ -69,6 +69,7 @@ def test_installed_data_folder_elsewhere(monkeypatch, tmp_path):
 def test_installed_data_folder_on_a_mac(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))  # the home folder, run on Windows
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "not-on-a-mac"))
     assert paths.data_dir() == tmp_path / "Library" / "Application Support" / "Papiro-PDF"
 
