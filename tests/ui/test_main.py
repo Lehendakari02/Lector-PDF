@@ -50,3 +50,27 @@ def test_check_print_option(sample, tmp_path):
     assert main(["papiro-pdf", CHECK_PRINT_FLAG, str(sample("boe.pdf"))]) == EXIT_PRINT_FAILED
     missing = str(tmp_path / "no-existe.pdf")
     assert main(["papiro-pdf", CHECK_PRINT_FLAG, missing, str(out)]) == EXIT_PRINT_FAILED
+
+
+def test_a_pdf_opened_from_the_finder_of_a_mac_reaches_the_window(qt_app, tmp_path):
+    # Task 7.3: macOS sends the file as an event, not on the command line.
+    from PySide6.QtCore import QCoreApplication
+    from PySide6.QtGui import QFileOpenEvent
+
+    from app.main import _FilesFromTheSystem, _OtherCopies
+
+    copies = _OtherCopies()
+    arrived = []
+    copies.files_arrived.connect(arrived.append)
+    catcher = _FilesFromTheSystem(copies)
+    qt_app.installEventFilter(catcher)
+    try:
+        pdf = str(tmp_path / "contrato.pdf")
+        QCoreApplication.sendEvent(qt_app, QFileOpenEvent(pdf))
+        assert arrived == []  # the window is not ready yet: it waits
+        copies.window_ready()
+        assert arrived == [[pdf]]
+        QCoreApplication.sendEvent(qt_app, QFileOpenEvent(pdf))
+        assert arrived == [[pdf], [pdf]]  # already open: straight to the window
+    finally:
+        qt_app.removeEventFilter(catcher)

@@ -30,6 +30,17 @@ def program_dir() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
+def resources_dir() -> Path:
+    """Folder with the files that go along with the program (licences…).
+
+    Next to the program on Windows; inside ``Papiro-PDF.app/Contents/Resources``
+    on a Mac, where Apple wants them (the program itself is in ``Contents/MacOS``).
+    """
+    if is_packaged() and sys.platform == "darwin":
+        return program_dir().parent / "Resources"
+    return program_dir()
+
+
 def is_portable() -> bool:
     """True for the portable version (see the module description)."""
     return is_packaged() and (program_dir() / PORTABLE_MARKER).is_file()

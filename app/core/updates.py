@@ -34,7 +34,16 @@ LATEST_URL = f"https://api.github.com/repos/{REPOSITORY}/releases/latest"
 DOWNLOAD_PREFIX = f"https://github.com/{REPOSITORY}/releases/download/"
 RELEASES_PAGE = f"https://github.com/{REPOSITORY}/releases"
 USER_AGENT = "Papiro-PDF"
-INSTALLER_SUFFIX = "-instalador.exe"
+
+
+# The file that updates an installed program, for each system. A Mac looks for
+# its own .dmg (task 7.5), so it is never offered the Windows installer; until
+# the releases carry one, a Mac finds nothing to update with.
+def installer_suffix(platform: str) -> str:
+    return "-mac.dmg" if platform == "darwin" else "-instalador.exe"
+
+
+INSTALLER_SUFFIX = installer_suffix(sys.platform)
 PORTABLE_SUFFIX = "-portatil.zip"
 CHECKSUMS_NAME = "SHA256SUMS.txt"
 EXE_NAME = "Papiro-PDF.exe"

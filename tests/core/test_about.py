@@ -34,10 +34,23 @@ def test_every_licence_the_notices_mention_is_there():
 
 def test_the_built_program_looks_next_to_itself(monkeypatch, tmp_path):
     monkeypatch.setattr(about, "is_packaged", lambda: True)
-    monkeypatch.setattr(about, "program_dir", lambda: tmp_path)
+    monkeypatch.setattr(about, "resources_dir", lambda: tmp_path)
     assert about.licence_folder() == tmp_path / "licencias"
     assert about.own_licence_file() == tmp_path / "licencias" / "AGPL-3.0.txt"
     assert about.notices_text() == ""  # missing files never break the window
+
+
+def test_on_a_mac_the_built_program_keeps_them_in_its_resources(monkeypatch, tmp_path):
+    from app.core import paths
+
+    program = tmp_path / "Papiro-PDF.app" / "Contents" / "MacOS" / "Papiro-PDF"
+    monkeypatch.setattr(paths.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(paths.sys, "executable", str(program))
+    monkeypatch.setattr(paths.sys, "platform", "darwin")
+    contents = (tmp_path / "Papiro-PDF.app" / "Contents").resolve()
+    assert paths.resources_dir() == contents / "Resources"
+    monkeypatch.setattr(paths.sys, "platform", "win32")
+    assert paths.resources_dir() == contents / "MacOS"
 
 
 def test_the_build_collects_the_licences_of_what_it_ships(tmp_path):

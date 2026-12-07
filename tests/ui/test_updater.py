@@ -20,6 +20,12 @@ INSTALLER = "Papiro-PDF-0.2.0-instalador.exe"
 PORTABLE = "Papiro-PDF-0.2.0-portatil.zip"
 
 
+@pytest.fixture(autouse=True)
+def as_on_windows(monkeypatch):
+    """These tests describe the Windows releases, on whatever system they run."""
+    monkeypatch.setattr(updates, "INSTALLER_SUFFIX", "-instalador.exe")
+
+
 def portable_zip() -> bytes:
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w") as archive:

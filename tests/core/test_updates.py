@@ -34,6 +34,23 @@ from app.core.updates import (
 PREFIX = updates.DOWNLOAD_PREFIX
 
 
+@pytest.fixture(autouse=True)
+def as_on_windows(monkeypatch):
+    """These tests describe the Windows releases, on whatever system they run."""
+    monkeypatch.setattr(updates, "INSTALLER_SUFFIX", "-instalador.exe")
+
+
+def test_a_mac_never_takes_the_windows_installer(monkeypatch):
+    assert updates.installer_suffix("darwin") == "-mac.dmg"
+    assert updates.installer_suffix("win32") == "-instalador.exe"
+    monkeypatch.setattr(updates, "INSTALLER_SUFFIX", updates.installer_suffix("darwin"))
+    release = parse_release(
+        github_release(assets=[github_asset("Papiro-PDF-0.2.0-instalador.exe")])
+    )
+    assert release.asset(portable=False) is None
+    assert not release.ready_for(portable=False)
+
+
 def github_release(tag="v0.2.0", assets=None, **more):
     return {
         "tag_name": tag,

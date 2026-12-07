@@ -2,12 +2,13 @@
 
 from pathlib import Path
 
-from app.core.paths import is_packaged, program_dir
+from app.core.paths import is_packaged, resources_dir
 
 SOURCE_URL = "https://github.com/Lehendakari02/Papiro-PDF"
 OWN_LICENCE_NAME = "AGPL-3.0.txt"
 NOTICES_NAME = "AVISOS.txt"
-# In the built program the licences sit in plain view, next to the ``.exe``.
+# In the built program the licences sit in plain view, next to the ``.exe``
+# (in ``Contents/Resources`` on a Mac).
 BUILT_FOLDER_NAME = "licencias"
 
 _SOURCE_FOLDER = Path(__file__).resolve().parents[1] / "recursos" / "licencias"
@@ -16,7 +17,7 @@ _SOURCE_FOLDER = Path(__file__).resolve().parents[1] / "recursos" / "licencias"
 def licence_folder() -> Path:
     """Folder with the notices and the text of every licence."""
     if is_packaged():
-        return program_dir() / BUILT_FOLDER_NAME
+        return resources_dir() / BUILT_FOLDER_NAME
     return _SOURCE_FOLDER
 
 
