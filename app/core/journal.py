@@ -29,6 +29,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.core import disk
 from app.core.commands import Command, CommandError, command_from_dict
 from app.core.history import file_key
 
@@ -142,7 +143,7 @@ class DocumentJournal:
                     file.seek(0, os.SEEK_END)
                 file.write((text + _line(line)).encode("utf-8"))
                 file.flush()
-                os.fsync(file.fileno())
+                disk.flush(file.fileno())
         except OSError:
             return False
         self._count += 1
@@ -349,7 +350,7 @@ def _write_whole(file: Path, lines: list[dict]) -> bool:
         with open(temporary, "w", encoding="utf-8") as out:
             out.writelines(_line(line) for line in lines)
             out.flush()
-            os.fsync(out.fileno())
+            disk.flush(out.fileno())
         os.replace(temporary, file)
     except OSError:
         _remove(temporary)

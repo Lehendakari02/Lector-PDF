@@ -214,3 +214,38 @@ def test_what_is_taken_away_is_not_left_hidden_in_the_file(tmp_path):
     assert b"12345678Z" not in path.read_bytes()
     with pymupdf.open(path) as doc:
         assert not any("FreeText" in doc.xref_object(x) for x in range(1, doc.xref_length()))
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows keeps them by itself")
+def test_saving_keeps_who_may_read_the_file(copy_of):
+    target = copy_of()
+    os.chmod(target, 0o600)
+    with pymupdf.open(target) as doc:
+        highlight_first_word(doc)
+        save_to(doc, target)
+    assert target.stat().st_mode & 0o777 == 0o600
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="Finder tags are a Mac thing")
+def test_saving_keeps_the_finder_tags_on_a_mac(copy_of):
+    target = copy_of()
+    name = "com.apple.metadata:_kMDItemUserTags"
+    subprocess.run(["xattr", "-w", name, "Rojo", str(target)], check=True)
+    with pymupdf.open(target) as doc:
+        highlight_first_word(doc)
+        save_to(doc, target)
+    shown = subprocess.run(["xattr", "-p", name, str(target)], capture_output=True, text=True)
+    assert shown.stdout.strip() == "Rojo"
+
+
+@pytest.mark.skipif(not hasattr(os, "setxattr"), reason="no extended attributes here")
+def test_saving_keeps_the_extended_attributes_on_linux(copy_of):
+    target = copy_of()
+    try:
+        os.setxattr(target, "user.papiro.prueba", b"hola")
+    except OSError:
+        pytest.skip("this disk does not keep extended attributes")
+    with pymupdf.open(target) as doc:
+        highlight_first_word(doc)
+        save_to(doc, target)
+    assert os.getxattr(target, "user.papiro.prueba") == b"hola"

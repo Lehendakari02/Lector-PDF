@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from app.core import disk
 from app.core.paths import data_dir
 
 SETTINGS_FILE_NAME = "ajustes.json"
@@ -124,7 +125,7 @@ class Settings:
             with temporary.open("w", encoding="utf-8") as file:
                 json.dump(self._values, file, ensure_ascii=False, indent=2)
                 file.flush()
-                os.fsync(file.fileno())
+                disk.flush(file.fileno())
             os.replace(temporary, self.path)
         except OSError:
             with contextlib.suppress(OSError):

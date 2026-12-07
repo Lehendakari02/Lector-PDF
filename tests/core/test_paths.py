@@ -66,6 +66,13 @@ def test_installed_data_folder_elsewhere(monkeypatch, tmp_path):
     assert paths.data_dir() == tmp_path / "Papiro-PDF"
 
 
+def test_installed_data_folder_on_a_mac(monkeypatch, tmp_path):
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "not-on-a-mac"))
+    assert paths.data_dir() == tmp_path / "Library" / "Application Support" / "Papiro-PDF"
+
+
 def test_data_dir_is_not_created_by_asking_for_it(monkeypatch, tmp_path):
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))

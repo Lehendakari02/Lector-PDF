@@ -25,6 +25,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Protocol
 
+from app.core import disk
 from app.core.paths import data_dir
 from app.core.settings import Settings
 
@@ -222,7 +223,7 @@ class Speller:
             with open(temporary, "w", encoding="utf-8", newline="\n") as file:
                 file.write("".join(f"{word}\n" for word in self.own_words()))
                 file.flush()
-                os.fsync(file.fileno())
+                disk.flush(file.fileno())
             os.replace(temporary, path)
         except OSError:
             with contextlib.suppress(OSError):

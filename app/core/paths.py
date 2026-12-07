@@ -1,6 +1,8 @@
 """Where the program keeps its own files (settings, recovery journal, versions).
 
-Installed version: the user's local application data folder.
+Installed version: the user's local application data folder
+(``%LOCALAPPDATA%`` on Windows, ``~/Library/Application Support`` on a Mac and
+``$XDG_DATA_HOME`` or ``~/.local/share`` on Linux).
 Portable version: a folder next to the program, never ``%APPDATA%``, so it can
 run from a USB stick or a work computer without leaving anything behind.
 A build is portable when the file ``portable.txt`` sits next to the program.
@@ -37,6 +39,9 @@ def _data_root() -> Path:
     if sys.platform == "win32":
         base = os.environ.get("LOCALAPPDATA")
         return Path(base) if base else Path.home() / "AppData" / "Local"
+    if sys.platform == "darwin":
+        # Where every Mac program keeps its own files (Fase 7).
+        return Path.home() / "Library" / "Application Support"
     base = os.environ.get("XDG_DATA_HOME")
     return Path(base) if base else Path.home() / ".local" / "share"
 

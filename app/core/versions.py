@@ -19,6 +19,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.core import disk
 from app.core.history import file_key
 
 FOLDER_NAME = "versiones"
@@ -89,7 +90,7 @@ class Versions:
                 with open(document, "rb") as source, open(temporary, "wb") as out:
                     shutil.copyfileobj(source, out, CHUNK)
                     out.flush()
-                    os.fsync(out.fileno())
+                    disk.flush(out.fileno())
                 os.replace(temporary, target)
             except OSError:
                 _remove(temporary)
@@ -141,7 +142,7 @@ class Versions:
             with open(version.file, "rb") as source, open(temporary, "wb") as out:
                 shutil.copyfileobj(source, out, CHUNK)
                 out.flush()
-                os.fsync(out.fileno())
+                disk.flush(out.fileno())
             os.replace(temporary, target)
         except OSError as error:
             _remove(temporary)

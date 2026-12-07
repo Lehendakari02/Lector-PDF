@@ -161,11 +161,13 @@ def test_three_copies_started_at_once_end_in_one_window(tmp_path):
     names = ["boe.pdf", "formulario.pdf", "texto-dificil.pdf"]
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
     env["LOCALAPPDATA"] = env["XDG_DATA_HOME"] = str(tmp_path)
+    env["HOME"] = str(tmp_path)  # a Mac keeps its data under the home folder
     copies = [
         subprocess.Popen([sys.executable, "-m", "app.main", str(examples / name)], env=env)
         for name in names
     ]
-    settings = tmp_path / "Papiro-PDF" / "ajustes.json"
+    data = tmp_path / "Library" / "Application Support" if sys.platform == "darwin" else tmp_path
+    settings = data / "Papiro-PDF" / "ajustes.json"
     try:
         deadline = time.monotonic() + 90
         remembered = ""

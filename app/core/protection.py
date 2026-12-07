@@ -17,6 +17,7 @@ import os
 import re
 from pathlib import Path
 
+from app.core import disk
 from app.core.combine import CombineError, NeedsPassword, Source, _open
 
 MIN_LENGTH = 4  # characters
@@ -151,5 +152,5 @@ def protection_apart(path: str | Path, password: str | None = None) -> bool:
     with open(path, "ab") as file:
         file.write(part + ending)
         file.flush()
-        os.fsync(file.fileno())
+        disk.flush(file.fileno())
     return True
