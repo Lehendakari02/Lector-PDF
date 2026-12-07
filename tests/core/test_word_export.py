@@ -206,6 +206,64 @@ def test_hyphen_at_the_end_of_a_line_is_joined(tmp_path):
     )
 
 
+def test_a_line_that_stops_short_ends_its_paragraph(tmp_path):
+    """The BOE preamble (found on Julen's PC, 07/12/2026): a centred title,
+    and a short line without a full stop, are not glued to the next
+    paragraph, and the paragraph after them stays whole."""
+    paragraphs = _paragraphs(_boe_page_three(tmp_path))
+    assert "PREÁMBULO" in paragraphs
+    assert any(p.startswith("La Nación española, deseando establecer") for p in paragraphs)
+    assert any(
+        p.startswith("SABED:") and p.endswith("LA SIGUIENTE CONSTITUCIÓN:") for p in paragraphs
+    )
+    assert "Establecer una sociedad democrática avanzada, y" in paragraphs
+    assert any(
+        p.startswith("Colaborar") and p.endswith("pueblos de la Tierra.") for p in paragraphs
+    )
+
+
+def _boe_page_three(tmp_path: Path) -> bytes:
+    sample = Path(__file__).parents[1] / "ejemplos" / "boe.pdf"
+    target, _ = export_word(Source(sample), [2], tmp_path / "boe.docx")
+    return _parts(target)["word/document.xml"]
+
+
+def test_ragged_lines_of_a_narrow_column_stay_one_paragraph(tmp_path):
+    """Text aligned left in a narrow column leaves lines short when a long
+    word does not fit: that is no new paragraph."""
+    text = (
+        "Las administraciones públicas desarrollarán procedimientos interadministrativos "
+        "de colaboración, especialmente electrónicos, internacionalización, "
+        "responsabilidades extraordinariamente complejas e interdepartamentales. "
+    ) * 3
+    doc = pymupdf.open()
+    doc.new_page().insert_textbox(pymupdf.Rect(72, 72, 232, 800), text, fontsize=9)
+    doc.save(tmp_path / "estrecho.pdf")
+    target, _ = export_word(Source(tmp_path / "estrecho.pdf"), [0], tmp_path / "estrecho.docx")
+    paragraphs = [p for p in _paragraphs(_parts(target)["word/document.xml"]) if p]
+    assert len(paragraphs) == 1
+
+
+def test_a_title_over_two_columns_goes_before_them(tmp_path):
+    """A title narrower than one column, above both (found on Julen's PC):
+    it comes first, and both columns start below it."""
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.insert_text((72, 70), "CONTRATO DE ALQUILER", fontsize=15, fontname="hebo")
+    for left in (72, 310):
+        page.insert_textbox(
+            pymupdf.Rect(left, 100, left + 218, 760), TEXT * 6, fontsize=10, align=3
+        )
+    doc.save(tmp_path / "contrato.pdf")
+    target, _ = export_word(Source(tmp_path / "contrato.pdf"), [0], tmp_path / "contrato.docx")
+    body = _parts(target)["word/document.xml"].decode()
+    title = body.index("CONTRATO DE ALQUILER")
+    paragraph = body[body.rfind("<w:p>", 0, title) : title]
+    assert "<w:sectPr>" in paragraph, "the title ends a section of its own"
+    assert 'w:num="2"' not in paragraph
+    assert 'w:num="2"' in body[title:], "the clauses still go in two columns"
+
+
 def test_an_index_keeps_its_dots_and_numbers_in_line(tmp_path):
     doc = pymupdf.open()
     page = doc.new_page()
