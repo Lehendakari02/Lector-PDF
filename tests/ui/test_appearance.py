@@ -1,6 +1,7 @@
 """Tests for the look of the program: icons, logo, images and the welcome page."""
 
 import struct
+import sys
 from pathlib import Path
 
 import pytest
@@ -339,5 +340,5 @@ def test_qt_s_own_buttons_are_in_spanish(qt_app):
     from PySide6.QtGui import QKeySequence
 
     shown = QKeySequence("Ctrl+S").toString(QKeySequence.SequenceFormat.NativeText)
-    assert shown == "Ctrl+S"
+    assert shown == ("⌘S" if sys.platform == "darwin" else "Ctrl+S")  # a Mac shows its symbols
     assert QCoreApplication.translate("MainWindow", "&Deshacer") == "&Deshacer"

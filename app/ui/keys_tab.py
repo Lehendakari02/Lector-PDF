@@ -9,6 +9,8 @@ on two functions would make both stop working). The keys that move through
 the document (arrows, Space, Esc…) cannot be given.
 """
 
+import sys
+
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QKeySequence
 from PySide6.QtWidgets import (
@@ -34,6 +36,7 @@ from app.core.tool_keys import TOOL_KEYS_SETTING, tool_keys_wanted
 from app.ui.key_names import shown
 
 ID_ROLE = Qt.ItemDataRole.UserRole
+KEYS_ROLE = Qt.ItemDataRole.UserRole + 1  # the keys as written everywhere
 
 
 def portable(sequence: QKeySequence) -> str:
@@ -41,6 +44,17 @@ def portable(sequence: QKeySequence) -> str:
     if sequence.isEmpty():
         return ""
     return QKeySequence(sequence[0]).toString(QKeySequence.SequenceFormat.PortableText)
+
+
+def _searchable(key: str) -> str:
+    """How a key can be looked for, besides how it is shown.
+
+    On a Mac the keys are shown with their symbols (⌘S), but people also
+    type «Ctrl+S» or «Cmd+S»; Qt writes the Command key as «Ctrl».
+    """
+    if sys.platform != "darwin":
+        return key
+    return f"{key} {key.replace('Ctrl+', 'Cmd+')}"
 
 
 class KeyCaptureDialog(QDialog):
@@ -212,6 +226,7 @@ class KeysTab(QWidget):
             for column in (1, 2):
                 key = keys[column - 1] if len(keys) >= column else ""
                 item.setText(column, shown(key) if key else "")
+            item.setData(0, KEYS_ROLE, " ".join(_searchable(key) for key in keys))
             changed = shortcuts.is_changed(self.settings, command_id)
             font = QFont(self.tree.font())
             font.setItalic(changed)  # what was changed by hand stands out
@@ -226,7 +241,8 @@ class KeysTab(QWidget):
             any_shown = False
             for row in range(group.childCount()):
                 item = group.child(row)
-                words = normalize_for_search(" ".join(item.text(c) for c in range(3)))
+                written = [item.text(c) for c in range(3)] + [item.data(0, KEYS_ROLE) or ""]
+                words = normalize_for_search(" ".join(written))
                 hidden = bool(wanted) and wanted not in words
                 item.setHidden(hidden)
                 any_shown |= not hidden

@@ -13,6 +13,7 @@ How it talks: the window sends the list of pages it wants, most urgent first.
 A new list replaces the old one, so pages scrolled past are never drawn.
 """
 
+import atexit
 import contextlib
 import multiprocessing
 import multiprocessing.connection
@@ -24,6 +25,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from multiprocessing.connection import Connection
 from pathlib import Path
+from weakref import WeakSet
 
 from app.core import attachments
 from app.core.annotation_list import Entry, document_entries
@@ -809,6 +811,24 @@ def _worker_main(connection: Connection) -> None:
             connection.send((failed, token, page_index, zoom, str(exc)))
 
 
+# Every service still alive, so that none outlives the program (see below).
+_LIVE_SERVICES: WeakSet = WeakSet()
+
+
+@atexit.register
+def _shut_down_all() -> None:
+    """Stop the helpers and the threads that read them before Python ends.
+
+    Python stops while the thread that reads a helper's results may still be
+    handing one over; if it then writes an error, Python can abort as it
+    closes (seen on Linux, Fase 7). Shutting each service down first ends
+    those threads in an orderly way. Safe if the window already did it.
+    """
+    for service in list(_LIVE_SERVICES):
+        with contextlib.suppress(Exception):
+            service.shutdown()
+
+
 class RenderService:
     """Owns the helper process and delivers drawn pages through callbacks.
 
@@ -854,6 +874,7 @@ class RenderService:
         on_page_images: Callable[[int, object], None] | None = None,
         on_form_design: Callable[[int, object], None] | None = None,
     ) -> None:
+        _LIVE_SERVICES.add(self)
         self._on_form_design = on_form_design or (lambda ask_id, found: None)
         self._design_id = 0
         self._on_page_images = on_page_images or (lambda ask_id, found: None)
