@@ -7,7 +7,7 @@ import sys
 import threading
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtCore import QEvent, QObject, QTimer, Signal
 from PySide6.QtWidgets import QApplication
 
 from app import APP_NAME, __version__
@@ -174,6 +174,29 @@ class _OtherCopies(QObject):
             self.files_arrived.emit(files)
 
 
+class _FilesFromTheSystem(QObject):
+    """PDF files the Mac asks the program to open (task 7.3).
+
+    On a Mac, a PDF opened from Finder (double click, «Abrir con», dropped on
+    the icon in the Dock) does not come on the command line: macOS sends it to
+    the program as an event, also when the program is already open. Each one
+    goes the same way as the files of another copy (``_OtherCopies``), so the
+    ones that come while the window is being built wait for it.
+    """
+
+    def __init__(self, other_copies: _OtherCopies) -> None:
+        super().__init__()
+        self._other_copies = other_copies
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802 (Qt's name)
+        if event.type() != QEvent.Type.FileOpen:
+            return False
+        path = event.file() or event.url().toLocalFile()
+        if path:
+            self._other_copies.deliver([path])
+        return True
+
+
 def check_print(source: str, output: str) -> int:
     """Print the first two pages of ``source`` into the PDF file ``output``; 0 if it worked.
 
@@ -281,6 +304,10 @@ def main(argv: list[str] | None = None) -> int:
     if starting:
         interface_size = apply_before_start(settings, os.environ)
     qt_app = QApplication.instance() or QApplication(args)
+    from_the_system = None
+    if other_copies is not None:
+        from_the_system = _FilesFromTheSystem(other_copies)
+        qt_app.installEventFilter(from_the_system)
     qt_app.setApplicationName(APP_NAME)
     qt_app.setApplicationVersion(__version__)
     # The language too is chosen only by a program that starts (the tests stay

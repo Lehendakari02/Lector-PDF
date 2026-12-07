@@ -3,14 +3,19 @@
 Usage:
     python packaging/check_single_copy.py PATH_TO_EXE FIRST_PDF SECOND_PDF
 
+On a Mac (the program inside ``Papiro-PDF.app``) there is no portable version:
+the program keeps its data under a home folder made for the check.
+
 Starts the portable program with a PDF, starts it again with another one and
 checks that the second start ends by itself and that the first window has both
 documents (it reads the tabs the program remembers in ``datos/ajustes.json``).
 """
 
 import json
+import os
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -43,16 +48,22 @@ def main() -> int:
         print(__doc__)
         return 2
     program, first_pdf, second_pdf = (Path(arg).resolve() for arg in sys.argv[1:])
-    settings_file = program.parent / "datos" / "ajustes.json"
+    environment = dict(os.environ)
+    if sys.platform == "darwin":
+        home = Path(tempfile.mkdtemp(prefix="papiro-home-"))
+        environment["HOME"] = str(home)
+        settings_file = home / "Library" / "Application Support" / "Papiro-PDF" / "ajustes.json"
+    else:
+        settings_file = program.parent / "datos" / "ajustes.json"
     settings_file.unlink(missing_ok=True)
 
-    first = subprocess.Popen([str(program), str(first_pdf)])
+    first = subprocess.Popen([str(program), str(first_pdf)], env=environment)
     try:
         if not wait_for(settings_file, [first_pdf.name], first):
             return 1
         try:
             second = subprocess.run(
-                [str(program), str(second_pdf)], timeout=WAIT_SECONDS, check=False
+                [str(program), str(second_pdf)], timeout=WAIT_SECONDS, check=False, env=environment
             )
         except subprocess.TimeoutExpired:
             print("The second start did not end: it opened its own window.")

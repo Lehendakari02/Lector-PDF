@@ -3911,12 +3911,20 @@ class MainWindow(QMainWindow):
         self.settings_action = QAction(self.tr("A&justes…"), self)
         self.settings_action.setShortcut(QKeySequence("Ctrl+,"))
         self.settings_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
-        self.settings_action.setMenuRole(QAction.MenuRole.NoRole)
+        # On a Mac, Ajustes and Salir go to the program's own menu (Cmd+, and
+        # Cmd+Q, task 7.3); Salir still asks about the changes not saved.
+        on_a_mac = sys.platform == "darwin"
+        self.settings_action.setMenuRole(
+            QAction.MenuRole.PreferencesRole if on_a_mac else QAction.MenuRole.NoRole
+        )
         self.settings_action.triggered.connect(lambda _checked=False: self.open_settings())
         self.addAction(self.settings_action)
         file_menu.addAction(self.settings_action)
         file_menu.addSeparator()
         self.quit_action = QAction(self.tr("&Salir"), self)
+        if on_a_mac:
+            self.quit_action.setMenuRole(QAction.MenuRole.QuitRole)
+            self.quit_action.setShortcut(QKeySequence(QKeySequence.StandardKey.Quit))
         self.quit_action.triggered.connect(self.close)
         file_menu.addAction(self.quit_action)
 

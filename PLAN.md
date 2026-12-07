@@ -2961,8 +2961,8 @@ sistema, el instalador, la actualización con un clic, abrir con doble clic y
 | # | Tarea | Terminado cuando… | Estado |
 |---|-------|-------------------|--------|
 | 7.1 | Pruebas automáticas también en Mac y Linux (GitHub Actions) | Las pruebas de `core/` pasan en los tres sistemas en cada pull request; lo que es solo de Windows se salta con su motivo | ✅ (PR 176, 07/12/2026: unas 3.015 pruebas en Windows, macOS 15 con chip de Apple y Ubuntu 24.04; arreglados una sola ventana en Mac, la salida de los ayudantes y buscar ⌘S en Teclado) |
-| 7.2 | Separar lo de Windows: cada pieza del sistema (carpeta de datos, fuentes, sustituir el archivo al guardar, una sola ventana, reiniciar) con su versión para Mac y Linux | El programa abre, lee, anota y guarda en Mac y Linux con las mismas pruebas que en Windows | 🔄 Carpeta de datos de Mac; al guardar, el PDF conserva sus permisos y, en Mac, sus etiquetas de Finder; en Mac lo escrito se lleva de verdad al disco (`core/disk.py`, F_FULLFSYNC); fuentes de la carpeta del usuario del Mac |
-| 7.3 | Programa de Mac: `.app` en un `.dmg` (chip de Apple; Intel en 7.3c), con icono, menú de Mac (Cmd en lugar de Ctrl) y abrir PDFs con doble clic / «Abrir con» | Descargo el `.dmg`, arrastro el programa a Aplicaciones, lo abro y abre un PDF con doble clic | ⬜ |
+| 7.2 | Separar lo de Windows: cada pieza del sistema (carpeta de datos, fuentes, sustituir el archivo al guardar, una sola ventana, reiniciar) con su versión para Mac y Linux | El programa abre, lee, anota y guarda en Mac y Linux con las mismas pruebas que en Windows | ✅ (PR 177, 07/12/2026) Carpeta de datos de Mac; al guardar, el PDF conserva sus permisos y, en Mac, sus etiquetas de Finder; en Mac lo escrito se lleva de verdad al disco (`core/disk.py`, F_FULLFSYNC); fuentes de la carpeta del usuario del Mac |
+| 7.3 | Programa de Mac: `.app` en un `.dmg` (chip de Apple; Intel en 7.3c), con icono, menú de Mac (Cmd en lugar de Ctrl) y abrir PDFs con doble clic / «Abrir con» | Descargo el `.dmg`, arrastro el programa a Aplicaciones, lo abro y abre un PDF con doble clic | 🔄 GitHub crea el `.dmg` en cada pull request (`packaging/build.py` en Mac y `packaging/dmg.py`), firmado «ad hoc» sin cuenta de Apple, con icono de Mac, PDF en «Abrir con», Ajustes y Salir en el menú del programa (Cmd+, y Cmd+Q) y los PDF de Finder llegan a la ventana (`main._FilesFromTheSystem`); falta que lo prueben en un Mac |
 | 7.3b | Lo que en Windows usa piezas de Windows, en Mac: corrector ortográfico (el del Mac), «Enviar por correo» (Mail y otros), abrir Word, Excel y PowerPoint (LibreOffice si está, si no los lectores propios; ver notas) | En un Mac, «artculo» sale en rojo, «Enviar por correo» abre un correo con el PDF y un .docx se abre | ⬜ |
 | 7.3c | Mac con Intel: GitHub compila las piezas que no vienen hechas para Intel (PyMuPDF, sentencepiece) y crea un `.dmg` también para Intel | En un Mac con Intel, el `.dmg` de Intel abre, anota y guarda | ⬜ |
 | 7.4 | Firma con certificado en Mac: certificado del Llavero (*Keychain*) de macOS, archivo `.p12` y DNIe o tarjeta (PKCS#11 con OpenSC) | Firmo con el certificado FNMT del Llavero y la firma vale en VALIDe y en Adobe | ⬜ |
@@ -3018,6 +3018,11 @@ Notas de la Fase 7:
     funcionan igual; el ayudante ya se arranca con *spawn*, que es lo que
     usa Mac.
   - Pantallas Retina: lo mismo que la escala 125 %/150 % de Windows, ya resuelto.
+  - Actualizar: un Mac solo acepta un archivo que acabe en `-mac.dmg`
+    (`updates.installer_suffix`), nunca el instalador de Windows. Hasta la
+    tarea 7.5 no se publica ninguno, así que un Mac no ofrece actualizar.
+  - Los PDF de Finder (doble clic, «Abrir con», soltarlos en el Dock) llegan
+    como un evento, no en la línea de órdenes: `main._FilesFromTheSystem`.
   - Llevar lo escrito al disco: siempre con `disk.flush(…)` de `core/disk.py`,
     nunca `os.fsync` a secas. En Mac `fsync` deja los datos en la memoria del
     disco y un apagón los puede perder; `disk.flush` usa `F_FULLFSYNC` (07/12/2026).
