@@ -35,7 +35,11 @@ editar y firmar PDFs. Pensada para una persona normal, con sus propios documento
 
 Es un lector de PDF que resuelve problemas, no un ecosistema: nada de cuentas,
 tarjetas de estudio, estadísticas, inteligencia artificial ni servicios en línea.
-Sin ánimo de lucro: se podrá compartir con familia, amigos o publicarse.
+Sin ánimo de lucro y público: es para cualquier persona que lo quiera usar, en
+Windows, Mac y Linux (y más adelante en el móvil). Nada se hace a medida de Julen
+ni de sus conocidos: textos, ayuda, consejos y ejemplos sirven para cualquier
+persona y cualquier documento (decidido por Julen el 07/12/2026). Que tenga
+mucho mimo para estudiar es porque es su uso principal, no un programa personal.
 
 ## 2. Principios (no negociables)
 1. **Todo en local.** Ningún documento sale del ordenador. Sin cuentas, sin nube, sin
@@ -340,9 +344,14 @@ completa y pulida; después Mac y Linux; después Android e iPhone.
 - Mismo programa (PySide6 y PyMuPDF funcionan igual); se adapta lo que habla con
   el sistema: certificados (Llavero de macOS, DNIe por PKCS#11), fuentes, carpeta
   de datos, instalador (`.dmg` en Mac, AppImage en Linux) y actualización con un clic.
-- Cuenta de desarrollador de Apple (99 €/año): **opcional, decisión abierta de
-  Julen**. Sin ella el programa funciona; la primera vez hay que permitirlo en
-  Ajustes del Sistema → Privacidad y seguridad → «Abrir igualmente».
+- Es el mismo programa que el de Windows, con las mismas funciones: solo cambia
+  lo que habla con el sistema.
+- **Sin cuenta de desarrollador de Apple** (decidido por Julen el 07/12/2026: el
+  programa es gratis). La primera vez hay que permitirlo en Ajustes del Sistema →
+  Privacidad y seguridad → «Abrir igualmente», como el aviso azul de Windows.
+- Primero Mac con chip de Apple (macOS 14 o más nuevo, lo que piden PySide6 6.12
+  y PyMuPDF 2.1); después Mac con Intel, compilando en GitHub las piezas que no
+  vienen hechas para Intel (tarea 7.3c).
 - Tareas y detalles en `PLAN.md` (Fase 7).
 
 ### Ideas para más adelante

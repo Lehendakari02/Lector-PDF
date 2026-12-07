@@ -31,6 +31,7 @@ ANSWER_SECONDS = 5.0
 KEY_READ_TRIES = 50
 MAX_FAILED_ACCEPTS = 200  # in a row: the listener itself is broken
 TAKE_OVER_SECONDS = 3.0  # how long a copy insists on handing over its files
+WAITING_COPIES = 32  # copies that can wait at once to hand over their files
 _STOP = "stop"
 _OPEN = "open"
 
@@ -229,14 +230,17 @@ class InstanceServer:
             return Listener(self.address, authkey=self._key)
         # A socket file can be left behind by a copy that ended badly. It is only
         # removed when nobody answers there, and one copy at a time decides that.
+        # The queue of copies waiting to be answered must not be the default
+        # one place: on a Mac a full queue refuses a copy at once, which then
+        # took the main copy for gone and removed its socket file (two windows).
         with _decision_lock(self.address):
             try:
-                return Listener(self.address, authkey=self._key)
+                return Listener(self.address, authkey=self._key, backlog=WAITING_COPIES)
             except OSError:
                 if not os.path.exists(self.address) or _somebody_listens(self.address):
                     raise
             os.unlink(self.address)
-            return Listener(self.address, authkey=self._key)
+            return Listener(self.address, authkey=self._key, backlog=WAITING_COPIES)
 
     def _serve(self) -> None:
         listener = self._listener
