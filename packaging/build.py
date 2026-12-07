@@ -192,10 +192,18 @@ def check_qt_spanish() -> None:
 def remove_unused_folders() -> None:
     if IS_MAC:
         # In a Mac program, PyInstaller splits "_internal" in two folders.
+        # One of the two holds the files and the other links to them: both go,
+        # and no link may be left pointing at nothing (the signature fails).
         for part in ("Frameworks", "Resources"):
             for folder in UNUSED_FOLDERS:
-                inside = folder.removeprefix("_internal/")
-                shutil.rmtree(built_root() / part / inside, ignore_errors=True)
+                path = built_root() / part / folder.removeprefix("_internal/")
+                if path.is_symlink():
+                    path.unlink()
+                else:
+                    shutil.rmtree(path, ignore_errors=True)
+        for path in sorted(built_root().rglob("*"), reverse=True):
+            if path.is_symlink() and not path.exists():
+                path.unlink()
         return
     for folder in UNUSED_FOLDERS:
         shutil.rmtree(ROOT / "dist" / PROGRAM_NAME / folder, ignore_errors=True)
