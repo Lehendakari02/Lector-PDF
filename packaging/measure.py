@@ -21,7 +21,12 @@ START_TIMEOUT_SECONDS = 120
 
 
 def size_mb(path: Path) -> float:
-    files = [path] if path.is_file() else [f for f in path.rglob("*") if f.is_file()]
+    # A link is not counted twice (a Mac program links many of its files).
+    files = (
+        [path]
+        if path.is_file()
+        else [f for f in path.rglob("*") if f.is_file() and not f.is_symlink()]
+    )
     return sum(f.stat().st_size for f in files) / (1024 * 1024)
 
 
