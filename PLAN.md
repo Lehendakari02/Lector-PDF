@@ -2943,7 +2943,10 @@ Decidido con Julen el 29/11/2026. **Orden:**
 3. Esta fase: Mac y Linux.
 4. Después, Android e iPhone, como proyecto propio (ver «Ideas para más adelante»).
 
-No se empieza esta fase hasta que Julen diga que la de Windows está terminada.
+Empezada el 07/12/2026 a petición de Julen, en paralelo: otra cuenta termina
+Windows (R.14–R.16, la Release final y R.5) y esta fase no toca esas tareas. Los
+cambios en código compartido (`core/`, `app/ui/`) se hacen pequeños y se avisan
+en su pull request para que no choquen con los arreglos de Windows.
 
 Por qué sale razonable: PySide6 (Qt) y PyMuPDF funcionan igual en Mac y Linux, y
 la lógica PDF (`core/`) no depende de Windows. Lo que hay que adaptar son las
@@ -2956,16 +2959,20 @@ sistema, el instalador, la actualización con un clic, abrir con doble clic y
 
 | # | Tarea | Terminado cuando… | Estado |
 |---|-------|-------------------|--------|
-| 7.1 | Pruebas automáticas también en Mac y Linux (GitHub Actions) | Las pruebas de `core/` pasan en los tres sistemas en cada pull request; lo que es solo de Windows se salta con su motivo | ⬜ |
+| 7.1 | Pruebas automáticas también en Mac y Linux (GitHub Actions) | Las pruebas de `core/` pasan en los tres sistemas en cada pull request; lo que es solo de Windows se salta con su motivo | 🔄 |
 | 7.2 | Separar lo de Windows: cada pieza del sistema (carpeta de datos, fuentes, sustituir el archivo al guardar, una sola ventana, reiniciar) con su versión para Mac y Linux | El programa abre, lee, anota y guarda en Mac y Linux con las mismas pruebas que en Windows | ⬜ |
-| 7.3 | Programa de Mac: `.app` en un `.dmg` (Intel y Apple Silicon), con icono, menú de Mac (Cmd en lugar de Ctrl) y abrir PDFs con doble clic / «Abrir con» | Descargo el `.dmg`, arrastro el programa a Aplicaciones, lo abro y abre un PDF con doble clic | ⬜ |
+| 7.3 | Programa de Mac: `.app` en un `.dmg` (chip de Apple; Intel en 7.3c), con icono, menú de Mac (Cmd en lugar de Ctrl) y abrir PDFs con doble clic / «Abrir con» | Descargo el `.dmg`, arrastro el programa a Aplicaciones, lo abro y abre un PDF con doble clic | ⬜ |
+| 7.3b | Lo que en Windows usa piezas de Windows, en Mac: corrector ortográfico (el del Mac), «Enviar por correo» (Mail y otros), abrir Word, Excel y PowerPoint (LibreOffice si está, si no los lectores propios; ver notas) | En un Mac, «artculo» sale en rojo, «Enviar por correo» abre un correo con el PDF y un .docx se abre | ⬜ |
+| 7.3c | Mac con Intel: GitHub compila las piezas que no vienen hechas para Intel (PyMuPDF, sentencepiece) y crea un `.dmg` también para Intel | En un Mac con Intel, el `.dmg` de Intel abre, anota y guarda | ⬜ |
 | 7.4 | Firma con certificado en Mac: certificado del Llavero (*Keychain*) de macOS, archivo `.p12` y DNIe o tarjeta (PKCS#11 con OpenSC) | Firmo con el certificado FNMT del Llavero y la firma vale en VALIDe y en Adobe | ⬜ |
 | 7.5 | Actualización con un clic en Mac (instalado en Aplicaciones) | Con una versión vieja, «Actualizar ahora» descarga, comprueba, sustituye el programa y vuelve con las mismas pestañas | ⬜ |
 | 7.6 | Linux: AppImage (un archivo que funciona sin instalar en casi cualquier Linux), firma con `.p12` y DNIe (PKCS#11), actualización con un clic | Abro el AppImage en Ubuntu, leo, anoto, guardo y firmo con `.p12` | ⬜ |
+| 7.8 | Escáner en Mac (*ImageCaptureCore*, la pieza de Apple para escáneres). Va al final: solo se puede usar desde el lenguaje de Apple, no desde Python sin una dependencia nueva o mucho código delicado; hasta entonces el botón no sale en Mac y la ayuda explica cómo escanear con «Captura de Imagen» o la cámara del iPhone y abrir el PDF | En un Mac con un escáner, «Escanear» crea el PDF como en Windows | ⬜ |
 | 7.7 | Publicar: los Releases llevan también el `.dmg` y el AppImage; ayuda (F1) y `README.md` con los pasos de Mac y Linux | En *Releases* están los archivos de los tres sistemas y la ayuda explica cómo abrirlo la primera vez en Mac | ⬜ |
 
 Notas de la Fase 7:
-- **Decisión abierta para Julen: ¿cuenta de desarrollador de Apple (99 €/año)?**
+- **Cuenta de desarrollador de Apple: no** (decidido por Julen el 07/12/2026,
+  el programa es gratis). Lo que se valoró:
   - **Sin la cuenta (gratis):** el programa se puede instalar y usar igual. La
     primera vez, el Mac lo bloquea con un aviso («Apple no puede comprobar…»).
     Se abre una vez así: Ajustes del Sistema → Privacidad y seguridad → «Abrir
@@ -2976,12 +2983,20 @@ Notas de la Fase 7:
   - **Con la cuenta:** el programa va firmado y «notarizado» por Apple y abre a
     la primera sin avisos. Tiene sentido si se comparte con mucha gente que no
     sepa hacer el paso de arriba.
-  - **Propuesta:** empezar sin la cuenta; decidir más adelante si hace falta.
     Para Linux no hay nada parecido: es gratis y sin avisos.
   - **Actualización sin la cuenta:** la actualización con un clic se comprueba
     igual que en Windows (que la descarga está completa y es la publicada).
     Puede que el Mac pida otra vez «Abrir igualmente» tras actualizar; se
     comprobará en la tarea 7.5 y, si pasa, se dirá en la ayuda.
+- **Qué Mac (07/12/2026):** PySide6 6.12 pide macOS 14 o más nuevo, y PyMuPDF
+  2.1 y sentencepiece solo traen piezas hechas para chip de Apple. Primero chip
+  de Apple; Intel después (7.3c), porque el programa es para el público.
+- **Word, Excel y PowerPoint en Mac (decidido el 07/12/2026):** en Windows el
+  programa pide el PDF a Office porque sale idéntico. En Mac, mandar a Word
+  obliga a un permiso del sistema («Papiro PDF quiere controlar Microsoft
+  Word») y Word, encerrado (*sandbox*), puede pedir permiso por cada archivo.
+  Por eso en Mac: LibreOffice si está (sin avisos) y, si no, los lectores
+  propios. Se prueba el Word de Mac y solo se añade si sale limpio.
 - **Quién prueba en Mac:** amigos de Julen que tienen Mac (decidido el
   29/11/2026). GitHub tiene ordenadores Mac para las pruebas automáticas y para
   crear el `.dmg`; la prueba de verdad (abrir, firmar con FNMT) la hacen ellos.
