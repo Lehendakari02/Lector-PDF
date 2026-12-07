@@ -18,8 +18,12 @@ by the changes. Notes, marks and filled fields then keep the signatures valid.
 import contextlib
 import errno
 import os
+import stat
+import sys
 import time
 from pathlib import Path
+
+from app.core import disk
 
 LOCKED = "locked"  # another program (or a cloud folder syncing) holds the file
 READ_ONLY = "read_only"  # the file or its folder cannot be written
@@ -128,11 +132,11 @@ def write_copy(doc, target: str | Path, password: str | None = None) -> Path:
             with open(temp, "wb") as written:
                 written.write(data)
                 written.flush()
-                os.fsync(written.fileno())
+                disk.flush(written.fileno())
         else:
             doc.save(str(temp), garbage=1, deflate=True, encryption=pymupdf.PDF_ENCRYPT_KEEP)
             with open(temp, "rb+") as written:
-                os.fsync(written.fileno())
+                disk.flush(written.fileno())
             if doc.is_encrypted or doc.xref_get_key(-1, "Encrypt")[0] != "null":
                 # So that it can still be signed with a certificate afterwards.
                 protection_apart(temp, password)
@@ -175,6 +179,7 @@ def put_in_place(
         try:
             if target.name in os.environ.get(TEST_LOCKED_FILES, "").split("|"):
                 raise PermissionError(errno.EACCES, "held by another program (test)")
+            _keep_details(target, temp)
             os.replace(temp, target)
         except OSError as failed:
             error = failed
@@ -186,6 +191,43 @@ def put_in_place(
             _sync_folder(target.parent)
             return
     raise SaveError(_kind_of(error, target), str(error)) from error
+
+
+# copyfile(3) of a Mac: what is copied from the old file to the new one.
+_COPYFILE_ACL = 1 << 0
+_COPYFILE_XATTR = 1 << 2
+
+
+def _keep_details(original: Path, temp: Path) -> None:
+    """Give the new file what the old one had besides its content.
+
+    On a Mac and on Linux the new file is a new one: without this it would
+    lose who may read it and, on a Mac, its Finder tags and colours (kept as
+    extended attributes). Windows keeps them by itself. Nothing here can stop
+    the save: a detail that cannot be copied is left out.
+    """
+    if os.name == "nt":
+        return
+    try:
+        mode = stat.S_IMODE(os.stat(original).st_mode)
+    except OSError:
+        return  # a new file: nothing to keep
+    with contextlib.suppress(OSError):
+        os.chmod(temp, mode)
+    if sys.platform == "darwin":
+        with contextlib.suppress(Exception):
+            import ctypes
+
+            libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
+            libc.copyfile(
+                os.fsencode(original), os.fsencode(temp), None, _COPYFILE_ACL | _COPYFILE_XATTR
+            )
+        return
+    if hasattr(os, "listxattr"):
+        with contextlib.suppress(OSError):
+            for name in os.listxattr(original):
+                with contextlib.suppress(OSError):
+                    os.setxattr(temp, name, os.getxattr(original, name))
 
 
 def save_to(doc, target: str | Path, password: str | None = None) -> None:
@@ -212,6 +254,6 @@ def _sync_folder(folder: Path) -> None:
     with contextlib.suppress(OSError):
         handle = os.open(folder, os.O_RDONLY)
         try:
-            os.fsync(handle)
+            disk.flush(handle)
         finally:
             os.close(handle)

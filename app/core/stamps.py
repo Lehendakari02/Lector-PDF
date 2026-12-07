@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 
-from app.core import drawing, notes
+from app.core import disk, drawing, notes
 from app.core.commands import Color
 from app.core.i18n import tr
 
@@ -202,7 +202,7 @@ def add_picture_stamp(folder: Path, stored, name: str, png: bytes) -> list[dict]
     with open(temporary, "wb") as written:
         written.write(png)
         written.flush()
-        os.fsync(written.fileno())
+        disk.flush(written.fileno())
     os.replace(temporary, target)
     kept = picture_stamps(stored)
     return _stored([*kept, (name, file)][-MOST_PICTURES:])

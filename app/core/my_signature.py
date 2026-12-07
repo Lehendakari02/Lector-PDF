@@ -18,6 +18,8 @@ import os
 from collections import Counter
 from pathlib import Path
 
+from app.core import disk
+
 SIGNATURE = "firma"
 INITIALS = "iniciales"
 KINDS = (SIGNATURE, INITIALS)
@@ -56,7 +58,7 @@ def save(folder: Path, kind: str, png: bytes) -> None:
     with open(temporary, "wb") as file:
         file.write(png)
         file.flush()
-        os.fsync(file.fileno())
+        disk.flush(file.fileno())
     os.replace(temporary, target)
 
 

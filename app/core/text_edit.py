@@ -1280,6 +1280,8 @@ def font_folders() -> list[Path]:
     folders += [
         Path("/usr/share/fonts"),
         Path.home() / ".fonts",
+        Path.home() / ".local" / "share" / "fonts",
+        Path.home() / "Library" / "Fonts",  # a Mac: fonts installed for this person
         Path("/Library/Fonts"),
         Path("/System/Library/Fonts"),
     ]

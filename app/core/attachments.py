@@ -37,6 +37,7 @@ import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.core import disk
 from app.core.commands import CommandError, register_reader
 
 DOCUMENT = "document"  # attached to the document
@@ -388,7 +389,7 @@ def write_file(data: bytes, path: Path) -> Path:
         with open(temporary, "wb") as out:
             out.write(data)
             out.flush()
-            os.fsync(out.fileno())
+            disk.flush(out.fileno())
         os.replace(temporary, path)
     except OSError as error:
         with contextlib.suppress(OSError):

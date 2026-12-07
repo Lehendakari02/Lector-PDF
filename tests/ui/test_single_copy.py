@@ -39,9 +39,11 @@ def test_a_second_start_hands_its_pdf_to_the_program_already_open(tmp_path, samp
     """The real thing: two starts of the program, one window, two tabs."""
     environment = dict(os.environ)
     environment["LOCALAPPDATA"] = environment["XDG_DATA_HOME"] = str(tmp_path)
+    environment["HOME"] = str(tmp_path)  # a Mac keeps its data under the home folder
     environment["QT_QPA_PLATFORM"] = "offscreen"
     command = [sys.executable, "-m", "app.main"]
-    settings_file = tmp_path / "Papiro-PDF" / "ajustes.json"
+    data = tmp_path / "Library" / "Application Support" if sys.platform == "darwin" else tmp_path
+    settings_file = data / "Papiro-PDF" / "ajustes.json"
 
     first = subprocess.Popen([*command, str(sample("boe.pdf"))], cwd=ROOT, env=environment)
     try:

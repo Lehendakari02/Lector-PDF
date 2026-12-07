@@ -24,6 +24,7 @@ import os
 import time
 from pathlib import Path
 
+from app.core import disk
 from app.core.ocr import SPANISH, OcrPage, OcrWord
 
 FOLDER_NAME = "reconocido"
@@ -92,7 +93,7 @@ class OcrCache:
             with open(temporary, "w", encoding="utf-8") as out:
                 json.dump(data, out, ensure_ascii=False, separators=(",", ":"))
                 out.flush()
-                os.fsync(out.fileno())
+                disk.flush(out.fileno())
             os.replace(temporary, file)
         except OSError:
             with contextlib.suppress(OSError):
