@@ -2407,6 +2407,9 @@ class MainWindow(QMainWindow):
                 "{0} no tienen texto: son imágenes. Reconoce el texto antes de exportarlo."
             ).format(pages_text(empty, self.tr))
         self.statusBar().showMessage(message, STATUS_MESSAGE_MS)
+        if empty and word and self.open_exported:
+            # Word opens on top and hides the status bar: say it where it is seen.
+            QMessageBox.information(self, self.tr("Pasar a Word"), message)
         if word and self.open_exported:
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(written[0])))
         return True

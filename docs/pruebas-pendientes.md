@@ -371,3 +371,38 @@ pasar.
 7. Comprobar que el programa va igual de rápido al abrir que antes (el motor
    solo se carga al traducir) y cuánto tarda en traducir una página llena en
    tu ordenador.
+
+
+## Resultados de Claude en tu ordenador con la 1.2.0 (07/12/2026)
+
+Hecho por Claude controlando tu Windows. Lo que queda para ti va al final.
+
+- **Pasar a Word:** BOE de 39 páginas → Word: artículos en párrafos enteros, títulos
+  en el panel de navegación, encabezado una vez y «Página N» abajo ✅. Tabla con
+  líneas → tabla de Word, Tab en la última celda añade fila ✅. Contrato a dos
+  columnas → dos columnas ✅ (el título iba dentro de la columna izquierda:
+  arreglado, R.16a). Subrayado tuyo → resaltado en Word ✅. Escaneado → va como
+  imagen ✅ (el aviso solo salía abajo, tapado por Word: ahora sale en una ventana,
+  R.16a). Preámbulo del BOE partido en sitios raros: arreglado (R.16a).
+- **Crear formulario:** impreso sin campos → 11 campos solos con su nombre
+  (5 líneas, 3 casillas, Observaciones, Fecha y Firma) ✅; Probar, Tab en orden,
+  casilla y Guardar ✅; el PDF guardado es un formulario estándar (comprobado por
+  dentro) ✅.
+- **Enviar por correo:** tu Outlook 2016 no tiene cuenta → el programa lo detecta y
+  ofrece escribir en Gmail; abre Gmail y la carpeta con el PDF marcado ✅.
+- **Traducir:** escaneado en inglés → ofrece «Reconocer texto» ✅; descarga del
+  idioma (78,7 MB) en segundos y traduce ✅; pasar de página traduce la nueva ✅;
+  «Traducir» con clic derecho sobre una selección ✅; Gallego (47 MB más, pasando por
+  el español) ✅; Ajustes → Traducir lista lo que ocupa y «Borrar el idioma» lo quita
+  ✅. Detalles para la semana que viene: R.16 (b) y (c).
+- **Idiomas:** euskera puesto y quitado con «Reiniciar ahora», vuelven las pestañas ✅.
+- **Corrector:** línea roja en «artculo» y «Constitucion», «BOE» y «DNI» sin marcar,
+  clic derecho propone «artículo» ✅. Resaltar dentro de tu propio texto ✅.
+- **No probado con la 1.2.0:** R.14 y R.15 (llegan en la siguiente versión).
+
+Para ti (necesita tus manos o tu programa):
+1. El formulario creado, abierto en **Adobe Reader y en Edge**: se rellena igual, la
+   fecha pide el formato y la firma deja firmar (paso 4 de «Crear formulario»).
+2. **Traducir sin internet** (paso 2 de «Traducir»): desconectar el wifi y pasar de
+   página.
+3. **Correo con Outlook con cuenta** o Thunderbird, si algún día lo usas.

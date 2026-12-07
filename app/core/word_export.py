@@ -979,11 +979,32 @@ def _new_paragraph(group, line: Line, previous: Line, right: float) -> bool:
         return True
     ended = previous.text.rstrip().endswith(SENTENCE_END)
     edge = max(item[0].x1 for item in group[:-1]) if len(group) > 1 else right
-    if ended and previous.x1 < edge - max(2 * size, 0.12 * (right - min(previous.x0, line.x0))):
+    span = right - min(previous.x0, line.x0)
+    short = previous.x1 < edge - max(2 * size, 0.12 * span)
+    if ended and short:
         return True
-    if ended and line.x0 > previous.x0 + max(6.0, 0.8 * size):
+    # A line that stops far from the edge, with room left for the first word
+    # of the next one, ends its paragraph even without a full stop
+    # («PREÁMBULO», «Y ENTENDIEREN,»): had it gone on, that word would be there.
+    if (
+        short
+        and not previous.text.rstrip().endswith("-")  # a word cut in two goes on
+        and edge - previous.x1 > _first_word_width(line) + 0.5 * size
+    ):
+        return True
+    indented = line.x0 > previous.x0 + max(6.0, 0.8 * size)
+    if indented and (ended or short):
         return True
     return len(group) > 1 and line.x0 < previous.x0 - 6 and line.x0 < group[0][0].x0 - 6
+
+
+def _first_word_width(line: Line) -> float:
+    """About how wide the first word of a line is, in points."""
+    text = line.text.lstrip()
+    if not text:
+        return 0.0
+    word = text.split(None, 1)[0]
+    return (line.x1 - line.x0) * len(word) / len(text)
 
 
 def _make_para(group, left: float, right: float, width: float) -> Para:
@@ -1131,12 +1152,42 @@ def _bands(lines: list[Line], objects: list, left: float, right: float) -> list[
             sides = {line.x1 <= x + 1 for line in band_lines}
             if len(band_lines) < 4 or len(sides) < 2:
                 kind = "one"
+        if kind == "two":
+            # A title above both columns that is narrower than one of them
+            # («CONTRATO DE ARRENDAMIENTO» over the clauses) goes before
+            # them, not at the top of the left column.
+            lead = _above_columns(band_lines, x)
+            if lead:
+                band_lines = [line for line in band_lines if line not in lead]
+                if result and result[-1][0] == "one":
+                    result[-1][1].extend(lead)
+                else:
+                    result.append(["one", lead, []])
         if result and result[-1][0] == kind == "one":
             result[-1][1].extend(band_lines)
             result[-1][2].extend(band_objects)
         else:
             result.append([kind, band_lines, band_objects])
     return [(kind, a, b, gutter if kind == "two" else None) for kind, a, b in result]
+
+
+def _above_columns(lines: list[Line], x: float) -> list[Line]:
+    """The lines at the top of a two-column stretch that end before the
+    other column begins: a heading over both, not part of one."""
+    left = [line for line in lines if line.x1 <= x + 1]
+    right = [line for line in lines if line.x0 >= x - 1]
+    if not left or not right:
+        return []
+    left_top = min(line.y0 for line in left)
+    right_top = min(line.y0 for line in right)
+    first, other_top = (left, right_top) if left_top < right_top else (right, left_top)
+    lead = [line for line in first if line.y1 <= other_top + 1]
+    rest = [line for line in first if line not in lead]
+    if not lead or len(rest) < 2 or len(lead) > 3:
+        return []  # one column simply starts lower: leave it
+    gap = min(line.y0 for line in rest) - max(line.y1 for line in lead)
+    size = max(line.size for line in lead) or 1
+    return lead if gap > 0.4 * size else []
 
 
 def _flow(lines: list[Line], objects: list, left: float, right: float, top: float) -> list:
