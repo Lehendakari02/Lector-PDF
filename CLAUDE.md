@@ -89,6 +89,11 @@ y cada modo muestra solo sus herramientas:
 - **Organizar:** páginas, unir, dividir, convertir, tapar datos, exportar.
 
 Reglas:
+- Botones que se encienden y se apagan (tarea R.15): si se nombran por lo que son
+  (un panel, un modo, una forma de ver: «Miniaturas», «Modo repaso») se quedan
+  hundidos, con marca en los menús, mientras están puestos; si se nombran con un
+  verbo que va en un sentido («Ocultar anotaciones»), cambian el nombre a lo que
+  harán al pulsarlos («Mostrar anotaciones»). Como Word, Adobe y Edge.
 - Cambiar de modo con un clic (pestañas arriba) o un atajo (Ctrl+1…4). El programa
   recuerda el último modo usado en cada documento.
 - **Buscador de funciones** (Ctrl+K): escribes "firmar", "unir", "rotar"… y aparece la

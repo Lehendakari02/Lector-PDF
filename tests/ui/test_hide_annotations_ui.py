@@ -83,16 +83,19 @@ def test_hiding_shows_the_page_clean_and_showing_brings_everything_back(
     drawn(window, view, wait_until)
     window.set_mode(Mode.STUDY)
     action = window.feature_actions["hide_annotations"]
-    assert not action.isChecked()
+    assert action.text() == "Ocultar anotaciones" and not action.isCheckable()
     action.trigger()
     settle(view, wait_until)
-    assert not view.annotations_shown and action.isChecked()
+    # R.15: it says what it will do now, not what it did.
+    assert not view.annotations_shown and action.text() == "Mostrar anotaciones"
+    assert "Volver a ver" in action.toolTip() and "(tecla O)" in action.toolTip()
     assert not red_at(view, 0, 140, 120)
     assert "no se ha borrado nada" in window.statusBar().currentMessage()
     assert len(view.drawings_of(0)) == 1, "it is still in the document"
     action.trigger()
     settle(view, wait_until)
-    assert view.annotations_shown and not action.isChecked()
+    assert view.annotations_shown and action.text() == "Ocultar anotaciones"
+    assert "limpio" in action.toolTip()
     assert red_at(view, 0, 140, 120)
     assert "Traceback" not in capsys.readouterr().err
 
@@ -136,7 +139,7 @@ def test_putting_something_new_brings_them_all_back(window, opened, wait_until):
     settle(view, wait_until)
     assert view.annotations_shown and len(view.drawings_of(0)) == 2
     assert red_at(view, 0, 140, 120) and red_at(view, 0, 150, 300)
-    assert not window.feature_actions["hide_annotations"].isChecked()
+    assert window.feature_actions["hide_annotations"].text() == "Ocultar anotaciones"
 
 
 def test_undoing_brings_them_back_too(window, opened, wait_until):
@@ -156,10 +159,11 @@ def test_each_document_hides_its_own(window, opened, wait_until):
     first, _ = opened("boe.pdf")
     window.toggle_annotations()
     second, _ = opened("largo.pdf")
+    action = window.feature_actions["hide_annotations"]
     assert second is not first and second.annotations_shown
-    assert not window.feature_actions["hide_annotations"].isChecked()
+    assert action.text() == "Ocultar anotaciones"
     window.document_tabs.setCurrentIndex(0)
-    assert window.feature_actions["hide_annotations"].isChecked()
+    assert action.text() == "Mostrar anotaciones"
 
 
 def test_a_document_opens_with_everything_in_sight(window, opened, wait_until):
@@ -173,7 +177,7 @@ def test_a_document_opens_with_everything_in_sight(window, opened, wait_until):
 def test_without_a_document_it_says_so(window):
     window.toggle_annotations()
     assert "Abre primero" in window.statusBar().currentMessage()
-    assert not window.feature_actions["hide_annotations"].isChecked()
+    assert window.feature_actions["hide_annotations"].text() == "Ocultar anotaciones"
 
 
 def test_it_is_in_the_view_menu_and_in_the_function_finder(window):

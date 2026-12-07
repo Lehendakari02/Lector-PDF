@@ -238,7 +238,7 @@ FEATURES: list[Feature] = [
     _f(
         "hide_annotations",
         STUDY,
-        "Ocultar anotaciones",
+        "Ocultar o mostrar anotaciones",
         "Ver el documento limpio, sin subrayados, notas ni dibujos; no se borra nada",
         "mostrar esconder limpio ver quitar original",
     ),

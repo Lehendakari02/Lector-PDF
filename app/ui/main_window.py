@@ -497,6 +497,7 @@ class MainWindow(QMainWindow):
             self.settings, self.settings.path.parent / translation.FOLDER
         )
         self.translate_panel.closed.connect(lambda: self.pdf_view.setFocus())
+        self.translate_panel.closed.connect(self._refresh_toggles)
         self.translate_panel.recognise_wanted.connect(lambda: self.recognize_text())
         self.halves.addWidget(self.translate_panel)
         self.halves.setStretchFactor(2, 0)
@@ -771,6 +772,9 @@ class MainWindow(QMainWindow):
     # ---- construction -------------------------------------------------
 
     def _build_feature_actions(self) -> None:
+        # What the buttons that turn something on and off say now (R.15).
+        self._live_tips: dict[str, str] = {}
+        self._said_keys: dict[str, list[str]] = {}
         for feature in FEATURES:
             action = QAction(translate(feature.name), self)
             action.setObjectName(f"feature_{feature.id}")
@@ -785,6 +789,8 @@ class MainWindow(QMainWindow):
         self._build_group_actions()
         open_action = self.feature_actions["open"]
         open_action.setShortcut(QKeySequence(QKeySequence.StandardKey.Open))
+        # Until a document says otherwise, the annotations are in sight.
+        self.feature_actions["hide_annotations"].setText(self.tr("Ocultar anotaciones"))
 
     def _build_tool_keys(self) -> None:
         """A key for each tool and a digit for each favourite, while the page
@@ -930,7 +936,10 @@ class MainWindow(QMainWindow):
         action = self.feature_actions.get(command_id)
         if action is None:
             return
-        tip = translate(self._feature_named(command_id).description)
+        self._said_keys[command_id] = keys
+        tip = self._live_tips.get(command_id) or translate(
+            self._feature_named(command_id).description
+        )
         if command_id not in self.feature_handlers:
             tip = self.tr("{0} (todavía no disponible)").format(tip)
         elif keys:
@@ -2722,6 +2731,7 @@ class MainWindow(QMainWindow):
             self.halves.setSizes(sizes)
         else:
             panel.open_panel(what)
+        self._refresh_toggles()
 
     def save_clean_copy(self, options: clean_copy.Options | None = None) -> bool:
         """«Copia sin anotaciones»: a copy without one's marks, notes and
@@ -4272,6 +4282,7 @@ class MainWindow(QMainWindow):
             page.view.viewport().update()
         if remember:
             self.settings.set(PAPER_SETTING, paper.value)
+        self._refresh_toggles()
 
     def toggle_reading_mode(self) -> None:
         """Warm paper for long hours of reading; again, back to white."""
@@ -4530,12 +4541,59 @@ class MainWindow(QMainWindow):
         if hasattr(self, "cover_alone_action"):
             self.cover_alone_action.setChecked(view.cover_alone)
             self.cover_alone_action.setEnabled(view.two_pages)
-        hide = self.feature_actions["hide_annotations"]
-        hide.setCheckable(True)
-        hide.setChecked(not view.annotations_shown)
         review = self.feature_actions["review"]
         review.setCheckable(True)
         review.setChecked(view.review)
+        self._refresh_toggles()
+
+    def _refresh_toggles(self) -> None:
+        """Every button that is pressed once to turn something on and again
+        to turn it off says the truth (R.15).
+
+        Two ways, as Word, Adobe and Edge do: a function named by what it is
+        (a mode, a panel, a way of seeing) stays pressed, with a tick in the
+        menus, while it is on; a function named by a verb that goes one way
+        («Ocultar anotaciones») changes its name to the way it goes now
+        («Mostrar anotaciones»).
+        """
+        if not hasattr(self, "_paper") or not hasattr(self, "translate_panel"):
+            return  # still being built
+        view = self.pdf_view
+        opened = bool(self.documents) and view.page_count > 0
+        panel_open = opened and self.side_panel.isVisible() and not self._full_screen
+        pressed = {
+            "thumbnails": panel_open and self.side_panel.tab is Tab.THUMBNAILS,
+            "outline": panel_open and self.side_panel.tab is Tab.OUTLINE,
+            "annotations": panel_open and self.side_panel.tab is Tab.ANNOTATIONS,
+            "reading_mode": self._paper is Paper.SEPIA,
+            "translate": opened and not self.translate_panel.isHidden(),
+            "fullscreen": self._full_screen,
+        }
+        for feature_id, on in pressed.items():
+            action = self.feature_actions[feature_id]
+            action.setCheckable(True)
+            action.setChecked(on)
+        hidden = opened and not view.annotations_shown
+        self._say_state(
+            "hide_annotations",
+            self.tr("Mostrar anotaciones") if hidden else self.tr("Ocultar anotaciones"),
+            self.tr("Volver a ver tus subrayados, notas y dibujos") if hidden else "",
+        )
+        beside = self.beside.page is not None
+        self._say_state(
+            "beside",
+            self.tr("Dejar de ver al lado") if beside else translate("Ver al lado"),
+            self.tr("Quitar el documento de la derecha, sin cerrarlo") if beside else "",
+        )
+
+    def _say_state(self, feature_id: str, name: str, tip: str) -> None:
+        """Give a function the name (and the tip, "" for its own) of what it
+        will do if pressed now."""
+        action = self.feature_actions[feature_id]
+        action.setText(name)
+        if self._live_tips.get(feature_id, "") != tip:
+            self._live_tips[feature_id] = tip
+            self._say_key(feature_id, self._said_keys.get(feature_id, []))
 
     def take_snapshot_tool(self) -> bool:
         """«Capturar zona»: drag a box on the page and it is copied as a
@@ -5001,6 +5059,7 @@ class MainWindow(QMainWindow):
             ),
             STATUS_MESSAGE_MS,
         )
+        self._refresh_toggles()
 
     def _edit_failed(self, details: str) -> None:
         if details.startswith("text_edit:"):
@@ -5935,6 +5994,7 @@ class MainWindow(QMainWindow):
         handler = self.feature_handlers.get(feature.id)
         if handler is not None:
             handler()
+            self._refresh_toggles()  # pressed only if it really went on
             return
         self.statusBar().showMessage(
             self.tr("«{0}» todavía no está disponible. {1}.").format(
@@ -7640,12 +7700,14 @@ class MainWindow(QMainWindow):
         self.side_panel_action.setChecked(True)
         if remember:
             self.settings.set(SIDE_PANEL_SETTING, self.side_panel.tab.value)
+        self._refresh_toggles()
 
     def close_side_panel(self) -> None:
         self.side_dock.hide()
         self.side_panel_action.setChecked(False)
         self.settings.set(SIDE_PANEL_SETTING, "")
         self.pdf_view.setFocus()
+        self._refresh_toggles()
 
     def add_bookmark(self) -> None:
         """Bookmark the place being read; it is listed first in the Índice."""
@@ -7670,6 +7732,7 @@ class MainWindow(QMainWindow):
     def _side_tab_changed(self, tab: Tab) -> None:
         if self.side_dock.isVisible():
             self.settings.set(SIDE_PANEL_SETTING, tab.value)
+        self._refresh_toggles()
 
     def close_search(self) -> None:
         self.search_dock.hide()
@@ -8438,6 +8501,7 @@ class MainWindow(QMainWindow):
             return
         self._full_screen = on
         self.full_screen_action.setChecked(on)
+        self._refresh_toggles()
         if on:
             self._was_maximized = self.isMaximized()
             self._hide_panels_for_full_screen()

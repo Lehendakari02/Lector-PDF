@@ -95,8 +95,12 @@ class CommandPalette(QDialog):
 
     def _refresh(self, text: str) -> None:
         self.results.clear()
+        # A function that is turned on and off says what it will do now
+        # («Mostrar anotaciones» while they are hidden), as on its button.
+        actions = getattr(self.parentWidget(), "feature_actions", {})
         for feature in search_features(text):
-            name = translate(feature.name)
+            action = actions.get(feature.id)
+            name = action.text() if action is not None else translate(feature.name)
             where = translate(feature.mode.value)
             label = f"{name}\n{where} · {translate(feature.description)}"
             item = QListWidgetItem(label)

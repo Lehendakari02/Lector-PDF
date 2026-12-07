@@ -2979,6 +2979,10 @@ msgid "Dejar de crear y rellenar el formulario para probarlo"
 msgstr "Utzi sortzeari eta bete inprimakia probatzeko"
 
 #: app/ui/main_window.py
+msgid "Dejar de ver al lado"
+msgstr "Utzi ondoan ikusteari"
+
+#: app/ui/main_window.py
 #: app/ui/side_by_side.py
 msgid "Dejar de verlo al lado"
 msgstr "Utzi ondoan ikusteari"
@@ -3617,10 +3621,6 @@ msgstr "Testua idatzita dagoen hizkuntza"
 #: app/ui/help_topics.py
 msgid "El lápiz hace todo lo que hace el ratón; la palma de la mano no pinta."
 msgstr "Arkatzak saguak egiten duen guztia egiten du; esku-ahurrak ez du margotzen."
-
-#: app/ui/help_topics.py
-msgid "El mismo botón las vuelve a enseñar."
-msgstr "Botoi berak berriro erakusten ditu."
 
 #: app/ui/help_topics.py
 msgid "El modo repaso tapa lo subrayado para que intentes recordarlo."
@@ -6830,6 +6830,14 @@ msgstr "Idazten duzun bitartean"
 msgid "Mientras escribes, las palabras mal escritas salen con una línea roja ondulada."
 msgstr "Idazten duzun bitartean, gaizki idatzitako hitzak lerro gorri uhindu batekin ateratzen dira."
 
+#: app/ui/help_topics.py
+msgid "Mientras están ocultas, el mismo sitio dice «Mostrar anotaciones»: púlsalo y vuelven."
+msgstr "Ezkutatuta dauden bitartean, leku berean «Erakutsi oharrak» jartzen du: sakatu eta itzuliko dira."
+
+#: app/ui/help_topics.py
+msgid "Mientras lo ves, el mismo sitio dice «Dejar de ver al lado»."
+msgstr "Ikusten duzun bitartean, leku berean «Utzi ondoan ikusteari» jartzen du."
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 #: app/ui/side_panel.py
@@ -6926,6 +6934,10 @@ msgstr "Lan-moduak"
 #: app/ui/color_menu.py
 msgid "Morado"
 msgstr "Morea"
+
+#: app/ui/main_window.py
+msgid "Mostrar anotaciones"
+msgstr "Erakutsi oharrak"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -7741,8 +7753,7 @@ msgstr "ocr eskaneatu errepikatu berregin berriro gaizki"
 msgid "ocr malo repetir"
 msgstr "ocr txar errepikatu"
 
-#: app/ui/features.py
-#: app/ui/help_topics.py
+#: app/ui/main_window.py
 msgid "Ocultar anotaciones"
 msgstr "Ezkutatu oharrak"
 
@@ -7750,6 +7761,11 @@ msgstr "Ezkutatu oharrak"
 #: app/ui/help_topics.py
 msgid "ocultar censurar"
 msgstr "ezkutatu zentsuratu"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "Ocultar o mostrar anotaciones"
+msgstr "Ezkutatu edo erakutsi oharrak"
 
 #: app/ui/settings_dialog.py
 msgid "Ocupan {0} en total."
@@ -9031,6 +9047,10 @@ msgstr "Kendu eremua"
 #: app/ui/form_bar.py
 msgid "Quitar el campo elegido (Supr)"
 msgstr "Kendu aukeratutako eremua (Supr)"
+
+#: app/ui/main_window.py
+msgid "Quitar el documento de la derecha, sin cerrarlo"
+msgstr "Kendu eskuineko dokumentua, itxi gabe"
 
 #: app/ui/signature_dialog.py
 msgid "Quitar el fondo (el papel)"
@@ -11399,6 +11419,10 @@ msgstr "Ezagutu testua berriro"
 #: app/ui/translate_panel.py
 msgid "Volver a traducir con los idiomas elegidos"
 msgstr "Itzuli berriro aukeratutako hizkuntzekin"
+
+#: app/ui/main_window.py
+msgid "Volver a ver tus subrayados, notas y dibujos"
+msgstr "Ikusi berriro zure azpimarrak, oharrak eta marrazkiak"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
