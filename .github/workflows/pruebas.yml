@@ -46,5 +46,15 @@ jobs:
           if (-not (Test-Path $java)) { throw "Java 21 is missing on the runner." }
           "PAPIRO_PDF_VERAPDF=$folder" >> $env:GITHUB_ENV
           "PAPIRO_PDF_JAVA=$java" >> $env:GITHUB_ENV
+      - name: Get one translation model (only for the tests)
+        # English → Spanish from the release «modelos-traduccion-1» (task R.11),
+        # so that a test translates with the real engine.
+        shell: pwsh
+        run: |
+          $models = Join-Path $env:RUNNER_TEMP "modelos-traduccion"
+          $zip = Join-Path $env:RUNNER_TEMP "en-es.zip"
+          Invoke-WebRequest "https://github.com/Lehendakari02/Papiro-PDF/releases/download/modelos-traduccion-1/traduccion-en-es.zip" -OutFile $zip
+          Expand-Archive $zip -DestinationPath (Join-Path $models "en-es")
+          "PAPIRO_PDF_MODELOS_TRADUCCION=$models" >> $env:GITHUB_ENV
       - name: Run tests
         run: python -m pytest

@@ -48,6 +48,9 @@ EXIT_UPDATE_FAILED = 7
 # Hidden option of the automatic builds: --check-symbols
 CHECK_SYMBOLS_FLAG = "--check-symbols"
 EXIT_SYMBOLS_FAILED = 8
+# Hidden option of the automatic builds: --check-translation FOLDER_WITH_MODELS
+CHECK_TRANSLATION_FLAG = "--check-translation"
+EXIT_TRANSLATION_FAILED = 9
 UPDATE_CHECK_DELAY_MS = 4000  # after starting: first let the user see their documents
 TIP_DELAY_MS = 2500  # the tip of the day, once the documents are on screen
 
@@ -90,6 +93,22 @@ def check_symbols() -> int:
         )
         text = page.get_text()
         return 0 if kept and "→" in text and "Ἀθῆναι" in text else EXIT_SYMBOLS_FAILED
+
+
+def check_translation(folder: str) -> int:
+    """Translate an English sentence into Spanish with the model in ``folder``.
+
+    Used by the automatic builds to check that the translation engine (and
+    its DLLs) really is inside the packaged program (task R.11).
+    """
+    from app.core import translation
+
+    # Named arguments: tools/idiomas.py takes the second argument of any
+    # call named «translate» for a text of the interface.
+    text = translation.Translator(Path(folder)).translate(
+        text="The applicant must submit the signed form.", source="en", target="es"
+    )
+    return 0 if "formulario" in text.lower() else EXIT_TRANSLATION_FAILED
 
 
 def _run_check(check, failure_code: int) -> int:
@@ -210,6 +229,11 @@ def main(argv: list[str] | None = None) -> int:
         return _run_check(lambda: check_ocr(*values[:2]), EXIT_OCR_FAILED)
     if CHECK_SYMBOLS_FLAG in args:
         return _run_check(check_symbols, EXIT_SYMBOLS_FAILED)
+    if CHECK_TRANSLATION_FLAG in args:
+        values = args[args.index(CHECK_TRANSLATION_FLAG) + 1 :]
+        if not values:
+            return EXIT_TRANSLATION_FAILED
+        return _run_check(lambda: check_translation(values[0]), EXIT_TRANSLATION_FAILED)
     if APPLY_FLAG in args:
         # Run by a NEW version just unpacked: take the place of the old one.
         values = [arg for arg in args[args.index(APPLY_FLAG) + 1 :] if arg != NO_START_FLAG]

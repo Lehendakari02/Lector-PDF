@@ -107,6 +107,15 @@ FEATURES: list[Feature] = [
         "captura instantánea imagen foto recorte esquema tabla pantallazo copiar zona",
     ),
     _f(
+        "translate",
+        READ,
+        "Traducir",
+        "Ver la página o lo seleccionado en otro idioma, al lado; se traduce en tu "
+        "ordenador, sin enviar el texto a internet",
+        "traducción traductor idioma inglés francés alemán italiano portugués catalán "
+        "euskera gallego english translate lengua extranjera",
+    ),
+    _f(
         "zoom_in",
         READ,
         "Acercar",
@@ -147,6 +156,8 @@ FEATURES: list[Feature] = [
         "Girar vista",
         "Girar las páginas para leerlas del derecho (no cambia el archivo)",
         "rotar voltear tumbado",
+        # Task R.11: in the menu Ver (and Ctrl+R), to make room for «Traducir».
+        toolbar=False,
     ),
     _f(
         "reading_mode",

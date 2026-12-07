@@ -22,6 +22,8 @@ jobs:
   windows:
     name: Crear programa para Windows
     runs-on: windows-latest
+    # Only versions of the program: not the release of the translation models.
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
     timeout-minutes: 30
     defaults:
       run:
@@ -102,6 +104,17 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "The packaged program cannot write arrows and symbols." }
           python packaging/run_check.py dist\Papiro-PDF\Papiro-PDF.exe --check-print tests\ejemplos\boe.pdf "$env:RUNNER_TEMP\impreso.pdf"
           if ($LASTEXITCODE -ne 0) { throw "The packaged program cannot print." }
+
+      - name: Check the packaged program can translate
+        # One model (English → Spanish) from the release «modelos-traduccion-1»
+        # (task R.11); the program itself never carries models.
+        run: |
+          $models = Join-Path $env:RUNNER_TEMP "modelos"
+          $zip = Join-Path $env:RUNNER_TEMP "en-es.zip"
+          Invoke-WebRequest "https://github.com/Lehendakari02/Papiro-PDF/releases/download/modelos-traduccion-1/traduccion-en-es.zip" -OutFile $zip
+          Expand-Archive $zip -DestinationPath (Join-Path $models "en-es")
+          python packaging/run_check.py dist\Papiro-PDF\Papiro-PDF.exe --check-translation $models
+          if ($LASTEXITCODE -ne 0) { throw "The packaged program cannot translate." }
 
       - name: Check a second start joins the window already open
         run: |

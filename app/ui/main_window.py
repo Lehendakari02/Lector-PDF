@@ -99,6 +99,7 @@ from app.core import (
     symbols,
     tab_sleep,
     text_edit,
+    translation,
     word_export,
     xfa,
 )
@@ -239,6 +240,7 @@ from app.ui.stamp_dialogs import PictureStampDialog, ReceivedDialog
 from app.ui.text_recognition import TextRecognition
 from app.ui.theme import PAPER_SETTING, THEME_SETTING, Paper, Theme, apply_theme
 from app.ui.tool_strip import ToolStrip
+from app.ui.translate_panel import TranslatePanel
 from app.ui.unsaved_dialog import CANCEL, DISCARD, SAVE, UnsavedDialog
 from app.ui.updater import UpdateBanner, Updater
 from app.ui.versions_dialog import RESTORE, VIEW, VersionsDialog
@@ -490,6 +492,15 @@ class MainWindow(QMainWindow):
         self.halves.addWidget(self.pages)
         self.halves.addWidget(self.beside)
         self.beside.hide()
+        # «Traducir» (task R.11): the translation of the document in front, beside it.
+        self.translate_panel = TranslatePanel(
+            self.settings, self.settings.path.parent / translation.FOLDER
+        )
+        self.translate_panel.closed.connect(lambda: self.pdf_view.setFocus())
+        self.translate_panel.recognise_wanted.connect(lambda: self.recognize_text())
+        self.halves.addWidget(self.translate_panel)
+        self.halves.setStretchFactor(2, 0)
+        self.translate_panel.hide()
         central_layout.addWidget(self.halves, 1)
         self.setCentralWidget(central)
         # A click in one half makes the tools act on its document.
@@ -678,6 +689,7 @@ class MainWindow(QMainWindow):
             "reading_mode": self.toggle_reading_mode,
             "print": self.print_document,
             "email": lambda: self.send_by_mail(),
+            "translate": lambda: self.toggle_translation(),
             "highlight": lambda: self.use_marker(HIGHLIGHT),
             "underline": lambda: self.use_marker(UNDERLINE),
             "strikeout": lambda: self.use_marker(STRIKEOUT),
@@ -2675,6 +2687,42 @@ class MainWindow(QMainWindow):
         )
         self.statusBar().showMessage(message.format(attached.name), STATUS_MESSAGE_MS * 2)
 
+    # ---- translating (task R.11) ----------------------------------------------
+
+    def toggle_translation(self) -> bool:
+        """«Traducir»: show the translation of the page (or of what is
+        selected) beside the document, or close it."""
+        panel = self.translate_panel
+        if panel.isVisible():
+            panel.close_panel()
+            return False
+        if self.pdf_view.page_count == 0:
+            self.statusBar().showMessage(self.tr("Abre primero un documento."), STATUS_MESSAGE_MS)
+            return False
+        self._open_translation_panel(None)
+        return True
+
+    def translate_selection(self) -> bool:
+        """«Traducir» in the right-click menu: the text selected, in the panel."""
+        if self.pdf_view.page_count == 0:
+            return False
+        self._open_translation_panel("selection")
+        return True
+
+    def _open_translation_panel(self, what: str | None) -> None:
+        panel = self.translate_panel
+        panel.set_view(self.pdf_view)
+        if not panel.isVisible():
+            # A third of the window at most, never less than its own minimum.
+            sizes = self.halves.sizes()
+            wanted = max(panel.minimumWidth(), min(440, self.halves.width() // 3))
+            panel.open_panel(what)
+            sizes[2] = wanted
+            sizes[0] = max(200, sizes[0] - wanted)
+            self.halves.setSizes(sizes)
+        else:
+            panel.open_panel(what)
+
     def save_clean_copy(self, options: clean_copy.Options | None = None) -> bool:
         """«Copia sin anotaciones»: a copy without one's marks, notes and
         drawings, to pass it on; the document does not change. Uses the
@@ -3953,6 +4001,8 @@ class MainWindow(QMainWindow):
             self.addAction(action)
             view_menu.addAction(action)
 
+        view_menu.addSeparator()
+        view_menu.addAction(self.feature_actions["translate"])
         view_menu.addSeparator()
         view_menu.addAction(self.feature_actions["two_pages"])
         self.cover_alone_action = QAction(self.tr("Portada &aparte"), self)
@@ -6047,6 +6097,7 @@ class MainWindow(QMainWindow):
         view.field_refused.connect(lambda why: self.statusBar().showMessage(why, STATUS_MESSAGE_MS))
         view.link_wanted.connect(lambda area, words, p=page: self._link_asked(p, area, words))
         view.correction_wanted.connect(lambda: self.correct_text())
+        view.translation_wanted.connect(lambda: self.translate_selection())
         view.text_corrected.connect(self._text_corrected)
         view.doc_link_clicked.connect(lambda link, p=page: self.follow_doc_link(p, link))
         self.pages.addWidget(page)
@@ -6674,6 +6725,7 @@ class MainWindow(QMainWindow):
             self.setWindowTitle(APP_NAME)
         self.page_box.set_view(page.view)
         self.zoom_control.set_view(page.view)
+        self.translate_panel.set_view(page.view if self.documents else None)
         # The box at the top shows what is being searched in this document.
         searching = page.search_panel.isVisible()
         self.search_box.setText(page.search_panel.box.text() if searching else "")
@@ -8407,7 +8459,7 @@ class MainWindow(QMainWindow):
             self.showNormal()
 
     def _hide_panels_for_full_screen(self) -> None:
-        for panel in (self.side_panel, self.search_panel):
+        for panel in (self.side_panel, self.search_panel, self.translate_panel):
             if panel.isVisible():
                 self._docks_before.append(panel)
                 panel.hide()

@@ -2535,7 +2535,7 @@ y aguanta archivos raros, como su «X.docx.pdf» que era un Word. Informe comple
 | R.8 | Pasar un PDF a Word editable (G11, aprobado por Julen el 01/12/2026: «mucha gente lo usa»): párrafos, tablas, imágenes, negritas y columnas. Antes de elegir la pieza, comparar tamaño y resultado de las opciones; puede descargarse la primera vez que se usa | Paso un tema del BOE y un contrato a Word y los edito en Word sin rehacerlos | 🔶 hecha (ver notas de R.8); falta probarla en el ordenador de Julen con Word |
 | R.9 | Crear formularios (G12): añadir campos de texto, casillas, opciones, listas, fecha y hueco de firma a un PDF; detectar los huecos de un PDF plano | Convierto un impreso escaneado en un formulario que se rellena en Adobe y en Edge | 🔶 hecha (ver notas de R.9); falta probar en el ordenador de Julen que se rellena en Adobe y en Edge |
 | R.10 | «Enviar por correo»: guarda y abre un correo nuevo con el PDF adjunto en Outlook o Correo de Windows; con Gmail u otro correo web, abre un correo nuevo y la carpeta con el PDF marcado para arrastrarlo | Pulso «Enviar por correo» y solo tengo que escribir a quién | 🔶 hecha (ver notas de R.10); falta probarla en el ordenador de Julen con su correo |
-| R.11 | Traducir (excepción a «Sin IA» aceptada por Julen el 01/12/2026, ver CLAUDE.md §2.8): traducción dentro del ordenador con un modelo libre y gratuito (como el de Firefox), sin internet una vez descargado cada idioma (solo cuando se pide); traducir lo seleccionado y la página en un panel al lado, sin cambiar el PDF | Traduzco una página de un PDF en inglés sin internet y el texto no sale del ordenador | ⬜ |
+| R.11 | Traducir (excepción a «Sin IA» aceptada por Julen el 01/12/2026, ver CLAUDE.md §2.8): traducción dentro del ordenador con un modelo libre y gratuito (como el de Firefox), sin internet una vez descargado cada idioma (solo cuando se pide); traducir lo seleccionado y la página en un panel al lado, sin cambiar el PDF | Traduzco una página de un PDF en inglés sin internet y el texto no sale del ordenador | ✅ CTranslate2 + OPUS-MT (elegido por Julen el 06/12/2026): botón «Traducir» en Leer, panel al lado con la página o lo seleccionado, 9 idiomas descargables una sola vez desde la Release «modelos-traduccion-1»; ver «Notas de R.11» |
 | R.12 | Cambiar el nombre a **Papiro PDF** (decidido por Julen el 06/12/2026: ya es un editor completo, y «Lector-PDF» se queda corto y no se distingue al buscarlo). Versión 1.2.0. El programa pasa a ser `Papiro-PDF.exe`, el repositorio `Lehendakari02/Papiro-PDF` y la carpeta de datos `%LOCALAPPDATA%\Papiro-PDF` (la antigua se renombra sola al arrancar). El instalador conserva el AppId, así que instalar Papiro encima de Lector-PDF es una actualización: se instala en `Programs\Papiro-PDF`, borra la carpeta y los accesos directos antiguos y quita las entradas antiguas de «Abrir con». Sin repositorio puente (decidido por Julen: solo lo tienen unos pocos amigos y familiares, que instalan la 1.2.0 a mano una vez; la 1.1.1 no encuentra versiones en el repositorio renombrado). No se renombran las marcas internas `LectorPDF…`/`lectorpdf-…` de los PDF ni el ProgId `LectorPDF.Documento` (ver CLAUDE.md §1). Logo nuevo con un rollo de papiro (elegido por Julen el 06/12/2026) y un icono propio para los archivos PDF (una hoja con «PDF», `documento-pdf.ico`, junto al programa) | Instalo la 1.2.0 encima de la 1.1.1: se llama Papiro PDF, vuelven mis pestañas y ajustes, el doble clic en un PDF sigue abriéndolo y en «Abrir con» no sale dos veces; los PDF se ven con la hoja «PDF» y el programa con el rollo | 🔄 |
 | R.5 | Preparar la publicación (decidido por Julen el 30/11, sin promoción personal y sin ánimo de lucro): página de GitHub con capturas, GitHub Sponsors y Ko-fi en la página y en «Acerca de», y subirlo a winget, AlternativeTo y Uptodown | Busco «Papiro PDF» en winget y en Uptodown y lo instalo desde allí | ⬜ |
 
@@ -2715,6 +2715,57 @@ Notas de R.10 (decisiones de detalle de Claude):
   nombre; se borra a los 7 días), «Enviar así» o «Cancelar». Un PDF firmado va
   siempre tal cual (aligerarlo quitaría la validez de la firma). Si no se
   puede aligerar, va el original.
+
+Notas de R.11 «Traducir» (decisiones de Julen y de detalle de Claude):
+- **Motor y modelos (Julen, 06/12/2026, opción «motor dentro del programa»):**
+  el motor de Firefox (Bergamot) no tiene versión para Windows que se pueda
+  meter en el programa. Se usa **CTranslate2** 4.9.2 (MIT) con
+  **SentencePiece** 0.2.3 (Apache 2.0), dentro del programa (unos 66 MB en la
+  carpeta, 23 MB más en el instalador), y los modelos **OPUS-MT** de la
+  Universidad de Helsinki (CC-BY 4.0), que no van en el programa.
+- **Los idiomas:** español, inglés, francés, alemán, italiano, portugués,
+  catalán, euskera y gallego. Cada par es un modelo de 50 a 90 MB que se
+  descarga una sola vez, cuando la persona pulsa «Descargar», desde la Release
+  `modelos-traduccion-1` del propio repositorio (marcada como *pre-release*
+  para que el aviso de versiones nunca la tome por una versión). Sin modelo
+  propio, el texto pasa por el español o el inglés (francés → gallego es
+  francés → español → gallego; portugués → catalán, por los dos). Catalán,
+  gallego y euskera van al inglés y vienen de él a través del español: sus
+  modelos propios con el inglés traducían mucho peor con las frases de prueba.
+  El portugués usa `en-ROMANCE` (con la palabra `>>pt<<`) y `ROMANCE-en`.
+- **Hacer los modelos:** `tools/modelos_traduccion.py` (solo en GitHub, flujo
+  «Modelos de traducción»): descarga cada modelo de Hugging Face, lo convierte
+  a CTranslate2 con números de 8 bits, traduce una frase de prueba con el
+  mismo código del programa y lo empaqueta con fechas fijas (mismo modelo,
+  mismo archivo). Un archivo ya publicado nunca se sustituye. El programa solo
+  acepta una descarga con el tamaño y la huella (SHA-256) escritos en
+  `app/core/translation.py` (`MODELS`). Para añadir un idioma: añadirlo a
+  `MODELS` sin tamaño, dejar que el flujo lo publique y escribir su tamaño y
+  huella. En la Release quedan cuatro modelos que no se usan (`ca-en`, `gl-en`,
+  `eu-en`, `en-eu`): esta sesión no puede borrar archivos de una Release;
+  Julen puede borrarlos a mano si quiere, no molestan.
+- **Dónde está:** botón «Traducir» en Leer (para que quepa, «Girar vista» pasa
+  al menú Ver, con Ctrl+R), Ver → «Traducir», clic derecho sobre el texto
+  seleccionado → «Traducir», y Ctrl+K. El panel sale a la derecha del
+  documento (o de los dos documentos lado a lado) y sigue al de delante.
+- **Qué hace:** traduce la página que se lee y, con «Traducir cada página al
+  pasar» (sí), la nueva al cambiar de página; o lo seleccionado. El idioma se
+  reconoce solo contando las palabras más comunes de cada idioma (sin modelo);
+  unas pocas palabras seleccionadas toman el idioma de su página. Se traduce
+  frase a frase (sin cortar en «art. 14» ni en iniciales) y los párrafos
+  quedan como estaban. «Copiar la traducción», «Traducir de nuevo», «Detener».
+  Las últimas 60 páginas traducidas se guardan para volver a ellas al momento.
+  Una página escaneada ofrece «Reconocer texto». El documento nunca cambia.
+- **Rapidez:** un hilo aparte (CTranslate2 deja trabajar al resto del
+  programa mientras traduce), la mitad de los núcleos (hasta 4), 2 opciones
+  por frase (`beam_size=2`). Los dos últimos modelos quedan cargados; a los
+  5 minutos de cerrar el panel salen de la memoria.
+- **Ajustes → General → Traducir:** a qué idioma («El idioma del programa»),
+  «Traducir cada página al pasar» y la lista de idiomas descargados con lo
+  que ocupan y «Borrar el idioma».
+- **Comprobaciones en GitHub:** las pruebas traducen de verdad con el modelo
+  inglés → español, y el programa de Windows se comprueba con
+  `--check-translation` (que el motor y sus DLL van dentro).
 
 Notas:
 - **R.2 otros formatos:** los conversores (Word, LibreOffice, RTF, Word 97,

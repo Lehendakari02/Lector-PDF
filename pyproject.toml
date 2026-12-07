@@ -25,6 +25,12 @@ dependencies = [
     # Reading Excel tables for «Rellenar en serie» (task O.10), MIT. Pure Python,
     # with et-xmlfile (MIT) as its only dependency.
     "openpyxl==3.1.5",
+    # «Traducir» (task R.11, chosen by Julen on 06/12/2026): the translation
+    # engine, MIT, and the piece that cuts text into the models' words,
+    # Apache 2.0. About 66 MB in the program (23 MB more in the installer).
+    # The models are not here: each language is downloaded when asked for.
+    "ctranslate2==4.9.2",
+    "sentencepiece==0.2.3",
 ]
 
 [project.optional-dependencies]

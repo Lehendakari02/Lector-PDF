@@ -369,6 +369,10 @@ class PdfView(QAbstractScrollArea):
     selection_changed = Signal(bool)
     # "Copy" has finished: number of letters put on the clipboard (0: nothing to copy).
     text_copied = Signal(int)
+    # Text asked with request_text arrived: (the number it returned, the text).
+    text_given = Signal(int, str)
+    # «Traducir» in the right-click menu of the text selected.
+    translation_wanted = Signal()
     # Someone tried to select on a page that is only a picture (a scan).
     no_text_to_select = Signal()
     _open_failed = Signal(str)
@@ -513,6 +517,7 @@ class PdfView(QAbstractScrollArea):
         self._selecting = False
         self._drag_position = QPoint()
         self._copy_id = 0
+        self._text_requests: set[int] = set()  # asked with request_text, not to copy
         self._autoscroll = QTimer(self)
         self._autoscroll.setInterval(AUTOSCROLL_MS)
         self._autoscroll.timeout.connect(self._autoscroll_step)
@@ -2686,7 +2691,28 @@ class PdfView(QAbstractScrollArea):
             return
         self._copy_id = self.service.copy_text(*chosen)
 
+    def request_text(self, start: tuple[int, int], stop: tuple[int, int]) -> int:
+        """Ask for the text between two places, each (page, caret), as it is
+        copied (paragraphs on their own lines). It arrives in ``text_given``
+        with the number returned; nothing goes to the clipboard."""
+        request = self.service.copy_text(start, stop)
+        self._text_requests.add(request)
+        return request
+
+    def request_page_text(self, page: int) -> int:
+        """Ask for the whole text of a page (counting from 0); see ``request_text``."""
+        return self.request_text((page, 0), (page, END_OF_PAGE))
+
+    def request_selected_text(self) -> int | None:
+        """Ask for the text selected (see ``request_text``). None: nothing selected."""
+        chosen = self.selection()
+        return None if chosen is None else self.request_text(*chosen)
+
     def _put_on_clipboard(self, copy_id: int, text: str) -> None:
+        if copy_id in self._text_requests:
+            self._text_requests.discard(copy_id)
+            self.text_given.emit(copy_id, text)
+            return
         if copy_id != self._copy_id:
             return  # an older request, or one of a document that is no longer open
         if text:
@@ -5343,6 +5369,9 @@ class PdfView(QAbstractScrollArea):
         correct = menu.addAction(self.tr("Corregir texto…"))
         correct.setEnabled(self.has_selection)
         correct.triggered.connect(lambda _checked=False: self.correction_wanted.emit())
+        translate = menu.addAction(self.tr("Traducir"))
+        translate.setEnabled(self.has_selection)
+        translate.triggered.connect(lambda _checked=False: self.translation_wanted.emit())
         menu.addSeparator()
         undo = menu.addAction(self.tr("Deshacer"))
         undo.setEnabled(self.can_undo)

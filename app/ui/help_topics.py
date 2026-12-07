@@ -190,7 +190,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         "libro abierto doble pantalla ancha",
     ),
     "rotate_view": (
-        ("Pulsa «Girar vista»: las páginas se giran solo en la pantalla.",),
+        ("En el menú Ver, pulsa «Girar vista»: las páginas se giran solo en la pantalla.",),
         (
             "El archivo no cambia. Para girar las páginas de verdad, usa «Rotar» en el "
             "modo Organizar.",
@@ -347,6 +347,30 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "email e-mail mail correo electrónico mandar adjuntar compartir gmail outlook "
         "hotmail thunderbird yahoo",
+    ),
+    "translate": (
+        (
+            "Pulsa «Traducir» (en Leer): al lado del documento sale la página que estás "
+            "leyendo traducida a tu idioma.",
+            "Para traducir solo un trozo, selecciónalo con el ratón, pulsa con el botón "
+            "derecho y elige «Traducir».",
+            "La primera vez con cada idioma, pulsa «Descargar»: se descarga una sola vez y "
+            "después se traduce sin internet.",
+        ),
+        (
+            "El idioma del documento se reconoce solo. Si no acierta, elígelo en «De».",
+            "Se traduce al idioma del programa; puedes elegir otro en «A».",
+            "Con «Traducir cada página al pasar», al cambiar de página se traduce la nueva.",
+            "Se traduce entre español, inglés, francés, alemán, italiano, portugués, "
+            "catalán, euskera y gallego.",
+            "Todo se hace en tu ordenador: el texto nunca sale de él. El documento no cambia.",
+            "Es una traducción automática: sirve para entender un texto; para algo "
+            "importante, revísala.",
+            "Una página escaneada no tiene texto: usa antes «Reconocer texto».",
+            "Los idiomas descargados se pueden borrar en Ajustes → General → Traducir.",
+        ),
+        "traducción traductor idioma inglés francés alemán italiano portugués catalán "
+        "euskera gallego english translate lengua extranjera",
     ),
     "undo": (
         ("Pulsa «Deshacer» para quitar el último cambio; puedes ir hacia atrás sin límite.",),
@@ -1646,6 +1670,10 @@ TIPS: list[tuple[str, str]] = [
     (
         "«Enviar por correo» abre un correo nuevo con el PDF adjunto: solo escribes a quién.",
         "email",
+    ),
+    (
+        "«Traducir» enseña al lado la página en tu idioma, sin enviar el texto a internet.",
+        "translate",
     ),
     (
         "«Pasar a Word» convierte un PDF en un documento de Word para cambiarlo a tu gusto.",
