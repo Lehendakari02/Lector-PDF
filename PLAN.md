@@ -2998,6 +2998,25 @@ Notas de la Fase 7:
   Word») y Word, encerrado (*sandbox*), puede pedir permiso por cada archivo.
   Por eso en Mac: LibreOffice si está (sin avisos) y, si no, los lectores
   propios. Se prueba el Word de Mac y solo se añade si sale limpio.
+- **Pasos para quien prueba en Mac:** [`docs/probar-en-mac.md`](docs/probar-en-mac.md)
+  (instalar, el aviso de la primera vez y qué probar en cada tarea).
+- **Fallos resueltos en la Fase 7** (síntoma → causa → arreglo):
+  - Al abrir tres PDF a la vez en Mac salían dos ventanas → la cola de copias
+    que esperan era de una plaza y en Mac una cola llena rechaza al momento;
+    otra copia creía que no había nadie y borraba el canal → cola de 32
+    (`single_instance.WAITING_COPIES`, PR 176).
+  - En Linux Python abortaba al terminar las pruebas → un hilo que lee al
+    ayudante de dibujo seguía vivo y escribía mientras Python se cerraba → se
+    paran todos con `atexit` (`render_service._shut_down_all`, PR 176).
+  - En Mac «Ctrl+S» no encontraba Guardar en Ajustes → Teclado → el Mac
+    enseña ⌘S → la búsqueda mira también «Ctrl+S» y «Cmd+S» (PR 176).
+  - La prueba de la carpeta de Mac fallaba en Windows → allí la carpeta
+    personal sale de `USERPROFILE`, no de `HOME` → la prueba pone las dos (PR 177).
+  - La firma del `.app` fallaba («No such file or directory») → al quitar las
+    carpetas que no se usan quedaban enlaces rotos → se quitan también los
+    enlaces (`build.remove_unused_folders`, PR 178).
+  - El programa de Mac medía 423 MB → se contaban dos veces los archivos
+    enlazados → `measure.size_mb` no cuenta enlaces: 173 MB, `.dmg` de 57 MB (PR 178).
 - **Quién prueba en Mac:** amigos de Julen que tienen Mac (decidido el
   29/11/2026). GitHub tiene ordenadores Mac para las pruebas automáticas y para
   crear el `.dmg`; la prueba de verdad (abrir, firmar con FNMT) la hacen ellos.
