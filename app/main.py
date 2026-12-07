@@ -103,8 +103,10 @@ def check_translation(folder: str) -> int:
     """
     from app.core import translation
 
+    # Named arguments: tools/idiomas.py takes the second argument of any
+    # call named «translate» for a text of the interface.
     text = translation.Translator(Path(folder)).translate(
-        "The applicant must submit the signed form.", "en", "es"
+        text="The applicant must submit the signed form.", source="en", target="es"
     )
     return 0 if "formulario" in text.lower() else EXIT_TRANSLATION_FAILED
 
