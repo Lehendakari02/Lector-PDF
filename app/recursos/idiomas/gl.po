@@ -2979,6 +2979,10 @@ msgid "Dejar de crear y rellenar el formulario para probarlo"
 msgstr "Deixar de crear e encher o formulario para probalo"
 
 #: app/ui/main_window.py
+msgid "Dejar de ver al lado"
+msgstr "Deixar de ver ao lado"
+
+#: app/ui/main_window.py
 #: app/ui/side_by_side.py
 msgid "Dejar de verlo al lado"
 msgstr "Deixar de velo ao lado"
@@ -3617,10 +3621,6 @@ msgstr "O idioma en que está escrito o texto"
 #: app/ui/help_topics.py
 msgid "El lápiz hace todo lo que hace el ratón; la palma de la mano no pinta."
 msgstr "O lapis fai todo o que fai o rato; a palma da man non pinta."
-
-#: app/ui/help_topics.py
-msgid "El mismo botón las vuelve a enseñar."
-msgstr "O mesmo botón volve amosalas."
 
 #: app/ui/help_topics.py
 msgid "El modo repaso tapa lo subrayado para que intentes recordarlo."
@@ -6830,6 +6830,14 @@ msgstr "Mentres escribes"
 msgid "Mientras escribes, las palabras mal escritas salen con una línea roja ondulada."
 msgstr "Mentres escribes, as palabras mal escritas saen cunha liña vermella ondulada."
 
+#: app/ui/help_topics.py
+msgid "Mientras están ocultas, el mismo sitio dice «Mostrar anotaciones»: púlsalo y vuelven."
+msgstr "Mentres están agochadas, o mesmo sitio di «Amosar anotacións»: prémeo e volven."
+
+#: app/ui/help_topics.py
+msgid "Mientras lo ves, el mismo sitio dice «Dejar de ver al lado»."
+msgstr "Mentres o ves, o mesmo sitio di «Deixar de ver ao lado»."
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 #: app/ui/side_panel.py
@@ -6926,6 +6934,10 @@ msgstr "Modos de traballo"
 #: app/ui/color_menu.py
 msgid "Morado"
 msgstr "Morado"
+
+#: app/ui/main_window.py
+msgid "Mostrar anotaciones"
+msgstr "Amosar anotacións"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -7741,8 +7753,7 @@ msgstr "ocr escaneado repetir refacer outra vez mal"
 msgid "ocr malo repetir"
 msgstr "ocr malo repetir"
 
-#: app/ui/features.py
-#: app/ui/help_topics.py
+#: app/ui/main_window.py
 msgid "Ocultar anotaciones"
 msgstr "Agochar anotacións"
 
@@ -7750,6 +7761,11 @@ msgstr "Agochar anotacións"
 #: app/ui/help_topics.py
 msgid "ocultar censurar"
 msgstr "agochar censurar"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "Ocultar o mostrar anotaciones"
+msgstr "Agochar ou amosar anotacións"
 
 #: app/ui/settings_dialog.py
 msgid "Ocupan {0} en total."
@@ -9031,6 +9047,10 @@ msgstr "Quitar o campo"
 #: app/ui/form_bar.py
 msgid "Quitar el campo elegido (Supr)"
 msgstr "Quitar o campo escollido (Supr)"
+
+#: app/ui/main_window.py
+msgid "Quitar el documento de la derecha, sin cerrarlo"
+msgstr "Quitar o documento da dereita, sen pechalo"
 
 #: app/ui/signature_dialog.py
 msgid "Quitar el fondo (el papel)"
@@ -11399,6 +11419,10 @@ msgstr "Volver recoñecer texto"
 #: app/ui/translate_panel.py
 msgid "Volver a traducir con los idiomas elegidos"
 msgstr "Volver traducir cos idiomas escollidos"
+
+#: app/ui/main_window.py
+msgid "Volver a ver tus subrayados, notas y dibujos"
+msgstr "Volver ver os teus subliñados, notas e debuxos"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py

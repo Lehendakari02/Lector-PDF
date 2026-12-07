@@ -2979,6 +2979,10 @@ msgid "Dejar de crear y rellenar el formulario para probarlo"
 msgstr "Deixar de crear i emplenar el formulari per provar-lo"
 
 #: app/ui/main_window.py
+msgid "Dejar de ver al lado"
+msgstr "Deixar de veure al costat"
+
+#: app/ui/main_window.py
 #: app/ui/side_by_side.py
 msgid "Dejar de verlo al lado"
 msgstr "Deixar de veure'l al costat"
@@ -3617,10 +3621,6 @@ msgstr "L'idioma en què està escrit el text"
 #: app/ui/help_topics.py
 msgid "El lápiz hace todo lo que hace el ratón; la palma de la mano no pinta."
 msgstr "El llapis fa tot el que fa el ratolí; el palmell de la mà no pinta."
-
-#: app/ui/help_topics.py
-msgid "El mismo botón las vuelve a enseñar."
-msgstr "El mateix botó les torna a mostrar."
 
 #: app/ui/help_topics.py
 msgid "El modo repaso tapa lo subrayado para que intentes recordarlo."
@@ -6830,6 +6830,14 @@ msgstr "Mentre escrius"
 msgid "Mientras escribes, las palabras mal escritas salen con una línea roja ondulada."
 msgstr "Mentre escrius, les paraules mal escrites surten amb una línia vermella ondulada."
 
+#: app/ui/help_topics.py
+msgid "Mientras están ocultas, el mismo sitio dice «Mostrar anotaciones»: púlsalo y vuelven."
+msgstr "Mentre estan amagades, el mateix lloc diu «Mostrar les anotacions»: prem-lo i tornen."
+
+#: app/ui/help_topics.py
+msgid "Mientras lo ves, el mismo sitio dice «Dejar de ver al lado»."
+msgstr "Mentre el veus, el mateix lloc diu «Deixar de veure al costat»."
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 #: app/ui/side_panel.py
@@ -6926,6 +6934,10 @@ msgstr "Modes de treball"
 #: app/ui/color_menu.py
 msgid "Morado"
 msgstr "Lila"
+
+#: app/ui/main_window.py
+msgid "Mostrar anotaciones"
+msgstr "Mostrar les anotacions"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -7741,8 +7753,7 @@ msgstr "ocr escanejat repetir refer una altra vegada malament"
 msgid "ocr malo repetir"
 msgstr "ocr dolent repetir"
 
-#: app/ui/features.py
-#: app/ui/help_topics.py
+#: app/ui/main_window.py
 msgid "Ocultar anotaciones"
 msgstr "Amagar les anotacions"
 
@@ -7750,6 +7761,11 @@ msgstr "Amagar les anotacions"
 #: app/ui/help_topics.py
 msgid "ocultar censurar"
 msgstr "amagar censurar"
+
+#: app/ui/features.py
+#: app/ui/help_topics.py
+msgid "Ocultar o mostrar anotaciones"
+msgstr "Amagar o mostrar les anotacions"
 
 #: app/ui/settings_dialog.py
 msgid "Ocupan {0} en total."
@@ -9031,6 +9047,10 @@ msgstr "Treure el camp"
 #: app/ui/form_bar.py
 msgid "Quitar el campo elegido (Supr)"
 msgstr "Treure el camp triat (Supr)"
+
+#: app/ui/main_window.py
+msgid "Quitar el documento de la derecha, sin cerrarlo"
+msgstr "Treure el document de la dreta, sense tancar-lo"
 
 #: app/ui/signature_dialog.py
 msgid "Quitar el fondo (el papel)"
@@ -11399,6 +11419,10 @@ msgstr "Tornar a reconèixer text"
 #: app/ui/translate_panel.py
 msgid "Volver a traducir con los idiomas elegidos"
 msgstr "Tornar a traduir amb els idiomes triats"
+
+#: app/ui/main_window.py
+msgid "Volver a ver tus subrayados, notas y dibujos"
+msgstr "Tornar a veure els teus subratllats, notes i dibuixos"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py

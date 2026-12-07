@@ -479,7 +479,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     "hide_annotations": (
         (
             "Pulsa «Ocultar anotaciones» para ver el documento limpio.",
-            "El mismo botón las vuelve a enseñar.",
+            "Mientras están ocultas, el mismo sitio dice «Mostrar anotaciones»: púlsalo y vuelven.",
         ),
         (
             "No se borra nada: siguen ahí y se guardan igual.",
@@ -562,6 +562,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Pulsa «Ver al lado»: con dos documentos abiertos, el otro se pone a la "
             "derecha; con más, te pregunta cuál.",
             "La raya del medio se puede mover.",
+            "Mientras lo ves, el mismo sitio dice «Dejar de ver al lado».",
         ),
         (
             "También con el botón derecho sobre una pestaña → «Ver al lado».",
