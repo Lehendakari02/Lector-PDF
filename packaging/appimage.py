@@ -38,7 +38,7 @@ RUNTIME_URL = (
     "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64"
 )
 # Fingerprints (SHA-256) of the versions looked at. Empty: print it and stop.
-TOOL_SHA256 = ""
+TOOL_SHA256 = "e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03"
 RUNTIME_SHA256 = ""
 
 DESKTOP_ENTRY = f"""[Desktop Entry]
@@ -70,21 +70,21 @@ exec "$HERE/usr/lib/{PROGRAM_NAME}/{PROGRAM_NAME}" "$@"
 """
 
 
-def fetch(url: str, target: Path, fingerprint: str) -> Path:
-    """Download ``url`` once into ``target`` and check it is the version looked at."""
+def fetch(url: str, target: Path, fingerprint: str) -> str:
+    """Download ``url`` once into ``target``. Returns what is wrong with it, if anything."""
     if not target.is_file():
         target.parent.mkdir(parents=True, exist_ok=True)
         with urllib.request.urlopen(url, timeout=120) as answer:
             target.write_bytes(answer.read())
     found = hashlib.sha256(target.read_bytes()).hexdigest()
     if found != fingerprint:
-        raise SystemExit(
+        target.unlink()  # never kept in the cache
+        return (
             f"{target.name} is not the version looked at (SHA-256 {found}, expected "
-            f"{fingerprint or 'none yet'}). Check the new version, then write its "
-            "fingerprint in packaging/appimage.py."
+            f"{fingerprint or 'none yet'})."
         )
     target.chmod(target.stat().st_mode | stat.S_IXUSR)
-    return target
+    return ""
 
 
 def draw_icon(target: Path, pixels: int = 256) -> None:
@@ -125,8 +125,19 @@ def main() -> int:
         print(__doc__)
         return 2
     tools, output = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
-    tool = fetch(TOOL_URL, tools / "appimagetool-x86_64.AppImage", TOOL_SHA256)
-    runtime = fetch(RUNTIME_URL, tools / "runtime-x86_64", RUNTIME_SHA256)
+    tool, runtime = tools / "appimagetool-x86_64.AppImage", tools / "runtime-x86_64"
+    problems = [
+        problem
+        for problem in (
+            fetch(TOOL_URL, tool, TOOL_SHA256),
+            fetch(RUNTIME_URL, runtime, RUNTIME_SHA256),
+        )
+        if problem
+    ]
+    if problems:
+        print("\n".join(problems))
+        print("Check the new versions, then write their fingerprints in packaging/appimage.py.")
+        return 1
     appdir = make_appdir()
     output.parent.mkdir(parents=True, exist_ok=True)
     output.unlink(missing_ok=True)
