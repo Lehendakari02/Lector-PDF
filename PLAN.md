@@ -3049,6 +3049,10 @@ Notas de la Fase 7:
   - Al crear el `.dmg`, a veces «hdiutil: create failed - Resource busy» → el
     Mac aún está mirando los archivos recién copiados → `dmg.py` espera y lo
     vuelve a intentar (PR 181).
+  - La prueba del Llavero no veía el certificado recién puesto → un programa
+    en marcha guarda la lista de llaveros que leyó primero, y la prueba creaba
+    uno nuevo → la prueba lista y firma en un proceso nuevo, como al abrir el
+    programa (el certificado de una persona va al llavero de inicio, PR 182).
 - **Quién prueba en Mac:** el Mac de GitHub en cada PR (ver «Versiones que
   Julen no puede probar», 08/12/2026); las personas con Mac son un extra
   (antes, decidido el 29/11/2026, eran amigos de Julen). Lo que una máquina
