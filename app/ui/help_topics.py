@@ -87,18 +87,6 @@ _SCAN_ON_A_MAC = (
     ),
 )
 
-# On Linux too (task 7.6): the scanners of Linux (SANE) are reached another way.
-_SCAN_ON_LINUX = (
-    (
-        QT_TRANSLATE_NOOP(
-            "Help",
-            "En Linux, escanea con «Escáner de documentos» (o el programa de escanear de tu "
-            "sistema), guárdalo como PDF y ábrelo aquí.",
-        ),
-    ),
-    _SCAN_ON_A_MAC[1],
-    _SCAN_ON_A_MAC[2],
-)
 _SCAN_ON_WINDOWS = (
     (
         "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» "
@@ -122,6 +110,20 @@ _SCAN_ON_WINDOWS = (
         "con «Fax y Escáner de Windows».",
     ),
     "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas",
+)
+# On Linux the same window, with SANE instead of WIA (task 7.8).
+_SCAN_ON_LINUX = (
+    _SCAN_ON_WINDOWS[0],
+    (
+        *_SCAN_ON_WINDOWS[1][:-1],
+        QT_TRANSLATE_NOOP(
+            "Help",
+            "Si tu escáner no aparece, enciéndelo y pulsa «Buscar». Sirve cualquier escáner "
+            "que funcione en Linux, como con «Escáner de documentos»; algunas marcas piden "
+            "instalar antes su controlador para Linux.",
+        ),
+    ),
+    _SCAN_ON_WINDOWS[2],
 )
 # Both kept for the catalogs (tools/idiomas.py), whatever system makes them.
 SCAN_TEXTS = tuple(

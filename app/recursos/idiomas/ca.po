@@ -4171,11 +4171,6 @@ msgstr "A Linux se signa amb un fitxer de certificat. Si el teu certificat és a
 msgid "En Linux, el programa se cambia solo si puedes cambiar su archivo .AppImage (por ejemplo, si está en tu carpeta personal)."
 msgstr "A Linux, el programa es canvia sol només si pots canviar el seu fitxer .AppImage (per exemple, si és a la teva carpeta personal)."
 
-#: app/ui/help_topics.py
-#: app/ui/main_window.py
-msgid "En Linux, escanea con «Escáner de documentos» (o el programa de escanear de tu sistema), guárdalo como PDF y ábrelo aquí."
-msgstr "A Linux, escaneja amb «Escàner de documents» (o el programa d'escanejar del teu sistema), desa-ho com a PDF i obre-ho aquí."
-
 #: app/ui/main_window.py
 msgid "En lo seleccionado no hay texto que copiar."
 msgstr "En el que s'ha seleccionat no hi ha text per copiar."
@@ -4956,6 +4951,11 @@ msgstr "Falta el fitxer de l'idioma anglès. Torna a instal·lar el programa."
 #: app/ui/settings_dialog.py
 msgid "Falta el diccionario de español. Se añade instalando el paquete «hunspell-es» (en Ubuntu, también con el idioma español)."
 msgstr "Falta el diccionari de castellà. S'afegeix instal·lant el paquet «hunspell-es» (a Ubuntu, també amb l'idioma castellà)."
+
+#: app/ui/main_window.py
+#: app/ui/scan_dialog.py
+msgid "Falta SANE, la pieza de Linux para los escáneres. Instala el paquete «libsane1» (o «sane-backends», según tu Linux) y vuelve a probar."
+msgstr "Falta SANE, la peça de Linux per als escàners. Instal·la el paquet «libsane1» (o «sane-backends», segons el teu Linux) i torna-ho a provar."
 
 #: app/ui/help_topics.py
 msgid "Faltas de ortografía"
@@ -7369,6 +7369,10 @@ msgstr "No s'esborra res: continuen aquí i es desen igual."
 #: app/ui/main_window.py
 msgid "No se encuentra el archivo «{0}»."
 msgstr "No es troba el fitxer «{0}»."
+
+#: app/ui/scan_dialog.py
+msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado (algunas marcas piden instalar su controlador para Linux). Después pulsa «Buscar»."
+msgstr "No es troba cap escàner. Comprova que està encès i connectat (algunes marques demanen instal·lar el seu controlador per a Linux). Després prem «Cercar»."
 
 #: app/ui/scan_dialog.py
 msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado, y que tiene instalado su programa para Windows (el controlador del fabricante). Después pulsa «Buscar»."
@@ -10299,6 +10303,10 @@ msgstr "Si tens l'Office o el LibreOffice instal·lats, el Word antic, l'Excel i
 #: app/ui/help_topics.py
 msgid "Si tienes un programa de correo como Outlook o Thunderbird, se abre un correo nuevo con el PDF ya adjunto y el nombre del documento como asunto: escribe a quién y pulsa «Enviar» en tu correo."
 msgstr "Si tens un programa de correu com Outlook o Thunderbird, s'obre un correu nou amb el PDF ja adjunt i el nom del document com a assumpte: escriu a qui va i prem «Envia» al teu correu."
+
+#: app/ui/help_topics.py
+msgid "Si tu escáner no aparece, enciéndelo y pulsa «Buscar». Sirve cualquier escáner que funcione en Linux, como con «Escáner de documentos»; algunas marcas piden instalar antes su controlador para Linux."
+msgstr "Si el teu escàner no apareix, encén-lo i prem «Cercar». Serveix qualsevol escàner que funcioni a Linux, com amb «Escàner de documents»; algunes marques demanen instal·lar abans el seu controlador per a Linux."
 
 #: app/ui/help_topics.py
 msgid "Si tu escáner no aparece, instala su programa para Windows (el controlador del fabricante), enciéndelo y pulsa «Buscar». Sirve cualquier escáner que funcione con «Fax y Escáner de Windows»."

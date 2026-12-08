@@ -79,6 +79,11 @@ REASONS = {
     ),
     scanner.OTHER: N_("El escáner no ha podido escanear."),
 }
+if scanner.USES_SANE:  # Linux (task 7.8)
+    REASONS[scanner.NOT_AVAILABLE] = N_(
+        "Falta SANE, la pieza de Linux para los escáneres. Instala el paquete «libsane1» "
+        "(o «sane-backends», según tu Linux) y vuelve a probar."
+    )
 THUMB_SIDE = 96
 
 
@@ -258,6 +263,14 @@ class ScanDialog(QDialog):
                 self.scanner_box.setCurrentIndex(max(0, remembered))
                 self.status.setText(
                     self.tr("Pon las hojas y pulsa «Escanear».") if not self.list.count() else ""
+                )
+            elif scanner.USES_SANE:
+                self.status.setText(
+                    self.tr(
+                        "No se encuentra ningún escáner. Comprueba que está encendido y "
+                        "conectado (algunas marcas piden instalar su controlador para Linux). "
+                        "Después pulsa «Buscar»."
+                    )
                 )
             else:
                 self.status.setText(

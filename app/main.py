@@ -58,6 +58,9 @@ EXIT_TRANSLATION_FAILED = 9
 # Hidden option of the automatic builds: --check-spelling (Spanish of the system)
 CHECK_SPELLING_FLAG = "--check-spelling"
 EXIT_SPELLING_FAILED = 10
+# Hidden option of the automatic builds: --check-scanner PDF_FILE_TO_WRITE
+CHECK_SCANNER_FLAG = "--check-scanner"
+EXIT_SCANNER_FAILED = 11
 UPDATE_CHECK_DELAY_MS = 4000  # after starting: first let the user see their documents
 TIP_DELAY_MS = 2500  # the tip of the day, once the documents are on screen
 
@@ -264,6 +267,31 @@ def check_print(source: str, output: str) -> int:
     return 0 if read_document_info(output).page_count == wanted else EXIT_PRINT_FAILED
 
 
+def check_scanner(output: str) -> int:
+    """Scan a sheet from the glass of the first scanner and make the PDF.
+
+    Used by the automatic builds of Linux, with the made-up scanner of SANE,
+    to check that the packaged program reaches SANE, a library of the system
+    (task 7.8).
+    """
+    import tempfile
+
+    import pymupdf
+
+    from app.core import scanner
+
+    found = scanner.scanners()
+    if not found:
+        return EXIT_SCANNER_FAILED
+    with tempfile.TemporaryDirectory() as folder:
+        read: list[Path] = []
+        scanner.scan(found[0].id, scanner.GLASS, scanner.DOCUMENT, 200, Path(folder), read.append)
+        pages = [scanner.make_ready(path, scanner.DOCUMENT, 200) for path in read]
+        scanner.write_pdf([page for page in pages if page], Path(output))
+    with pymupdf.open(output) as made:
+        return 0 if len(pages) == 1 and made.page_count == 1 else EXIT_SCANNER_FAILED
+
+
 def main(argv: list[str] | None = None) -> int:
     """Start the program and return its exit code."""
     args = list(sys.argv if argv is None else argv)
@@ -277,6 +305,11 @@ def main(argv: list[str] | None = None) -> int:
         return _run_check(check_symbols, EXIT_SYMBOLS_FAILED)
     if CHECK_SPELLING_FLAG in args:
         return _run_check(check_spelling, EXIT_SPELLING_FAILED)
+    if CHECK_SCANNER_FLAG in args:
+        values = args[args.index(CHECK_SCANNER_FLAG) + 1 :]
+        if not values:
+            return EXIT_SCANNER_FAILED
+        return _run_check(lambda: check_scanner(values[0]), EXIT_SCANNER_FAILED)
     if CHECK_TRANSLATION_FLAG in args:
         values = args[args.index(CHECK_TRANSLATION_FLAG) + 1 :]
         if not values:
