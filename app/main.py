@@ -11,10 +11,10 @@ from PySide6.QtCore import QEvent, QObject, QTimer, Signal
 from PySide6.QtWidgets import QApplication
 
 from app import APP_NAME, __version__
-from app.core import i18n
+from app.core import i18n, linux_desktop
 from app.core.interface_size import NORMAL_SIZE, apply_before_start
 from app.core.paths import data_dir, move_old_data, program_dir
-from app.core.restart import relaunch, relaunch_environment
+from app.core.restart import give_back_system_libraries, relaunch, relaunch_environment
 from app.core.settings import Settings
 from app.core.single_instance import InstanceServer, become_main_copy
 from app.core.updates import (
@@ -55,6 +55,9 @@ EXIT_SYMBOLS_FAILED = 8
 # Hidden option of the automatic builds: --check-translation FOLDER_WITH_MODELS
 CHECK_TRANSLATION_FLAG = "--check-translation"
 EXIT_TRANSLATION_FAILED = 9
+# Hidden option of the automatic builds: --check-spelling (Spanish of the system)
+CHECK_SPELLING_FLAG = "--check-spelling"
+EXIT_SPELLING_FAILED = 10
 UPDATE_CHECK_DELAY_MS = 4000  # after starting: first let the user see their documents
 TIP_DELAY_MS = 2500  # the tip of the day, once the documents are on screen
 
@@ -113,6 +116,21 @@ def check_translation(folder: str) -> int:
         text="The applicant must submit the signed form.", source="en", target="es"
     )
     return 0 if "formulario" in text.lower() else EXIT_TRANSLATION_FAILED
+
+
+def check_spelling() -> int:
+    """Ask the spell checker of the system about a Spanish word, right and wrong.
+
+    Used by the automatic builds to check that the packaged program reaches the
+    checker of the system (on Linux, a library of the system, task 7.6).
+    """
+    from app.core import spelling
+
+    checker = spelling.system_checkers().get(spelling.SPANISH)
+    if checker is None:
+        return EXIT_SPELLING_FAILED
+    right = checker.check("artículo") and not checker.check("artiuclo")
+    return 0 if right and checker.suggest("artiuclo") else EXIT_SPELLING_FAILED
 
 
 def _run_check(check, failure_code: int) -> int:
@@ -249,6 +267,7 @@ def check_print(source: str, output: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     """Start the program and return its exit code."""
     args = list(sys.argv if argv is None else argv)
+    give_back_system_libraries()  # Linux: what this program opens uses its own (task 7.6)
     if CHECK_OCR_FLAG in args:
         values = args[args.index(CHECK_OCR_FLAG) + 1 :]
         if len(values) < 2:
@@ -256,6 +275,8 @@ def main(argv: list[str] | None = None) -> int:
         return _run_check(lambda: check_ocr(*values[:2]), EXIT_OCR_FAILED)
     if CHECK_SYMBOLS_FLAG in args:
         return _run_check(check_symbols, EXIT_SYMBOLS_FAILED)
+    if CHECK_SPELLING_FLAG in args:
+        return _run_check(check_spelling, EXIT_SPELLING_FAILED)
     if CHECK_TRANSLATION_FLAG in args:
         values = args[args.index(CHECK_TRANSLATION_FLAG) + 1 :]
         if not values:
@@ -352,6 +373,8 @@ def main(argv: list[str] | None = None) -> int:
     if not autoclose:
         window.warm_up()  # the next document will open without waiting
         threading.Thread(target=clean_leftovers, args=(data_dir(),), daemon=True).start()
+        if sys.platform.startswith("linux"):  # the AppImage moved: its desktop entry follows
+            threading.Thread(target=linux_desktop.refresh, daemon=True).start()
         window.forget_old_temporary()  # Word documents opened and attachments, a day later
         QTimer.singleShot(UPDATE_CHECK_DELAY_MS, window.updater.check)
         QTimer.singleShot(TIP_DELAY_MS, window.offer_tip)  # "¿Sabías que…?"

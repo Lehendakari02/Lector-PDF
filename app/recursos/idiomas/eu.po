@@ -4953,6 +4953,10 @@ msgstr "Gaztelaniaren hizkuntza-fitxategia falta da. Instalatu berriro programa.
 msgid "Falta el archivo del idioma inglés. Vuelve a instalar el programa."
 msgstr "Ingelesaren hizkuntza-fitxategia falta da. Instalatu berriro programa."
 
+#: app/ui/settings_dialog.py
+msgid "Falta el diccionario de español. Se añade instalando el paquete «hunspell-es» (en Ubuntu, también con el idioma español)."
+msgstr "Gaztelaniazko hiztegia falta da. «hunspell-es» paketea instalatuta gehitzen da (Ubuntun, gaztelania hizkuntzarekin ere bai)."
+
 #: app/ui/help_topics.py
 msgid "Faltas de ortografía"
 msgstr "Ortografia-akatsak"
@@ -5768,6 +5772,10 @@ msgstr "Eginda. Orain, eskuineko klik PDF batean → Ireki honekin → Aukeratu 
 msgid "Hecho. En la ventana de Windows, busca Papiro PDF y elígelo para .pdf."
 msgstr "Eginda. Windows-en leihoan, bilatu Papiro PDF eta aukeratu .pdf-rako."
 
+#: app/ui/settings_dialog.py
+msgid "Hecho. Papiro PDF está en el menú de aplicaciones y abre los PDF."
+msgstr "Eginda. Papiro PDF aplikazioen menuan dago eta PDFak irekitzen ditu."
+
 #: app/ui/scan_dialog.py
 msgid "Hecho. Pon la hoja siguiente y pulsa «Escanear otra hoja», o «Crear PDF»."
 msgstr "Eginda. Jarri hurrengo orria eta sakatu «Eskaneatu beste orri bat», edo «Sortu PDFa»."
@@ -6344,6 +6352,10 @@ msgstr "Jarraian jartzen dituzun aukerek talde bat osatzen dute: betetzen duenak
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste al diccionario, para quitar alguna"
 msgstr "Hiztegira gehitu zenituen hitzak, batzuk kentzeko"
+
+#: app/ui/settings_dialog.py
+msgid "Las palabras que añadiste con «Añadir al diccionario»."
+msgstr "«Gehitu hiztegira» aukerarekin gehitu zenituen hitzak."
 
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste en Pages, Mail u otro programa del Mac también valen, pero se quitan allí."
@@ -7506,6 +7518,10 @@ msgstr "Ezin izan da itzuli. Saiatu hizkuntza berriro deskargatzen Ezarpenak →
 msgid "No se ha podido usar el certificado. Ningún documento se ha tocado."
 msgstr "Ezin izan da ziurtagiria erabili. Ez da dokumenturik ukitu."
 
+#: app/ui/settings_dialog.py
+msgid "No se ha podido. Comprueba que puedes escribir en tu carpeta personal."
+msgstr "Ezin izan da. Egiaztatu zure karpeta pertsonalean idatz dezakezula."
+
 #: app/ui/prepare_dialog.py
 msgid "No se ha visto ninguno, pero se revisa igual al preparar."
 msgstr "Ez da bat ere ikusi, baina prestatzean berdin berrikusten da."
@@ -8074,6 +8090,10 @@ msgstr "Tonu beroko papera (sepia) ordu askoz irakurtzeko; ez du fitxategia alda
 msgid "papel impresora pares impares folleto libro varias por hoja inverso dos caras"
 msgstr "paper inprimagailu bikoitiak bakoitiak liburuxka liburu hainbat orriko alderantzizko bi alde"
 
+#: app/ui/settings_dialog.py
+msgid "Papiro PDF ya no está en el menú de aplicaciones."
+msgstr "Papiro PDF jada ez dago aplikazioen menuan."
+
 #: app/ui/help_topics.py
 msgid "Para abrirlos con doble clic, haz que Papiro PDF sea tu programa de PDF (Ajustes → General → «Usar Papiro PDF para abrir los PDF…»)."
 msgstr "Klik bikoitzez irekitzeko, egin Papiro PDF zure PDF programa (Ezarpenak → Orokorra → «Erabili Papiro PDF PDFak irekitzeko…»)."
@@ -8315,6 +8335,10 @@ msgstr "Jarri orriak eskanerrean eta sakatu «Eskaneatu». Alde bakoitza PDFaren
 #: app/ui/scan_dialog.py
 msgid "Pon las hojas y pulsa «Escanear»."
 msgstr "Jarri orriak eta sakatu «Eskaneatu»."
+
+#: app/ui/settings_dialog.py
+msgid "Pone Papiro PDF en el menú de aplicaciones y en «Abrir con», y lo elige para abrir los PDF. Si mueves el archivo .AppImage, ábrelo una vez desde su sitio nuevo y se corrige solo."
+msgstr "Papiro PDF aplikazioen menuan eta «Ireki honekin» atalean jartzen du, eta PDFak irekitzeko aukeratzen du. .AppImage fitxategia mugitzen baduzu, ireki behin bere leku berritik eta berez zuzentzen da."
 
 #: app/ui/settings_dialog.py
 msgid "Pone un campo en cada línea, recuadro o casilla vacía, como Acrobat"
@@ -9149,6 +9173,10 @@ msgstr "Kendu batera dokumentua ireki zenetik egindako aldaketa guztiak"
 #: app/ui/settings_dialog.py
 msgid "Quitar de «Abrir con»"
 msgstr "Kendu «Ireki honekin» zerrendatik"
+
+#: app/ui/settings_dialog.py
+msgid "Quitar del menú de aplicaciones"
+msgstr "Kendu aplikazioen menutik"
 
 #: app/ui/form_designer.py
 msgid "Quitar el campo"
@@ -11212,6 +11240,10 @@ msgstr "Lerro gorri bat gaizki idatzitako hitzen azpian zure testuetan, oharreta
 msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa el corrector del Mac, sin internet."
 msgstr "Lerro gorri bat gaizki idatzitako hitzen azpian zure testuetan, oharretan eta formularioetan. Eskuineko botoiarekin nola idazten diren ikusten duzu. Mac-en zuzentzailea erabiltzen du, internetik gabe."
 
+#: app/ui/settings_dialog.py
+msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa los diccionarios del sistema, sin internet."
+msgstr "Lerro gorri bat gaizki idatzitako hitzen azpian zure testuetan, oharretan eta formularioetan. Eskuineko botoiarekin nola idazten diren ikusten duzu. Sistemaren hiztegiak erabiltzen ditu, internetik gabe."
+
 #: app/ui/main_window.py
 msgid "Una marca sobre el texto no se puede copiar: va con sus palabras."
 msgstr "Testuaren gaineko marka bat ezin da kopiatu: bere hitzekin doa."
@@ -11255,6 +11287,10 @@ msgstr "Windows-en zuzentzailea erabiltzen du, Word-ena bera, internetik gabe."
 msgid "Usa el corrector del Mac, el mismo de Pages y Mail, sin internet."
 msgstr "Mac-en zuzentzailea erabiltzen du, Pages-ena eta Mail-ena bera, internetik gabe."
 
+#: app/ui/help_topics.py
+msgid "Usa los diccionarios del sistema, los mismos de LibreOffice, sin internet."
+msgstr "Sistemaren hiztegiak erabiltzen ditu, LibreOfficerenak berak, internetik gabe."
+
 #: app/ui/color_menu.py
 msgid "Usados hace poco"
 msgstr "Duela gutxi erabiliak"
@@ -11262,6 +11298,10 @@ msgstr "Duela gutxi erabiliak"
 #: app/ui/photo_scan_dialog.py
 msgid "Usar la foto entera, sin recortar"
 msgstr "Erabili argazki osoa, moztu gabe"
+
+#: app/ui/settings_dialog.py
+msgid "Usar Papiro PDF para abrir los PDF"
+msgstr "Erabili Papiro PDF PDFak irekitzeko"
 
 #: app/ui/settings_dialog.py
 msgid "Usar Papiro PDF para abrir los PDF…"
@@ -11290,6 +11330,10 @@ msgstr "Orrialdean idazten dituzun testuetarako, oharretarako, formularioetako e
 #: app/ui/settings_dialog.py
 msgid "Vale para los textos que escribes en la página, las notas, los campos de los formularios y «Corregir texto». Usa el corrector del Mac, el mismo de Pages y Mail: funciona sin internet y ya conoce las palabras que le enseñaste allí. Las que añadas aquí se guardan solo en este programa."
 msgstr "Orrialdean idazten dituzun testuetarako, oharretarako, formularioetako eremuetarako eta «Zuzendu testua» aukerarako balio du. Mac-en zuzentzailea erabiltzen du, Pages-ena eta Mail-ena bera: internetik gabe dabil eta han irakatsi zenizkion hitzak ezagutzen ditu jada. Hemen eransten dituzunak programa honetan bakarrik gordetzen dira."
+
+#: app/ui/settings_dialog.py
+msgid "Vale para los textos que escribes en la página, las notas, los campos de los formularios y «Corregir texto». Usa los diccionarios del sistema, los mismos de LibreOffice: funcionan sin internet. Las palabras que añadas aquí se guardan solo en este programa."
+msgstr "Orrialdean idazten dituzun testuetarako, oharretarako, formularioetako eremuetarako eta «Zuzendu testua» aukerarako balio du. Sistemaren hiztegiak erabiltzen ditu, LibreOfficerenak berak: internetik gabe dabiltza. Hemen eransten dituzun hitzak programa honetan bakarrik gordetzen dira."
 
 #: app/ui/help_topics.py
 msgid "validar verificar firma válida"

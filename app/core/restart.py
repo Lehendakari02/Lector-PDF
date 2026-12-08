@@ -55,3 +55,28 @@ def relaunch() -> bool:
     except OSError:
         return False
     return True
+
+
+# Where the built Linux program finds its own libraries. Set by PyInstaller's
+# starter for this program only, which keeps the person's own value apart.
+LIBRARY_VARIABLES = ("LD_LIBRARY_PATH",)
+
+
+def give_back_system_libraries(environ: dict[str, str] | None = None) -> None:
+    """Linux (task 7.6): let the programs this one opens use their own libraries.
+
+    The built program finds its libraries through ``LD_LIBRARY_PATH``, which
+    its starter sets. A system program started from here (the web browser for
+    a link, the mail program, LibreOffice…) would inherit it and load the
+    program's libraries instead of its own, and could fail. This program has
+    read it already when it started, so it is put back as the person had it.
+    """
+    environ = os.environ if environ is None else environ
+    if not (sys.platform.startswith("linux") and is_packaged()):
+        return
+    for name in LIBRARY_VARIABLES:
+        original = environ.pop(f"{name}_ORIG", None)
+        if original:
+            environ[name] = original
+        else:
+            environ.pop(name, None)

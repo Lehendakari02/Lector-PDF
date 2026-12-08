@@ -44,7 +44,13 @@ class Program:
     def __init__(self, appimage: Path) -> None:
         self.appimage = appimage
         home = Path(tempfile.mkdtemp(prefix="papiro-home-"))
-        self.environment = {**os.environ, "HOME": str(home)}
+        # As on a Linux in Spanish: the screenshots are for people who read it.
+        self.environment = {
+            **os.environ,
+            "HOME": str(home),
+            "LANGUAGE": "es",
+            "LANG": "es_ES.UTF-8",
+        }
         self.environment.pop("XDG_DATA_HOME", None)
         data = home / ".local" / "share" / "Papiro-PDF"
         self.settings = data / "ajustes.json"

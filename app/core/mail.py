@@ -143,12 +143,54 @@ def _mac_program() -> str | None:
     return chosen if chosen in _MAC_PROGRAMS else None
 
 
+# Mail programs of Linux that start a new mail with a file through ``xdg-email``.
+_LINUX_PROGRAMS = {
+    "thunderbird": "Thunderbird",
+    "evolution": "Evolution",
+    "kmail": "KMail",
+    "claws-mail": "Claws Mail",
+    "betterbird": "Betterbird",
+}
+
+
+def linux_mail_handler() -> str | None:
+    """The desktop entry the system opens mail links with («thunderbird.desktop»…)."""
+    if not sys.platform.startswith("linux") or shutil.which("xdg-mime") is None:
+        return None
+    try:
+        answer = subprocess.run(  # noqa: S603, S607
+            ["xdg-mime", "query", "default", "x-scheme-handler/mailto"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    found = answer.stdout.strip()
+    return found or None
+
+
+def _linux_program() -> str | None:
+    """The name of the mail program of Linux that takes files, or None."""
+    if shutil.which("xdg-email") is None:
+        return None
+    entry = (linux_mail_handler() or "").lower().removesuffix(".desktop")
+    for key, name in _LINUX_PROGRAMS.items():
+        if any(part.startswith(key) for part in entry.split(".")):
+            return name
+    return None
+
+
 def default_program() -> str | None:
     """The name of the mail program that takes attachments from other programs
-    (Simple MAPI on Windows; Mail or Outlook on a Mac), or None if there is none."""
+    (Simple MAPI on Windows; Mail or Outlook on a Mac; Thunderbird, Evolution…
+    on Linux), or None if there is none."""
     if sys.platform == "darwin":
         program = _mac_program()
         return _MAC_PROGRAMS[program] if program else None
+    if sys.platform.startswith("linux"):
+        return _linux_program()
     if sys.platform != "win32":
         return None
     import winreg
@@ -180,6 +222,8 @@ def send_with_program(path: Path, subject: str, window: int = 0) -> int:
     """
     if sys.platform == "darwin":
         return _send_on_a_mac(path)
+    if sys.platform.startswith("linux"):
+        return _send_on_linux(path, subject)
     if sys.platform != "win32":
         raise MailError("Simple MAPI is only on Windows")
     import ctypes
@@ -268,6 +312,23 @@ def _send_on_a_mac(path: Path) -> int:
             check=False,
             capture_output=True,
             timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise MailError(str(error)) from error
+    return SUCCESS if opened.returncode == 0 else opened.returncode
+
+
+def _send_on_linux(path: Path, subject: str) -> int:
+    """Start a new mail of the mail program of Linux with ``path`` attached,
+    through ``xdg-email`` (the freedesktop.org tool every desktop brings)."""
+    if _linux_program() is None:
+        raise MailError("the mail program of this Linux does not take files")
+    try:
+        opened = subprocess.run(  # noqa: S603, S607
+            ["xdg-email", "--subject", subject, "--attach", str(Path(path).absolute())],
+            check=False,
+            capture_output=True,
+            timeout=60,
         )
     except (OSError, subprocess.TimeoutExpired) as error:
         raise MailError(str(error)) from error

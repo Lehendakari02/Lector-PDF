@@ -2,7 +2,8 @@
 
 The words are checked by the spell checker of the system (on Windows, the one
 Word and Edge use, see ``windows_spelling``; on a Mac, the one of Pages and
-Mail, see ``mac_spelling``), which works without internet and
+Mail, see ``mac_spelling``; on Linux, the dictionaries of LibreOffice through
+Enchant, see ``linux_spelling``), which works without internet and
 already knows the words the person added to it there. This module does the
 rest, the same everywhere:
 
@@ -245,11 +246,12 @@ def speller() -> Speller:
 
 
 def system_checkers() -> dict[str, Checker]:
-    """The checkers the system has for Spanish and English: the one of Windows
-    or the one of the Mac (none on Linux)."""
-    from app.core import mac_spelling, windows_spelling
+    """The checkers the system has for Spanish and English: the one of Windows,
+    the one of the Mac or the dictionaries of Linux."""
+    from app.core import linux_spelling, mac_spelling, windows_spelling
 
-    bridge = next((b for b in (windows_spelling, mac_spelling) if b.is_available()), None)
+    bridges = (windows_spelling, mac_spelling, linux_spelling)
+    bridge = next((b for b in bridges if b.is_available()), None)
     if bridge is None:
         return {}
     found: dict[str, Checker] = {}

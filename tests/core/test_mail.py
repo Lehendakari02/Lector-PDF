@@ -111,6 +111,44 @@ def test_on_a_mac_a_file_goes_to_the_mail_program(monkeypatch, tmp_path):
         mail.send_with_program(pdf, "contrato")
 
 
+@pytest.mark.parametrize(
+    ("handler", "name"),
+    [
+        ("thunderbird.desktop", "Thunderbird"),
+        ("org.mozilla.Thunderbird.desktop", "Thunderbird"),
+        ("org.gnome.Evolution.desktop", "Evolution"),
+        ("org.kde.kmail2.desktop", "KMail"),
+        ("firefox.desktop", None),  # mail on the web: the way of the browser
+        (None, None),
+    ],
+)
+def test_on_linux_the_mail_program_is_the_one_of_mail_links(monkeypatch, handler, name):
+    monkeypatch.setattr(mail.sys, "platform", "linux")
+    monkeypatch.setattr(mail.shutil, "which", lambda tool: f"/usr/bin/{tool}")
+    monkeypatch.setattr(mail, "linux_mail_handler", lambda: handler)
+    assert mail.default_program() == name
+
+
+def test_on_linux_a_file_goes_to_the_mail_program(monkeypatch, tmp_path):
+    monkeypatch.setattr(mail.sys, "platform", "linux")
+    monkeypatch.setattr(mail.shutil, "which", lambda tool: f"/usr/bin/{tool}")
+    monkeypatch.setattr(mail, "linux_mail_handler", lambda: "thunderbird.desktop")
+    ran = []
+
+    def run(command, **_options):
+        ran.append(command)
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(mail.subprocess, "run", run)
+    pdf = tmp_path / "contrato.pdf"
+    assert mail.send_with_program(pdf, "contrato") == mail.SUCCESS
+    assert ran == [["xdg-email", "--subject", "contrato", "--attach", str(pdf.absolute())]]
+    monkeypatch.setattr(mail.shutil, "which", lambda _tool: None)  # no xdg-email
+    assert mail.default_program() is None
+    with pytest.raises(mail.MailError):
+        mail.send_with_program(pdf, "contrato")
+
+
 @pytest.mark.skipif(sys.platform != "darwin", reason="asks the Mac itself")
 def test_asking_the_mac_for_its_mail_program_never_fails():
     handler = mail.mac_mail_handler()
