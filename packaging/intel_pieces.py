@@ -11,7 +11,8 @@ is kept between runs until a version changes). Then everything is installed.
 
 PyMuPDF also asks for its layout tools (``onnxruntime`` and others), which
 the program does not use, leave out of the Mac program and do not exist for
-Intel: they are not installed.
+Intel: built from its source code, PyMuPDF comes without them, as the package
+``pymupdf-lite`` (the same ``pymupdf`` inside).
 """
 
 import os
@@ -38,8 +39,12 @@ def pinned() -> dict[str, str]:
     return versions
 
 
+# Built from its source code, PyMuPDF calls itself «pymupdf-lite».
+WHEEL_NAMES = {"pymupdf": "pymupdf-lite"}
+
+
 def wheel_of(folder: Path, name: str, version: str) -> Path | None:
-    stem = name.replace("-", "_")
+    stem = WHEEL_NAMES.get(name, name).replace("-", "_")
     for wheel in folder.glob("*.whl"):
         parts = wheel.name.split("-")
         if parts[0].lower() == stem and parts[1] == version:
@@ -59,6 +64,11 @@ def build(folder: Path, name: str, version: str) -> None:
             ["brew", "--prefix", "openssl@3"], capture_output=True, text=True, check=True
         ).stdout.strip()
         environment["OPENSSL_DIR"] = openssl
+    if name in WHEEL_NAMES:
+        # Asked for by its name, pip would refuse what it builds (another name).
+        wanted = f"https://files.pythonhosted.org/packages/source/{name[0]}/{name}/{name}-{version}.tar.gz"
+    else:
+        wanted = f"{name}=={version}"
     print(f"Building {name} {version} for Intel…", flush=True)
     pip(
         "wheel",
@@ -67,7 +77,7 @@ def build(folder: Path, name: str, version: str) -> None:
         name,
         "--wheel-dir",
         str(folder),
-        f"{name}=={version}",
+        wanted,
         env=environment,
     )
 
