@@ -1743,6 +1743,10 @@ _EXTRA: list[Topic] = [
             )
             if sys.platform == "darwin"
             else QT_TRANSLATE_NOOP(
+                "Help", "Usa los diccionarios del sistema, los mismos de LibreOffice, sin internet."
+            )
+            if ON_LINUX
+            else QT_TRANSLATE_NOOP(
                 "Help", "Usa el corrector de Windows, el mismo de Word, sin internet."
             ),
             "En Ajustes → Ortografía lo apagas, eliges el idioma y ves tus palabras.",

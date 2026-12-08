@@ -36,6 +36,7 @@ from app.core import (
     form_calc,
     form_design,
     i18n,
+    linux_desktop,
     mail,
     ocr,
     pen,
@@ -393,6 +394,8 @@ class SettingsDialog(QDialog):
         self.forget_button: QPushButton | None = None
         if file_association.available():
             self._build_default_program(layout)
+        elif linux_desktop.available():
+            self._build_linux_desktop(layout)
 
         layout.addStretch(1)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
@@ -427,6 +430,12 @@ class SettingsDialog(QDialog):
                 "Una línea roja debajo de las palabras mal escritas en tus textos, notas "
                 "y formularios. Con el botón derecho ves cómo se escriben. Usa el "
                 "corrector del Mac, sin internet."
+            )
+        elif sys.platform.startswith("linux"):
+            tip = self.tr(
+                "Una línea roja debajo de las palabras mal escritas en tus textos, notas "
+                "y formularios. Con el botón derecho ves cómo se escriben. Usa los "
+                "diccionarios del sistema, sin internet."
             )
         else:
             tip = self.tr(
@@ -476,6 +485,13 @@ class SettingsDialog(QDialog):
                 "de Pages y Mail: funciona sin internet y ya conoce las palabras que le "
                 "enseñaste allí. Las que añadas aquí se guardan solo en este programa."
             )
+        elif sys.platform.startswith("linux"):
+            explained = self.tr(
+                "Vale para los textos que escribes en la página, las notas, los campos de "
+                "los formularios y «Corregir texto». Usa los diccionarios del sistema, los "
+                "mismos de LibreOffice: funcionan sin internet. Las palabras que añadas "
+                "aquí se guardan solo en este programa."
+            )
         else:
             explained = self.tr(
                 "Vale para los textos que escribes en la página, las notas, los campos de "
@@ -491,7 +507,14 @@ class SettingsDialog(QDialog):
         return page
 
     def _missing_spelling(self, speller) -> str:
-        """What to say if Windows lacks the checker of a language (or of both)."""
+        """What to say if the system lacks the checker of a language (or of both)."""
+        if sys.platform.startswith("linux"):
+            if speller.has(spelling.SPANISH):
+                return ""
+            return self.tr(
+                "Falta el diccionario de español. Se añade instalando el paquete "
+                "«hunspell-es» (en Ubuntu, también con el idioma español)."
+            )
         if sys.platform != "win32":
             return ""
         how = self.tr("Se añade en Configuración de Windows → Hora e idioma → Idioma.")
@@ -1082,6 +1105,50 @@ class SettingsDialog(QDialog):
         layout.addWidget(self.default_status)
         self._refresh_default_program()
 
+    def _build_linux_desktop(self, layout: QVBoxLayout) -> None:
+        """Linux (task 7.6): the AppImage in the menu of applications and for PDFs."""
+        layout.addWidget(self._heading(self.tr("Abrir los PDF con Papiro PDF")))
+        note = QLabel(
+            self.tr(
+                "Pone Papiro PDF en el menú de aplicaciones y en «Abrir con», y lo elige "
+                "para abrir los PDF. Si mueves el archivo .AppImage, ábrelo una vez desde "
+                "su sitio nuevo y se corrige solo."
+            )
+        )
+        note.setObjectName("dialogNote")
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        row = QHBoxLayout()
+        self.default_button = QPushButton(self.tr("Usar Papiro PDF para abrir los PDF"))
+        self.default_button.clicked.connect(self._install_on_the_desktop)
+        row.addWidget(self.default_button)
+        self.forget_button = QPushButton(self.tr("Quitar del menú de aplicaciones"))
+        self.forget_button.clicked.connect(self._remove_from_the_desktop)
+        row.addWidget(self.forget_button)
+        row.addStretch(1)
+        layout.addLayout(row)
+        self.default_status = QLabel()
+        self.default_status.setObjectName("dialogNote")
+        self.default_status.setWordWrap(True)
+        layout.addWidget(self.default_status)
+        self.forget_button.setVisible(linux_desktop.is_installed())
+
+    def _install_on_the_desktop(self) -> None:
+        if linux_desktop.install():
+            self.default_status.setText(
+                self.tr("Hecho. Papiro PDF está en el menú de aplicaciones y abre los PDF.")
+            )
+        else:
+            self.default_status.setText(
+                self.tr("No se ha podido. Comprueba que puedes escribir en tu carpeta personal.")
+            )
+        self.forget_button.setVisible(linux_desktop.is_installed())
+
+    def _remove_from_the_desktop(self) -> None:
+        linux_desktop.uninstall()
+        self.default_status.setText(self.tr("Papiro PDF ya no está en el menú de aplicaciones."))
+        self.forget_button.setVisible(linux_desktop.is_installed())
+
     def _refresh_default_program(self) -> None:
         self.forget_button.setVisible(is_portable() and file_association.is_registered())
 
@@ -1141,6 +1208,8 @@ class OwnWordsDialog(QDialog):
                 "en Pages, Mail u otro programa del Mac también valen, pero se quitan allí."
             )
             if sys.platform == "darwin"
+            else self.tr("Las palabras que añadiste con «Añadir al diccionario».")
+            if sys.platform.startswith("linux")
             else self.tr(
                 "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste "
                 "en Word o en Windows también valen, pero se quitan allí."

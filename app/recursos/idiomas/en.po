@@ -4953,6 +4953,10 @@ msgstr "The Spanish language file is missing. Install the program again."
 msgid "Falta el archivo del idioma inglés. Vuelve a instalar el programa."
 msgstr "The English language file is missing. Install the program again."
 
+#: app/ui/settings_dialog.py
+msgid "Falta el diccionario de español. Se añade instalando el paquete «hunspell-es» (en Ubuntu, también con el idioma español)."
+msgstr "The Spanish dictionary is missing. It is added by installing the «hunspell-es» package (on Ubuntu, also with the Spanish language)."
+
 #: app/ui/help_topics.py
 msgid "Faltas de ortografía"
 msgstr "Spelling mistakes"
@@ -5768,6 +5772,10 @@ msgstr "Done. Now, right-click a PDF → Open with → Choose another app → Pa
 msgid "Hecho. En la ventana de Windows, busca Papiro PDF y elígelo para .pdf."
 msgstr "Done. In the Windows window, look for Papiro PDF and choose it for .pdf."
 
+#: app/ui/settings_dialog.py
+msgid "Hecho. Papiro PDF está en el menú de aplicaciones y abre los PDF."
+msgstr "Done. Papiro PDF is in the applications menu and opens PDFs."
+
 #: app/ui/scan_dialog.py
 msgid "Hecho. Pon la hoja siguiente y pulsa «Escanear otra hoja», o «Crear PDF»."
 msgstr "Done. Put the next sheet and press “Scan another sheet”, or “Create PDF”."
@@ -6344,6 +6352,10 @@ msgstr "The options you put one after another make a group: whoever fills it in 
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste al diccionario, para quitar alguna"
 msgstr "The words you added to the dictionary, to remove one"
+
+#: app/ui/settings_dialog.py
+msgid "Las palabras que añadiste con «Añadir al diccionario»."
+msgstr "The words you added with «Add to dictionary»."
 
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste en Pages, Mail u otro programa del Mac también valen, pero se quitan allí."
@@ -7506,6 +7518,10 @@ msgstr "It could not be translated. Try downloading the language again in Settin
 msgid "No se ha podido usar el certificado. Ningún documento se ha tocado."
 msgstr "The certificate could not be used. No document has been touched."
 
+#: app/ui/settings_dialog.py
+msgid "No se ha podido. Comprueba que puedes escribir en tu carpeta personal."
+msgstr "It could not be done. Check that you can write in your home folder."
+
 #: app/ui/prepare_dialog.py
 msgid "No se ha visto ninguno, pero se revisa igual al preparar."
 msgstr "None has been seen, but it is checked all the same when preparing."
@@ -8074,6 +8090,10 @@ msgstr "Warm-toned (sepia) paper for reading for hours; it does not change the f
 msgid "papel impresora pares impares folleto libro varias por hoja inverso dos caras"
 msgstr "paper printer even odd booklet book several per sheet reverse two sides"
 
+#: app/ui/settings_dialog.py
+msgid "Papiro PDF ya no está en el menú de aplicaciones."
+msgstr "Papiro PDF is no longer in the applications menu."
+
 #: app/ui/help_topics.py
 msgid "Para abrirlos con doble clic, haz que Papiro PDF sea tu programa de PDF (Ajustes → General → «Usar Papiro PDF para abrir los PDF…»)."
 msgstr "To open them with a double click, make Papiro PDF your PDF program (Settings → General → “Use Papiro PDF to open PDFs…”)."
@@ -8315,6 +8335,10 @@ msgstr "Put the sheets in the scanner and press “Scan”. Each side will be a 
 #: app/ui/scan_dialog.py
 msgid "Pon las hojas y pulsa «Escanear»."
 msgstr "Put the sheets in and press “Scan”."
+
+#: app/ui/settings_dialog.py
+msgid "Pone Papiro PDF en el menú de aplicaciones y en «Abrir con», y lo elige para abrir los PDF. Si mueves el archivo .AppImage, ábrelo una vez desde su sitio nuevo y se corrige solo."
+msgstr "Puts Papiro PDF in the applications menu and in «Open with», and chooses it to open PDFs. If you move the .AppImage file, open it once from its new place and it corrects itself."
 
 #: app/ui/settings_dialog.py
 msgid "Pone un campo en cada línea, recuadro o casilla vacía, como Acrobat"
@@ -9149,6 +9173,10 @@ msgstr "Remove at once all the changes made since the document was opened"
 #: app/ui/settings_dialog.py
 msgid "Quitar de «Abrir con»"
 msgstr "Remove from “Open with”"
+
+#: app/ui/settings_dialog.py
+msgid "Quitar del menú de aplicaciones"
+msgstr "Remove from the applications menu"
 
 #: app/ui/form_designer.py
 msgid "Quitar el campo"
@@ -11212,6 +11240,10 @@ msgstr "A red line under misspelled words in your texts, notes and forms. With t
 msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa el corrector del Mac, sin internet."
 msgstr "A red line under misspelled words in your texts, notes and forms. With the right button you see how they are spelled. It uses the Mac spelling checker, without internet."
 
+#: app/ui/settings_dialog.py
+msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa los diccionarios del sistema, sin internet."
+msgstr "A red line under the misspelled words in your texts, notes and forms. With the right button you see how they are spelled. It uses the system's dictionaries, without internet."
+
 #: app/ui/main_window.py
 msgid "Una marca sobre el texto no se puede copiar: va con sus palabras."
 msgstr "A mark over the text cannot be copied: it goes with its words."
@@ -11255,6 +11287,10 @@ msgstr "It uses the Windows spelling checker, the same as Word's, without intern
 msgid "Usa el corrector del Mac, el mismo de Pages y Mail, sin internet."
 msgstr "It uses the Mac spelling checker, the same as Pages and Mail, without internet."
 
+#: app/ui/help_topics.py
+msgid "Usa los diccionarios del sistema, los mismos de LibreOffice, sin internet."
+msgstr "It uses the system's dictionaries, the same as LibreOffice, without internet."
+
 #: app/ui/color_menu.py
 msgid "Usados hace poco"
 msgstr "Used recently"
@@ -11262,6 +11298,10 @@ msgstr "Used recently"
 #: app/ui/photo_scan_dialog.py
 msgid "Usar la foto entera, sin recortar"
 msgstr "Use the whole photo, without cropping"
+
+#: app/ui/settings_dialog.py
+msgid "Usar Papiro PDF para abrir los PDF"
+msgstr "Use Papiro PDF to open PDFs"
 
 #: app/ui/settings_dialog.py
 msgid "Usar Papiro PDF para abrir los PDF…"
@@ -11290,6 +11330,10 @@ msgstr "It works for the texts you write on the page, the notes, the fields of f
 #: app/ui/settings_dialog.py
 msgid "Vale para los textos que escribes en la página, las notas, los campos de los formularios y «Corregir texto». Usa el corrector del Mac, el mismo de Pages y Mail: funciona sin internet y ya conoce las palabras que le enseñaste allí. Las que añadas aquí se guardan solo en este programa."
 msgstr "It works for the texts you write on the page, the notes, the fields of forms and “Correct text”. It uses the Mac spelling checker, the same as Pages and Mail: it works without internet and already knows the words you taught it there. Those you add here are kept only in this program."
+
+#: app/ui/settings_dialog.py
+msgid "Vale para los textos que escribes en la página, las notas, los campos de los formularios y «Corregir texto». Usa los diccionarios del sistema, los mismos de LibreOffice: funcionan sin internet. Las palabras que añadas aquí se guardan solo en este programa."
+msgstr "It works for the texts you write on the page, the notes, the form fields and «Correct text». It uses the system's dictionaries, the same as LibreOffice: they work without internet. The words you add here are kept only in this program."
 
 #: app/ui/help_topics.py
 msgid "validar verificar firma válida"

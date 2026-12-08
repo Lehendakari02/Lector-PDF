@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from app.core import mac_spelling, spelling, windows_spelling
+from app.core import linux_spelling, mac_spelling, spelling, windows_spelling
 from app.core.settings import Settings
 from app.core.spelling import ENGLISH, SPANISH, Speller
 
@@ -222,8 +222,51 @@ def test_the_program_uses_the_checker_of_the_mac():
     assert set(spelling.system_checkers()) == {SPANISH, "en"}
 
 
-def test_on_linux_there_is_no_system_checker():
+def test_on_linux_the_checkers_are_the_dictionaries_of_linux():
     if sys.platform in ("win32", "darwin"):
-        pytest.skip("Windows and the Mac have one")
+        pytest.skip("Windows and the Mac have their own")
     assert not mac_spelling.is_available()
-    assert spelling.system_checkers() == {}
+    found = spelling.system_checkers()
+    assert all(isinstance(c, linux_spelling.LinuxChecker) for c in found.values())
+    assert bool(found) == bool(linux_spelling.tag_for(SPANISH) or linux_spelling.tag_for(ENGLISH))
+
+
+# ---- the dictionaries of Linux (task 7.6) ----------------------------------------
+
+linux_only = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Enchant of Linux")
+
+
+@linux_only
+def test_linux_checks_and_suggests_with_its_dictionaries():
+    if not linux_spelling.is_available():
+        pytest.skip("this Linux has no Enchant (GitHub's installs it)")
+    print("Dictionaries of this Linux:", linux_spelling.supported_languages())
+    for language, good, bad in ((SPANISH, "artículo", "artiuclo"), (ENGLISH, "house", "hosue")):
+        checker = linux_spelling.checker_for(language)
+        if checker is None:
+            continue
+        assert checker.check(good)
+        assert not checker.check(bad)
+        assert checker.suggest(bad)
+        assert len(checker.suggest(bad)) <= linux_spelling.MOST_SUGGESTIONS
+        for _ in range(200):  # nothing leaks or breaks when asked many times
+            checker.check(bad)
+            checker.suggest(bad)
+
+
+def test_the_dictionary_of_each_language_is_chosen(monkeypatch):
+    found = ["de_DE", "en_GB", "en_US", "es_AR", "es_ES"]
+    monkeypatch.setattr(linux_spelling, "supported_languages", lambda: found)
+    assert linux_spelling.tag_for(SPANISH) == "es_ES"
+    assert linux_spelling.tag_for(ENGLISH) == "en_US"
+    found[:] = ["es_MX", "en_IE"]
+    assert linux_spelling.tag_for(SPANISH) == "es_MX"
+    assert linux_spelling.tag_for(ENGLISH) == "en_IE"
+    found[:] = ["de_DE"]
+    assert linux_spelling.tag_for(SPANISH) is None
+
+
+def test_outside_linux_there_is_no_checker_of_linux():
+    if sys.platform.startswith("linux"):
+        pytest.skip("on Linux there may be one")
+    assert not linux_spelling.is_available()

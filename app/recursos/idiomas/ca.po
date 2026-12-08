@@ -4953,6 +4953,10 @@ msgstr "Falta el fitxer de l'idioma castellà. Torna a instal·lar el programa."
 msgid "Falta el archivo del idioma inglés. Vuelve a instalar el programa."
 msgstr "Falta el fitxer de l'idioma anglès. Torna a instal·lar el programa."
 
+#: app/ui/settings_dialog.py
+msgid "Falta el diccionario de español. Se añade instalando el paquete «hunspell-es» (en Ubuntu, también con el idioma español)."
+msgstr "Falta el diccionari de castellà. S'afegeix instal·lant el paquet «hunspell-es» (a Ubuntu, també amb l'idioma castellà)."
+
 #: app/ui/help_topics.py
 msgid "Faltas de ortografía"
 msgstr "Faltes d'ortografia"
@@ -5768,6 +5772,10 @@ msgstr "Fet. Ara, clic dret en un PDF → Obre amb → Tria una altra aplicació
 msgid "Hecho. En la ventana de Windows, busca Papiro PDF y elígelo para .pdf."
 msgstr "Fet. A la finestra del Windows, cerca Papiro PDF i tria'l per a .pdf."
 
+#: app/ui/settings_dialog.py
+msgid "Hecho. Papiro PDF está en el menú de aplicaciones y abre los PDF."
+msgstr "Fet. Papiro PDF és al menú d'aplicacions i obre els PDF."
+
 #: app/ui/scan_dialog.py
 msgid "Hecho. Pon la hoja siguiente y pulsa «Escanear otra hoja», o «Crear PDF»."
 msgstr "Fet. Posa el full següent i prem «Escanejar un altre full», o «Crear PDF»."
@@ -6344,6 +6352,10 @@ msgstr "Les opcions que poses seguides formen un grup: qui l'emplena només en p
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste al diccionario, para quitar alguna"
 msgstr "Les paraules que vas afegir al diccionari, per treure'n alguna"
+
+#: app/ui/settings_dialog.py
+msgid "Las palabras que añadiste con «Añadir al diccionario»."
+msgstr "Les paraules que vas afegir amb «Afegir al diccionari»."
 
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste en Pages, Mail u otro programa del Mac también valen, pero se quitan allí."
@@ -7506,6 +7518,10 @@ msgstr "No s'ha pogut traduir. Prova de tornar a baixar l'idioma a Configuració
 msgid "No se ha podido usar el certificado. Ningún documento se ha tocado."
 msgstr "No s'ha pogut fer servir el certificat. No s'ha tocat cap document."
 
+#: app/ui/settings_dialog.py
+msgid "No se ha podido. Comprueba que puedes escribir en tu carpeta personal."
+msgstr "No s'ha pogut. Comprova que pots escriure a la teva carpeta personal."
+
 #: app/ui/prepare_dialog.py
 msgid "No se ha visto ninguno, pero se revisa igual al preparar."
 msgstr "No se n'ha vist cap, però es revisa igualment en preparar."
@@ -8074,6 +8090,10 @@ msgstr "Paper de to càlid (sèpia) per llegir moltes hores; no canvia el fitxer
 msgid "papel impresora pares impares folleto libro varias por hoja inverso dos caras"
 msgstr "paper impressora parells senars fullet llibre diverses per full invers dues cares"
 
+#: app/ui/settings_dialog.py
+msgid "Papiro PDF ya no está en el menú de aplicaciones."
+msgstr "Papiro PDF ja no és al menú d'aplicacions."
+
 #: app/ui/help_topics.py
 msgid "Para abrirlos con doble clic, haz que Papiro PDF sea tu programa de PDF (Ajustes → General → «Usar Papiro PDF para abrir los PDF…»)."
 msgstr "Per obrir-los amb doble clic, fes que el Papiro PDF sigui el teu programa de PDF (Configuració → General → «Fer servir el Papiro PDF per obrir els PDF…»)."
@@ -8315,6 +8335,10 @@ msgstr "Posa els fulls a l'escàner i prem «Escanejar». Cada cara serà una p�
 #: app/ui/scan_dialog.py
 msgid "Pon las hojas y pulsa «Escanear»."
 msgstr "Posa els fulls i prem «Escanejar»."
+
+#: app/ui/settings_dialog.py
+msgid "Pone Papiro PDF en el menú de aplicaciones y en «Abrir con», y lo elige para abrir los PDF. Si mueves el archivo .AppImage, ábrelo una vez desde su sitio nuevo y se corrige solo."
+msgstr "Posa Papiro PDF al menú d'aplicacions i a «Obre amb», i el tria per obrir els PDF. Si mous el fitxer .AppImage, obre'l una vegada des del lloc nou i es corregeix sol."
 
 #: app/ui/settings_dialog.py
 msgid "Pone un campo en cada línea, recuadro o casilla vacía, como Acrobat"
@@ -9149,6 +9173,10 @@ msgstr "Treure d'una vegada tots els canvis fets des que es va obrir el document
 #: app/ui/settings_dialog.py
 msgid "Quitar de «Abrir con»"
 msgstr "Treure d'«Obre amb»"
+
+#: app/ui/settings_dialog.py
+msgid "Quitar del menú de aplicaciones"
+msgstr "Treure del menú d'aplicacions"
 
 #: app/ui/form_designer.py
 msgid "Quitar el campo"
@@ -11212,6 +11240,10 @@ msgstr "Una línia vermella sota les paraules mal escrites en els teus textos, n
 msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa el corrector del Mac, sin internet."
 msgstr "Una línia vermella sota les paraules mal escrites en els teus textos, notes i formularis. Amb el botó dret veus com s'escriuen. Fa servir el corrector del Mac, sense internet."
 
+#: app/ui/settings_dialog.py
+msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa los diccionarios del sistema, sin internet."
+msgstr "Una línia vermella sota les paraules mal escrites en els teus textos, notes i formularis. Amb el botó dret veus com s'escriuen. Fa servir els diccionaris del sistema, sense internet."
+
 #: app/ui/main_window.py
 msgid "Una marca sobre el texto no se puede copiar: va con sus palabras."
 msgstr "Una marca sobre el text no es pot copiar: va amb les seves paraules."
@@ -11255,6 +11287,10 @@ msgstr "Fa servir el corrector de Windows, el mateix de Word, sense internet."
 msgid "Usa el corrector del Mac, el mismo de Pages y Mail, sin internet."
 msgstr "Fa servir el corrector del Mac, el mateix de Pages i Mail, sense internet."
 
+#: app/ui/help_topics.py
+msgid "Usa los diccionarios del sistema, los mismos de LibreOffice, sin internet."
+msgstr "Fa servir els diccionaris del sistema, els mateixos de LibreOffice, sense internet."
+
 #: app/ui/color_menu.py
 msgid "Usados hace poco"
 msgstr "Fets servir fa poc"
@@ -11262,6 +11298,10 @@ msgstr "Fets servir fa poc"
 #: app/ui/photo_scan_dialog.py
 msgid "Usar la foto entera, sin recortar"
 msgstr "Fer servir la foto sencera, sense retallar"
+
+#: app/ui/settings_dialog.py
+msgid "Usar Papiro PDF para abrir los PDF"
+msgstr "Fer servir Papiro PDF per obrir els PDF"
 
 #: app/ui/settings_dialog.py
 msgid "Usar Papiro PDF para abrir los PDF…"
@@ -11290,6 +11330,10 @@ msgstr "Serveix per als textos que escrius a la pàgina, les notes, els camps de
 #: app/ui/settings_dialog.py
 msgid "Vale para los textos que escribes en la página, las notas, los campos de los formularios y «Corregir texto». Usa el corrector del Mac, el mismo de Pages y Mail: funciona sin internet y ya conoce las palabras que le enseñaste allí. Las que añadas aquí se guardan solo en este programa."
 msgstr "Serveix per als textos que escrius a la pàgina, les notes, els camps dels formularis i «Corregir el text». Fa servir el corrector del Mac, el mateix de Pages i Mail: funciona sense internet i ja coneix les paraules que hi vas ensenyar. Les que afegeixis aquí es desen només en aquest programa."
+
+#: app/ui/settings_dialog.py
+msgid "Vale para los textos que escribes en la página, las notas, los campos de los formularios y «Corregir texto». Usa los diccionarios del sistema, los mismos de LibreOffice: funcionan sin internet. Las palabras que añadas aquí se guardan solo en este programa."
+msgstr "Serveix per als textos que escrius a la pàgina, les notes, els camps dels formularis i «Corregir el text». Fa servir els diccionaris del sistema, els mateixos de LibreOffice: funcionen sense internet. Les paraules que afegeixis aquí es desen només en aquest programa."
 
 #: app/ui/help_topics.py
 msgid "validar verificar firma válida"

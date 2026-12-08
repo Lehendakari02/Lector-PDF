@@ -55,3 +55,24 @@ def test_relaunch_says_when_it_cannot_start(monkeypatch):
 
     monkeypatch.setattr(restart.subprocess, "Popen", fail)
     assert relaunch() is False
+
+
+def test_linux_programs_opened_from_here_get_their_own_libraries_back(monkeypatch):
+    monkeypatch.setattr(restart.sys, "platform", "linux")
+    monkeypatch.setattr(restart, "is_packaged", lambda: True)
+    environ = {"LD_LIBRARY_PATH": "/programa/_internal", "LD_LIBRARY_PATH_ORIG": "/opt/mio"}
+    restart.give_back_system_libraries(environ)
+    assert environ == {"LD_LIBRARY_PATH": "/opt/mio"}
+    environ = {"LD_LIBRARY_PATH": "/programa/_internal"}
+    restart.give_back_system_libraries(environ)
+    assert environ == {}
+
+
+def test_from_the_source_code_or_elsewhere_nothing_changes(monkeypatch):
+    environ = {"LD_LIBRARY_PATH": "/opt/mio", "LD_LIBRARY_PATH_ORIG": "/x"}
+    monkeypatch.setattr(restart, "is_packaged", lambda: False)
+    restart.give_back_system_libraries(environ)
+    monkeypatch.setattr(restart, "is_packaged", lambda: True)
+    monkeypatch.setattr(restart.sys, "platform", "win32")
+    restart.give_back_system_libraries(environ)
+    assert environ == {"LD_LIBRARY_PATH": "/opt/mio", "LD_LIBRARY_PATH_ORIG": "/x"}
