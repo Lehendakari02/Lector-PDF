@@ -180,9 +180,12 @@ def screenshot(folder: Path, name: str) -> None:
 
 def quit_like_the_dock() -> None:
     result = run("osascript", "-e", f'tell application id "{BUNDLE_ID}" to quit', timeout=60)
-    if result.returncode != 0:
-        raise CheckFailed(f"The program did not accept «Salir»: {result.stderr.strip()}")
-    wait_until(lambda: not running(), "the program to end after «Salir»", 30)
+    # Qt answers the Mac "not now" (-128, «User canceled») and then ends by
+    # itself once every window has agreed to close: what counts is that it ends.
+    try:
+        wait_until(lambda: not running(), "the program to end after «Salir»", 30)
+    except CheckFailed as problem:
+        raise CheckFailed(f"{problem} osascript said: {result.stderr.strip()}") from None
     print("It ends with «Salir», as from the Dock.")
 
 
