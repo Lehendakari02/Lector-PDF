@@ -164,6 +164,8 @@ class SettingsDialog(QDialog):
                 self.tr("Como el Mac ({0})")
                 if sys.platform == "darwin"
                 else self.tr("Como Windows ({0})")
+                if sys.platform == "win32"
+                else self.tr("Como el sistema ({0})")
             ).format(i18n.LANGUAGES[system_code]),
             i18n.SYSTEM,
         )

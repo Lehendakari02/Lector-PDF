@@ -192,8 +192,9 @@ class CertificateDialog(QDialog):
             )
         else:
             text = self.tr(
-                "Los certificados instalados solo se pueden usar en Windows. "
-                "Aquí puedes firmar con un archivo de certificado (.p12 o .pfx)."
+                "Aquí se firma con un archivo de certificado (.p12 o .pfx). Si tu "
+                "certificado está en Firefox o en Chrome, expórtalo desde allí como copia "
+                "de seguridad."
             )
         self.explanation.setText(text)
         usable = [row for row, certificate in enumerate(certificates) if certificate.usable]

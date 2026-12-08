@@ -24,7 +24,7 @@ import sys
 import time
 import urllib.request
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -38,13 +38,16 @@ RELEASES_PAGE = f"https://github.com/{REPOSITORY}/releases"
 USER_AGENT = "Papiro-PDF"
 
 
-# The file that updates an installed program, for each system. A Mac looks for
+# The file that updates an installed program, for each system. Linux looks for
+# the AppImage (task 7.6). A Mac looks for
 # its own .dmg (task 7.5), so it is never offered the Windows installer; until
 # the releases carry one, a Mac finds nothing to update with. A Mac with an
 # Intel processor has its own .dmg (task 7.3c): neither runs the other's.
 def installer_suffix(platform: str, machine: str = "arm64") -> str:
     if platform == "darwin":
         return "-mac-intel.dmg" if machine == "x86_64" else "-mac.dmg"
+    if platform.startswith("linux"):
+        return "-linux.AppImage"  # task 7.6: one file, the program itself
     return "-instalador.exe"
 
 
@@ -562,4 +565,78 @@ def apply_mac_update(new: Path, target: Path, process_id: int, start: bool = Tru
         with contextlib.suppress(OSError):
             # Through the Mac, as from the Finder: a fresh start, with its tabs.
             subprocess.Popen(["/usr/bin/open", str(target)])  # noqa: S603 (the program itself)
+    return updated
+
+
+# ---- Linux (task 7.6) ---------------------------------------------------------------
+
+# Whether this copy updates itself the Linux way (one AppImage file).
+ON_LINUX = sys.platform.startswith("linux")
+
+
+def running_appimage(environ: Mapping[str, str] | None = None) -> Path | None:
+    """The AppImage file this program runs from, or None.
+
+    The AppImage's own starter says it in ``APPIMAGE``, with the full path of
+    the file that was opened (wherever the person keeps it).
+    """
+    value = (os.environ if environ is None else environ).get("APPIMAGE", "")
+    path = Path(value) if value else None
+    return path if path is not None and path.is_absolute() and path.is_file() else None
+
+
+def appimage_can_replace(appimage: Path | None) -> bool:
+    """Whether the program can put a new version in its own file's place."""
+    if appimage is None or not appimage.is_file():
+        return False
+    return os.access(appimage.parent, os.W_OK) and os.access(appimage, os.W_OK)
+
+
+def appimage_update_command(new: Path, target: Path, process_id: int) -> list[str]:
+    """The new AppImage, started from where it was downloaded, takes the old one's place."""
+    new.chmod(new.stat().st_mode | 0o111)  # a downloaded file cannot run until marked so
+    return [str(new), APPLY_FLAG, str(target), str(process_id)]
+
+
+def replace_appimage(new: Path, target: Path, backup: Path) -> None:
+    """Put the file ``new`` in the place of ``target``, keeping the old one in ``backup``.
+
+    The new file is copied next to the old one first and then takes its name in
+    one step: whatever happens, ``target`` is a whole program, old or new.
+    """
+    if not new.is_file():
+        raise UpdateError("the new version is not there")
+    if not target.is_file():
+        raise UpdateError("the program is not where it was")
+    waiting = target.with_name(f".{target.name}.nueva")
+    try:
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(target, backup)
+        shutil.copy2(new, waiting)
+        waiting.chmod(target.stat().st_mode | 0o111)
+        os.replace(waiting, target)
+    except OSError as error:
+        with contextlib.suppress(OSError):
+            waiting.unlink(missing_ok=True)
+        raise UpdateError(f"the new version could not be put in place: {error}") from error
+
+
+def apply_appimage_update(new: Path, target: Path, process_id: int, start: bool = True) -> bool:
+    """Run by the NEW AppImage: take the old one's place and start the program.
+
+    As on Windows and on a Mac, a working program is started whatever happens:
+    the new one, or the old one, which was left as it was.
+    """
+    wait_for_exit(process_id)
+    backup = update_folder(data_dir()) / "anterior" / target.name
+    try:
+        replace_appimage(new, target, backup)
+        updated = True
+    except UpdateError:
+        updated = False
+    if start:
+        with contextlib.suppress(OSError):
+            subprocess.Popen(  # noqa: S603 (the program itself)
+                [str(target)], env=relaunch_environment(os.environ), cwd=str(target.parent)
+            )
     return updated

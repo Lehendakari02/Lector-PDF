@@ -63,6 +63,8 @@ _FEATURES = {feature.id: feature for feature in FEATURES}
 
 # What to say about each function, by its id: (steps, tips, more keywords).
 # A function not built yet has no steps: the window says it is coming.
+ON_LINUX = sys.platform.startswith("linux")
+
 # On a Mac «Escanear» is not there yet (task 7.8): its help says how to scan.
 _SCAN_ON_A_MAC = (
     (
@@ -85,6 +87,18 @@ _SCAN_ON_A_MAC = (
     ),
 )
 
+# On Linux too (task 7.6): the scanners of Linux (SANE) are reached another way.
+_SCAN_ON_LINUX = (
+    (
+        QT_TRANSLATE_NOOP(
+            "Help",
+            "En Linux, escanea con «Escáner de documentos» (o el programa de escanear de tu "
+            "sistema), guárdalo como PDF y ábrelo aquí.",
+        ),
+    ),
+    _SCAN_ON_A_MAC[1],
+    _SCAN_ON_A_MAC[2],
+)
 _SCAN_ON_WINDOWS = (
     (
         "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» "
@@ -112,7 +126,7 @@ _SCAN_ON_WINDOWS = (
 # Both kept for the catalogs (tools/idiomas.py), whatever system makes them.
 SCAN_TEXTS = tuple(
     text
-    for steps, tips, words in (_SCAN_ON_A_MAC, _SCAN_ON_WINDOWS)
+    for steps, tips, words in (_SCAN_ON_A_MAC, _SCAN_ON_LINUX, _SCAN_ON_WINDOWS)
     for text in (*steps, *tips, words)
 )
 
@@ -151,6 +165,13 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
                 "guardar que se pueden recuperar).",
             )
             if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP(
+                "Help",
+                "Esas copias se hacen en la carpeta temporal del sistema y el programa las borra "
+                "solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin "
+                "guardar que se pueden recuperar).",
+            )
+            if ON_LINUX
             else QT_TRANSLATE_NOOP(
                 "Help",
                 "Esas copias se hacen en la carpeta temporal de Windows y el programa las borra "
@@ -887,12 +908,23 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Elige tu certificado (FNMT, DNIe…) o «Usar un archivo .p12 o .pfx…».",
             QT_TRANSLATE_NOOP("Help", "Pon el PIN o la contraseña cuando el Mac te lo pida.")
             if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP("Help", "Pon la contraseña de tu archivo de certificado.")
+            if ON_LINUX
             else QT_TRANSLATE_NOOP("Help", "Pon el PIN o la contraseña cuando Windows te lo pida."),
         ),
         (
             "Se guarda una copia «-firmado» y se abre en una pestaña nueva.",
-            "Con DNIe: mete la tarjeta en el lector y pulsa «Actualizar» en la ventana "
-            "del certificado.",
+            QT_TRANSLATE_NOOP(
+                "Help",
+                "En Linux se firma con un archivo de certificado. Si tu certificado está en "
+                "Firefox o en Chrome, expórtalo desde allí como copia de seguridad (.p12).",
+            )
+            if ON_LINUX
+            else QT_TRANSLATE_NOOP(
+                "Help",
+                "Con DNIe: mete la tarjeta en el lector y pulsa «Actualizar» en la ventana "
+                "del certificado.",
+            ),
             *(
                 (
                     QT_TRANSLATE_NOOP(
@@ -920,6 +952,10 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
                 "Help", "El Mac pide permiso la primera vez; con «Permitir siempre», ya no."
             )
             if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP(
+                "Help", "La contraseña del archivo de certificado se pide una sola vez."
+            )
+            if ON_LINUX
             else QT_TRANSLATE_NOOP(
                 "Help", "Según el certificado, Windows pide el PIN una vez o en cada firma."
             ),
@@ -1117,7 +1153,11 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "escanear escáner móvil foto imagen convertir",
     ),
-    "scan": _SCAN_ON_A_MAC if sys.platform == "darwin" else _SCAN_ON_WINDOWS,
+    "scan": _SCAN_ON_A_MAC
+    if sys.platform == "darwin"
+    else _SCAN_ON_LINUX
+    if ON_LINUX
+    else _SCAN_ON_WINDOWS,
     "export": (
         (
             "Pulsa «Exportar» y elige: las páginas como imagen (PNG o JPG), el texto "
@@ -1186,6 +1226,12 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
                 "letra del Mac o la más parecida, y te lo dice.",
             )
             if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP(
+                "Help",
+                "Si la letra del documento no tiene alguno de los caracteres, se usa la misma "
+                "letra instalada en el ordenador o la más parecida, y te lo dice.",
+            )
+            if ON_LINUX
             else QT_TRANSLATE_NOOP(
                 "Help",
                 "Si la letra del documento no tiene alguno de los caracteres, se usa la misma "
@@ -1628,6 +1674,12 @@ _EXTRA: list[Topic] = [
             if sys.platform == "darwin"
             else QT_TRANSLATE_NOOP(
                 "Help",
+                "Elige el tema (claro, oscuro o el del sistema), el papel de las páginas y el "
+                "tamaño de la interfaz.",
+            )
+            if ON_LINUX
+            else QT_TRANSLATE_NOOP(
+                "Help",
                 "Elige el tema (claro, oscuro o el de Windows), el papel de las páginas y el "
                 "tamaño de la interfaz.",
             ),
@@ -1641,6 +1693,13 @@ _EXTRA: list[Topic] = [
                 "vuelven solas.",
             )
             if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP(
+                "Help",
+                "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o "
+                "gallego). Al principio es el del sistema. Se cambia al reiniciar, y tus pestañas "
+                "vuelven solas.",
+            )
+            if ON_LINUX
             else QT_TRANSLATE_NOOP(
                 "Help",
                 "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o "
@@ -1743,6 +1802,14 @@ _EXTRA: list[Topic] = [
                     ),
                 )
                 if sys.platform == "darwin"
+                else (
+                    QT_TRANSLATE_NOOP(
+                        "Help",
+                        "En Linux, el programa se cambia solo si puedes cambiar su archivo "
+                        ".AppImage (por ejemplo, si está en tu carpeta personal).",
+                    ),
+                )
+                if ON_LINUX
                 else ()
             ),
         ),

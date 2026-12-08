@@ -1297,6 +1297,10 @@ msgstr "Aproximada, per a escanejats"
 msgid "Apúntala en un sitio seguro: si se olvida, nadie puede abrir la copia, tampoco este programa."
 msgstr "Apunta-la en un lloc segur: si s'oblida, ningú no pot obrir la còpia, tampoc aquest programa."
 
+#: app/ui/sign_dialog.py
+msgid "Aquí se firma con un archivo de certificado (.p12 o .pfx). Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad."
+msgstr "Aquí se signa amb un fitxer de certificat (.p12 o .pfx). Si el teu certificat és al Firefox o al Chrome, exporta'l des d'allà com a còpia de seguretat."
+
 #: app/ui/attachments_dialog.py
 #: app/ui/main_window.py
 msgid "Archivo"
@@ -2331,6 +2335,10 @@ msgstr "Com el Mac ({0})"
 #: app/ui/settings_dialog.py
 msgid "Como el sistema"
 msgstr "Com el sistema"
+
+#: app/ui/settings_dialog.py
+msgid "Como el sistema ({0})"
+msgstr "Com el sistema ({0})"
 
 #: app/ui/main_window.py
 msgid "Como en Edge y Chrome (F7): moverse por el texto de la página con las flechas y seleccionar con Mayús. Lo usan NVDA y los demás lectores de pantalla para leer el documento."
@@ -3666,6 +3674,10 @@ msgstr "El nom proposat no porta accents, enyes ni espais: algunes seus no els a
 msgid "El nombre sale al pasar el ratón y en el panel de anotaciones."
 msgstr "El nom surt en passar el ratolí i al tauler d'anotacions."
 
+#: app/ui/main_window.py
+msgid "El ordenador no tiene ninguna impresora. Añádela en la configuración del sistema y vuelve aquí."
+msgstr "L'ordinador no té cap impressora. Afegeix-la a la configuració del sistema i torna aquí."
+
 #: app/ui/help_topics.py
 msgid "El otro documento se abre al lado: ajusta el sitio y pulsa «Enlazar aquí»."
 msgstr "L'altre document s'obre al costat: ajusta el lloc i prem «Enllaçar aquí»."
@@ -3902,6 +3914,10 @@ msgstr "Tria el tema (clar, fosc o el del Windows), el paper de les pàgines i l
 #: app/ui/help_topics.py
 msgid "Elige el tema (claro, oscuro o el del Mac), el papel de las páginas y el tamaño de la interfaz."
 msgstr "Tria el tema (clar, fosc o el del Mac), el paper de les pàgines i la mida de la interfície."
+
+#: app/ui/help_topics.py
+msgid "Elige el tema (claro, oscuro o el del sistema), el papel de las páginas y el tamaño de la interfaz."
+msgstr "Tria el tema (clar, fosc o el del sistema), el paper de les pàgines i la mida de la interfície."
 
 #: app/ui/main_window.py
 msgid "Elige en la barra qué campo poner y haz clic donde va. Con «Seleccionar», un clic elige un campo para moverlo o cambiarlo."
@@ -4147,6 +4163,19 @@ msgstr "A les dates val «1/2/26», «01-02-2026», «1 feb 2026» o «avui»: s
 msgid "En las miniaturas también está con el clic derecho. Deshacer quita la copia."
 msgstr "A les miniatures també hi és amb el clic dret. Desfer treu la còpia."
 
+#: app/ui/help_topics.py
+msgid "En Linux se firma con un archivo de certificado. Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad (.p12)."
+msgstr "A Linux se signa amb un fitxer de certificat. Si el teu certificat és al Firefox o al Chrome, exporta'l des d'allà com a còpia de seguretat (.p12)."
+
+#: app/ui/help_topics.py
+msgid "En Linux, el programa se cambia solo si puedes cambiar su archivo .AppImage (por ejemplo, si está en tu carpeta personal)."
+msgstr "A Linux, el programa es canvia sol només si pots canviar el seu fitxer .AppImage (per exemple, si és a la teva carpeta personal)."
+
+#: app/ui/help_topics.py
+#: app/ui/main_window.py
+msgid "En Linux, escanea con «Escáner de documentos» (o el programa de escanear de tu sistema), guárdalo como PDF y ábrelo aquí."
+msgstr "A Linux, escaneja amb «Escàner de documents» (o el programa d'escanejar del teu sistema), desa-ho com a PDF i obre-ho aquí."
+
 #: app/ui/main_window.py
 msgid "En lo seleccionado no hay texto que copiar."
 msgstr "En el que s'ha seleccionat no hi ha text per copiar."
@@ -4218,6 +4247,10 @@ msgstr "A «Idioma» tries l'idioma del programa (castellà, anglès, català, b
 #: app/ui/help_topics.py
 msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el del Mac. Se cambia al reiniciar, y tus pestañas vuelven solas."
 msgstr "A «Idioma» tries l'idioma del programa (castellà, anglès, català, basc o gallec). Al principi és el del Mac. Canvia en reiniciar, i les teves pestanyes tornen soles."
+
+#: app/ui/help_topics.py
+msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el del sistema. Se cambia al reiniciar, y tus pestañas vuelven solas."
+msgstr "A «Idioma» tries l'idioma del programa (castellà, anglès, català, basc o gallec). Al principi és el del sistema. Canvia en reiniciar, i les teves pestanyes tornen soles."
 
 #: app/ui/help_topics.py
 msgid "En «Organizar», pulsa «Números y marca de agua»."
@@ -4390,6 +4423,10 @@ msgstr "Aquestes còpies es fan a la carpeta temporal del Windows i el programa 
 msgid "Esas copias se hacen en la carpeta temporal del Mac y el programa las borra solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin guardar que se pueden recuperar)."
 msgstr "Aquestes còpies es fan a la carpeta temporal del Mac i el programa les esborra sol en obrir-se, quan fa un dia que no es fan servir (mai si tenen canvis sense desar que es poden recuperar)."
 
+#: app/ui/help_topics.py
+msgid "Esas copias se hacen en la carpeta temporal del sistema y el programa las borra solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin guardar que se pueden recuperar)."
+msgstr "Aquestes còpies es fan a la carpeta temporal del sistema i el programa les esborra sol en obrir-se, quan fa un dia que no es fan servir (mai si tenen canvis sense desar que es poden recuperar)."
+
 #: app/ui/photo_scan_dialog.py
 msgid "Esas esquinas no forman una hoja."
 msgstr "Aquestes cantonades no formen un full."
@@ -4423,10 +4460,6 @@ msgstr "S'està escanejant… {0} pàgines."
 #: app/ui/scan_dialog.py
 msgid "Escanear"
 msgstr "Escanejar"
-
-#: app/ui/main_window.py
-msgid "Escanear desde el escáner solo funciona en Windows."
-msgstr "Escanejar des de l'escàner només funciona al Windows."
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -6062,6 +6095,10 @@ msgstr "La casella «Amb les anotacions» decideix si surten els teus subratllat
 msgid "La comprobación se hace en este ordenador, sin internet, y no mira si el certificado se ha anulado. Para la comprobación oficial, sube el documento a VALIDe (valide.redsara.es)."
 msgstr "La comprovació es fa en aquest ordinador, sense internet, i no mira si el certificat s'ha anul·lat. Per a la comprovació oficial, puja el document a VALIDe (valide.redsara.es)."
 
+#: app/ui/help_topics.py
+msgid "La contraseña del archivo de certificado se pide una sola vez."
+msgstr "La contrasenya del fitxer de certificat es demana una sola vegada."
+
 #: app/ui/password_dialog.py
 msgid "La contraseña no se guarda: se pedirá cada vez que lo abras."
 msgstr "La contrasenya no es desa: es demanarà cada vegada que l'obris."
@@ -6641,10 +6678,6 @@ msgstr "Els camps que es calculen sols no es tenyeixen de blau i no s'hi pot esc
 #: app/ui/help_topics.py
 msgid "Los campos que ya tienen algo no se tocan."
 msgstr "Els camps que ja tenen alguna cosa no es toquen."
-
-#: app/ui/sign_dialog.py
-msgid "Los certificados instalados solo se pueden usar en Windows. Aquí puedes firmar con un archivo de certificado (.p12 o .pfx)."
-msgstr "Els certificats instal·lats només es poden fer servir al Windows. Aquí pots signar amb un fitxer de certificat (.p12 o .pfx)."
 
 #: app/ui/my_data_dialog.py
 msgid "Los datos de otra persona: un familiar, un cliente…"
@@ -8266,6 +8299,10 @@ msgstr "Posa el PIN o la contrasenya quan el Windows te'l demani."
 #: app/ui/help_topics.py
 msgid "Pon el tamaño máximo que admite la sede (suele decirlo junto al botón de adjuntar) y pulsa «Preparar»."
 msgstr "Posa la mida màxima que admet la seu (sol dir-ho al costat del botó d'adjuntar) i prem «Preparar»."
+
+#: app/ui/help_topics.py
+msgid "Pon la contraseña de tu archivo de certificado."
+msgstr "Posa la contrasenya del teu fitxer de certificat."
 
 #: app/ui/help_topics.py
 msgid "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» (en el modo Organizar)."
@@ -10158,6 +10195,10 @@ msgstr "Si la lletra del document no té algun dels caràcters, es fa servir la 
 #: app/ui/help_topics.py
 msgid "Si la letra del documento no tiene alguno de los caracteres, se usa la misma letra del Mac o la más parecida, y te lo dice."
 msgstr "Si la lletra del document no té algun dels caràcters, es fa servir la mateixa lletra del Mac o la més semblant, i t'ho diu."
+
+#: app/ui/help_topics.py
+msgid "Si la letra del documento no tiene alguno de los caracteres, se usa la misma letra instalada en el ordenador o la más parecida, y te lo dice."
+msgstr "Si la lletra del document no té algun dels caràcters, es fa servir la mateixa lletra instal·lada a l'ordinador o la més semblant, i t'ho diu."
 
 #: app/ui/help_topics.py
 msgid "Si la que elegiste era la nueva, pulsa «Intercambiar»."
