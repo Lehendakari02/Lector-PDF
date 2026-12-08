@@ -43,6 +43,10 @@ def as_on_windows(monkeypatch):
 def test_a_mac_never_takes_the_windows_installer(monkeypatch):
     assert updates.installer_suffix("darwin") == "-mac.dmg"
     assert updates.installer_suffix("win32") == "-instalador.exe"
+    # Each kind of Mac takes its own: the Intel one never takes the Apple chip's.
+    assert updates.installer_suffix("darwin", "arm64") == "-mac.dmg"
+    assert updates.installer_suffix("darwin", "x86_64") == "-mac-intel.dmg"
+    assert not "Papiro-PDF-0.2.0-mac-intel.dmg".endswith(updates.installer_suffix("darwin"))
     monkeypatch.setattr(updates, "INSTALLER_SUFFIX", updates.installer_suffix("darwin"))
     release = parse_release(
         github_release(assets=[github_asset("Papiro-PDF-0.2.0-instalador.exe")])
