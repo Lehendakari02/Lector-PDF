@@ -3046,6 +3046,9 @@ Notas de la Fase 7:
     cryptography usaba el OpenSSL de Homebrew, pero dentro del programa
     quedaba el de Python, más viejo y con el mismo nombre → cryptography
     lleva su OpenSSL dentro (`OPENSSL_STATIC`, PR 181).
+  - Al crear el `.dmg`, a veces «hdiutil: create failed - Resource busy» → el
+    Mac aún está mirando los archivos recién copiados → `dmg.py` espera y lo
+    vuelve a intentar (PR 181).
 - **Quién prueba en Mac:** el Mac de GitHub en cada PR (ver «Versiones que
   Julen no puede probar», 08/12/2026); las personas con Mac son un extra
   (antes, decidido el 29/11/2026, eran amigos de Julen). Lo que una máquina
