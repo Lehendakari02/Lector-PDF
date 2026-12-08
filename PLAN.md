@@ -3059,6 +3059,11 @@ Notas de la Fase 7:
   - En Windows, la prueba de la copia escondida del Mac no la reconocía → se
     buscaba «/AppTranslocation/» en el texto de la ruta, y Windows usa «\\» →
     se miran las partes de la ruta (PR 183).
+  - En el Mac de GitHub, la prueba de los idiomas veía textos sin traducir o
+    «que ya no se usan» → la ayuda de escanear es otra en Mac, y esa prueba
+    lee la ayuda que hace el sistema en el que corre → las dos versiones van en
+    `help_topics.SCAN_TEXTS`, que `tools/idiomas.py` lee siempre (PR 184).
+    Comprobarlo antes de subir: la prueba con `sys.platform = "darwin"`.
 - **Quién prueba en Mac:** el Mac de GitHub en cada PR (ver «Versiones que
   Julen no puede probar», 08/12/2026); las personas con Mac son un extra
   (antes, decidido el 29/11/2026, eran amigos de Julen). Lo que una máquina

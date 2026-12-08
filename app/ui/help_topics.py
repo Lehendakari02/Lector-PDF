@@ -85,6 +85,37 @@ _SCAN_ON_A_MAC = (
     ),
 )
 
+_SCAN_ON_WINDOWS = (
+    (
+        "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» "
+        "(en el modo Organizar).",
+        "Elige el escáner y de dónde salen las hojas: el cristal (una hoja cada vez) o "
+        "el alimentador (todas seguidas, por una cara o por las dos).",
+        "Pulsa «Escanear». Con el cristal, pon la hoja siguiente y pulsa «Escanear otra "
+        "hoja» tantas veces como haga falta.",
+        "Arrastra las páginas para cambiarlas de orden o quita las que sobren, y pulsa "
+        "«Crear PDF».",
+    ),
+    (
+        "Las hojas torcidas se enderezan solas y, a doble cara, se quitan las caras de "
+        "detrás que estén en blanco.",
+        "Al crear el PDF se reconoce su texto, para que puedas buscar y subrayar en él "
+        "(se puede desactivar en la misma ventana).",
+        "«Normal (200 ppp)» basta para casi todo; «Alta (300 ppp)» es para la letra muy "
+        "pequeña y ocupa más.",
+        "Si tu escáner no aparece, instala su programa para Windows (el controlador del "
+        "fabricante), enciéndelo y pulsa «Buscar». Sirve cualquier escáner que funcione "
+        "con «Fax y Escáner de Windows».",
+    ),
+    "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas",
+)
+# Both kept for the catalogs (tools/idiomas.py), whatever system makes them.
+SCAN_TEXTS = tuple(
+    text
+    for steps, tips, words in (_SCAN_ON_A_MAC, _SCAN_ON_WINDOWS)
+    for text in (*steps, *tips, words)
+)
+
 _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     # ---- Leer ----
     "open": (
@@ -1086,32 +1117,7 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "escanear escáner móvil foto imagen convertir",
     ),
-    "scan": _SCAN_ON_A_MAC
-    if sys.platform == "darwin"
-    else (
-        (
-            "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» "
-            "(en el modo Organizar).",
-            "Elige el escáner y de dónde salen las hojas: el cristal (una hoja cada vez) o "
-            "el alimentador (todas seguidas, por una cara o por las dos).",
-            "Pulsa «Escanear». Con el cristal, pon la hoja siguiente y pulsa «Escanear otra "
-            "hoja» tantas veces como haga falta.",
-            "Arrastra las páginas para cambiarlas de orden o quita las que sobren, y pulsa "
-            "«Crear PDF».",
-        ),
-        (
-            "Las hojas torcidas se enderezan solas y, a doble cara, se quitan las caras de "
-            "detrás que estén en blanco.",
-            "Al crear el PDF se reconoce su texto, para que puedas buscar y subrayar en él "
-            "(se puede desactivar en la misma ventana).",
-            "«Normal (200 ppp)» basta para casi todo; «Alta (300 ppp)» es para la letra muy "
-            "pequeña y ocupa más.",
-            "Si tu escáner no aparece, instala su programa para Windows (el controlador del "
-            "fabricante), enciéndelo y pulsa «Buscar». Sirve cualquier escáner que funcione "
-            "con «Fax y Escáner de Windows».",
-        ),
-        "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas",
-    ),
+    "scan": _SCAN_ON_A_MAC if sys.platform == "darwin" else _SCAN_ON_WINDOWS,
     "export": (
         (
             "Pulsa «Exportar» y elige: las páginas como imagen (PNG o JPG), el texto "
