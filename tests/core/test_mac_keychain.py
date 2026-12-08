@@ -3,9 +3,9 @@
 The tests marked ``mac_only`` make a throw-away keychain on the test machine,
 put a throw-away certificate in it (as opening its .p12 does), sign with it
 through the Mac and take everything away. They run on GitHub's Macs; elsewhere
-they are skipped. The signing runs in another process with a time limit: if
-the Mac ever showed a window to ask for permission, the test fails instead of
-waiting for ever.
+they are skipped. The work runs in another process with a time limit: if the
+Mac ever showed a window to ask for permission, the test fails instead of
+waiting for ever (and a new process reads the keychains made for the test).
 """
 
 import json
@@ -100,10 +100,17 @@ def test_the_mac_offers_its_keychain():
 @mac_only
 def test_a_certificate_of_the_keychain_is_listed(in_the_keychain):
     installed, _keychain = in_the_keychain
-    listed = {c.thumbprint: c for c in windows_store.list_certificates()}
-    assert installed.thumbprint in listed
-    assert listed[installed.thumbprint].name == installed.name
-    assert listed[installed.thumbprint].usable
+    # In a new process, as when the program starts: a running one keeps the list
+    # of keychains it read first (a person's certificate goes to the login one).
+    listed = in_another_process(
+        """
+        import json
+        from app.core import windows_store
+        print(json.dumps({c.thumbprint: [c.name, c.usable]
+                          for c in windows_store.list_certificates()}))
+        """
+    )
+    assert listed.get(installed.thumbprint) == [installed.name, True]
 
 
 @mac_only
