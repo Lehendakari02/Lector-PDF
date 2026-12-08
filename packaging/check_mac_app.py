@@ -95,9 +95,9 @@ def pdf_viewers() -> list[str]:
     services.LSCopyAllRoleHandlersForContentType.restype = ctypes.c_void_p
     services.LSCopyAllRoleHandlersForContentType.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
     utf8 = 0x08000100
-    roles_viewer = 0x00000002
+    roles_all = 0xFFFFFFFF  # viewers and editors: the program says it is an editor
     pdf = cf.CFStringCreateWithCString(None, b"com.adobe.pdf", utf8)
-    handlers = services.LSCopyAllRoleHandlersForContentType(pdf, roles_viewer)
+    handlers = services.LSCopyAllRoleHandlersForContentType(pdf, roles_all)
     cf.CFRelease(pdf)
     if not handlers:
         return []
@@ -170,6 +170,7 @@ def check_error_log() -> None:
 
 
 def main() -> int:
+    sys.stdout.reconfigure(line_buffering=True)  # in order, next to GitHub's own lines
     if len(sys.argv) != 5 or sys.platform != "darwin":
         print(__doc__)
         return 2

@@ -3025,9 +3025,13 @@ Notas de la Fase 7:
     enlaces (`build.remove_unused_folders`, PR 178).
   - El programa de Mac medía 423 MB → se contaban dos veces los archivos
     enlazados → `measure.size_mb` no cuenta enlaces: 173 MB, `.dmg` de 57 MB (PR 178).
-- **Quién prueba en Mac:** amigos de Julen que tienen Mac (decidido el
-  29/11/2026). GitHub tiene ordenadores Mac para las pruebas automáticas y para
-  crear el `.dmg`; la prueba de verdad (abrir, firmar con FNMT) la hacen ellos.
+  - Al cerrar el programa a la fuerza, el ayudante de dibujo escribía un error
+    largo («Broken pipe») → seguía intentando mandar páginas a un programa que
+    ya no estaba → termina en silencio (`render_service._worker_main`, PR 180).
+- **Quién prueba en Mac:** el Mac de GitHub en cada PR (ver «Versiones que
+  Julen no puede probar», 08/12/2026); las personas con Mac son un extra
+  (antes, decidido el 29/11/2026, eran amigos de Julen). Lo que una máquina
+  no puede hacer (firmar con la FNMT o el DNIe de verdad) queda para ellas.
   Cada tarea de Mac trae unos pasos de prueba cortos y claros para que los
   pueda seguir alguien que no conoce el proyecto.
 - **Lo que en Mac funciona distinto (a cuidar en cada tarea):**

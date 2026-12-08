@@ -730,3 +730,29 @@ def test_a_huge_file_is_still_read_from_the_disk(sample, monkeypatch):
     monkeypatch.undo()
     with render_service._open_pdf(str(sample("boe.pdf"))) as doc:
         assert not doc.name
+
+
+class _GoneProgram:
+    """The helper's end of the pipe once the program has been closed by force."""
+
+    def __init__(self, path) -> None:
+        self.messages = [("open", 1, str(path), None)]
+
+    def poll(self) -> bool:
+        return True
+
+    def recv(self):
+        return self.messages.pop(0)
+
+    def send(self, message) -> None:
+        raise BrokenPipeError(32, "Broken pipe")
+
+
+def test_helper_ends_quietly_when_the_program_is_gone(tmp_path, capsys):
+    path = tmp_path / "una.pdf"
+    doc = pymupdf.open()
+    doc.new_page()
+    doc.save(path)
+    doc.close()
+    render_service._worker_main(_GoneProgram(path))  # returns, raises nothing
+    assert "Traceback" not in capsys.readouterr().err
