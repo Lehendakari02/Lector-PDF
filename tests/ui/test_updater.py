@@ -24,6 +24,7 @@ PORTABLE = "Papiro-PDF-0.2.0-portatil.zip"
 def as_on_windows(monkeypatch):
     """These tests describe the Windows releases, on whatever system they run."""
     monkeypatch.setattr(updates, "INSTALLER_SUFFIX", "-instalador.exe")
+    monkeypatch.setattr(updates, "ON_A_MAC", False)
 
 
 def portable_zip() -> bytes:

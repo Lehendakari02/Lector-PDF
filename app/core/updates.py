@@ -442,6 +442,8 @@ def apply_portable_update(new: Path, target: Path, process_id: int, start: bool 
 
 # ---- a Mac (task 7.5) ---------------------------------------------------------------
 
+# Whether this copy updates itself the Mac way (.dmg and .app bundle).
+ON_A_MAC = sys.platform == "darwin"
 MAC_APP_NAME = "Papiro-PDF.app"
 MAC_PROGRAM = Path("Contents") / "MacOS" / "Papiro-PDF"
 
