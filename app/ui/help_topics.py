@@ -63,6 +63,25 @@ _FEATURES = {feature.id: feature for feature in FEATURES}
 
 # What to say about each function, by its id: (steps, tips, more keywords).
 # A function not built yet has no steps: the window says it is coming.
+# On a Mac «Escanear» is not there yet (task 7.8): its help says how to scan.
+_SCAN_ON_A_MAC = (
+    (
+        QT_TRANSLATE_NOOP(
+            "Help",
+            "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) o con la "
+            "cámara del iPhone desde Finder, guárdalo como PDF y ábrelo aquí.",
+        ),
+    ),
+    (
+        QT_TRANSLATE_NOOP(
+            "Help",
+            "Con el PDF abierto, «Reconocer texto» lo deja listo para buscar y subrayar.",
+        ),
+    ),
+    "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas "
+    "captura de imagen iphone",
+)
+
 _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
     # ---- Leer ----
     "open": (
@@ -91,9 +110,19 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "«Guardar como» lo guarda junto al original, con el mismo nombre y «.pdf».",
             "La pestaña lleva el nombre del original («Informe.doc», «Informe.docx»), para "
             "distinguirlos aunque se llamen igual.",
-            "Esas copias se hacen en la carpeta temporal de Windows y el programa las borra "
-            "solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin "
-            "guardar que se pueden recuperar).",
+            QT_TRANSLATE_NOOP(
+                "Help",
+                "Esas copias se hacen en la carpeta temporal del Mac y el programa las borra "
+                "solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin "
+                "guardar que se pueden recuperar).",
+            )
+            if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP(
+                "Help",
+                "Esas copias se hacen en la carpeta temporal de Windows y el programa las borra "
+                "solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin "
+                "guardar que se pueden recuperar).",
+            ),
             "Lo que es cada archivo se mira por dentro, no por el nombre: un Word que "
             "alguien ha llamado «.pdf» se abre igual.",
             "Si un archivo está vacío (0 bytes), el programa lo dice: suele ser una "
@@ -1054,7 +1083,9 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         "escanear escáner móvil foto imagen convertir",
     ),
-    "scan": (
+    "scan": _SCAN_ON_A_MAC
+    if sys.platform == "darwin"
+    else (
         (
             "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» "
             "(en el modo Organizar).",
@@ -1140,8 +1171,17 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Se escribe con la misma letra, tamaño y color del documento, y el resto de la "
             "línea se ajusta solo: una línea justificada sigue llegando al margen y un "
             "título centrado sigue centrado.",
-            "Si la letra del documento no tiene alguno de los caracteres, se usa la misma "
-            "letra de Windows o la más parecida, y te lo dice.",
+            QT_TRANSLATE_NOOP(
+                "Help",
+                "Si la letra del documento no tiene alguno de los caracteres, se usa la misma "
+                "letra del Mac o la más parecida, y te lo dice.",
+            )
+            if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP(
+                "Help",
+                "Si la letra del documento no tiene alguno de los caracteres, se usa la misma "
+                "letra de Windows o la más parecida, y te lo dice.",
+            ),
             "Si el texto nuevo no cabe en la línea, te lo dice y no cambia nada.",
             "Las páginas escaneadas son una foto: su texto no se puede cambiar.",
             "Deshacer lo devuelve como estaba. Si el documento está firmado con "
@@ -1571,14 +1611,33 @@ _EXTRA: list[Topic] = [
         "Ajusta el programa a tu vista y a tu pantalla.",
         (
             "Abre Ajustes → General.",
-            "Elige el tema (claro, oscuro o el de Windows), el papel de las páginas y el "
-            "tamaño de la interfaz.",
+            QT_TRANSLATE_NOOP(
+                "Help",
+                "Elige el tema (claro, oscuro o el del Mac), el papel de las páginas y el "
+                "tamaño de la interfaz.",
+            )
+            if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP(
+                "Help",
+                "Elige el tema (claro, oscuro o el de Windows), el papel de las páginas y el "
+                "tamaño de la interfaz.",
+            ),
         ),
         (
             "En «Barra de herramientas» puedes dejar solo los iconos para ganar sitio.",
-            "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o "
-            "gallego). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas "
-            "vuelven solas.",
+            QT_TRANSLATE_NOOP(
+                "Help",
+                "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o "
+                "gallego). Al principio es el del Mac. Se cambia al reiniciar, y tus pestañas "
+                "vuelven solas.",
+            )
+            if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP(
+                "Help",
+                "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o "
+                "gallego). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas "
+                "vuelven solas.",
+            ),
         ),
         "oscuro claro grande pequeño letra tamaño iconos accesibilidad idioma inglés "
         "english language catalán català euskera gallego galego",
@@ -1665,6 +1724,18 @@ _EXTRA: list[Topic] = [
         (
             "Nunca se actualiza sin que lo pidas.",
             "Menú → Ayuda → «Buscar versiones nuevas…» lo mira a mano.",
+            *(
+                (
+                    QT_TRANSLATE_NOOP(
+                        "Help",
+                        "En el Mac, el programa se cambia solo si está en Aplicaciones. Si "
+                        "lo abres desde Descargas o desde el .dmg, la franja lleva a la "
+                        "página de descarga.",
+                    ),
+                )
+                if sys.platform == "darwin"
+                else ()
+            ),
         ),
         "actualizar versión nueva",
         command="check_updates",

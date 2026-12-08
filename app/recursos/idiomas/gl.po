@@ -2323,6 +2323,10 @@ msgstr "comentario apuntamento post-it"
 msgid "comentario post-it pósit adhesiva"
 msgstr "comentario post-it pósit adhesiva"
 
+#: app/ui/settings_dialog.py
+msgid "Como el Mac ({0})"
+msgstr "Como o Mac ({0})"
+
 #: app/ui/main_window.py
 #: app/ui/settings_dialog.py
 msgid "Como el sistema"
@@ -2430,6 +2434,10 @@ msgstr "Co lector de pantalla en marcha, entra no documento: léche a páxina."
 #: app/ui/help_topics.py
 msgid "Con el modo lectura el papel se vuelve sepia, más cómodo para leer horas."
 msgstr "Co modo lectura o papel vólvese sepia, máis cómodo para ler horas."
+
+#: app/ui/help_topics.py
+msgid "Con el PDF abierto, «Reconocer texto» lo deja listo para buscar y subrayar."
+msgstr "Co PDF aberto, «Recoñecer texto» déixao listo para buscar e subliñar."
 
 #: app/ui/help_topics.py
 msgid "Con el rotulador en la mano, doble clic resalta una palabra."
@@ -3634,6 +3642,10 @@ msgstr "O lapis fai todo o que fai o rato; a palma da man non pinta."
 msgid "El Mac no ha dejado usar el certificado. Prueba otra vez (y pulsa «Permitir») o firma con la copia del certificado en un archivo .p12 o .pfx."
 msgstr "O Mac non deixou usar o certificado. Proba outra vez (e preme «Permitir») ou asina coa copia do certificado nun ficheiro .p12 ou .pfx."
 
+#: app/ui/main_window.py
+msgid "El Mac no tiene ninguna impresora. Añádela en Ajustes del Sistema → Impresoras y escáneres y vuelve aquí."
+msgstr "O Mac non ten ningunha impresora. Engádea en Axustes do Sistema → Impresoras e escáneres e volve aquí."
+
 #: app/ui/help_topics.py
 msgid "El Mac pide permiso la primera vez; con «Permitir siempre», ya no."
 msgstr "O Mac pide permiso a primeira vez; con «Permitir sempre», xa non."
@@ -3887,6 +3899,10 @@ msgstr "Escolle o PDF coas páxinas novas."
 msgid "Elige el tema (claro, oscuro o el de Windows), el papel de las páginas y el tamaño de la interfaz."
 msgstr "Escolle o tema (claro, escuro ou o de Windows), o papel das páxinas e o tamaño da interface."
 
+#: app/ui/help_topics.py
+msgid "Elige el tema (claro, oscuro o el del Mac), el papel de las páginas y el tamaño de la interfaz."
+msgstr "Escolle o tema (claro, escuro ou o do Mac), o papel das páxinas e o tamaño da interface."
+
 #: app/ui/main_window.py
 msgid "Elige en la barra qué campo poner y haz clic donde va. Con «Seleccionar», un clic elige un campo para moverlo o cambiarlo."
 msgstr "Escolle na barra que campo poñer e fai clic onde vai. Con «Seleccionar», un clic escolle un campo para movelo ou cambialo."
@@ -4062,6 +4078,11 @@ msgstr "No documento"
 msgid "En el espacio nuevo puedes escribir y dibujar tus apuntes."
 msgstr "No espazo novo podes escribir e debuxar os teus apuntamentos."
 
+#: app/ui/help_topics.py
+msgid "En el Mac, el programa se cambia solo si está en Aplicaciones. Si lo abres desde Descargas o desde el .dmg, la franja lleva a la página de descarga."
+msgstr "No Mac, o programa cámbiase só se está en Aplicacións. Se o abres desde Descargas ou desde o .dmg, a franxa leva á páxina de descarga."
+
+#: app/ui/help_topics.py
 #: app/ui/main_window.py
 msgid "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) o con la cámara del iPhone desde Finder, guárdalo como PDF y ábrelo aquí."
 msgstr "No Mac, escanea coa app «Captura de imaxes» (en Aplicacións) ou coa cámara do iPhone desde o Finder, gárdao como PDF e ábreo aquí."
@@ -4193,6 +4214,10 @@ msgstr "En «Descrición» cambia o título, o autor, o asunto ou as palabras cl
 #: app/ui/help_topics.py
 msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas."
 msgstr "En «Idioma» escolles o idioma do programa (español, inglés, catalán, éuscaro ou galego). Ao principio é o de Windows. Cámbiase ao reiniciar, e as túas lapelas volven soas."
+
+#: app/ui/help_topics.py
+msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el del Mac. Se cambia al reiniciar, y tus pestañas vuelven solas."
+msgstr "En «Idioma» escolles o idioma do programa (español, inglés, catalán, éuscaro ou galego). Ao principio é o do Mac. Cámbiase ao reiniciar, e as túas lapelas volven soas."
 
 #: app/ui/help_topics.py
 msgid "En «Organizar», pulsa «Números y marca de agua»."
@@ -4360,6 +4385,10 @@ msgstr "Esa páxina é unha foto (escaneada): o seu texto non se pode cambiar. P
 #: app/ui/help_topics.py
 msgid "Esas copias se hacen en la carpeta temporal de Windows y el programa las borra solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin guardar que se pueden recuperar)."
 msgstr "Esas copias fanse no cartafol temporal de Windows e o programa bórraas só ao abrirse, cando levan un día sen usarse (nunca se teñen cambios sen gardar que se poden recuperar)."
+
+#: app/ui/help_topics.py
+msgid "Esas copias se hacen en la carpeta temporal del Mac y el programa las borra solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin guardar que se pueden recuperar)."
+msgstr "Esas copias fanse no cartafol temporal do Mac e o programa bórraas só ao abrirse, cando levan un día sen usarse (nunca se teñen cambios sen gardar que se poden recuperar)."
 
 #: app/ui/photo_scan_dialog.py
 msgid "Esas esquinas no forman una hoja."
@@ -6274,6 +6303,10 @@ msgstr "As opcións que pos seguidas forman un grupo: quen o enche só pode marc
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste al diccionario, para quitar alguna"
 msgstr "As palabras que engadiches ao dicionario, para quitar algunha"
+
+#: app/ui/settings_dialog.py
+msgid "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste en Pages, Mail u otro programa del Mac también valen, pero se quitan allí."
+msgstr "As palabras que engadiches con «Engadir ao dicionario». As que engadiches en Pages, Mail ou outro programa do Mac tamén valen, pero quítanse alí."
 
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste en Word o en Windows también valen, pero se quitan allí."
@@ -10117,6 +10150,10 @@ msgstr "Se hai que asinalos, crea primeiro as copias e asínaas despois con «As
 #: app/ui/help_topics.py
 msgid "Si la letra del documento no tiene alguno de los caracteres, se usa la misma letra de Windows o la más parecida, y te lo dice."
 msgstr "Se a letra do documento non ten algún dos caracteres, úsase a mesma letra de Windows ou a máis parecida, e dicho."
+
+#: app/ui/help_topics.py
+msgid "Si la letra del documento no tiene alguno de los caracteres, se usa la misma letra del Mac o la más parecida, y te lo dice."
+msgstr "Se a letra do documento non ten algún dos caracteres, úsase a mesma letra do Mac ou a máis parecida, e dicho."
 
 #: app/ui/help_topics.py
 msgid "Si la que elegiste era la nueva, pulsa «Intercambiar»."

@@ -160,7 +160,12 @@ class SettingsDialog(QDialog):
         self.language_box.setToolTip(self.tr("El idioma de los menús, las ventanas y la ayuda"))
         system_code = i18n.choose(i18n.SYSTEM, system_languages())
         self.language_box.addItem(
-            self.tr("Como Windows ({0})").format(i18n.LANGUAGES[system_code]), i18n.SYSTEM
+            (
+                self.tr("Como el Mac ({0})")
+                if sys.platform == "darwin"
+                else self.tr("Como Windows ({0})")
+            ).format(i18n.LANGUAGES[system_code]),
+            i18n.SYSTEM,
         )
         for code, name in i18n.LANGUAGES.items():
             self.language_box.addItem(name, code)
@@ -1130,6 +1135,11 @@ class OwnWordsDialog(QDialog):
         layout = QVBoxLayout(self)
         note = QLabel(
             self.tr(
+                "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste "
+                "en Pages, Mail u otro programa del Mac también valen, pero se quitan allí."
+            )
+            if sys.platform == "darwin"
+            else self.tr(
                 "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste "
                 "en Word o en Windows también valen, pero se quitan allí."
             )

@@ -4,10 +4,10 @@ Pasos para quien prueba la versión de Mac sin conocer el proyecto (Fase 7).
 Cada tarea de Mac añade al final lo que hay que probar de nuevo.
 
 ## Antes de empezar
-- El Mac tiene que tener **chip de Apple** y **macOS 14 o más nuevo**: menú
-  Apple () → «Acerca de este Mac». Debe decir «Chip Apple M1» (o M2, M3…) y
-  «macOS Sonoma 14», «Sequoia 15» o «Tahoe 26». Con «Procesador Intel» aún no
-  funciona (tarea 7.3c).
+- El Mac tiene que tener **macOS 14 o más nuevo**: menú Apple () → «Acerca de
+  este Mac». Debe decir «macOS Sonoma 14», «Sequoia 15» o «Tahoe 26». Si pone
+  «Chip Apple M1» (o M2, M3…), el archivo es el `-mac.dmg`; si pone
+  «Procesador Intel», el `-mac-intel.dmg`.
 - El archivo que llega es un `.zip` con un `.dmg` dentro (lo descarga Julen de
   GitHub y lo pasa).
 

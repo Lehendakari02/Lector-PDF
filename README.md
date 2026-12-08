@@ -1,6 +1,6 @@
 # Papiro PDF
 
-Editor de PDF **gratuito, sin anuncios y que funciona sin conexión** para Windows: lee, anota, rellena, firma y organiza tus PDF.
+Editor de PDF **gratuito, sin anuncios y que funciona sin conexión** para Windows y Mac: lee, anota, rellena, firma y organiza tus PDF.
 
 (Hasta la versión 1.1.1 se llamaba Lector-PDF.)
 
@@ -49,7 +49,7 @@ Versión 1.2: **todo lo previsto para leer, estudiar, rellenar, firmar, organiza
   anteriores y recuperar lo que se descartó con «No guardar».
 - **Ayuda** dentro del programa (F1) y buscador de funciones (Ctrl+K).
 
-Lo siguiente es la versión para Mac y Linux (Fase 7). El avance está en
+Lo siguiente es la versión para Linux (Fase 7). El avance está en
 [`PLAN.md`](PLAN.md).
 
 ## Descarga
@@ -68,6 +68,28 @@ hay además dos descargas de cada versión:
 Windows puede avisar de que no conoce el programa ("Windows protegió su PC"),
 porque todavía no lleva firma de código: pulsa "Más información" y "Ejecutar de
 todas formas".
+
+### Mac
+
+Funciona en macOS 14 (Sonoma) o más nuevo. Mira qué Mac tienes en el menú Apple
+() → «Acerca de este Mac»:
+
+- Con **chip de Apple** (M1, M2, M3…):
+  [**Instalar-Papiro-PDF-Mac.dmg**](https://github.com/Lehendakari02/Papiro-PDF/releases/latest/download/Instalar-Papiro-PDF-Mac.dmg)
+- Con **procesador Intel**:
+  [**Instalar-Papiro-PDF-Mac-Intel.dmg**](https://github.com/Lehendakari02/Papiro-PDF/releases/latest/download/Instalar-Papiro-PDF-Mac-Intel.dmg)
+
+La primera vez:
+
+1. Doble clic en el `.dmg` y arrastra **Papiro PDF** encima de **Aplicaciones**.
+2. Abre Papiro PDF desde Aplicaciones. El Mac avisa de que no puede comprobarlo
+   (el programa es gratis y no paga a Apple para que lo revise): pulsa **Hecho**.
+3. Menú Apple () → **Ajustes del Sistema** → **Privacidad y seguridad**. Abajo,
+   en «Seguridad», pulsa **Abrir igualmente** junto a «Papiro PDF», pon la
+   contraseña del Mac y otra vez **Abrir igualmente**.
+
+Desde entonces se abre con doble clic, y las versiones nuevas se instalan desde
+el propio programa («Actualizar ahora»).
 
 ## Privacidad
 

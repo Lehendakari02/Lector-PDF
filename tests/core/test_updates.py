@@ -56,6 +56,26 @@ def test_a_mac_never_takes_the_windows_installer(monkeypatch):
     assert not release.ready_for(portable=False)
 
 
+@pytest.mark.parametrize("machine", ["arm64", "x86_64"])
+def test_each_mac_takes_its_own_dmg_from_a_release(monkeypatch, machine):
+    """The files the release attaches (ejecutable.yml): the program picks its
+    own kind and never the copies with a fixed name, meant for links."""
+    suffix = updates.installer_suffix("darwin", machine)
+    monkeypatch.setattr(updates, "INSTALLER_SUFFIX", suffix)
+    names = [
+        "Papiro-PDF-0.2.0-instalador.exe",
+        "Papiro-PDF-0.2.0-portatil.zip",
+        "Instalar-Papiro-PDF.exe",
+        "Instalar-Papiro-PDF-Mac.dmg",
+        "Instalar-Papiro-PDF-Mac-Intel.dmg",
+        "Papiro-PDF-0.2.0-mac.dmg",
+        "Papiro-PDF-0.2.0-mac-intel.dmg",
+    ]
+    release = parse_release(github_release(assets=[github_asset(name) for name in names]))
+    assert release.asset(portable=False).name == f"Papiro-PDF-0.2.0{suffix}"
+    assert release.ready_for(portable=False)
+
+
 def github_release(tag="v0.2.0", assets=None, **more):
     return {
         "tag_name": tag,

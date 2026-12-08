@@ -2323,6 +2323,10 @@ msgstr "iruzkin ohar post-it"
 msgid "comentario post-it pósit adhesiva"
 msgstr "iruzkin post-it ohar itsaskor"
 
+#: app/ui/settings_dialog.py
+msgid "Como el Mac ({0})"
+msgstr "Mac-a bezala ({0})"
+
 #: app/ui/main_window.py
 #: app/ui/settings_dialog.py
 msgid "Como el sistema"
@@ -2430,6 +2434,10 @@ msgstr "Pantaila-irakurgailua martxan dela, sartu dokumentuan: orrialdea irakurt
 #: app/ui/help_topics.py
 msgid "Con el modo lectura el papel se vuelve sepia, más cómodo para leer horas."
 msgstr "Irakurketa moduarekin papera sepia bihurtzen da, ordu askoz irakurtzeko erosoagoa."
+
+#: app/ui/help_topics.py
+msgid "Con el PDF abierto, «Reconocer texto» lo deja listo para buscar y subrayar."
+msgstr "PDFa irekita, «Ezagutu testua» aukerak bilatzeko eta azpimarratzeko prest uzten du."
 
 #: app/ui/help_topics.py
 msgid "Con el rotulador en la mano, doble clic resalta una palabra."
@@ -3634,6 +3642,10 @@ msgstr "Arkatzak saguak egiten duen guztia egiten du; esku-ahurrak ez du margotz
 msgid "El Mac no ha dejado usar el certificado. Prueba otra vez (y pulsa «Permitir») o firma con la copia del certificado en un archivo .p12 o .pfx."
 msgstr "Mac-ak ez du ziurtagiria erabiltzen utzi. Saiatu berriro (eta sakatu «Baimendu») edo sinatu ziurtagiriaren kopiarekin .p12 edo .pfx fitxategi batean."
 
+#: app/ui/main_window.py
+msgid "El Mac no tiene ninguna impresora. Añádela en Ajustes del Sistema → Impresoras y escáneres y vuelve aquí."
+msgstr "Mac-ak ez du inprimagailurik. Gehitu Sistemaren ezarpenak → Inprimagailuak eta eskanerrak atalean eta itzuli hona."
+
 #: app/ui/help_topics.py
 msgid "El Mac pide permiso la primera vez; con «Permitir siempre», ya no."
 msgstr "Mac-ak baimena eskatzen du lehen aldian; «Baimendu beti» sakatuta, ez du gehiago eskatzen."
@@ -3887,6 +3899,10 @@ msgstr "Aukeratu orrialde berriak dituen PDFa."
 msgid "Elige el tema (claro, oscuro o el de Windows), el papel de las páginas y el tamaño de la interfaz."
 msgstr "Aukeratu gaia (argia, iluna edo Windows-ena), orrialdeen papera eta interfazearen tamaina."
 
+#: app/ui/help_topics.py
+msgid "Elige el tema (claro, oscuro o el del Mac), el papel de las páginas y el tamaño de la interfaz."
+msgstr "Aukeratu gaia (argia, iluna edo Mac-arena), orrialdeen papera eta interfazearen tamaina."
+
 #: app/ui/main_window.py
 msgid "Elige en la barra qué campo poner y haz clic donde va. Con «Seleccionar», un clic elige un campo para moverlo o cambiarlo."
 msgstr "Aukeratu barran zer eremu jarri eta egin klik doan lekuan. «Hautatu»-rekin, klik batek eremu bat aukeratzen du mugitzeko edo aldatzeko."
@@ -4062,6 +4078,11 @@ msgstr "Dokumentuan"
 msgid "En el espacio nuevo puedes escribir y dibujar tus apuntes."
 msgstr "Leku berrian zure apunteak idatzi eta marraztu ditzakezu."
 
+#: app/ui/help_topics.py
+msgid "En el Mac, el programa se cambia solo si está en Aplicaciones. Si lo abres desde Descargas o desde el .dmg, la franja lleva a la página de descarga."
+msgstr "Mac-ean, programa berez aldatzen da Aplikazioak karpetan badago bakarrik. Deskargak karpetatik edo .dmg-tik irekitzen baduzu, marrak deskargaren orrira eramaten zaitu."
+
+#: app/ui/help_topics.py
 #: app/ui/main_window.py
 msgid "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) o con la cámara del iPhone desde Finder, guárdalo como PDF y ábrelo aquí."
 msgstr "Mac-ean, eskaneatu «Irudi-kaptura» aplikazioarekin (Aplikazioak karpetan) edo iPhone-aren kamerarekin Finder-etik, gorde PDF gisa eta ireki hemen."
@@ -4193,6 +4214,10 @@ msgstr "«Deskribapena» atalean aldatu izenburua, egilea, gaia edo gako-hitzak 
 #: app/ui/help_topics.py
 msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas."
 msgstr "«Hizkuntza» atalean programaren hizkuntza aukeratzen duzu (gaztelania, ingelesa, katalana, euskara edo galegoa). Hasieran Windows-ena da. Berrabiaraztean aldatzen da, eta zure fitxak berez itzultzen dira."
+
+#: app/ui/help_topics.py
+msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el del Mac. Se cambia al reiniciar, y tus pestañas vuelven solas."
+msgstr "«Hizkuntza» atalean programaren hizkuntza aukeratzen duzu (gaztelania, ingelesa, katalana, euskara edo galegoa). Hasieran Mac-arena da. Berrabiaraztean aldatzen da, eta zure fitxak berez itzultzen dira."
 
 #: app/ui/help_topics.py
 msgid "En «Organizar», pulsa «Números y marca de agua»."
@@ -4360,6 +4385,10 @@ msgstr "Orrialde hori argazki bat da (eskaneatua): bere testua ezin da aldatu. E
 #: app/ui/help_topics.py
 msgid "Esas copias se hacen en la carpeta temporal de Windows y el programa las borra solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin guardar que se pueden recuperar)."
 msgstr "Kopia horiek Windows-en behin-behineko karpetan egiten dira eta programak berez ezabatzen ditu irekitzean, egun bat erabili gabe daramatenean (inoiz ez berreskura daitezkeen gorde gabeko aldaketak badituzte)."
+
+#: app/ui/help_topics.py
+msgid "Esas copias se hacen en la carpeta temporal del Mac y el programa las borra solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin guardar que se pueden recuperar)."
+msgstr "Kopia horiek Mac-aren behin-behineko karpetan egiten dira eta programak berez ezabatzen ditu irekitzean, egun bat erabili gabe daramatenean (inoiz ez berreskura daitezkeen gorde gabeko aldaketak badituzte)."
 
 #: app/ui/photo_scan_dialog.py
 msgid "Esas esquinas no forman una hoja."
@@ -6274,6 +6303,10 @@ msgstr "Jarraian jartzen dituzun aukerek talde bat osatzen dute: betetzen duenak
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste al diccionario, para quitar alguna"
 msgstr "Hiztegira gehitu zenituen hitzak, batzuk kentzeko"
+
+#: app/ui/settings_dialog.py
+msgid "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste en Pages, Mail u otro programa del Mac también valen, pero se quitan allí."
+msgstr "«Gehitu hiztegira» aukerarekin gehitu zenituen hitzak. Pages-en, Mail-en edo Mac-eko beste programa batean gehitu zenituenek ere balio dute, baina han kentzen dira."
 
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste en Word o en Windows también valen, pero se quitan allí."
@@ -10117,6 +10150,10 @@ msgstr "Sinatu behar badira, sortu lehenik kopiak eta sinatu gero «Sinatu hainb
 #: app/ui/help_topics.py
 msgid "Si la letra del documento no tiene alguno de los caracteres, se usa la misma letra de Windows o la más parecida, y te lo dice."
 msgstr "Dokumentuaren letrak karaktereren bat ez badu, Windows-eko letra bera edo antzekoena erabiltzen da, eta esaten dizu."
+
+#: app/ui/help_topics.py
+msgid "Si la letra del documento no tiene alguno de los caracteres, se usa la misma letra del Mac o la más parecida, y te lo dice."
+msgstr "Dokumentuaren letrak karaktereren bat ez badu, Mac-eko letra bera edo antzekoena erabiltzen da, eta esaten dizu."
 
 #: app/ui/help_topics.py
 msgid "Si la que elegiste era la nueva, pulsa «Intercambiar»."

@@ -1,11 +1,13 @@
 name: Crear programa
 
-# Builds the Windows program (and, for pull requests, the Mac one):
+# Builds the Windows program and the Mac one (Apple chip and Intel):
 # - on every pull request: a test build to download and try;
 # - when a version is published in "Releases": the installer and the portable
 #   version are attached to that release, plus a copy of the installer with a
 #   fixed name, so that one link always downloads the latest version:
 #   https://github.com/Lehendakari02/Papiro-PDF/releases/latest/download/Instalar-Papiro-PDF.exe
+#   Each Mac build attaches its own .dmg (task 7.7), so a slow or failed Mac
+#   build never holds back the Windows files.
 on:
   pull_request:
   release:
@@ -164,11 +166,13 @@ jobs:
 
   # Fase 7 (task 7.3): the Mac program in a .dmg to download from each pull
   # request and try, for a Mac with an Apple chip and (task 7.3c) for one with
-  # an Intel processor. Not attached to the releases yet (task 7.7). Free: the
-  # repository is public.
+  # an Intel processor. On a release, each one is attached to it once all its
+  # checks pass (task 7.7). Free: the repository is public.
   mac:
     name: Crear programa para ${{ matrix.name }}
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || startsWith(github.event.release.tag_name, 'v')
+    permissions:
+      contents: write # attach the .dmg to the release
     strategy:
       fail-fast: false
       matrix:
@@ -216,14 +220,27 @@ jobs:
           path: piezas-intel
           key: piezas-intel-${{ hashFiles('packaging/versiones-fijadas.txt', 'packaging/intel_pieces.py') }}
 
-      - name: Work out the label
+      - name: Work out version and label
         id: info
         env:
+          EVENT_NAME: ${{ github.event_name }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_SHA: ${{ github.event.pull_request.head.sha }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          echo "label=Prueba del pull request $PR_NUMBER (${PR_SHA:0:7})" >> "$GITHUB_OUTPUT"
-          echo "suffix=prueba-pr$PR_NUMBER${{ matrix.kind }}" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT_NAME" = release ]; then
+            version=$(python -c "import app; print(app.__version__)")
+            if [ "$RELEASE_TAG" != "v$version" ]; then
+              echo "The release is called '$RELEASE_TAG' but the program says version '$version'."
+              exit 1
+            fi
+            echo "label=" >> "$GITHUB_OUTPUT"
+            # The names the program looks for to update itself (updates.installer_suffix).
+            echo "suffix=$version-mac${{ matrix.kind }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "label=Prueba del pull request $PR_NUMBER (${PR_SHA:0:7})" >> "$GITHUB_OUTPUT"
+            echo "suffix=prueba-pr$PR_NUMBER${{ matrix.kind }}" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Build the program
         env:
@@ -293,6 +310,22 @@ jobs:
           retention-days: 5
           compression-level: 0
           if-no-files-found: error
+
+      # GitHub gives each attached file its fingerprint (SHA-256), which the
+      # program checks before updating. The copy with a fixed name is the link
+      # to share; its name does not end in "-mac.dmg" or "-mac-intel.dmg", so
+      # the program never picks it to update.
+      - name: Attach the .dmg to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          dmg="dist/Papiro-PDF-${{ steps.info.outputs.suffix }}.dmg"
+          fixed="dist/Instalar-Papiro-PDF-${{ matrix.kind == '-intel' && 'Mac-Intel' || 'Mac' }}.dmg"
+          cp "$dmg" "$fixed"
+          gh release upload "$RELEASE_TAG" "$dmg" "$fixed" --clobber
 
   publicar:
     name: Publicar en Releases
