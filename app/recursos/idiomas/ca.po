@@ -2323,6 +2323,10 @@ msgstr "comentari apunt post-it"
 msgid "comentario post-it pósit adhesiva"
 msgstr "comentari post-it adhesiva"
 
+#: app/ui/settings_dialog.py
+msgid "Como el Mac ({0})"
+msgstr "Com el Mac ({0})"
+
 #: app/ui/main_window.py
 #: app/ui/settings_dialog.py
 msgid "Como el sistema"
@@ -2430,6 +2434,10 @@ msgstr "Amb el lector de pantalla en marxa, entra al document: et llegeix la pà
 #: app/ui/help_topics.py
 msgid "Con el modo lectura el papel se vuelve sepia, más cómodo para leer horas."
 msgstr "Amb el mode lectura el paper es torna sèpia, més còmode per llegir hores."
+
+#: app/ui/help_topics.py
+msgid "Con el PDF abierto, «Reconocer texto» lo deja listo para buscar y subrayar."
+msgstr "Amb el PDF obert, «Reconèixer el text» el deixa a punt per cercar i subratllar."
 
 #: app/ui/help_topics.py
 msgid "Con el rotulador en la mano, doble clic resalta una palabra."
@@ -3634,6 +3642,10 @@ msgstr "El llapis fa tot el que fa el ratolí; el palmell de la mà no pinta."
 msgid "El Mac no ha dejado usar el certificado. Prueba otra vez (y pulsa «Permitir») o firma con la copia del certificado en un archivo .p12 o .pfx."
 msgstr "El Mac no ha deixat fer servir el certificat. Torna-ho a provar (i prem «Permetre») o signa amb la còpia del certificat en un fitxer .p12 o .pfx."
 
+#: app/ui/main_window.py
+msgid "El Mac no tiene ninguna impresora. Añádela en Ajustes del Sistema → Impresoras y escáneres y vuelve aquí."
+msgstr "El Mac no té cap impressora. Afegeix-la a Configuració del Sistema → Impressores i escàners i torna aquí."
+
 #: app/ui/help_topics.py
 msgid "El Mac pide permiso la primera vez; con «Permitir siempre», ya no."
 msgstr "El Mac demana permís la primera vegada; amb «Permetre sempre», ja no."
@@ -3887,6 +3899,10 @@ msgstr "Tria el PDF amb les pàgines noves."
 msgid "Elige el tema (claro, oscuro o el de Windows), el papel de las páginas y el tamaño de la interfaz."
 msgstr "Tria el tema (clar, fosc o el del Windows), el paper de les pàgines i la mida de la interfície."
 
+#: app/ui/help_topics.py
+msgid "Elige el tema (claro, oscuro o el del Mac), el papel de las páginas y el tamaño de la interfaz."
+msgstr "Tria el tema (clar, fosc o el del Mac), el paper de les pàgines i la mida de la interfície."
+
 #: app/ui/main_window.py
 msgid "Elige en la barra qué campo poner y haz clic donde va. Con «Seleccionar», un clic elige un campo para moverlo o cambiarlo."
 msgstr "Tria a la barra quin camp vols posar i fes clic on va. Amb «Seleccionar», un clic tria un camp per moure'l o canviar-lo."
@@ -4062,6 +4078,11 @@ msgstr "Al document"
 msgid "En el espacio nuevo puedes escribir y dibujar tus apuntes."
 msgstr "A l'espai nou pots escriure i dibuixar els teus apunts."
 
+#: app/ui/help_topics.py
+msgid "En el Mac, el programa se cambia solo si está en Aplicaciones. Si lo abres desde Descargas o desde el .dmg, la franja lleva a la página de descarga."
+msgstr "Al Mac, el programa es canvia sol només si és a Aplicacions. Si l'obres des de Baixades o des del .dmg, la franja porta a la pàgina de baixada."
+
+#: app/ui/help_topics.py
 #: app/ui/main_window.py
 msgid "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) o con la cámara del iPhone desde Finder, guárdalo como PDF y ábrelo aquí."
 msgstr "Al Mac, escaneja amb l'app «Captura d'Imatges» (a Aplicacions) o amb la càmera de l'iPhone des del Finder, desa-ho com a PDF i obre-ho aquí."
@@ -4193,6 +4214,10 @@ msgstr "A «Descripció» canvia el títol, l'autor, l'assumpte o les paraules c
 #: app/ui/help_topics.py
 msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el de Windows. Se cambia al reiniciar, y tus pestañas vuelven solas."
 msgstr "A «Idioma» tries l'idioma del programa (castellà, anglès, català, basc o gallec). Al principi és el del Windows. Canvia en reiniciar, i les teves pestanyes tornen soles."
+
+#: app/ui/help_topics.py
+msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el del Mac. Se cambia al reiniciar, y tus pestañas vuelven solas."
+msgstr "A «Idioma» tries l'idioma del programa (castellà, anglès, català, basc o gallec). Al principi és el del Mac. Canvia en reiniciar, i les teves pestanyes tornen soles."
 
 #: app/ui/help_topics.py
 msgid "En «Organizar», pulsa «Números y marca de agua»."
@@ -4360,6 +4385,10 @@ msgstr "Aquesta pàgina és una foto (escanejada): el seu text no es pot canviar
 #: app/ui/help_topics.py
 msgid "Esas copias se hacen en la carpeta temporal de Windows y el programa las borra solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin guardar que se pueden recuperar)."
 msgstr "Aquestes còpies es fan a la carpeta temporal del Windows i el programa les esborra sol en obrir-se, quan fa un dia que no es fan servir (mai si tenen canvis sense desar que es poden recuperar)."
+
+#: app/ui/help_topics.py
+msgid "Esas copias se hacen en la carpeta temporal del Mac y el programa las borra solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin guardar que se pueden recuperar)."
+msgstr "Aquestes còpies es fan a la carpeta temporal del Mac i el programa les esborra sol en obrir-se, quan fa un dia que no es fan servir (mai si tenen canvis sense desar que es poden recuperar)."
 
 #: app/ui/photo_scan_dialog.py
 msgid "Esas esquinas no forman una hoja."
@@ -4554,6 +4583,10 @@ msgstr "Escàner"
 #: app/ui/help_topics.py
 msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas"
 msgstr "escàner scanner impressora multifunció alimentador doble cara digitalitzar paper fulls"
+
+#: app/ui/help_topics.py
+msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas captura de imagen iphone"
+msgstr "escàner scanner impressora multifunció alimentador doble cara digitalitzar paper fulls captura d'imatge iphone"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -6274,6 +6307,10 @@ msgstr "Les opcions que poses seguides formen un grup: qui l'emplena només en p
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste al diccionario, para quitar alguna"
 msgstr "Les paraules que vas afegir al diccionari, per treure'n alguna"
+
+#: app/ui/settings_dialog.py
+msgid "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste en Pages, Mail u otro programa del Mac también valen, pero se quitan allí."
+msgstr "Les paraules que vas afegir amb «Afegir al diccionari». Les que vas afegir a Pages, Mail o un altre programa del Mac també valen, però es treuen allà."
 
 #: app/ui/settings_dialog.py
 msgid "Las palabras que añadiste con «Añadir al diccionario». Las que añadiste en Word o en Windows también valen, pero se quitan allí."
@@ -10117,6 +10154,10 @@ msgstr "Si cal signar-los, crea primer les còpies i signa-les després amb «Si
 #: app/ui/help_topics.py
 msgid "Si la letra del documento no tiene alguno de los caracteres, se usa la misma letra de Windows o la más parecida, y te lo dice."
 msgstr "Si la lletra del document no té algun dels caràcters, es fa servir la mateixa lletra del Windows o la més semblant, i t'ho diu."
+
+#: app/ui/help_topics.py
+msgid "Si la letra del documento no tiene alguno de los caracteres, se usa la misma letra del Mac o la más parecida, y te lo dice."
+msgstr "Si la lletra del document no té algun dels caràcters, es fa servir la mateixa lletra del Mac o la més semblant, i t'ho diu."
 
 #: app/ui/help_topics.py
 msgid "Si la que elegiste era la nueva, pulsa «Intercambiar»."

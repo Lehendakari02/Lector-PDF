@@ -105,6 +105,8 @@ def texts_of_features_and_help() -> dict[str, set[str]]:
             add(text, here)
     for text, _topic in help_topics.TIPS:
         add(text, here)
+    for text in help_topics.SCAN_TEXTS:  # on a Mac, the scan page is another
+        add(text, here)
     return found
 
 

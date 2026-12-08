@@ -5774,7 +5774,14 @@ class MainWindow(QMainWindow):
         if not printers:
             self._show_problem(
                 self.tr("No hay ninguna impresora"),
-                self.tr("Windows no tiene ninguna impresora instalada. Añade una y vuelve aquí."),
+                self.tr(
+                    "El Mac no tiene ninguna impresora. Añádela en Ajustes del Sistema → "
+                    "Impresoras y escáneres y vuelve aquí."
+                )
+                if sys.platform == "darwin"
+                else self.tr(
+                    "Windows no tiene ninguna impresora instalada. Añade una y vuelve aquí."
+                ),
             )
             return
         dialog = PrintDialog(
