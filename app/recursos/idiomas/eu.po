@@ -2254,6 +2254,10 @@ msgid "Certificados (*.p12 *.pfx)"
 msgstr "Ziurtagiriak (*.p12 *.pfx)"
 
 #: app/ui/sign_dialog.py
+msgid "Certificados del Llavero"
+msgstr "Gako-sortako ziurtagiriak"
+
+#: app/ui/sign_dialog.py
 msgid "Certificados instalados en Windows"
 msgstr "Windows-en instalatutako ziurtagiriak"
 
@@ -2410,6 +2414,10 @@ msgstr "Laster-marka baten gainean eskuineko botoiarekin izena aldatzen diozu ed
 #: app/ui/help_topics.py
 msgid "Con el botón derecho: girar, mover al principio o al final, eliminar, extraer, insertar."
 msgstr "Eskuineko botoiarekin: biratu, eraman hasierara edo amaierara, ezabatu, atera, txertatu."
+
+#: app/ui/sign_dialog.py
+msgid "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta que termine; el PIN lo pide el Mac."
+msgstr "DNIe-arekin, aukeratu FIRMA dioena eta utzi txartela irakurgailuan amaitu arte; PINa Mac-ak eskatzen du."
 
 #: app/ui/sign_dialog.py
 msgid "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta que termine; el PIN lo pide Windows."
@@ -3622,6 +3630,14 @@ msgstr "Testua idatzita dagoen hizkuntza"
 msgid "El lápiz hace todo lo que hace el ratón; la palma de la mano no pinta."
 msgstr "Arkatzak saguak egiten duen guztia egiten du; esku-ahurrak ez du margotzen."
 
+#: app/ui/main_window.py
+msgid "El Mac no ha dejado usar el certificado. Prueba otra vez (y pulsa «Permitir») o firma con la copia del certificado en un archivo .p12 o .pfx."
+msgstr "Mac-ak ez du ziurtagiria erabiltzen utzi. Saiatu berriro (eta sakatu «Baimendu») edo sinatu ziurtagiriaren kopiarekin .p12 edo .pfx fitxategi batean."
+
+#: app/ui/help_topics.py
+msgid "El Mac pide permiso la primera vez; con «Permitir siempre», ya no."
+msgstr "Mac-ak baimena eskatzen du lehen aldian; «Baimendu beti» sakatuta, ez du gehiago eskatzen."
+
 #: app/ui/help_topics.py
 msgid "El modo repaso tapa lo subrayado para que intentes recordarlo."
 msgstr "Errepaso moduak azpimarratutakoa estaltzen du gogoratzen saia zaitezen."
@@ -3838,6 +3854,10 @@ msgstr "Aukeratu non doazen: irakurtzen duzun orrialdearen ondoren, hasieran, am
 #: app/ui/help_topics.py
 msgid "Elige el aspecto (Documento, Gris, Blanco y negro o Foto sin retocar) y se crea un PDF, una página por foto."
 msgstr "Aukeratu itxura (Dokumentua, Grisa, Zuri-beltza edo Ukitu gabeko argazkia) eta PDF bat sortzen da, orrialde bat argazki bakoitzeko."
+
+#: app/ui/sign_dialog.py
+msgid "Elige el certificado con el que quieres firmar. El Mac te pedirá permiso o su contraseña; el programa nunca la ve. Si pulsas «Permitir siempre», no vuelve a preguntar."
+msgstr "Aukeratu zein ziurtagirirekin sinatu nahi duzun. Mac-ak baimena edo pasahitza eskatuko dizu; programak ez du inoiz ikusten. «Baimendu beti» sakatzen baduzu, ez du berriro galdetuko."
 
 #: app/ui/sign_dialog.py
 msgid "Elige el certificado con el que quieres firmar. Si está protegido, Windows te pedirá su contraseña o PIN; el programa nunca la ve."
@@ -4133,6 +4153,10 @@ msgstr "Ziurtagiriz sinatutako dokumentu batean, haiek jartzeak sinaduren balioz
 #: app/ui/help_topics.py
 msgid "En un escaneado, reconocer antes el texto («Reconocer texto») hace que cada campo tome el nombre que pone al lado."
 msgstr "Eskaneatutako batean, testua lehenago ezagutzeak («Ezagutu testua») eremu bakoitzak ondoan jartzen duen izena hartzea eragiten du."
+
+#: app/ui/help_topics.py
+msgid "En un Mac, abre tu archivo .p12 o .pfx con doble clic para guardar el certificado en el Llavero."
+msgstr "Mac-ean, ireki zure .p12 edo .pfx fitxategia klik bikoitzarekin ziurtagiria gako-sortan gordetzeko."
 
 #: app/ui/help_topics.py
 msgid "En un PDF sin campos, elige un dato y haz clic donde va."
@@ -7217,6 +7241,10 @@ msgid "No hay ninguna página en blanco."
 msgstr "Ez dago orrialde zuririk."
 
 #: app/ui/sign_dialog.py
+msgid "No hay ningún certificado con clave en el Llavero del Mac. Para tenerlo ahí, abre con doble clic tu archivo de certificado (.p12 o .pfx) y pulsa «Actualizar». Si usas el DNIe u otra tarjeta, métela en el lector y pulsa «Actualizar». También puedes firmar directamente con el archivo."
+msgstr "Ez dago gakodun ziurtagiririk Mac-eko gako-sortan. Bertan izateko, ireki klik bikoitzarekin zure ziurtagiri-fitxategia (.p12 edo .pfx) eta sakatu «Eguneratu». DNIe-a edo beste txartel bat erabiltzen baduzu, sartu irakurgailuan eta sakatu «Eguneratu». Fitxategiarekin zuzenean ere sina dezakezu."
+
+#: app/ui/sign_dialog.py
 msgid "No hay ningún certificado con clave instalado en Windows. Si usas el DNIe u otra tarjeta, métela en el lector y pulsa «Actualizar». También puedes firmar con un archivo de certificado (.p12 o .pfx)."
 msgstr "Ez dago gakoa duen ziurtagiririk Windows-en instalatuta. NANe edo beste txartel bat erabiltzen baduzu, sartu irakurgailuan eta sakatu «Eguneratu». Ziurtagiri-fitxategi batekin ere sina dezakezu (.p12 edo .pfx)."
 
@@ -8189,6 +8217,10 @@ msgstr "PNG (garbia, dokumentuetarako)"
 #: app/ui/crop_dialog.py
 msgid "Pon cuántos milímetros quitar de algún lado."
 msgstr "Jarri alderen batetik zenbat milimetro kendu."
+
+#: app/ui/help_topics.py
+msgid "Pon el PIN o la contraseña cuando el Mac te lo pida."
+msgstr "Idatzi PINa edo pasahitza Mac-ak eskatzen dizunean."
 
 #: app/ui/help_topics.py
 msgid "Pon el PIN o la contraseña cuando Windows te lo pida."

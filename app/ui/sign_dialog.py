@@ -1,5 +1,6 @@
 """Choose the certificate to sign with: one installed in Windows or a file."""
 
+import sys
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -46,6 +47,9 @@ def describe_certificate(certificate: StoreCertificate, tr=str) -> str:
     return text
 
 
+ON_A_MAC = sys.platform == "darwin"  # the Keychain instead of the store of Windows
+
+
 class CertificateDialog(QDialog):
     """Lists the certificates of Windows; a file can be used instead.
 
@@ -80,7 +84,11 @@ class CertificateDialog(QDialog):
         self.explanation = QLabel()
         self.explanation.setWordWrap(True)
         self.list = QListWidget()
-        self.list.setAccessibleName(self.tr("Certificados instalados en Windows"))
+        self.list.setAccessibleName(
+            self.tr("Certificados del Llavero")
+            if ON_A_MAC
+            else self.tr("Certificados instalados en Windows")
+        )
         self.list.setSpacing(4)
         self.list.itemDoubleClicked.connect(lambda _item: self.use_selected())
         self.list.currentRowChanged.connect(lambda _row: self._update_buttons())
@@ -143,20 +151,44 @@ class CertificateDialog(QDialog):
             self.list.addItem(item)
         self.list.setVisible(bool(certificates))
         if certificates:
-            text = self.tr(
-                "Elige el certificado con el que quieres firmar. Si está protegido, "
-                "Windows te pedirá su contraseña o PIN; el programa nunca la ve."
+            text = (
+                self.tr(
+                    "Elige el certificado con el que quieres firmar. El Mac te pedirá "
+                    "permiso o su contraseña; el programa nunca la ve. Si pulsas "
+                    "«Permitir siempre», no vuelve a preguntar."
+                )
+                if ON_A_MAC
+                else self.tr(
+                    "Elige el certificado con el que quieres firmar. Si está protegido, "
+                    "Windows te pedirá su contraseña o PIN; el programa nunca la ve."
+                )
             )
             if any(certificate.dnie for certificate in certificates):
-                text += " " + self.tr(
-                    "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta "
-                    "que termine; el PIN lo pide Windows."
+                text += " " + (
+                    self.tr(
+                        "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta "
+                        "que termine; el PIN lo pide el Mac."
+                    )
+                    if ON_A_MAC
+                    else self.tr(
+                        "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta "
+                        "que termine; el PIN lo pide Windows."
+                    )
                 )
         elif self._lister is not None:
-            text = self.tr(
-                "No hay ningún certificado con clave instalado en Windows. Si usas el DNIe "
-                "u otra tarjeta, métela en el lector y pulsa «Actualizar». También puedes "
-                "firmar con un archivo de certificado (.p12 o .pfx)."
+            text = (
+                self.tr(
+                    "No hay ningún certificado con clave en el Llavero del Mac. Para tenerlo "
+                    "ahí, abre con doble clic tu archivo de certificado (.p12 o .pfx) y pulsa "
+                    "«Actualizar». Si usas el DNIe u otra tarjeta, métela en el lector y pulsa "
+                    "«Actualizar». También puedes firmar directamente con el archivo."
+                )
+                if ON_A_MAC
+                else self.tr(
+                    "No hay ningún certificado con clave instalado en Windows. Si usas el DNIe "
+                    "u otra tarjeta, métela en el lector y pulsa «Actualizar». También puedes "
+                    "firmar con un archivo de certificado (.p12 o .pfx)."
+                )
             )
         else:
             text = self.tr(

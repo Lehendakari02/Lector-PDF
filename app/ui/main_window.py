@@ -8273,6 +8273,11 @@ class MainWindow(QMainWindow):
             )
         if isinstance(error, NoCard):
             return self.tr("Mete la tarjeta en el lector y vuelve a firmar.")
+        if sys.platform == "darwin":
+            return self.tr(
+                "El Mac no ha dejado usar el certificado. Prueba otra vez (y pulsa "
+                "«Permitir») o firma con la copia del certificado en un archivo .p12 o .pfx."
+            )
         return self.tr(
             "Windows no ha dejado usar el certificado. Prueba otra vez o firma con la copia "
             "del certificado en un archivo .p12 o .pfx."

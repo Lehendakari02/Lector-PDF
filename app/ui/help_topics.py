@@ -822,12 +822,25 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Pulsa «Firmar con certificado» y haz clic donde quieres el recuadro de la "
             "firma (si el documento trae un hueco de firma, haz clic dentro).",
             "Elige tu certificado (FNMT, DNIe…) o «Usar un archivo .p12 o .pfx…».",
-            "Pon el PIN o la contraseña cuando Windows te lo pida.",
+            QT_TRANSLATE_NOOP("Help", "Pon el PIN o la contraseña cuando el Mac te lo pida.")
+            if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP("Help", "Pon el PIN o la contraseña cuando Windows te lo pida."),
         ),
         (
             "Se guarda una copia «-firmado» y se abre en una pestaña nueva.",
             "Con DNIe: mete la tarjeta en el lector y pulsa «Actualizar» en la ventana "
             "del certificado.",
+            *(
+                (
+                    QT_TRANSLATE_NOOP(
+                        "Help",
+                        "En un Mac, abre tu archivo .p12 o .pfx con doble clic para guardar "
+                        "el certificado en el Llavero.",
+                    ),
+                )
+                if sys.platform == "darwin"
+                else ()
+            ),
             "Ajustes → Firma: firma visible o invisible y sello de tiempo.",
             "El PIN y la contraseña nunca se guardan.",
         ),
@@ -840,7 +853,13 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
         ),
         (
             "Cada uno se guarda como «nombre-firmado.pdf»; los originales no se tocan.",
-            "Según el certificado, Windows pide el PIN una vez o en cada firma.",
+            QT_TRANSLATE_NOOP(
+                "Help", "El Mac pide permiso la primera vez; con «Permitir siempre», ya no."
+            )
+            if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP(
+                "Help", "Según el certificado, Windows pide el PIN una vez o en cada firma."
+            ),
         ),
         "lote muchos a la vez",
     ),
