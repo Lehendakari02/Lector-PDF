@@ -1297,6 +1297,10 @@ msgstr "Approximate, for scanned documents"
 msgid "Apúntala en un sitio seguro: si se olvida, nadie puede abrir la copia, tampoco este programa."
 msgstr "Write it down somewhere safe: if it is forgotten, nobody can open the copy, not even this program."
 
+#: app/ui/sign_dialog.py
+msgid "Aquí se firma con un archivo de certificado (.p12 o .pfx). Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad."
+msgstr "Here you sign with a certificate file (.p12 or .pfx). If your certificate is in Firefox or Chrome, export it from there as a backup."
+
 #: app/ui/attachments_dialog.py
 #: app/ui/main_window.py
 msgid "Archivo"
@@ -2331,6 +2335,10 @@ msgstr "Like the Mac ({0})"
 #: app/ui/settings_dialog.py
 msgid "Como el sistema"
 msgstr "Like the system"
+
+#: app/ui/settings_dialog.py
+msgid "Como el sistema ({0})"
+msgstr "Like the system ({0})"
 
 #: app/ui/main_window.py
 msgid "Como en Edge y Chrome (F7): moverse por el texto de la página con las flechas y seleccionar con Mayús. Lo usan NVDA y los demás lectores de pantalla para leer el documento."
@@ -3666,6 +3674,10 @@ msgstr "The suggested name has no accents, “ñ” or spaces: some government w
 msgid "El nombre sale al pasar el ratón y en el panel de anotaciones."
 msgstr "The name shows when the mouse is over it and in the annotations panel."
 
+#: app/ui/main_window.py
+msgid "El ordenador no tiene ninguna impresora. Añádela en la configuración del sistema y vuelve aquí."
+msgstr "The computer has no printer. Add it in the system settings and come back here."
+
 #: app/ui/help_topics.py
 msgid "El otro documento se abre al lado: ajusta el sitio y pulsa «Enlazar aquí»."
 msgstr "The other document opens beside: adjust the place and press “Link here”."
@@ -3902,6 +3914,10 @@ msgstr "Choose the theme (light, dark or Windows'), the paper of the pages and t
 #: app/ui/help_topics.py
 msgid "Elige el tema (claro, oscuro o el del Mac), el papel de las páginas y el tamaño de la interfaz."
 msgstr "Choose the theme (light, dark or the Mac's), the paper of the pages and the size of the interface."
+
+#: app/ui/help_topics.py
+msgid "Elige el tema (claro, oscuro o el del sistema), el papel de las páginas y el tamaño de la interfaz."
+msgstr "Choose the theme (light, dark or the system's), the paper of the pages and the size of the interface."
 
 #: app/ui/main_window.py
 msgid "Elige en la barra qué campo poner y haz clic donde va. Con «Seleccionar», un clic elige un campo para moverlo o cambiarlo."
@@ -4147,6 +4163,19 @@ msgstr "For dates, “1/2/26”, “01-02-2026”, “1 Feb 2026” or “today�
 msgid "En las miniaturas también está con el clic derecho. Deshacer quita la copia."
 msgstr "In the thumbnails it is also on the right-click. Undo removes the copy."
 
+#: app/ui/help_topics.py
+msgid "En Linux se firma con un archivo de certificado. Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad (.p12)."
+msgstr "On Linux you sign with a certificate file. If your certificate is in Firefox or Chrome, export it from there as a backup (.p12)."
+
+#: app/ui/help_topics.py
+msgid "En Linux, el programa se cambia solo si puedes cambiar su archivo .AppImage (por ejemplo, si está en tu carpeta personal)."
+msgstr "On Linux, the program replaces itself only if you can change its .AppImage file (for example, if it is in your home folder)."
+
+#: app/ui/help_topics.py
+#: app/ui/main_window.py
+msgid "En Linux, escanea con «Escáner de documentos» (o el programa de escanear de tu sistema), guárdalo como PDF y ábrelo aquí."
+msgstr "On Linux, scan with «Document Scanner» (or your system's scanning program), save it as PDF and open it here."
+
 #: app/ui/main_window.py
 msgid "En lo seleccionado no hay texto que copiar."
 msgstr "There is no text to copy in the selection."
@@ -4218,6 +4247,10 @@ msgstr "In “Language” you choose the language of the program (Spanish, Engli
 #: app/ui/help_topics.py
 msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el del Mac. Se cambia al reiniciar, y tus pestañas vuelven solas."
 msgstr "In «Language» you choose the language of the program (Spanish, English, Catalan, Basque or Galician). At first it is the Mac's. It changes when you restart, and your tabs come back by themselves."
+
+#: app/ui/help_topics.py
+msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el del sistema. Se cambia al reiniciar, y tus pestañas vuelven solas."
+msgstr "In «Language» you choose the language of the program (Spanish, English, Catalan, Basque or Galician). At first it is the system's. It changes when you restart, and your tabs come back by themselves."
 
 #: app/ui/help_topics.py
 msgid "En «Organizar», pulsa «Números y marca de agua»."
@@ -4390,6 +4423,10 @@ msgstr "Those copies are made in the Windows temporary folder and the program de
 msgid "Esas copias se hacen en la carpeta temporal del Mac y el programa las borra solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin guardar que se pueden recuperar)."
 msgstr "Those copies are made in the Mac temporary folder and the program deletes them by itself when it opens, once they have not been used for a day (never if they have unsaved changes that can be recovered)."
 
+#: app/ui/help_topics.py
+msgid "Esas copias se hacen en la carpeta temporal del sistema y el programa las borra solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin guardar que se pueden recuperar)."
+msgstr "Those copies are made in the system's temporary folder and the program deletes them by itself when it opens, once they have not been used for a day (never if they have unsaved changes that can be recovered)."
+
 #: app/ui/photo_scan_dialog.py
 msgid "Esas esquinas no forman una hoja."
 msgstr "Those corners do not make a sheet."
@@ -4423,10 +4460,6 @@ msgstr "Scanning… {0} pages."
 #: app/ui/scan_dialog.py
 msgid "Escanear"
 msgstr "Scan"
-
-#: app/ui/main_window.py
-msgid "Escanear desde el escáner solo funciona en Windows."
-msgstr "Scanning from the scanner only works on Windows."
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -6062,6 +6095,10 @@ msgstr "The “With the annotations” box decides whether your underlines and n
 msgid "La comprobación se hace en este ordenador, sin internet, y no mira si el certificado se ha anulado. Para la comprobación oficial, sube el documento a VALIDe (valide.redsara.es)."
 msgstr "The check is done on this computer, without internet, and does not look at whether the certificate has been revoked. For the official check, upload the document to VALIDe (valide.redsara.es)."
 
+#: app/ui/help_topics.py
+msgid "La contraseña del archivo de certificado se pide una sola vez."
+msgstr "The password of the certificate file is asked only once."
+
 #: app/ui/password_dialog.py
 msgid "La contraseña no se guarda: se pedirá cada vez que lo abras."
 msgstr "The password is not kept: it will be asked for every time you open it."
@@ -6641,10 +6678,6 @@ msgstr "Fields calculated by themselves are not tinted blue and cannot be typed 
 #: app/ui/help_topics.py
 msgid "Los campos que ya tienen algo no se tocan."
 msgstr "Fields that already have something are not touched."
-
-#: app/ui/sign_dialog.py
-msgid "Los certificados instalados solo se pueden usar en Windows. Aquí puedes firmar con un archivo de certificado (.p12 o .pfx)."
-msgstr "Installed certificates can only be used on Windows. Here you can sign with a certificate file (.p12 or .pfx)."
 
 #: app/ui/my_data_dialog.py
 msgid "Los datos de otra persona: un familiar, un cliente…"
@@ -8266,6 +8299,10 @@ msgstr "Type the PIN or the password when Windows asks you."
 #: app/ui/help_topics.py
 msgid "Pon el tamaño máximo que admite la sede (suele decirlo junto al botón de adjuntar) y pulsa «Preparar»."
 msgstr "Type the maximum size the website accepts (it usually says so next to the attach button) and press “Prepare”."
+
+#: app/ui/help_topics.py
+msgid "Pon la contraseña de tu archivo de certificado."
+msgstr "Enter the password of your certificate file."
 
 #: app/ui/help_topics.py
 msgid "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» (en el modo Organizar)."
@@ -10158,6 +10195,10 @@ msgstr "If the font of the document lacks one of the characters, the same Window
 #: app/ui/help_topics.py
 msgid "Si la letra del documento no tiene alguno de los caracteres, se usa la misma letra del Mac o la más parecida, y te lo dice."
 msgstr "If the font of the document lacks one of the characters, the same Mac font or the closest one is used, and it tells you."
+
+#: app/ui/help_topics.py
+msgid "Si la letra del documento no tiene alguno de los caracteres, se usa la misma letra instalada en el ordenador o la más parecida, y te lo dice."
+msgstr "If the font of the document lacks one of the characters, the same font installed on the computer or the closest one is used, and it tells you."
 
 #: app/ui/help_topics.py
 msgid "Si la que elegiste era la nueva, pulsa «Intercambiar»."

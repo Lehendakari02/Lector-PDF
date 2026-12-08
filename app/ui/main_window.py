@@ -2208,8 +2208,11 @@ class MainWindow(QMainWindow):
                     "o con la cámara del iPhone desde Finder, guárdalo como PDF y ábrelo "
                     "aquí."
                 )
-            else:
-                why = self.tr("Escanear desde el escáner solo funciona en Windows.")
+            else:  # Linux (task 7.6)
+                why = self.tr(
+                    "En Linux, escanea con «Escáner de documentos» (o el programa de escanear "
+                    "de tu sistema), guárdalo como PDF y ábrelo aquí."
+                )
             self._show_problem(self.tr("No se puede escanear"), why)
             return False
         dialog = ScanDialog(self, self.settings)
@@ -5781,6 +5784,11 @@ class MainWindow(QMainWindow):
                 if sys.platform == "darwin"
                 else self.tr(
                     "Windows no tiene ninguna impresora instalada. Añade una y vuelve aquí."
+                )
+                if sys.platform == "win32"
+                else self.tr(
+                    "El ordenador no tiene ninguna impresora. Añádela en la configuración del "
+                    "sistema y vuelve aquí."
                 ),
             )
             return

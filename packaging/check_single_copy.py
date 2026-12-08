@@ -3,8 +3,8 @@
 Usage:
     python packaging/check_single_copy.py PATH_TO_EXE FIRST_PDF SECOND_PDF
 
-On a Mac (the program inside ``Papiro-PDF.app``) there is no portable version:
-the program keeps its data under a home folder made for the check.
+On a Mac (the program inside ``Papiro-PDF.app``) and on Linux there is no
+portable version: the program keeps its data under a home folder made for the check.
 
 Starts the portable program with a PDF, starts it again with another one and
 checks that the second start ends by itself and that the first window has both
@@ -53,6 +53,11 @@ def main() -> int:
         home = Path(tempfile.mkdtemp(prefix="papiro-home-"))
         environment["HOME"] = str(home)
         settings_file = home / "Library" / "Application Support" / "Papiro-PDF" / "ajustes.json"
+    elif sys.platform.startswith("linux"):
+        home = Path(tempfile.mkdtemp(prefix="papiro-home-"))
+        environment["HOME"] = str(home)
+        environment.pop("XDG_DATA_HOME", None)
+        settings_file = home / ".local" / "share" / "Papiro-PDF" / "ajustes.json"
     else:
         settings_file = program.parent / "datos" / "ajustes.json"
     settings_file.unlink(missing_ok=True)

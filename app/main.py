@@ -20,11 +20,13 @@ from app.core.single_instance import InstanceServer, become_main_copy
 from app.core.updates import (
     APPLY_FLAG,
     NO_START_FLAG,
+    apply_appimage_update,
     apply_mac_update,
     apply_portable_update,
     clean_leftovers,
     hold_instance_mutex,
     mac_bundle,
+    running_appimage,
 )
 from app.ui.icons import logo_icon
 from app.ui.language import wanted_language
@@ -266,8 +268,13 @@ def main(argv: list[str] | None = None) -> int:
             return EXIT_UPDATE_FAILED
         start = NO_START_FLAG not in args
         new_bundle = mac_bundle()
+        new_appimage = running_appimage()
         if sys.platform == "darwin" and new_bundle is not None:
             updated = apply_mac_update(new_bundle, Path(values[0]), int(values[1]), start=start)
+        elif sys.platform.startswith("linux") and new_appimage is not None:
+            updated = apply_appimage_update(
+                new_appimage, Path(values[0]), int(values[1]), start=start
+            )
         else:
             updated = apply_portable_update(
                 program_dir(), Path(values[0]), int(values[1]), start=start

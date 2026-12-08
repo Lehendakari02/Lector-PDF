@@ -1,6 +1,6 @@
 # Papiro PDF
 
-Editor de PDF **gratuito, sin anuncios y que funciona sin conexión** para Windows y Mac: lee, anota, rellena, firma y organiza tus PDF.
+Editor de PDF **gratuito, sin anuncios y que funciona sin conexión** para Windows, Mac y Linux: lee, anota, rellena, firma y organiza tus PDF.
 
 (Hasta la versión 1.1.1 se llamaba Lector-PDF.)
 
@@ -49,8 +49,7 @@ Versión 1.2: **todo lo previsto para leer, estudiar, rellenar, firmar, organiza
   anteriores y recuperar lo que se descartó con «No guardar».
 - **Ayuda** dentro del programa (F1) y buscador de funciones (Ctrl+K).
 
-Lo siguiente es la versión para Linux (Fase 7). El avance está en
-[`PLAN.md`](PLAN.md).
+El avance está en [`PLAN.md`](PLAN.md).
 
 ## Descarga
 
@@ -90,6 +89,22 @@ La primera vez:
 
 Desde entonces se abre con doble clic, y las versiones nuevas se instalan desde
 el propio programa («Actualizar ahora»).
+
+### Linux
+
+Un solo archivo que funciona sin instalar en casi cualquier Linux de 64 bits
+(Ubuntu 22.04 o más nuevo, Debian 12, Fedora, Linux Mint…):
+[**Papiro-PDF-Linux.AppImage**](https://github.com/Lehendakari02/Papiro-PDF/releases/latest/download/Papiro-PDF-Linux.AppImage)
+
+1. Guárdalo donde quieras dentro de tu carpeta personal (por ejemplo, en una
+   carpeta «Programas»).
+2. Clic derecho → **Propiedades** → **Permisos** → marca **Permitir ejecutar el
+   archivo como un programa** (o en una terminal: `chmod +x Papiro-PDF-Linux.AppImage`).
+3. Doble clic para abrirlo.
+
+Las versiones nuevas se instalan desde el propio programa («Actualizar ahora»).
+Para firmar con certificado digital se usa el archivo del certificado (`.p12`
+o `.pfx`).
 
 ## Privacidad
 

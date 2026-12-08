@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import os
 import subprocess
 import sys
 import urllib.error
@@ -595,3 +596,81 @@ def test_the_new_mac_version_replaces_the_old_and_says_so(tmp_path, monkeypatch)
     assert (target / updates.MAC_PROGRAM).read_text(encoding="utf-8") == "nueva"
     command = updates.mac_update_command(new, target, 42)
     assert command == [str(new / updates.MAC_PROGRAM), updates.APPLY_FLAG, str(target), "42"]
+
+
+# ---- Linux (task 7.6) ----
+
+
+def make_appimage(folder: Path, mark: str) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "Papiro-PDF.AppImage"
+    path.write_text(mark, encoding="utf-8")
+    path.chmod(0o755)
+    return path
+
+
+def test_linux_takes_the_appimage_of_a_release(monkeypatch):
+    suffix = updates.installer_suffix("linux")
+    assert suffix == "-linux.AppImage"
+    monkeypatch.setattr(updates, "INSTALLER_SUFFIX", suffix)
+    names = [
+        "Papiro-PDF-0.2.0-instalador.exe",
+        "Papiro-PDF-0.2.0-mac.dmg",
+        "Papiro-PDF-Linux.AppImage",  # the copy with a fixed name, for links
+        "Papiro-PDF-0.2.0-linux.AppImage",
+    ]
+    release = parse_release(github_release(assets=[github_asset(name) for name in names]))
+    assert release.asset(portable=False).name == "Papiro-PDF-0.2.0-linux.AppImage"
+
+
+def test_the_program_knows_its_appimage(tmp_path):
+    appimage = make_appimage(tmp_path, "vieja")
+    assert updates.running_appimage({"APPIMAGE": str(appimage)}) == appimage
+    assert updates.running_appimage({}) is None
+    assert updates.running_appimage({"APPIMAGE": "relativo.AppImage"}) is None
+    assert updates.running_appimage({"APPIMAGE": str(tmp_path / "no-esta")}) is None
+    assert updates.appimage_can_replace(appimage)
+    assert not updates.appimage_can_replace(None)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Linux file permissions")
+def test_an_appimage_in_a_folder_it_cannot_change_does_not_replace_itself(tmp_path):
+    if os.geteuid() == 0:
+        pytest.skip("the administrator can change any folder")
+    appimage = make_appimage(tmp_path / "ajena", "vieja")
+    appimage.parent.chmod(0o555)
+    try:
+        assert not updates.appimage_can_replace(appimage)
+    finally:
+        appimage.parent.chmod(0o755)
+
+
+def test_the_new_appimage_takes_the_place_of_the_old(tmp_path, monkeypatch):
+    monkeypatch.setattr(updates, "data_dir", lambda: tmp_path / "datos")
+    target = make_appimage(tmp_path / "Descargas", "vieja")
+    new = make_appimage(tmp_path / "datos" / "actualizacion", "nueva")
+    command = updates.appimage_update_command(new, target, 42)
+    assert command == [str(new), updates.APPLY_FLAG, str(target), "42"]
+    assert updates.apply_appimage_update(new, target, process_id=0, start=False)
+    assert target.read_text(encoding="utf-8") == "nueva"
+    if sys.platform != "win32":
+        assert os.access(target, os.X_OK)
+    backup = tmp_path / "datos" / "actualizacion" / "anterior" / target.name
+    assert backup.read_text(encoding="utf-8") == "vieja"
+    assert not list(target.parent.glob(".*nueva"))
+
+
+def test_if_the_new_appimage_cannot_be_put_the_old_one_stays(tmp_path, monkeypatch):
+    target = make_appimage(tmp_path / "Descargas", "vieja")
+    new = make_appimage(tmp_path / "descarga", "nueva")
+
+    def full_disk(*_args, **_kwargs):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(updates.os, "replace", full_disk)
+    with pytest.raises(updates.UpdateError):
+        updates.replace_appimage(new, target, tmp_path / "copia" / target.name)
+    assert target.read_text(encoding="utf-8") == "vieja"
+    assert not list(target.parent.glob(".*nueva"))
+    with pytest.raises(updates.UpdateError):
+        updates.replace_appimage(tmp_path / "no-esta", target, tmp_path / "copia" / "x")

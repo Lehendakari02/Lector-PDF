@@ -1297,6 +1297,10 @@ msgstr "Gutxi gorabeherakoa, eskaneatuentzat"
 msgid "Apúntala en un sitio seguro: si se olvida, nadie puede abrir la copia, tampoco este programa."
 msgstr "Idatzi leku seguru batean: ahazten bada, inork ezin du kopia ireki, ezta programa honek ere."
 
+#: app/ui/sign_dialog.py
+msgid "Aquí se firma con un archivo de certificado (.p12 o .pfx). Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad."
+msgstr "Hemen ziurtagiri-fitxategi batekin sinatzen da (.p12 edo .pfx). Zure ziurtagiria Firefoxen edo Chromen badago, esportatu handik babeskopia gisa."
+
 #: app/ui/attachments_dialog.py
 #: app/ui/main_window.py
 msgid "Archivo"
@@ -2331,6 +2335,10 @@ msgstr "Mac-a bezala ({0})"
 #: app/ui/settings_dialog.py
 msgid "Como el sistema"
 msgstr "Sistemaren berdina"
+
+#: app/ui/settings_dialog.py
+msgid "Como el sistema ({0})"
+msgstr "Sistema bezala ({0})"
 
 #: app/ui/main_window.py
 msgid "Como en Edge y Chrome (F7): moverse por el texto de la página con las flechas y seleccionar con Mayús. Lo usan NVDA y los demás lectores de pantalla para leer el documento."
@@ -3666,6 +3674,10 @@ msgstr "Proposatutako izenak ez du azentu, eñe edo zuriunerik: egoitza batzuek 
 msgid "El nombre sale al pasar el ratón y en el panel de anotaciones."
 msgstr "Izena sagua gainetik pasatzean eta oharren panelean ateratzen da."
 
+#: app/ui/main_window.py
+msgid "El ordenador no tiene ninguna impresora. Añádela en la configuración del sistema y vuelve aquí."
+msgstr "Ordenagailuak ez du inprimagailurik. Gehitu sistemaren ezarpenetan eta itzuli hona."
+
 #: app/ui/help_topics.py
 msgid "El otro documento se abre al lado: ajusta el sitio y pulsa «Enlazar aquí»."
 msgstr "Beste dokumentua ondoan irekitzen da: doitu lekua eta sakatu «Estekatu hemen»."
@@ -3902,6 +3914,10 @@ msgstr "Aukeratu gaia (argia, iluna edo Windows-ena), orrialdeen papera eta inte
 #: app/ui/help_topics.py
 msgid "Elige el tema (claro, oscuro o el del Mac), el papel de las páginas y el tamaño de la interfaz."
 msgstr "Aukeratu gaia (argia, iluna edo Mac-arena), orrialdeen papera eta interfazearen tamaina."
+
+#: app/ui/help_topics.py
+msgid "Elige el tema (claro, oscuro o el del sistema), el papel de las páginas y el tamaño de la interfaz."
+msgstr "Aukeratu gaia (argia, iluna edo sistemarena), orrialdeen papera eta interfazearen tamaina."
 
 #: app/ui/main_window.py
 msgid "Elige en la barra qué campo poner y haz clic donde va. Con «Seleccionar», un clic elige un campo para moverlo o cambiarlo."
@@ -4147,6 +4163,19 @@ msgstr "Datetan balio dute «1/2/26», «01-02-2026», «1 feb 2026» edo «gaur
 msgid "En las miniaturas también está con el clic derecho. Deshacer quita la copia."
 msgstr "Koadro txikietan ere badago, eskuineko klikarekin. Desegin aukerak kopia kentzen du."
 
+#: app/ui/help_topics.py
+msgid "En Linux se firma con un archivo de certificado. Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad (.p12)."
+msgstr "Linuxen ziurtagiri-fitxategi batekin sinatzen da. Zure ziurtagiria Firefoxen edo Chromen badago, esportatu handik babeskopia gisa (.p12)."
+
+#: app/ui/help_topics.py
+msgid "En Linux, el programa se cambia solo si puedes cambiar su archivo .AppImage (por ejemplo, si está en tu carpeta personal)."
+msgstr "Linuxen, programa berez aldatzen da bere .AppImage fitxategia alda dezakezun bakarrik (adibidez, zure karpeta pertsonalean badago)."
+
+#: app/ui/help_topics.py
+#: app/ui/main_window.py
+msgid "En Linux, escanea con «Escáner de documentos» (o el programa de escanear de tu sistema), guárdalo como PDF y ábrelo aquí."
+msgstr "Linuxen, eskaneatu «Dokumentu-eskanerra» aplikazioarekin (edo zure sistemako eskaneatzeko programarekin), gorde PDF gisa eta ireki hemen."
+
 #: app/ui/main_window.py
 msgid "En lo seleccionado no hay texto que copiar."
 msgstr "Hautatutakoan ez dago kopiatzeko testurik."
@@ -4218,6 +4247,10 @@ msgstr "«Hizkuntza» atalean programaren hizkuntza aukeratzen duzu (gaztelania,
 #: app/ui/help_topics.py
 msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el del Mac. Se cambia al reiniciar, y tus pestañas vuelven solas."
 msgstr "«Hizkuntza» atalean programaren hizkuntza aukeratzen duzu (gaztelania, ingelesa, katalana, euskara edo galegoa). Hasieran Mac-arena da. Berrabiaraztean aldatzen da, eta zure fitxak berez itzultzen dira."
+
+#: app/ui/help_topics.py
+msgid "En «Idioma» eliges el idioma del programa (español, inglés, catalán, euskera o gallego). Al principio es el del sistema. Se cambia al reiniciar, y tus pestañas vuelven solas."
+msgstr "«Hizkuntza» atalean programaren hizkuntza aukeratzen duzu (gaztelania, ingelesa, katalana, euskara edo galegoa). Hasieran sistemarena da. Berrabiaraztean aldatzen da, eta zure fitxak berez itzultzen dira."
 
 #: app/ui/help_topics.py
 msgid "En «Organizar», pulsa «Números y marca de agua»."
@@ -4390,6 +4423,10 @@ msgstr "Kopia horiek Windows-en behin-behineko karpetan egiten dira eta programa
 msgid "Esas copias se hacen en la carpeta temporal del Mac y el programa las borra solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin guardar que se pueden recuperar)."
 msgstr "Kopia horiek Mac-aren behin-behineko karpetan egiten dira eta programak berez ezabatzen ditu irekitzean, egun bat erabili gabe daramatenean (inoiz ez berreskura daitezkeen gorde gabeko aldaketak badituzte)."
 
+#: app/ui/help_topics.py
+msgid "Esas copias se hacen en la carpeta temporal del sistema y el programa las borra solo al abrirse, cuando llevan un día sin usarse (nunca si tienen cambios sin guardar que se pueden recuperar)."
+msgstr "Kopia horiek sistemaren behin-behineko karpetan egiten dira eta programak berez ezabatzen ditu irekitzean, egun bat erabili gabe daramatenean (inoiz ez berreskura daitezkeen gorde gabeko aldaketak badituzte)."
+
 #: app/ui/photo_scan_dialog.py
 msgid "Esas esquinas no forman una hoja."
 msgstr "Izkina horiek ez dute orri bat osatzen."
@@ -4423,10 +4460,6 @@ msgstr "Eskaneatzen… {0} orrialde."
 #: app/ui/scan_dialog.py
 msgid "Escanear"
 msgstr "Eskaneatu"
-
-#: app/ui/main_window.py
-msgid "Escanear desde el escáner solo funciona en Windows."
-msgstr "Eskanerretik eskaneatzea Windows-en bakarrik dabil."
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -6062,6 +6095,10 @@ msgstr "«Oharrekin» laukiak erabakitzen du zure azpimarrak eta oharrak ateratz
 msgid "La comprobación se hace en este ordenador, sin internet, y no mira si el certificado se ha anulado. Para la comprobación oficial, sube el documento a VALIDe (valide.redsara.es)."
 msgstr "Egiaztapena ordenagailu honetan egiten da, internetik gabe, eta ez du begiratzen ziurtagiria baliogabetu den. Egiaztapen ofizialerako, igo dokumentua VALIDe-ra (valide.redsara.es)."
 
+#: app/ui/help_topics.py
+msgid "La contraseña del archivo de certificado se pide una sola vez."
+msgstr "Ziurtagiri-fitxategiaren pasahitza behin bakarrik eskatzen da."
+
 #: app/ui/password_dialog.py
 msgid "La contraseña no se guarda: se pedirá cada vez que lo abras."
 msgstr "Pasahitza ez da gordetzen: irekitzen duzun bakoitzean eskatuko da."
@@ -6641,10 +6678,6 @@ msgstr "Berez kalkulatzen diren eremuak ez dira urdinez tindatzen eta ezin da ha
 #: app/ui/help_topics.py
 msgid "Los campos que ya tienen algo no se tocan."
 msgstr "Zerbait duten eremuak ez dira ukitzen."
-
-#: app/ui/sign_dialog.py
-msgid "Los certificados instalados solo se pueden usar en Windows. Aquí puedes firmar con un archivo de certificado (.p12 o .pfx)."
-msgstr "Instalatutako ziurtagiriak Windows-en bakarrik erabil daitezke. Hemen ziurtagiri-fitxategi batekin sina dezakezu (.p12 edo .pfx)."
 
 #: app/ui/my_data_dialog.py
 msgid "Los datos de otra persona: un familiar, un cliente…"
@@ -8266,6 +8299,10 @@ msgstr "Jarri PINa edo pasahitza Windows-ek eskatzen dizunean."
 #: app/ui/help_topics.py
 msgid "Pon el tamaño máximo que admite la sede (suele decirlo junto al botón de adjuntar) y pulsa «Preparar»."
 msgstr "Jarri egoitzak onartzen duen gehieneko tamaina (eransteko botoiaren ondoan esan ohi du) eta sakatu «Prestatu»."
+
+#: app/ui/help_topics.py
+msgid "Pon la contraseña de tu archivo de certificado."
+msgstr "Idatzi zure ziurtagiri-fitxategiaren pasahitza."
 
 #: app/ui/help_topics.py
 msgid "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» (en el modo Organizar)."
@@ -10158,6 +10195,10 @@ msgstr "Dokumentuaren letrak karaktereren bat ez badu, Windows-eko letra bera ed
 #: app/ui/help_topics.py
 msgid "Si la letra del documento no tiene alguno de los caracteres, se usa la misma letra del Mac o la más parecida, y te lo dice."
 msgstr "Dokumentuaren letrak karaktereren bat ez badu, Mac-eko letra bera edo antzekoena erabiltzen da, eta esaten dizu."
+
+#: app/ui/help_topics.py
+msgid "Si la letra del documento no tiene alguno de los caracteres, se usa la misma letra instalada en el ordenador o la más parecida, y te lo dice."
+msgstr "Dokumentuaren letrak karaktereren bat ez badu, ordenagailuan instalatutako letra bera edo antzekoena erabiltzen da, eta esaten dizu."
 
 #: app/ui/help_topics.py
 msgid "Si la que elegiste era la nueva, pulsa «Intercambiar»."
