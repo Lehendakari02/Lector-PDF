@@ -50,7 +50,9 @@ def test_describe_tells_expired_and_not_for_signing():
     assert not describe(certificates.der(cipher_only)).for_signing
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="checks the answer outside Windows")
+@pytest.mark.skipif(
+    sys.platform in ("win32", "darwin"), reason="checks the answer where there is no store"
+)
 def test_outside_windows_it_says_so_instead_of_failing_badly():
     assert not windows_store.is_available()
     with pytest.raises(StoreError):

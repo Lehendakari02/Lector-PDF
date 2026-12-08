@@ -8,8 +8,10 @@ through its own functions (crypt32 and ncrypt), to list the certificates and
 to sign a digest. If the key is protected, Windows itself shows the password
 or PIN window; this program never sees it.
 
-Everything here works only on Windows. On other systems ``is_available()``
-is False and the other functions raise ``StoreError``.
+Everything here works only on Windows. On a Mac the same functions use the
+Keychain instead (``mac_keychain``, task 7.4), so the rest of the program signs
+the same way on both; on other systems ``is_available()`` is False and the
+other functions raise ``StoreError``.
 """
 
 import ctypes
@@ -41,24 +43,15 @@ _NO_CARD = {0x80100069, 0x8010000C}
 _HASH_NAMES = {"sha1": "SHA1", "sha256": "SHA256", "sha384": "SHA384", "sha512": "SHA512"}
 
 
-class StoreError(Exception):
-    """Windows could not list the certificates or sign."""
+from app.core.store_errors import (  # noqa: E402 - kept here, where they were
+    CardBlocked,
+    NoCard,
+    SigningCancelled,
+    StoreError,
+    WrongPin,
+)
 
-
-class SigningCancelled(StoreError):
-    """The person closed the password or PIN window of Windows."""
-
-
-class WrongPin(StoreError):
-    """The PIN or password typed in the window of Windows is not the right one."""
-
-
-class CardBlocked(StoreError):
-    """The card is locked after too many wrong PINs."""
-
-
-class NoCard(StoreError):
-    """The card of the certificate is not in the reader."""
+__all__ = ["CardBlocked", "NoCard", "SigningCancelled", "StoreError", "WrongPin"]
 
 
 @dataclass(frozen=True)
@@ -425,3 +418,14 @@ def _fail(what: str, code: int) -> None:
     elif code in _NO_CARD:
         kind = NoCard
     raise kind(f"{what} (0x{code:08X})")
+
+
+# ---- a Mac: the Keychain (task 7.4) ------------------------------------------------
+
+if sys.platform == "darwin":
+    from app.core import mac_keychain
+
+    # list_certificates, chain_candidates and sign_digest use these three.
+    is_available = mac_keychain.is_available  # noqa: F811
+    store_certificates = mac_keychain.store_certificates  # noqa: F811
+    OpenKey = mac_keychain.OpenKey  # type: ignore[misc]  # noqa: F811

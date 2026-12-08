@@ -2254,6 +2254,10 @@ msgid "Certificados (*.p12 *.pfx)"
 msgstr "Certificates (*.p12 *.pfx)"
 
 #: app/ui/sign_dialog.py
+msgid "Certificados del Llavero"
+msgstr "Certificates in the Keychain"
+
+#: app/ui/sign_dialog.py
 msgid "Certificados instalados en Windows"
 msgstr "Certificates installed in Windows"
 
@@ -2410,6 +2414,10 @@ msgstr "Right-clicking a bookmark renames or removes it."
 #: app/ui/help_topics.py
 msgid "Con el botón derecho: girar, mover al principio o al final, eliminar, extraer, insertar."
 msgstr "Right-click: rotate, move to the beginning or the end, delete, extract, insert."
+
+#: app/ui/sign_dialog.py
+msgid "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta que termine; el PIN lo pide el Mac."
+msgstr "With the DNIe, choose the FIRMA (signature) one and leave the card in the reader until it finishes; the Mac asks for the PIN."
 
 #: app/ui/sign_dialog.py
 msgid "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta que termine; el PIN lo pide Windows."
@@ -3622,6 +3630,14 @@ msgstr "The language the text is written in"
 msgid "El lápiz hace todo lo que hace el ratón; la palma de la mano no pinta."
 msgstr "The pen does everything the mouse does; the palm of your hand does not paint."
 
+#: app/ui/main_window.py
+msgid "El Mac no ha dejado usar el certificado. Prueba otra vez (y pulsa «Permitir») o firma con la copia del certificado en un archivo .p12 o .pfx."
+msgstr "The Mac did not let the certificate be used. Try again (and press “Allow”) or sign with the copy of the certificate in a .p12 or .pfx file."
+
+#: app/ui/help_topics.py
+msgid "El Mac pide permiso la primera vez; con «Permitir siempre», ya no."
+msgstr "The Mac asks for permission the first time; with “Always Allow”, it no longer does."
+
 #: app/ui/help_topics.py
 msgid "El modo repaso tapa lo subrayado para que intentes recordarlo."
 msgstr "Review mode covers what is underlined so you try to remember it."
@@ -3838,6 +3854,10 @@ msgstr "Choose where they go: after the page you are reading, at the beginning, 
 #: app/ui/help_topics.py
 msgid "Elige el aspecto (Documento, Gris, Blanco y negro o Foto sin retocar) y se crea un PDF, una página por foto."
 msgstr "Choose the look (Document, Grey, Black and white or Untouched photo) and a PDF is made, one page per photo."
+
+#: app/ui/sign_dialog.py
+msgid "Elige el certificado con el que quieres firmar. El Mac te pedirá permiso o su contraseña; el programa nunca la ve. Si pulsas «Permitir siempre», no vuelve a preguntar."
+msgstr "Choose the certificate you want to sign with. The Mac will ask for permission or its password; the program never sees it. If you press “Always Allow”, it does not ask again."
 
 #: app/ui/sign_dialog.py
 msgid "Elige el certificado con el que quieres firmar. Si está protegido, Windows te pedirá su contraseña o PIN; el programa nunca la ve."
@@ -4133,6 +4153,10 @@ msgstr "In a document signed with a certificate, putting them makes the signatur
 #: app/ui/help_topics.py
 msgid "En un escaneado, reconocer antes el texto («Reconocer texto») hace que cada campo tome el nombre que pone al lado."
 msgstr "In a scanned document, recognising the text first (“Recognize text”) makes each field take the name written beside it."
+
+#: app/ui/help_topics.py
+msgid "En un Mac, abre tu archivo .p12 o .pfx con doble clic para guardar el certificado en el Llavero."
+msgstr "On a Mac, open your .p12 or .pfx file with a double click to keep the certificate in the Keychain."
 
 #: app/ui/help_topics.py
 msgid "En un PDF sin campos, elige un dato y haz clic donde va."
@@ -7217,6 +7241,10 @@ msgid "No hay ninguna página en blanco."
 msgstr "There is no blank page."
 
 #: app/ui/sign_dialog.py
+msgid "No hay ningún certificado con clave en el Llavero del Mac. Para tenerlo ahí, abre con doble clic tu archivo de certificado (.p12 o .pfx) y pulsa «Actualizar». Si usas el DNIe u otra tarjeta, métela en el lector y pulsa «Actualizar». También puedes firmar directamente con el archivo."
+msgstr "There is no certificate with a key in the Mac Keychain. To have it there, double-click your certificate file (.p12 or .pfx) and press “Update”. If you use the DNIe or another card, put it in the reader and press “Update”. You can also sign directly with the file."
+
+#: app/ui/sign_dialog.py
 msgid "No hay ningún certificado con clave instalado en Windows. Si usas el DNIe u otra tarjeta, métela en el lector y pulsa «Actualizar». También puedes firmar con un archivo de certificado (.p12 o .pfx)."
 msgstr "There is no certificate with a key installed in Windows. If you use the DNIe or another card, put it in the reader and press “Update”. You can also sign with a certificate file (.p12 or .pfx)."
 
@@ -8189,6 +8217,10 @@ msgstr "PNG (sharp, for documents)"
 #: app/ui/crop_dialog.py
 msgid "Pon cuántos milímetros quitar de algún lado."
 msgstr "Say how many millimetres to remove from some side."
+
+#: app/ui/help_topics.py
+msgid "Pon el PIN o la contraseña cuando el Mac te lo pida."
+msgstr "Enter the PIN or password when the Mac asks for it."
 
 #: app/ui/help_topics.py
 msgid "Pon el PIN o la contraseña cuando Windows te lo pida."
