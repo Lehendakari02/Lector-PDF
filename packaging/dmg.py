@@ -10,6 +10,7 @@ Opening the ``.dmg`` shows the program next to a shortcut to «Aplicaciones»
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +27,7 @@ def make_dmg(target: Path, app: Path = APP) -> Path:
         subprocess.run(["ditto", str(app), str(staging / app.name)], check=True)
         (staging / "Applications").symlink_to("/Applications")
         target.unlink(missing_ok=True)
-        subprocess.run(
+        _hdiutil(
             [
                 "hdiutil",
                 "create",
@@ -40,10 +41,22 @@ def make_dmg(target: Path, app: Path = APP) -> Path:
                 "ULMO",  # compressed with LZMA: the smallest download
                 "-ov",
                 str(target),
-            ],
-            check=True,
+            ]
         )
     return target
+
+
+def _hdiutil(command: list[str], tries: int = 5) -> None:
+    """``hdiutil`` sometimes answers «Resource busy» while the Mac is still
+    looking at the files just copied (seen on GitHub's Macs): wait and again."""
+    for attempt in range(1, tries + 1):
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        if result.returncode == 0:
+            return
+        print(result.stderr.strip())
+        if "Resource busy" not in result.stderr or attempt == tries:
+            raise SystemExit(f"hdiutil failed: {result.stderr.strip()}")
+        time.sleep(10 * attempt)
 
 
 def main() -> int:

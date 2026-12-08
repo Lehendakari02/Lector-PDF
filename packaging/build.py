@@ -224,6 +224,17 @@ DIRECT_DEPENDENCIES = [
 # Installed with PyMuPDF but left out of the program (EXCLUDED_MODULES).
 NOT_SHIPPED = {"pymupdf-layout", "pymupdf4llm", "onnxruntime", "numpy", "networkx"}
 LICENCE_WORDS = ("licen", "copying", "notice", "authors")
+# Built from its source code (a Mac with Intel, task 7.3c), PyMuPDF is called
+# «pymupdf-lite»: the same PyMuPDF, without the tools left out anyway.
+SAME_PACKAGE = {"pymupdf": "pymupdf-lite"}
+
+
+def _installed(name: str) -> bool:
+    try:
+        metadata.distribution(name)
+    except metadata.PackageNotFoundError:
+        return False
+    return True
 
 
 def _plain_name(requirement: str) -> str:
@@ -241,7 +252,10 @@ def shipped_packages() -> list[metadata.Distribution]:
         try:
             package = metadata.distribution(name)
         except metadata.PackageNotFoundError:
-            continue  # only needed on another system, or for an optional extra
+            other = SAME_PACKAGE.get(name)
+            if other is None or not _installed(other):
+                continue  # only needed on another system, or for an optional extra
+            package = metadata.distribution(other)
         found[name] = package
         for requirement in package.requires or []:
             if "extra ==" not in requirement:

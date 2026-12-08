@@ -162,14 +162,27 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
-  # Fase 7 (task 7.3): the Mac program, for a Mac with an Apple chip, in a .dmg
-  # to download from each pull request and try. Not attached to the releases
-  # yet (task 7.7). Free: the repository is public.
+  # Fase 7 (task 7.3): the Mac program in a .dmg to download from each pull
+  # request and try, for a Mac with an Apple chip and (task 7.3c) for one with
+  # an Intel processor. Not attached to the releases yet (task 7.7). Free: the
+  # repository is public.
   mac:
-    name: Crear programa para Mac
+    name: Crear programa para ${{ matrix.name }}
     if: github.event_name == 'pull_request'
-    runs-on: macos-15
-    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Mac
+            runner: macos-15
+            kind: ""
+            minutes: 40
+          - name: Mac con Intel
+            runner: macos-15-intel
+            kind: "-intel"
+            minutes: 150 # the first time it builds PyMuPDF and three more pieces
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: ${{ matrix.minutes }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
@@ -180,7 +193,28 @@ jobs:
             pyproject.toml
             packaging/versiones-fijadas.txt
       - name: Install dependencies
+        if: matrix.kind == ''
         run: python -m pip install -e ".[build]" -c packaging/versiones-fijadas.txt
+
+      # Intel: four pieces come ready only for an Apple chip. GitHub builds them
+      # once from their source code and keeps them until a version changes.
+      - name: Bring the pieces built for Intel
+        id: piezas
+        if: matrix.kind == '-intel'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: piezas-intel
+          key: piezas-intel-${{ hashFiles('packaging/versiones-fijadas.txt', 'packaging/intel_pieces.py') }}
+      - name: Install dependencies (Intel)
+        if: matrix.kind == '-intel'
+        run: python packaging/intel_pieces.py piezas-intel
+      # Kept as soon as they are built, even if a later step fails.
+      - name: Keep the pieces built for Intel
+        if: matrix.kind == '-intel' && steps.piezas.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: piezas-intel
+          key: piezas-intel-${{ hashFiles('packaging/versiones-fijadas.txt', 'packaging/intel_pieces.py') }}
 
       - name: Work out the label
         id: info
@@ -189,7 +223,7 @@ jobs:
           PR_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           echo "label=Prueba del pull request $PR_NUMBER (${PR_SHA:0:7})" >> "$GITHUB_OUTPUT"
-          echo "suffix=prueba-pr$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "suffix=prueba-pr$PR_NUMBER${{ matrix.kind }}" >> "$GITHUB_OUTPUT"
 
       - name: Build the program
         env:
