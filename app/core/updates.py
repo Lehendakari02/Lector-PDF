@@ -28,6 +28,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.core.paths import data_dir
 from app.core.restart import relaunch_environment
 
 REPOSITORY = "Lehendakari02/Papiro-PDF"
@@ -436,4 +437,127 @@ def apply_portable_update(new: Path, target: Path, process_id: int, start: bool 
             subprocess.Popen(  # noqa: S603 (the program itself)
                 [str(target / EXE_NAME)], env=relaunch_environment(os.environ), cwd=str(target)
             )
+    return updated
+
+
+# ---- a Mac (task 7.5) ---------------------------------------------------------------
+
+MAC_APP_NAME = "Papiro-PDF.app"
+MAC_PROGRAM = Path("Contents") / "MacOS" / "Papiro-PDF"
+
+
+def mac_bundle(executable: str | None = None) -> Path | None:
+    """The ``Papiro-PDF.app`` this program runs from, or None (not a built Mac program)."""
+    path = Path(executable or sys.executable).resolve()
+    bundle = path.parents[2] if len(path.parents) > 2 else None
+    if bundle is None or bundle.suffix != ".app" or path.parent.name != "MacOS":
+        return None
+    return bundle
+
+
+def mac_can_replace(bundle: Path | None) -> bool:
+    """Whether the program can put a new version in its own place.
+
+    Not when it runs from the ``.dmg`` itself, from the hidden copy the Mac
+    makes of a program not yet moved out of Descargas («App Translocation»),
+    or from a folder the person cannot change (Aplicaciones of another user).
+    """
+    if bundle is None or not bundle.is_dir():
+        return False
+    text = str(bundle)
+    if "/AppTranslocation/" in text or text.startswith("/Volumes/"):
+        return False
+    return os.access(bundle.parent, os.W_OK) and os.access(bundle, os.W_OK)
+
+
+def unpack_dmg(dmg: Path, folder: Path) -> Path:
+    """Copy the program out of a downloaded ``.dmg``. Returns the new ``.app``."""
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    mount = folder / "dmg"
+    mount.mkdir()
+    attach = subprocess.run(
+        ["/usr/bin/hdiutil", "attach", "-nobrowse", "-readonly", "-mountpoint", str(mount)]
+        + [str(dmg)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if attach.returncode != 0:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise UpdateError(f"the new version cannot be opened: {attach.stderr.strip()}")
+    new = folder / MAC_APP_NAME
+    try:
+        if not (mount / MAC_APP_NAME / MAC_PROGRAM).is_file():
+            raise UpdateError("the new version does not contain the program")
+        copied = subprocess.run(
+            ["/usr/bin/ditto", str(mount / MAC_APP_NAME), str(new)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if copied.returncode != 0:
+            raise UpdateError(f"the new version cannot be copied: {copied.stderr.strip()}")
+    finally:
+        subprocess.run(["/usr/bin/hdiutil", "detach", "-force", str(mount)], check=False)
+    # The signature of the program says whether a single file changed.
+    verified = subprocess.run(
+        ["/usr/bin/codesign", "--verify", "--deep", "--strict", str(new)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if verified.returncode != 0:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise UpdateError(f"the new version is damaged: {verified.stderr.strip()}")
+    return new
+
+
+def mac_update_command(new_bundle: Path, target: Path, process_id: int) -> list[str]:
+    """The new version, started from where it was unpacked, replaces the old one."""
+    return [str(new_bundle / MAC_PROGRAM), APPLY_FLAG, str(target), str(process_id)]
+
+
+def replace_bundle(new: Path, target: Path, backup: Path) -> None:
+    """Put the ``.app`` in ``new`` where ``target`` is; the old one goes to ``backup``.
+
+    The new one is copied, not moved: it is running while it does this. If
+    anything fails, the old one is put back, so it keeps working.
+    """
+    if not (new / MAC_PROGRAM).is_file():
+        raise UpdateError("the new version does not contain the program")
+    if not target.is_dir():
+        raise UpdateError("the program is not there")
+    shutil.rmtree(backup, ignore_errors=True)
+    backup.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        shutil.move(str(target), str(backup))
+    except OSError as error:
+        raise UpdateError(f"the old version cannot be moved: {error}") from error
+    try:
+        shutil.copytree(new, target, symlinks=True)
+    except OSError as error:
+        shutil.rmtree(target, ignore_errors=True)
+        with contextlib.suppress(OSError):
+            shutil.move(str(backup), str(target))
+        raise UpdateError(f"the new version could not be put in place: {error}") from error
+
+
+def apply_mac_update(new: Path, target: Path, process_id: int, start: bool = True) -> bool:
+    """Run by the NEW version: replace the old ``.app`` and start the program.
+
+    As on Windows, a working program is started whatever happens: the new
+    one, or the old one put back.
+    """
+    wait_for_exit(process_id)
+    backup = update_folder(data_dir()) / "anterior" / MAC_APP_NAME
+    try:
+        replace_bundle(new, target, backup)
+        updated = True
+    except UpdateError:
+        updated = False
+    if start:
+        with contextlib.suppress(OSError):
+            # Through the Mac, as from the Finder: a fresh start, with its tabs.
+            subprocess.Popen(["/usr/bin/open", str(target)])  # noqa: S603 (the program itself)
     return updated

@@ -6,6 +6,7 @@ the notice; it never interrupts what the user is doing.
 """
 
 import os
+import sys
 import threading
 from pathlib import Path
 
@@ -68,8 +69,13 @@ class Updater(QObject):
 
     @property
     def can_install(self) -> bool:
-        """Only the built Windows program can replace itself."""
-        return self.packaged
+        """Only the built program can replace itself; on a Mac, only from a
+        folder it can change (see ``updates.mac_can_replace``)."""
+        if not self.packaged:
+            return False
+        if sys.platform == "darwin":
+            return updates.mac_can_replace(updates.mac_bundle())
+        return True
 
     # ---- looking for a version ----
 
@@ -140,7 +146,10 @@ class Updater(QObject):
 
         try:
             file = updates.download(release, asset, folder, step, self._cancel.is_set, self._opener)
-            if self.portable:
+            if sys.platform == "darwin":
+                new = updates.unpack_dmg(file, folder / "nueva")
+                command = updates.mac_update_command(new, updates.mac_bundle(), os.getpid())
+            elif self.portable:
                 new = updates.unpack_portable(file, folder / "nueva")
                 command = updates.portable_update_command(new, program_dir(), os.getpid())
             else:
