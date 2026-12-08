@@ -466,8 +466,8 @@ def mac_can_replace(bundle: Path | None) -> bool:
     """
     if bundle is None or not bundle.is_dir():
         return False
-    text = str(bundle)
-    if "/AppTranslocation/" in text or text.startswith("/Volumes/"):
+    parts = bundle.parts
+    if "AppTranslocation" in parts or parts[1:2] == ("Volumes",):
         return False
     return os.access(bundle.parent, os.W_OK) and os.access(bundle, os.W_OK)
 
