@@ -198,15 +198,23 @@ jobs:
 
       # Intel: four pieces come ready only for an Apple chip. GitHub builds them
       # once from their source code and keeps them until a version changes.
-      - name: Keep the pieces built for Intel
+      - name: Bring the pieces built for Intel
+        id: piezas
         if: matrix.kind == '-intel'
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: piezas-intel
           key: piezas-intel-${{ hashFiles('packaging/versiones-fijadas.txt') }}
       - name: Install dependencies (Intel)
         if: matrix.kind == '-intel'
         run: python packaging/intel_pieces.py piezas-intel
+      # Kept as soon as they are built, even if a later step fails.
+      - name: Keep the pieces built for Intel
+        if: matrix.kind == '-intel' && steps.piezas.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: piezas-intel
+          key: piezas-intel-${{ hashFiles('packaging/versiones-fijadas.txt') }}
 
       - name: Work out the label
         id: info

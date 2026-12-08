@@ -17,6 +17,7 @@ Intel: built from its source code, PyMuPDF comes without them, as the package
 
 import os
 import platform
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -107,7 +108,24 @@ def main() -> int:
     ]
     pip("install", "--no-deps", *wheels, *rest)
     pip("install", "--no-deps", "-e", str(ROOT))
+    # The fixed versions come from Windows: what only a Mac needs (macholib,
+    # for PyInstaller) is not among them. Whatever is still missing, in its
+    # newest version.
+    missing = sorted(
+        name for name in missing_requirements() if name not in LEFT_OUT and name not in WHEEL_NAMES
+    )
+    if missing:
+        pip("install", *missing)
     return 0
+
+
+def missing_requirements() -> set[str]:
+    """What ``pip check`` says is required and not installed."""
+    report = subprocess.run(
+        [sys.executable, "-m", "pip", "check"], capture_output=True, text=True, check=False
+    ).stdout
+    found = re.findall(r"requires ([A-Za-z0-9_.\-]+), which is not installed", report)
+    return {name.lower().replace("_", "-") for name in found}
 
 
 if __name__ == "__main__":
