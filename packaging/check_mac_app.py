@@ -20,6 +20,7 @@ The program keeps its data in the usual folder of the user that runs this:
 use a machine made for the check (GitHub's), not your own Mac.
 """
 
+import base64
 import ctypes
 import json
 import subprocess
@@ -150,9 +151,31 @@ def open_like_the_finder(*documents: Path) -> None:
 
 def screenshot(folder: Path, name: str) -> None:
     time.sleep(3)  # let the page be drawn
-    result = run("screencapture", "-x", str(folder / f"{name}.png"))
+    picture = folder / f"{name}.png"
+    result = run("screencapture", "-x", str(picture))
     if result.returncode != 0:
         print(f"No screenshot {name}: {result.stderr.strip()}")
+        return
+    # Also in the log, small, for whoever can read the log but not download files.
+    small = folder / f"{name}.jpg"
+    run(
+        "sips",
+        "-Z",
+        "1400",
+        "-s",
+        "format",
+        "jpeg",
+        "-s",
+        "formatOptions",
+        "60",
+        str(picture),
+        "--out",
+        str(small),
+    )
+    if small.is_file():
+        print(f"=== screenshot {name} ===")
+        print(base64.b64encode(small.read_bytes()).decode("ascii"))
+        print(f"=== end {name} ===")
 
 
 def quit_like_the_dock() -> None:
