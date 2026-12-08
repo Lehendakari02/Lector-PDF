@@ -95,7 +95,7 @@ def test_who_has_a_key_and_clashes(tmp_path):
 def test_a_mac_has_its_own_usual_keys():
     mac = shortcuts.defaults_for("darwin")
     assert mac["next_tab"] == ("Meta+Tab",)  # ⌃Tab: ⌘Tab belongs to the Mac
-    assert mac["fullscreen"] == ("Meta+Ctrl+F",)
+    assert mac["fullscreen"] == ("Ctrl+Shift+F",)  # ⇧⌘F; ⌃⌘F is the Mac's own
     assert "Ctrl+?" in mac["help"]
     assert mac["save"] == ("Ctrl+S",)  # ⌘S: Qt calls the Command key «Ctrl»
     assert shortcuts.defaults_for("win32")["next_tab"] == ("Ctrl+Tab",)

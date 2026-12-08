@@ -71,11 +71,13 @@ DEFAULTS: dict[str, tuple[str, ...]] = {
 
 # A Mac has its own usual keys for these (Qt's «Ctrl» is the Command key ⌘,
 # «Meta» the Control key ⌃): ⌃Tab between tabs (⌘Tab belongs to the Mac),
-# ⌃⌘F for full screen and ⌘? for help, as in the Mac's own programs.
+# ⇧⌘F for only the document on the whole screen (as the slideshow of
+# Preview; ⌃⌘F and the green button are the Mac's own full screen, with
+# every tool) and ⌘? for help, as in the Mac's own programs.
 MAC_DEFAULTS: dict[str, tuple[str, ...]] = {
     "next_tab": ("Meta+Tab",),
     "previous_tab": ("Meta+Shift+Tab",),
-    "fullscreen": ("Meta+Ctrl+F",),
+    "fullscreen": ("Ctrl+Shift+F",),
     "help": ("F1", "Ctrl+?"),
 }
 
