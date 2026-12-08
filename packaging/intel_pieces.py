@@ -60,11 +60,14 @@ def pip(*arguments: str, env: dict | None = None) -> None:
 def build(folder: Path, name: str, version: str) -> None:
     environment = dict(os.environ, MACOSX_DEPLOYMENT_TARGET=MINIMUM_MAC)
     if name == "cryptography":
-        # Its Rust part links the OpenSSL of Homebrew, which GitHub's Macs have.
+        # Its Rust part takes the OpenSSL of Homebrew, which GitHub's Macs have,
+        # inside itself: Python brings an older OpenSSL with the same file name,
+        # and in the program only one of the two would be found.
         openssl = subprocess.run(
             ["brew", "--prefix", "openssl@3"], capture_output=True, text=True, check=True
         ).stdout.strip()
         environment["OPENSSL_DIR"] = openssl
+        environment["OPENSSL_STATIC"] = "1"
     if name in WHEEL_NAMES:
         # Asked for by its name, pip would refuse what it builds (another name).
         wanted = f"https://files.pythonhosted.org/packages/source/{name[0]}/{name}/{name}-{version}.tar.gz"
