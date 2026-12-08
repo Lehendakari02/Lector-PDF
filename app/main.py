@@ -20,9 +20,11 @@ from app.core.single_instance import InstanceServer, become_main_copy
 from app.core.updates import (
     APPLY_FLAG,
     NO_START_FLAG,
+    apply_mac_update,
     apply_portable_update,
     clean_leftovers,
     hold_instance_mutex,
+    mac_bundle,
 )
 from app.ui.icons import logo_icon
 from app.ui.language import wanted_language
@@ -262,9 +264,14 @@ def main(argv: list[str] | None = None) -> int:
         values = [arg for arg in args[args.index(APPLY_FLAG) + 1 :] if arg != NO_START_FLAG]
         if len(values) < 2 or not values[1].lstrip("-").isdigit():
             return EXIT_UPDATE_FAILED
-        updated = apply_portable_update(
-            program_dir(), Path(values[0]), int(values[1]), start=NO_START_FLAG not in args
-        )
+        start = NO_START_FLAG not in args
+        new_bundle = mac_bundle()
+        if sys.platform == "darwin" and new_bundle is not None:
+            updated = apply_mac_update(new_bundle, Path(values[0]), int(values[1]), start=start)
+        else:
+            updated = apply_portable_update(
+                program_dir(), Path(values[0]), int(values[1]), start=start
+            )
         return 0 if updated else EXIT_UPDATE_FAILED
     if CHECK_PRINT_FLAG in args:
         values = args[args.index(CHECK_PRINT_FLAG) + 1 :]

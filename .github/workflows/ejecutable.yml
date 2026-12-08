@@ -259,6 +259,9 @@ jobs:
       - name: Check a second start joins the window already open
         run: python packaging/check_single_copy.py dist/Papiro-PDF.app/Contents/MacOS/Papiro-PDF tests/ejemplos/boe.pdf tests/ejemplos/largo.pdf
 
+      - name: Check it updates itself («Actualizar ahora»)
+        run: python packaging/check_mac_update.py dist/Papiro-PDF.app
+
       - name: Check the licences, the PDF files and the signature of the program
         run: |
           for file in AVISOS.txt AGPL-3.0.txt LGPL-3.0.txt Apache-2.0.txt DejaVu-Bitstream-Vera.txt; do

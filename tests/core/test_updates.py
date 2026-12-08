@@ -7,6 +7,7 @@ import subprocess
 import sys
 import urllib.error
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -501,3 +502,76 @@ def test_leftovers_of_an_update_are_removed(tmp_path):
     clean_leftovers(tmp_path)
     assert [p.name for p in tmp_path.iterdir()] == ["ajustes.json"]
     clean_leftovers(tmp_path)  # nothing there: no error
+
+
+# ---- a Mac (task 7.5) --------------------------------------------------------------
+
+
+def make_bundle(folder: Path, mark: str) -> Path:
+    """A small stand-in for ``Papiro-PDF.app``, with a link as real ones have."""
+    bundle = folder / updates.MAC_APP_NAME
+    program = bundle / updates.MAC_PROGRAM
+    program.parent.mkdir(parents=True)
+    program.write_text(mark, encoding="utf-8")
+    (bundle / "Contents" / "Frameworks").mkdir()
+    (bundle / "Contents" / "Frameworks" / "enlace").symlink_to("../MacOS/Papiro-PDF")
+    return bundle
+
+
+def test_the_mac_program_knows_its_bundle():
+    found = updates.mac_bundle("/Applications/Papiro-PDF.app/Contents/MacOS/Papiro-PDF")
+    assert found == Path("/Applications/Papiro-PDF.app").resolve()
+    assert updates.mac_bundle("/usr/bin/python3") is None
+
+
+def test_a_mac_program_from_the_dmg_or_hidden_copy_does_not_replace_itself(tmp_path):
+    assert updates.mac_can_replace(make_bundle(tmp_path, "vieja"))
+    assert not updates.mac_can_replace(None)
+    assert not updates.mac_can_replace(Path("/Volumes/Papiro PDF/Papiro-PDF.app"))
+    hidden = tmp_path / "AppTranslocation" / "X1"
+    hidden.mkdir(parents=True)
+    assert not updates.mac_can_replace(make_bundle(hidden, "vieja"))
+
+
+def test_the_new_bundle_takes_the_place_of_the_old_one(tmp_path):
+    target = make_bundle(tmp_path / "Aplicaciones", "vieja")
+    new = make_bundle(tmp_path / "descarga", "nueva")
+    backup = tmp_path / "datos" / "anterior" / updates.MAC_APP_NAME
+    updates.replace_bundle(new, target, backup)
+    assert (target / updates.MAC_PROGRAM).read_text(encoding="utf-8") == "nueva"
+    assert (target / "Contents" / "Frameworks" / "enlace").is_symlink()
+    assert (backup / updates.MAC_PROGRAM).read_text(encoding="utf-8") == "vieja"
+    assert (new / updates.MAC_PROGRAM).is_file()  # copied: it is the one running
+
+
+def test_if_the_new_bundle_cannot_be_put_the_old_one_comes_back(tmp_path, monkeypatch):
+    target = make_bundle(tmp_path / "Aplicaciones", "vieja")
+    new = make_bundle(tmp_path / "descarga", "nueva")
+    backup = tmp_path / "datos" / "anterior" / updates.MAC_APP_NAME
+
+    def full_disk(*_args, **_kwargs):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(updates.shutil, "copytree", full_disk)
+    with pytest.raises(updates.UpdateError):
+        updates.replace_bundle(new, target, backup)
+    assert (target / updates.MAC_PROGRAM).read_text(encoding="utf-8") == "vieja"
+
+
+def test_a_bundle_without_the_program_is_refused(tmp_path):
+    target = make_bundle(tmp_path / "Aplicaciones", "vieja")
+    empty = tmp_path / "descarga" / updates.MAC_APP_NAME
+    empty.mkdir(parents=True)
+    with pytest.raises(updates.UpdateError):
+        updates.replace_bundle(empty, target, tmp_path / "copia")
+    assert (target / updates.MAC_PROGRAM).is_file()
+
+
+def test_the_new_mac_version_replaces_the_old_and_says_so(tmp_path, monkeypatch):
+    monkeypatch.setattr(updates, "data_dir", lambda: tmp_path / "datos")
+    target = make_bundle(tmp_path / "Aplicaciones", "vieja")
+    new = make_bundle(tmp_path / "descarga", "nueva")
+    assert updates.apply_mac_update(new, target, process_id=0, start=False)
+    assert (target / updates.MAC_PROGRAM).read_text(encoding="utf-8") == "nueva"
+    command = updates.mac_update_command(new, target, 42)
+    assert command == [str(new / updates.MAC_PROGRAM), updates.APPLY_FLAG, str(target), "42"]
