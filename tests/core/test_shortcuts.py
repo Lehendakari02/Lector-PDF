@@ -1,5 +1,7 @@
 """Tests for app.core.shortcuts: the keys of every function, to change."""
 
+import pytest
+
 from app.core import shortcuts
 from app.core.settings import Settings
 from app.core.tool_keys import FAVOURITE_KEYS, TOOL_KEYS
@@ -15,9 +17,10 @@ def test_the_usual_keys_come_without_touching_anything(tmp_path):
     assert not shortcuts.is_changed(settings, "save")
 
 
-def test_the_usual_keys_never_clash():
+@pytest.mark.parametrize("platform", ["win32", "darwin", "linux"])
+def test_the_usual_keys_never_clash(platform):
     by_key: dict[str, list[str]] = {}
-    for command_id, keys in shortcuts.DEFAULTS.items():
+    for command_id, keys in shortcuts.defaults_for(platform).items():
         assert len(keys) <= shortcuts.MAX_KEYS
         for key in keys:
             assert not shortcuts.is_reserved(key)
@@ -87,3 +90,12 @@ def test_who_has_a_key_and_clashes(tmp_path):
     assert shortcuts.users_of(settings, "S", ids, but="underline") == []
     shortcuts.set_keys(settings, "highlight", ["S"])
     assert shortcuts.clashes(settings, ids) == {"S": ["highlight", "underline"]}
+
+
+def test_a_mac_has_its_own_usual_keys():
+    mac = shortcuts.defaults_for("darwin")
+    assert mac["next_tab"] == ("Meta+Tab",)  # ⌃Tab: ⌘Tab belongs to the Mac
+    assert mac["fullscreen"] == ("Meta+Ctrl+F",)
+    assert "Ctrl+?" in mac["help"]
+    assert mac["save"] == ("Ctrl+S",)  # ⌘S: Qt calls the Command key «Ctrl»
+    assert shortcuts.defaults_for("win32")["next_tab"] == ("Ctrl+Tab",)

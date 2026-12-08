@@ -1,6 +1,7 @@
 """Tests for the built-in help (F1), the "F1" of the finder and the tip of the day."""
 
 import datetime
+import sys
 
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
@@ -74,12 +75,13 @@ def test_f1_opens_the_help_and_its_search(window):
 
 
 def test_f1_is_a_key_that_can_be_changed():
-    assert shortcuts.defaults_of("help") == ("F1",)
+    assert shortcuts.defaults_of("help")[0] == "F1"  # a Mac adds ⌘?
 
 
 def test_the_page_says_the_key_of_the_function(window):
     window.open_help("save")
-    assert "Ctrl+S" in window.help_window.page.toPlainText()
+    key = "⌘S" if sys.platform == "darwin" else "Ctrl+S"  # a Mac writes its keys its way
+    assert key in window.help_window.page.toPlainText()
 
 
 def test_do_it_now_goes_to_the_function(window, monkeypatch):
