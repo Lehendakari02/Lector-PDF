@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from app.core import spelling, windows_spelling
+from app.core import mac_spelling, spelling, windows_spelling
 from app.core.settings import Settings
 from app.core.spelling import ENGLISH, SPANISH, Speller
 
@@ -184,8 +184,46 @@ def test_windows_checks_and_suggests():
         checker.check(bad)
 
 
-def test_outside_windows_there_is_no_checker():
+def test_outside_windows_there_is_no_checker_of_windows():
     if sys.platform == "win32":
         pytest.skip("on Windows there is one")
     assert not windows_spelling.is_available()
+
+
+# ---- the real checker of the Mac (task 7.3b) ---------------------------------
+
+mac_only = pytest.mark.skipif(sys.platform != "darwin", reason="the checker of the Mac")
+
+
+@mac_only
+def test_the_mac_has_a_spell_checker():
+    assert mac_spelling.is_available()
+    codes = mac_spelling.supported_languages()
+    print("Spell checkers of this Mac:", codes)
+    assert mac_spelling.code_for(SPANISH) and mac_spelling.code_for("en")
+
+
+@mac_only
+def test_the_mac_checks_and_suggests():
+    checker = mac_spelling.checker_for(SPANISH)
+    assert checker is not None
+    assert checker.check("artículo")
+    assert checker.check("año")
+    assert not checker.check("artculo")
+    assert "artículo" in checker.suggest("artculo")
+    english = mac_spelling.checker_for("en")
+    assert english.check("article") and not english.check("artcle")
+    for _ in range(200):  # nothing leaks or breaks when asked many times
+        checker.check("artculo")
+
+
+@mac_only
+def test_the_program_uses_the_checker_of_the_mac():
+    assert set(spelling.system_checkers()) == {SPANISH, "en"}
+
+
+def test_on_linux_there_is_no_system_checker():
+    if sys.platform in ("win32", "darwin"):
+        pytest.skip("Windows and the Mac have one")
+    assert not mac_spelling.is_available()
     assert spelling.system_checkers() == {}

@@ -698,10 +698,45 @@ def _generic(name: str) -> str:
     return "sans-serif"
 
 
+_fonts_elsewhere: dict[str, dict[str, Path]] | None = None
+
+
+def _installed_fonts_elsewhere() -> dict[str, dict[str, Path]]:
+    """The TrueType fonts of a Mac or of Linux, from their font folders (Fase 7).
+
+    Read once: the name inside each file says its family and look.
+    """
+    global _fonts_elsewhere
+    if _fonts_elsewhere is not None:
+        return _fonts_elsewhere
+    from app.core.text_edit import BIGGEST_FONT_FILE, font_folders
+
+    found: dict[str, dict[str, Path]] = {}
+    for folder in font_folders():
+        try:
+            files = sorted(folder.rglob("*")) if folder.is_dir() else []
+        except OSError:
+            continue
+        for path in files:
+            if path.suffix.lower() not in (".ttf", ".otf"):
+                continue
+            try:
+                if path.stat().st_size > BIGGEST_FONT_FILE:
+                    continue
+                name = pymupdf.Font(fontfile=str(path)).name
+            except Exception:  # noqa: BLE001, S112 - a damaged font is left out
+                continue
+            name = re.sub(r"\s+(Regular|Book|Roman|Normal)$", "", name.strip(), flags=re.I)
+            _add_font(found, name, str(path), None)
+    _fonts_elsewhere = found
+    return found
+
+
 def _installed_fonts() -> dict[str, dict[str, Path]]:
-    """The TrueType fonts Windows knows, from its list in the registry."""
+    """The TrueType fonts Windows knows, from its list in the registry (on a Mac
+    and on Linux, the ones in their font folders)."""
     if sys.platform != "win32":
-        return {}
+        return _installed_fonts_elsewhere()
     import winreg
 
     found: dict[str, dict[str, Path]] = {}

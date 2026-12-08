@@ -9,6 +9,11 @@ With a mail in the browser (Gmail, Outlook.com…), a web page cannot be given a
 file, so the program opens a new mail there and the folder with the PDF
 picked, ready to drag it into the mail (as Acrobat does with webmail).
 
+On a Mac (task 7.3b) there is no Simple MAPI: the PDF is opened with the mail
+program the Mac uses for mail links (Mail or Outlook), which then starts a new
+mail with it attached, as the «Compartir» button of the Mac does. Other mail
+programs and web mail go the way of the browser.
+
 A copy made for the mail (a lighter one, for instance) goes in a folder of the
 program's data and is cleared after some days.
 """
@@ -84,9 +89,66 @@ def compose_url(service: str, subject: str) -> str:
     return _COMPOSE[service].format(subject=quote(subject, safe=""))
 
 
+# Mail programs of the Mac that start a new mail with a file opened with them.
+_MAC_PROGRAMS = {"com.apple.mail": "Mail", "com.microsoft.outlook": "Outlook"}
+_MAC_DEFAULT = "com.apple.mail"  # the Mac's own, when nobody chose another
+
+
+def mac_mail_handler() -> str | None:
+    """The identifier of the program the Mac opens mail links with, if it says."""
+    if sys.platform != "darwin":
+        return None
+    import ctypes
+
+    try:
+        found = ctypes.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
+        services = ctypes.CDLL("/System/Library/Frameworks/CoreServices.framework/CoreServices")
+    except OSError:
+        return None
+    utf8 = 0x08000100  # kCFStringEncodingUTF8
+    found.CFStringCreateWithCString.restype = ctypes.c_void_p
+    found.CFStringCreateWithCString.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_uint32]
+    found.CFStringGetCString.restype = ctypes.c_bool
+    found.CFStringGetCString.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_char_p,
+        ctypes.c_long,
+        ctypes.c_uint32,
+    ]
+    found.CFRelease.argtypes = [ctypes.c_void_p]
+    handler = services.LSCopyDefaultHandlerForURLScheme
+    handler.restype = ctypes.c_void_p
+    handler.argtypes = [ctypes.c_void_p]
+    scheme = found.CFStringCreateWithCString(None, b"mailto", utf8)
+    if not scheme:
+        return None
+    try:
+        answer = handler(scheme)
+    finally:
+        found.CFRelease(scheme)
+    if not answer:
+        return None
+    try:
+        buffer = ctypes.create_string_buffer(512)
+        if not found.CFStringGetCString(answer, buffer, len(buffer), utf8):
+            return None
+        return buffer.value.decode("utf-8")
+    finally:
+        found.CFRelease(answer)
+
+
+def _mac_program() -> str | None:
+    """The identifier of the mail program of the Mac that takes files, or None."""
+    chosen = (mac_mail_handler() or _MAC_DEFAULT).lower()
+    return chosen if chosen in _MAC_PROGRAMS else None
+
+
 def default_program() -> str | None:
-    """The name of the mail program of Windows that takes attachments from
-    other programs (Simple MAPI), or None if there is none."""
+    """The name of the mail program that takes attachments from other programs
+    (Simple MAPI on Windows; Mail or Outlook on a Mac), or None if there is none."""
+    if sys.platform == "darwin":
+        program = _mac_program()
+        return _MAC_PROGRAMS[program] if program else None
     if sys.platform != "win32":
         return None
     import winreg
@@ -116,6 +178,8 @@ def send_with_program(path: Path, subject: str, window: int = 0) -> int:
     closed, so call it apart from the window. Raises MailError when Windows
     has no Simple MAPI at all.
     """
+    if sys.platform == "darwin":
+        return _send_on_a_mac(path)
     if sys.platform != "win32":
         raise MailError("Simple MAPI is only on Windows")
     import ctypes
@@ -189,6 +253,25 @@ def send_with_program(path: Path, subject: str, window: int = 0) -> int:
     finally:
         if ready:
             ole.CoUninitialize()
+
+
+def _send_on_a_mac(path: Path) -> int:
+    """Open ``path`` with the mail program of the Mac: it starts a new mail with
+    it attached. The subject is left to the person (the Mac gives no way to
+    write it without asking a permission)."""
+    program = _mac_program()
+    if program is None:
+        raise MailError("the mail program of this Mac does not take files")
+    try:
+        opened = subprocess.run(  # noqa: S603
+            ["/usr/bin/open", "-b", program, str(Path(path).absolute())],
+            check=False,
+            capture_output=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise MailError(str(error)) from error
+    return SUCCESS if opened.returncode == 0 else opened.returncode
 
 
 def show_in_folder(path: Path) -> bool:

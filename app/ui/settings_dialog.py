@@ -415,13 +415,19 @@ class SettingsDialog(QDialog):
         speller = spelling.speller()
         row = QHBoxLayout()
         self.spelling_box = QCheckBox(self.tr("Marcar las &faltas mientras escribo"))
-        self.spelling_box.setToolTip(
-            self.tr(
+        if sys.platform == "darwin":
+            tip = self.tr(
+                "Una línea roja debajo de las palabras mal escritas en tus textos, notas "
+                "y formularios. Con el botón derecho ves cómo se escriben. Usa el "
+                "corrector del Mac, sin internet."
+            )
+        else:
+            tip = self.tr(
                 "Una línea roja debajo de las palabras mal escritas en tus textos, notas "
                 "y formularios. Con el botón derecho ves cómo se escriben. Usa el "
                 "corrector de Windows, sin internet."
             )
-        )
+        self.spelling_box.setToolTip(tip)
         self.spelling_box.setChecked(spelling.wanted(self.settings))
         self.spelling_box.toggled.connect(self._spelling_chosen)
         row.addWidget(self.spelling_box, 1)
@@ -456,14 +462,21 @@ class SettingsDialog(QDialog):
         self.spelling_note.setText(missing)
         self.spelling_note.setVisible(bool(missing))
         layout.addWidget(self.spelling_note)
-        about = QLabel(
-            self.tr(
+        if sys.platform == "darwin":
+            explained = self.tr(
+                "Vale para los textos que escribes en la página, las notas, los campos de "
+                "los formularios y «Corregir texto». Usa el corrector del Mac, el mismo "
+                "de Pages y Mail: funciona sin internet y ya conoce las palabras que le "
+                "enseñaste allí. Las que añadas aquí se guardan solo en este programa."
+            )
+        else:
+            explained = self.tr(
                 "Vale para los textos que escribes en la página, las notas, los campos de "
                 "los formularios y «Corregir texto». Usa el corrector de Windows, el mismo "
                 "de Word: funciona sin internet y ya conoce las palabras que le añadiste "
                 "allí. Las que añadas aquí se guardan solo en este programa."
             )
-        )
+        about = QLabel(explained)
         about.setObjectName("dialogNote")
         about.setWordWrap(True)
         layout.addWidget(about)

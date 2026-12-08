@@ -4042,6 +4042,10 @@ msgstr "No documento"
 msgid "En el espacio nuevo puedes escribir y dibujar tus apuntes."
 msgstr "No espazo novo podes escribir e debuxar os teus apuntamentos."
 
+#: app/ui/main_window.py
+msgid "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) o con la cámara del iPhone desde Finder, guárdalo como PDF y ábrelo aquí."
+msgstr "No Mac, escanea coa app «Captura de imaxes» (en Aplicacións) ou coa cámara do iPhone desde o Finder, gárdao como PDF e ábreo aquí."
+
 #: app/ui/help_topics.py
 msgid "En el menú están «Relleno claro» y «Línea discontinua»."
 msgstr "No menú están «Recheo claro» e «Liña descontinua»."
@@ -11090,6 +11094,10 @@ msgstr "Unha lista que se desprega para escoller"
 msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa el corrector de Windows, sin internet."
 msgstr "Unha liña vermella debaixo das palabras mal escritas nos teus textos, notas e formularios. Co botón dereito ves como se escriben. Usa o corrector de Windows, sen internet."
 
+#: app/ui/settings_dialog.py
+msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa el corrector del Mac, sin internet."
+msgstr "Unha liña vermella debaixo das palabras mal escritas nos teus textos, notas e formularios. Co botón dereito ves como se escriben. Usa o corrector do Mac, sen internet."
+
 #: app/ui/main_window.py
 msgid "Una marca sobre el texto no se puede copiar: va con sus palabras."
 msgstr "Unha marca sobre o texto non se pode copiar: vai coas súas palabras."
@@ -11129,6 +11137,10 @@ msgstr "Unir {0} documentos"
 msgid "Usa el corrector de Windows, el mismo de Word, sin internet."
 msgstr "Usa o corrector de Windows, o mesmo de Word, sen internet."
 
+#: app/ui/help_topics.py
+msgid "Usa el corrector del Mac, el mismo de Pages y Mail, sin internet."
+msgstr "Usa o corrector do Mac, o mesmo de Pages e Mail, sen internet."
+
 #: app/ui/color_menu.py
 msgid "Usados hace poco"
 msgstr "Usados hai pouco"
@@ -11160,6 +11172,10 @@ msgstr "baleiras escaneo"
 #: app/ui/settings_dialog.py
 msgid "Vale para los textos que escribes en la página, las notas, los campos de los formularios y «Corregir texto». Usa el corrector de Windows, el mismo de Word: funciona sin internet y ya conoce las palabras que le añadiste allí. Las que añadas aquí se guardan solo en este programa."
 msgstr "Vale para os textos que escribes na páxina, as notas, os campos dos formularios e «Corrixir texto». Usa o corrector de Windows, o mesmo de Word: funciona sen internet e xa coñece as palabras que lle engadiches alí. As que engadas aquí gárdanse só neste programa."
+
+#: app/ui/settings_dialog.py
+msgid "Vale para los textos que escribes en la página, las notas, los campos de los formularios y «Corregir texto». Usa el corrector del Mac, el mismo de Pages y Mail: funciona sin internet y ya conoce las palabras que le enseñaste allí. Las que añadas aquí se guardan solo en este programa."
+msgstr "Vale para os textos que escribes na páxina, as notas, os campos dos formularios e «Corrixir texto». Usa o corrector do Mac, o mesmo de Pages e Mail: funciona sen internet e xa coñece as palabras que lle ensinaches alí. As que engadas aquí gárdanse só neste programa."
 
 #: app/ui/help_topics.py
 msgid "validar verificar firma válida"
