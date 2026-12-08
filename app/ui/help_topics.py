@@ -78,8 +78,11 @@ _SCAN_ON_A_MAC = (
             "Con el PDF abierto, «Reconocer texto» lo deja listo para buscar y subrayar.",
         ),
     ),
-    "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas "
-    "captura de imagen iphone",
+    QT_TRANSLATE_NOOP(
+        "Help",
+        "escáner scanner impresora multifunción alimentador doble cara digitalizar papel "
+        "hojas captura de imagen iphone",
+    ),
 )
 
 _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {

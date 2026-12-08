@@ -4584,6 +4584,10 @@ msgstr "Escàner"
 msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas"
 msgstr "escàner scanner impressora multifunció alimentador doble cara digitalitzar paper fulls"
 
+#: app/ui/help_topics.py
+msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas captura de imagen iphone"
+msgstr "escàner scanner impressora multifunció alimentador doble cara digitalitzar paper fulls captura d'imatge iphone"
+
 #: app/ui/features.py
 #: app/ui/help_topics.py
 msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar wia papel"
