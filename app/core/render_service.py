@@ -478,6 +478,15 @@ def _form_fields(doc) -> dict:
 
 def _worker_main(connection: Connection) -> None:
     """The helper process: open documents and draw the pages asked for."""
+    try:
+        _serve(connection)
+    except (BrokenPipeError, ConnectionResetError):
+        # The program is gone (closed by force, or it crashed): nobody is
+        # left to answer, so the helper just ends, without a scary error.
+        return
+
+
+def _serve(connection: Connection) -> None:
     doc = None
     doc_path = doc_password = None  # where the open document lives, to save it
     wanted: list[tuple[int, float, int, bool]] = []

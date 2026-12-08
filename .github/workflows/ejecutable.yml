@@ -234,6 +234,20 @@ jobs:
           plutil -extract CFBundleDocumentTypes.0.LSItemContentTypes.0 raw dist/Papiro-PDF.app/Contents/Info.plist | grep -qx com.adobe.pdf
           codesign --verify --deep --strict dist/Papiro-PDF.app
 
+      - name: Install it from the .dmg and use it as from the Finder
+        run: |
+          python packaging/check_mac_app.py dist/Papiro-PDF-${{ steps.info.outputs.suffix }}.dmg \
+            tests/ejemplos/boe.pdf tests/ejemplos/largo.pdf "$RUNNER_TEMP/capturas"
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: Capturas-Mac-${{ steps.info.outputs.suffix }}
+          path: ${{ runner.temp }}/capturas
+          retention-days: 5
+          if-no-files-found: warn
+
       - name: Upload the .dmg
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

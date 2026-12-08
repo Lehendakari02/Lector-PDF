@@ -1,6 +1,7 @@
 """Tests for the pieces of «Enviar por correo» that do not need Windows."""
 
 import os
+import subprocess
 import sys
 import time
 from urllib.parse import parse_qs, urlsplit
@@ -60,8 +61,8 @@ def test_old_copies_go_and_recent_ones_stay(tmp_path):
     assert mail.tidy(tmp_path / "no existe") == 0
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="Windows has Simple MAPI")
-def test_without_windows_there_is_no_mail_program(tmp_path):
+@pytest.mark.skipif(sys.platform in ("win32", "darwin"), reason="they have a mail program")
+def test_on_linux_there_is_no_mail_program(tmp_path):
     assert mail.default_program() is None
     with pytest.raises(mail.MailError):
         mail.send_with_program(tmp_path / "a.pdf", "a")
@@ -71,3 +72,48 @@ def test_without_windows_there_is_no_mail_program(tmp_path):
 def test_reading_the_mail_program_of_windows_never_fails():
     name = mail.default_program()
     assert name is None or (isinstance(name, str) and name)
+
+
+# ---- the Mac (task 7.3b) -----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("handler", "name"),
+    [
+        (None, "Mail"),  # nobody chose another: the Mac's own
+        ("com.apple.mail", "Mail"),
+        ("com.microsoft.Outlook", "Outlook"),
+        ("com.google.Chrome", None),  # mail on the web: the way of the browser
+        ("org.mozilla.thunderbird", None),
+    ],
+)
+def test_on_a_mac_the_mail_program_is_the_one_of_mail_links(monkeypatch, handler, name):
+    monkeypatch.setattr(mail.sys, "platform", "darwin")
+    monkeypatch.setattr(mail, "mac_mail_handler", lambda: handler)
+    assert mail.default_program() == name
+
+
+def test_on_a_mac_a_file_goes_to_the_mail_program(monkeypatch, tmp_path):
+    monkeypatch.setattr(mail.sys, "platform", "darwin")
+    monkeypatch.setattr(mail, "mac_mail_handler", lambda: "com.microsoft.Outlook")
+    ran = []
+
+    def run(command, **_options):
+        ran.append(command)
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(mail.subprocess, "run", run)
+    pdf = tmp_path / "contrato.pdf"
+    assert mail.send_with_program(pdf, "contrato") == mail.SUCCESS
+    assert ran == [["/usr/bin/open", "-b", "com.microsoft.outlook", str(pdf.absolute())]]
+    monkeypatch.setattr(mail, "mac_mail_handler", lambda: "com.google.Chrome")
+    with pytest.raises(mail.MailError):
+        mail.send_with_program(pdf, "contrato")
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="asks the Mac itself")
+def test_asking_the_mac_for_its_mail_program_never_fails():
+    handler = mail.mac_mail_handler()
+    print("Mail links of this Mac open with:", handler)
+    assert handler is None or "." in handler
+    assert mail.default_program() in ("Mail", "Outlook", None)

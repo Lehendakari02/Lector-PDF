@@ -2202,10 +2202,15 @@ class MainWindow(QMainWindow):
         the pages of a new PDF, which is opened and, if wanted, has its text
         recognised so it can be searched."""
         if not scanner.is_available():
-            self._show_problem(
-                self.tr("No se puede escanear"),
-                self.tr("Escanear desde el escáner solo funciona en Windows."),
-            )
+            if sys.platform == "darwin":  # task 7.8: until the Mac has its own way
+                why = self.tr(
+                    "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) "
+                    "o con la cámara del iPhone desde Finder, guárdalo como PDF y ábrelo "
+                    "aquí."
+                )
+            else:
+                why = self.tr("Escanear desde el escáner solo funciona en Windows.")
+            self._show_problem(self.tr("No se puede escanear"), why)
             return False
         dialog = ScanDialog(self, self.settings)
         try:

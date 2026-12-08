@@ -18,6 +18,8 @@ The keys are written as Qt writes them in English ("Ctrl+Shift+S"), the same
 on every system; the interface shows them in its own way.
 """
 
+import sys
+
 from app.core.settings import Settings
 from app.core.tool_keys import FAVOURITE_KEYS, TOOL_KEYS
 
@@ -67,6 +69,24 @@ DEFAULTS: dict[str, tuple[str, ...]] = {
     **{f"favourite_{index}": (key,) for index, key in enumerate(FAVOURITE_KEYS, start=1)},
 }
 
+# A Mac has its own usual keys for these (Qt's «Ctrl» is the Command key ⌘,
+# «Meta» the Control key ⌃): ⌃Tab between tabs (⌘Tab belongs to the Mac),
+# ⇧⌘F for only the document on the whole screen (as the slideshow of
+# Preview; ⌃⌘F and the green button are the Mac's own full screen, with
+# every tool) and ⌘? for help, as in the Mac's own programs.
+MAC_DEFAULTS: dict[str, tuple[str, ...]] = {
+    "next_tab": ("Meta+Tab",),
+    "previous_tab": ("Meta+Shift+Tab",),
+    "fullscreen": ("Ctrl+Shift+F",),
+    "help": ("F1", "Ctrl+?"),
+}
+
+
+def defaults_for(platform: str) -> dict[str, tuple[str, ...]]:
+    """The usual keys of every function on that system (``sys.platform``)."""
+    return {**DEFAULTS, **MAC_DEFAULTS} if platform == "darwin" else dict(DEFAULTS)
+
+
 # Keys that are never given to a function: they move through the document, or
 # answer windows and texts.
 RESERVED = frozenset(
@@ -95,8 +115,11 @@ RESERVED = frozenset(
 _MODIFIERS = ("Ctrl+", "Alt+", "Meta+")
 
 
+_DEFAULTS_HERE = defaults_for(sys.platform)
+
+
 def defaults_of(command_id: str) -> tuple[str, ...]:
-    return DEFAULTS.get(command_id, ())
+    return _DEFAULTS_HERE.get(command_id, ())
 
 
 def _changed(settings: Settings) -> dict[str, list[str]]:

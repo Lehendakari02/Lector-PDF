@@ -76,7 +76,9 @@ def libreoffice() -> Path | None:
             found = shutil.which(name)
             if found:
                 candidates.append(Path(found))
-        candidates.append(Path("/Applications/LibreOffice.app/Contents/MacOS/soffice"))
+        # On a Mac: in Aplicaciones, for everybody or only for this person.
+        for applications in (Path("/Applications"), Path.home() / "Applications"):
+            candidates.append(applications / "LibreOffice.app" / "Contents" / "MacOS" / "soffice")
     return next((path for path in candidates if path.is_file()), None)
 
 

@@ -1,7 +1,8 @@
 """Spelling: which words of a text are badly written, and what to put instead.
 
 The words are checked by the spell checker of the system (on Windows, the one
-Word and Edge use, see ``windows_spelling``), which works without internet and
+Word and Edge use, see ``windows_spelling``; on a Mac, the one of Pages and
+Mail, see ``mac_spelling``), which works without internet and
 already knows the words the person added to it there. This module does the
 rest, the same everywhere:
 
@@ -244,14 +245,16 @@ def speller() -> Speller:
 
 
 def system_checkers() -> dict[str, Checker]:
-    """The checkers the system has for Spanish and English (none outside Windows)."""
-    from app.core import windows_spelling
+    """The checkers the system has for Spanish and English: the one of Windows
+    or the one of the Mac (none on Linux)."""
+    from app.core import mac_spelling, windows_spelling
 
-    if not windows_spelling.is_available():
+    bridge = next((b for b in (windows_spelling, mac_spelling) if b.is_available()), None)
+    if bridge is None:
         return {}
     found: dict[str, Checker] = {}
     for language in LANGUAGES:
-        checker = windows_spelling.checker_for(language)
+        checker = bridge.checker_for(language)
         if checker is not None:
             found[language] = checker
     return found

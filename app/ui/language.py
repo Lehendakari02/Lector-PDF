@@ -241,7 +241,7 @@ def install_language(app: QApplication, code: str) -> str:
     used = code if i18n.use(code) else i18n.SOURCE
     set_own_variable(os.environ, i18n.ENVIRONMENT, used)  # a restart chooses again
     install_qt_words(app, used)
-    if used != i18n.SOURCE:
+    if used != i18n.SOURCE or i18n.MAC_KEYS:  # on a Mac, Spanish too: its keys
         app.installTranslator(_CatalogTranslator(app))
     if QLocale.system().language() != QLocale(used).language():
         QLocale.setDefault(QLocale(used))  # dates and numbers as in that language

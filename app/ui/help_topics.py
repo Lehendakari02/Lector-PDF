@@ -12,6 +12,7 @@ window says the key each function has now, because each person can change them.
 """
 
 import datetime
+import sys
 from dataclasses import dataclass
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
@@ -1591,7 +1592,13 @@ _EXTRA: list[Topic] = [
             "Botón derecho sobre ella: elige cómo se escribe, «Añadir al diccionario» u «Omitir».",
         ),
         (
-            "Usa el corrector de Windows, el mismo de Word, sin internet.",
+            QT_TRANSLATE_NOOP(
+                "Help", "Usa el corrector del Mac, el mismo de Pages y Mail, sin internet."
+            )
+            if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP(
+                "Help", "Usa el corrector de Windows, el mismo de Word, sin internet."
+            ),
             "En Ajustes → Ortografía lo apagas, eliges el idioma y ves tus palabras.",
             "Las siglas en mayúsculas (BOE, DNI) y lo que lleva números no se marcan.",
         ),

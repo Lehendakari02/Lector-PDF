@@ -4042,6 +4042,10 @@ msgstr "In the document"
 msgid "En el espacio nuevo puedes escribir y dibujar tus apuntes."
 msgstr "In the new space you can write and draw your notes."
 
+#: app/ui/main_window.py
+msgid "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) o con la cámara del iPhone desde Finder, guárdalo como PDF y ábrelo aquí."
+msgstr "On a Mac, scan with the Image Capture app (in Applications) or with the iPhone camera from Finder, save it as a PDF and open it here."
+
 #: app/ui/help_topics.py
 msgid "En el menú están «Relleno claro» y «Línea discontinua»."
 msgstr "In the menu are “Light fill” and “Dashed line”."
@@ -11090,6 +11094,10 @@ msgstr "A list that drops down to choose from"
 msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa el corrector de Windows, sin internet."
 msgstr "A red line under misspelled words in your texts, notes and forms. With the right button you see how they are spelled. It uses the Windows spelling checker, without internet."
 
+#: app/ui/settings_dialog.py
+msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa el corrector del Mac, sin internet."
+msgstr "A red line under misspelled words in your texts, notes and forms. With the right button you see how they are spelled. It uses the Mac spelling checker, without internet."
+
 #: app/ui/main_window.py
 msgid "Una marca sobre el texto no se puede copiar: va con sus palabras."
 msgstr "A mark over the text cannot be copied: it goes with its words."
@@ -11129,6 +11137,10 @@ msgstr "Join {0} documents"
 msgid "Usa el corrector de Windows, el mismo de Word, sin internet."
 msgstr "It uses the Windows spelling checker, the same as Word's, without internet."
 
+#: app/ui/help_topics.py
+msgid "Usa el corrector del Mac, el mismo de Pages y Mail, sin internet."
+msgstr "It uses the Mac spelling checker, the same as Pages and Mail, without internet."
+
 #: app/ui/color_menu.py
 msgid "Usados hace poco"
 msgstr "Used recently"
@@ -11160,6 +11172,10 @@ msgstr "empty scan"
 #: app/ui/settings_dialog.py
 msgid "Vale para los textos que escribes en la página, las notas, los campos de los formularios y «Corregir texto». Usa el corrector de Windows, el mismo de Word: funciona sin internet y ya conoce las palabras que le añadiste allí. Las que añadas aquí se guardan solo en este programa."
 msgstr "It works for the texts you write on the page, the notes, the fields of forms and “Correct text”. It uses the Windows spelling checker, the same as Word's: it works without internet and already knows the words you added to it there. Those you add here are kept only in this program."
+
+#: app/ui/settings_dialog.py
+msgid "Vale para los textos que escribes en la página, las notas, los campos de los formularios y «Corregir texto». Usa el corrector del Mac, el mismo de Pages y Mail: funciona sin internet y ya conoce las palabras que le enseñaste allí. Las que añadas aquí se guardan solo en este programa."
+msgstr "It works for the texts you write on the page, the notes, the fields of forms and “Correct text”. It uses the Mac spelling checker, the same as Pages and Mail: it works without internet and already knows the words you taught it there. Those you add here are kept only in this program."
 
 #: app/ui/help_topics.py
 msgid "validar verificar firma válida"

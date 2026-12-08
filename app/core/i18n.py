@@ -65,6 +65,10 @@ def N_(text: str) -> str:  # noqa: N802 - the usual name of this mark
 
 def tr(text: str, context: str = "") -> str:
     """``text`` in the language of the interface (as it is, if not translated)."""
+    return mac_keys(_translated(text, context)) if MAC_KEYS else _translated(text, context)
+
+
+def _translated(text: str, context: str) -> str:
     if not _chosen and os.environ.get(ENVIRONMENT, SOURCE) != SOURCE:
         use(os.environ[ENVIRONMENT])  # a helper process: the window's language
     if not _catalog or not text:
@@ -74,6 +78,41 @@ def tr(text: str, context: str = "") -> str:
         if found:
             return found
     return _catalog.get(text) or text
+
+
+# ---- the keys of a Mac (task 7.7) ---------------------------------------------
+
+# A Mac writes its keys with symbols (⌘S, ⇧⌘S) and its Command key does what
+# Ctrl does in Windows (Qt calls it «Ctrl» too). The texts keep the keys of
+# Windows; on a Mac they are shown its way, in every language.
+MAC_KEYS = sys.platform == "darwin"
+_SHIFT_WORDS = ("Mayús", "Shift", "Maj", "Maius", "Maiús")
+_MAC_SYMBOLS = {"Meta": "⌃", "Alt": "⌥", **dict.fromkeys(_SHIFT_WORDS, "⇧"), "Ctrl": "⌘"}
+_MAC_ORDER = "⌃⌥⇧⌘"  # the order Apple writes them in
+_MODIFIER = "|".join(_MAC_SYMBOLS)
+_COMBINATION = re.compile(rf"(?<![\w+])((?:(?:{_MODIFIER})\+)+)(\+|[^\s+),.;:»”]+)")
+_LONE_MODIFIER = re.compile(rf"\b({_MODIFIER})\b")
+
+
+def _mac_combination(match: re.Match) -> str:
+    modifiers, key = match.group(1).split("+")[:-1], match.group(2)
+    if key == "Tab":
+        # Ctrl+Tab moves between tabs: on a Mac it is the Control key (⌃Tab),
+        # as in Safari; Command+Tab belongs to the Mac.
+        modifiers = ["Meta" if name == "Ctrl" else name for name in modifiers]
+    symbols = sorted({_MAC_SYMBOLS[name] for name in modifiers}, key=_MAC_ORDER.index)
+    # A word after the keys («rueda», «clic») goes apart: «⌘ rueda».
+    gap = " " if len(key) > 1 and key[0].islower() else ""
+    return "".join(symbols) + gap + key
+
+
+def mac_keys(text: str) -> str:
+    """``text`` with its keys written as a Mac writes them: «Ctrl+Mayús+S» is
+    «⇧⌘S», «Ctrl+Tab» is «⌃Tab» and a lone «Ctrl» is «⌘»."""
+    if "+" not in text and not _LONE_MODIFIER.search(text):
+        return text
+    text = _COMBINATION.sub(_mac_combination, text)
+    return _LONE_MODIFIER.sub(lambda match: _MAC_SYMBOLS[match.group(1)], text)
 
 
 def language() -> str:

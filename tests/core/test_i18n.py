@@ -1,5 +1,7 @@
 """The language of the interface without Qt: catalogs and choosing (task R.7)."""
 
+import pytest
+
 from app.core import i18n
 
 
@@ -62,3 +64,30 @@ def test_every_published_language_has_its_catalog():
     for code in i18n.LANGUAGES:
         if code != i18n.SOURCE:
             assert i18n.catalog_path(code).exists(), code
+
+
+@pytest.mark.parametrize(
+    ("text", "on_a_mac"),
+    [
+        ("Guardar (Ctrl+S)", "Guardar (⌘S)"),
+        ("«Desar com a» (Ctrl+Maj+S)", "«Desar com a» (⇧⌘S)"),
+        ("Save as (Ctrl+Shift+S)", "Save as (⇧⌘S)"),
+        ("Ctrl+Tab pasa a la siguiente; Ctrl+Mayús+Tab", "⌃Tab pasa a la siguiente; ⌃⇧Tab"),
+        ("Acercar (Ctrl+rueda)", "Acercar (⌘ rueda)"),
+        ("Ctrl++ o Ctrl+=", "⌘+ o ⌘="),
+        ("varias, con Ctrl o Mayús", "varias, con ⌘ o ⇧"),
+        ("Mayús+Intro", "⇧Intro"),
+        ("Ctrl+C, Ctrl+V y Ctrl+D", "⌘C, ⌘V y ⌘D"),
+        ("Mayúsculas y minúsculas", "Mayúsculas y minúsculas"),
+        ("Sin teclas", "Sin teclas"),
+    ],
+)
+def test_a_mac_shows_the_keys_its_way(text, on_a_mac):
+    assert i18n.mac_keys(text) == on_a_mac
+
+
+def test_the_keys_change_only_on_a_mac(monkeypatch):
+    monkeypatch.setattr(i18n, "MAC_KEYS", False)
+    assert i18n.tr("Guardar (Ctrl+S)") == "Guardar (Ctrl+S)"
+    monkeypatch.setattr(i18n, "MAC_KEYS", True)
+    assert i18n.tr("Guardar (Ctrl+S)") == "Guardar (⌘S)"

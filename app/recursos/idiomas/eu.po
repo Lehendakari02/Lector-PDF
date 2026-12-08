@@ -4042,6 +4042,10 @@ msgstr "Dokumentuan"
 msgid "En el espacio nuevo puedes escribir y dibujar tus apuntes."
 msgstr "Leku berrian zure apunteak idatzi eta marraztu ditzakezu."
 
+#: app/ui/main_window.py
+msgid "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) o con la cámara del iPhone desde Finder, guárdalo como PDF y ábrelo aquí."
+msgstr "Mac-ean, eskaneatu «Irudi-kaptura» aplikazioarekin (Aplikazioak karpetan) edo iPhone-aren kamerarekin Finder-etik, gorde PDF gisa eta ireki hemen."
+
 #: app/ui/help_topics.py
 msgid "En el menú están «Relleno claro» y «Línea discontinua»."
 msgstr "Menuan daude «Betegarri argia» eta «Lerro etena»."
@@ -11090,6 +11094,10 @@ msgstr "Aukeratzeko zabaltzen den zerrenda bat"
 msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa el corrector de Windows, sin internet."
 msgstr "Lerro gorri bat gaizki idatzitako hitzen azpian zure testuetan, oharretan eta formularioetan. Eskuineko botoiarekin nola idazten diren ikusten duzu. Windows-en zuzentzailea erabiltzen du, internetik gabe."
 
+#: app/ui/settings_dialog.py
+msgid "Una línea roja debajo de las palabras mal escritas en tus textos, notas y formularios. Con el botón derecho ves cómo se escriben. Usa el corrector del Mac, sin internet."
+msgstr "Lerro gorri bat gaizki idatzitako hitzen azpian zure testuetan, oharretan eta formularioetan. Eskuineko botoiarekin nola idazten diren ikusten duzu. Mac-en zuzentzailea erabiltzen du, internetik gabe."
+
 #: app/ui/main_window.py
 msgid "Una marca sobre el texto no se puede copiar: va con sus palabras."
 msgstr "Testuaren gaineko marka bat ezin da kopiatu: bere hitzekin doa."
@@ -11129,6 +11137,10 @@ msgstr "Batu {0} dokumentu"
 msgid "Usa el corrector de Windows, el mismo de Word, sin internet."
 msgstr "Windows-en zuzentzailea erabiltzen du, Word-ena bera, internetik gabe."
 
+#: app/ui/help_topics.py
+msgid "Usa el corrector del Mac, el mismo de Pages y Mail, sin internet."
+msgstr "Mac-en zuzentzailea erabiltzen du, Pages-ena eta Mail-ena bera, internetik gabe."
+
 #: app/ui/color_menu.py
 msgid "Usados hace poco"
 msgstr "Duela gutxi erabiliak"
@@ -11160,6 +11172,10 @@ msgstr "hutsak eskaneatzea"
 #: app/ui/settings_dialog.py
 msgid "Vale para los textos que escribes en la página, las notas, los campos de los formularios y «Corregir texto». Usa el corrector de Windows, el mismo de Word: funciona sin internet y ya conoce las palabras que le añadiste allí. Las que añadas aquí se guardan solo en este programa."
 msgstr "Orrialdean idazten dituzun testuetarako, oharretarako, formularioetako eremuetarako eta «Zuzendu testua» aukerarako balio du. Windows-en zuzentzailea erabiltzen du, Word-ena bera: internetik gabe dabil eta han erantsi zenizkion hitzak ezagutzen ditu jada. Hemen eransten dituzunak programa honetan bakarrik gordetzen dira."
+
+#: app/ui/settings_dialog.py
+msgid "Vale para los textos que escribes en la página, las notas, los campos de los formularios y «Corregir texto». Usa el corrector del Mac, el mismo de Pages y Mail: funciona sin internet y ya conoce las palabras que le enseñaste allí. Las que añadas aquí se guardan solo en este programa."
+msgstr "Orrialdean idazten dituzun testuetarako, oharretarako, formularioetako eremuetarako eta «Zuzendu testua» aukerarako balio du. Mac-en zuzentzailea erabiltzen du, Pages-ena eta Mail-ena bera: internetik gabe dabil eta han irakatsi zenizkion hitzak ezagutzen ditu jada. Hemen eransten dituzunak programa honetan bakarrik gordetzen dira."
 
 #: app/ui/help_topics.py
 msgid "validar verificar firma válida"

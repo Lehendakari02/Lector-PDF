@@ -172,8 +172,10 @@ def test_the_menus_live_behind_the_menu_button(window):
 
 def test_shortcuts_of_the_hidden_menus_still_work(window, sample, qt_app):
     """An action of a hidden menu bar loses its shortcut unless the window holds it too."""
-    from PySide6.QtCore import Qt
+    from PySide6.QtGui import QKeySequence
     from PySide6.QtTest import QTest
+
+    from app.core import shortcuts
 
     for action in (window.print_action, window.settings_action, window.full_screen_action):
         assert action in window.actions()
@@ -181,7 +183,9 @@ def test_shortcuts_of_the_hidden_menus_still_work(window, sample, qt_app):
     assert window.open_document(sample("boe.pdf"))
     window.activateWindow()
     qt_app.processEvents()
-    QTest.keyClick(window.pdf_view, Qt.Key.Key_F11)
+    # F11, or ⇧⌘F on a Mac: the usual key of full screen on each system.
+    combination = QKeySequence(shortcuts.defaults_of("fullscreen")[0])[0]
+    QTest.keyClick(window.pdf_view, combination.key(), combination.keyboardModifiers())
     qt_app.processEvents()
     assert window.full_screen
     window.set_full_screen(False)
