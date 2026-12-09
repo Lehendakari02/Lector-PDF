@@ -484,7 +484,8 @@ def test_on_linux_the_window_asks_the_pin_of_the_card(window, qt_app):
     seen = {}
 
     def type_pin(pin, press_ok=True):
-        dialog = next(w for w in qt_app.topLevelWidgets() if isinstance(w, QInputDialog))
+        dialog = qt_app.activeModalWidget()  # the one open now, not an old one
+        assert isinstance(dialog, QInputDialog)
         seen["hidden"] = dialog.findChild(QLineEdit).echoMode() == QLineEdit.EchoMode.Password
         seen["text"] = dialog.labelText()
         dialog.setTextValue(pin)
