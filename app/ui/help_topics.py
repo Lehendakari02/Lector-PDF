@@ -902,7 +902,9 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Elige tu certificado (FNMT, DNIe…) o «Usar un archivo .p12 o .pfx…».",
             QT_TRANSLATE_NOOP("Help", "Pon el PIN o la contraseña cuando el Mac te lo pida.")
             if sys.platform == "darwin"
-            else QT_TRANSLATE_NOOP("Help", "Pon la contraseña de tu archivo de certificado.")
+            else QT_TRANSLATE_NOOP(
+                "Help", "Pon el PIN de la tarjeta o la contraseña de tu archivo de certificado."
+            )
             if ON_LINUX
             else QT_TRANSLATE_NOOP("Help", "Pon el PIN o la contraseña cuando Windows te lo pida."),
         ),
@@ -910,8 +912,10 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             "Se guarda una copia «-firmado» y se abre en una pestaña nueva.",
             QT_TRANSLATE_NOOP(
                 "Help",
-                "En Linux se firma con un archivo de certificado. Si tu certificado está en "
-                "Firefox o en Chrome, expórtalo desde allí como copia de seguridad (.p12).",
+                "En Linux, el DNIe y otras tarjetas se leen con OpenSC (el paquete «opensc»): "
+                "mete la tarjeta y pulsa «Actualizar» en la ventana del certificado. Si tu "
+                "certificado está en Firefox o en Chrome, expórtalo desde allí como copia de "
+                "seguridad (.p12).",
             )
             if ON_LINUX
             else QT_TRANSLATE_NOOP(
@@ -947,7 +951,9 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             )
             if sys.platform == "darwin"
             else QT_TRANSLATE_NOOP(
-                "Help", "La contraseña del archivo de certificado se pide una sola vez."
+                "Help",
+                "El PIN de la tarjeta o la contraseña del archivo de certificado se pide una "
+                "sola vez.",
             )
             if ON_LINUX
             else QT_TRANSLATE_NOOP(

@@ -591,6 +591,10 @@ class MainWindow(QMainWindow):
         self.timestamp_failed_answer: bool | None = None
         # For the tests: the documents and the placement «Firmar varios» answers.
         self.sign_many_answer = None
+        if sys.platform.startswith("linux"):  # Linux asks no PIN for a card: we do (7.6)
+            from app.core import linux_card
+
+            linux_card.ask_pin = self._ask_card_pin
         self._sign_when_saved: DocumentPage | None = None
         # For the tests, Unir / Dividir / Extraer: whether to save first, the
         # documents to join, how to cut (parts, titles, folder) and where the
@@ -8274,6 +8278,25 @@ class MainWindow(QMainWindow):
         which stays open (not the closed window where the certificate was chosen)."""
         if isinstance(signer, WindowsStoreSigner):
             signer.window_handle = int(self.winId())
+
+    def _ask_card_pin(self, name: str, last_try: bool) -> str | None:
+        """The PIN of a card on Linux (DNIe and others), asked by this
+        window. It only goes to the card; it is never kept."""
+        label = self.tr("Escribe el PIN de la tarjeta para firmar con «{0}».").format(name)
+        if last_try:
+            label += "\n\n" + self.tr(
+                "Cuidado: es el último intento. Si el PIN no es correcto, la tarjeta se bloquea."
+            )
+        dialog = QInputDialog(self)
+        dialog.setWindowTitle(self.tr("PIN de la tarjeta"))
+        dialog.setLabelText(label)
+        dialog.setTextEchoMode(QLineEdit.EchoMode.Password)
+        dialog.setOkButtonText(self.tr("Firmar"))
+        dialog.setCancelButtonText(self.tr("Cancelar"))
+        accepted = bool(dialog.exec())
+        pin = dialog.textValue()
+        dialog.deleteLater()
+        return pin if accepted and pin else None
 
     def _key_problem(self, error: StoreError) -> str:
         """What went wrong with the key of the certificate, in plain words."""

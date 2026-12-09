@@ -1,5 +1,7 @@
 """Tests for the "sign with certificate" proof of concept in the window."""
 
+import sys
+
 import pytest
 from pyhanko.pdf_utils.reader import PdfFileReader
 from PySide6.QtWidgets import QLabel, QPushButton
@@ -469,3 +471,28 @@ def test_unknown_authorities_and_broken_signatures_are_told_apart(qt_app):
     assert any("VALIDe" in line for line in details(unknown))
     dialog = SignaturesDialog(None, "a.pdf", [], unsaved=True)
     assert "no tiene firmas" in dialog.findChildren(QLabel)[0].text()
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux asks the PIN itself")
+def test_on_linux_the_window_asks_the_pin_of_the_card(window, qt_app):
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QInputDialog, QLineEdit
+
+    from app.core import linux_card
+
+    assert linux_card.ask_pin == window._ask_card_pin
+    seen = {}
+
+    def type_pin(pin, press_ok=True):
+        dialog = next(w for w in qt_app.topLevelWidgets() if isinstance(w, QInputDialog))
+        seen["hidden"] = dialog.findChild(QLineEdit).echoMode() == QLineEdit.EchoMode.Password
+        seen["text"] = dialog.labelText()
+        dialog.setTextValue(pin)
+        dialog.accept() if press_ok else dialog.reject()
+
+    QTimer.singleShot(0, lambda: type_pin("1234"))
+    assert window._ask_card_pin("JUAN ESPAÑOL (FIRMA)", False) == "1234"
+    assert seen["hidden"] and "JUAN ESPAÑOL (FIRMA)" in seen["text"]
+    QTimer.singleShot(0, lambda: type_pin("1234", press_ok=False))
+    assert window._ask_card_pin("JUAN ESPAÑOL (FIRMA)", True) is None
+    assert "último intento" in seen["text"]

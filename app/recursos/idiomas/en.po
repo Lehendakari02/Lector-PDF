@@ -1298,8 +1298,8 @@ msgid "Apúntala en un sitio seguro: si se olvida, nadie puede abrir la copia, t
 msgstr "Write it down somewhere safe: if it is forgotten, nobody can open the copy, not even this program."
 
 #: app/ui/sign_dialog.py
-msgid "Aquí se firma con un archivo de certificado (.p12 o .pfx). Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad."
-msgstr "Here you sign with a certificate file (.p12 or .pfx). If your certificate is in Firefox or Chrome, export it from there as a backup."
+msgid "Aquí se firma con un archivo de certificado (.p12 o .pfx). Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad. Para firmar con el DNIe u otra tarjeta, instala OpenSC (el paquete «opensc») y vuelve a abrir esta ventana."
+msgstr "Here you sign with a certificate file (.p12 or .pfx). If your certificate is in Firefox or Chrome, export it from there as a backup. To sign with the DNIe or another card, install OpenSC (the “opensc” package) and open this window again."
 
 #: app/ui/attachments_dialog.py
 #: app/ui/main_window.py
@@ -2428,6 +2428,10 @@ msgid "Con el botón derecho: girar, mover al principio o al final, eliminar, ex
 msgstr "Right-click: rotate, move to the beginning or the end, delete, extract, insert."
 
 #: app/ui/sign_dialog.py
+msgid "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta que termine."
+msgstr "With the DNIe, choose the SIGNATURE one and leave the card in the reader until it finishes."
+
+#: app/ui/sign_dialog.py
 msgid "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta que termine; el PIN lo pide el Mac."
 msgstr "With the DNIe, choose the FIRMA (signature) one and leave the card in the reader until it finishes; the Mac asks for the PIN."
 
@@ -2826,6 +2830,10 @@ msgstr "When there is a new version, a strip appears at the top with “Update n
 #: app/ui/settings_dialog.py
 msgid "Cuando se pasa de ahí, se borran las más antiguas la próxima vez que guardes."
 msgstr "When it goes over that, the oldest ones are deleted the next time you save."
+
+#: app/ui/main_window.py
+msgid "Cuidado: es el último intento. Si el PIN no es correcto, la tarjeta se bloquea."
+msgstr "Careful: this is the last try. If the PIN is wrong, the card locks itself."
 
 #: app/ui/attachments_dialog.py
 msgid "Cuidado: hay un programa. Ábrelo solo si confías en quien te envió el PDF."
@@ -3694,6 +3702,10 @@ msgstr "The PDF does not change. When it finishes, the summary opens."
 msgid "El PDF solo cambia cuando guardas. Abajo a la derecha siempre ves si está «Guardado» o con «Cambios sin guardar»; la pestaña lleva un punto."
 msgstr "The PDF only changes when you save. At the bottom right you always see whether it is “Saved” or has “Unsaved changes”; the tab has a dot."
 
+#: app/ui/help_topics.py
+msgid "El PIN de la tarjeta o la contraseña del archivo de certificado se pide una sola vez."
+msgstr "The PIN of the card or the password of the certificate file is asked only once."
+
 #: app/ui/main_window.py
 msgid "El PIN o la contraseña no es correcto. Cuidado: el DNIe y otras tarjetas se bloquean después de varios intentos fallidos."
 msgstr "The PIN or the password is not correct. Careful: the DNIe and other cards are blocked after several failed tries."
@@ -3874,6 +3886,10 @@ msgstr "Choose where they go: after the page you are reading, at the beginning, 
 #: app/ui/help_topics.py
 msgid "Elige el aspecto (Documento, Gris, Blanco y negro o Foto sin retocar) y se crea un PDF, una página por foto."
 msgstr "Choose the look (Document, Grey, Black and white or Untouched photo) and a PDF is made, one page per photo."
+
+#: app/ui/sign_dialog.py
+msgid "Elige el certificado con el que quieres firmar. Al firmar, el programa te pedirá el PIN de la tarjeta: solo va a la tarjeta y no se guarda."
+msgstr "Choose the certificate you want to sign with. When signing, the program will ask for the card's PIN: it only goes to the card and is not kept."
 
 #: app/ui/sign_dialog.py
 msgid "Elige el certificado con el que quieres firmar. El Mac te pedirá permiso o su contraseña; el programa nunca la ve. Si pulsas «Permitir siempre», no vuelve a preguntar."
@@ -4159,8 +4175,8 @@ msgid "En las miniaturas también está con el clic derecho. Deshacer quita la c
 msgstr "In the thumbnails it is also on the right-click. Undo removes the copy."
 
 #: app/ui/help_topics.py
-msgid "En Linux se firma con un archivo de certificado. Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad (.p12)."
-msgstr "On Linux you sign with a certificate file. If your certificate is in Firefox or Chrome, export it from there as a backup (.p12)."
+msgid "En Linux, el DNIe y otras tarjetas se leen con OpenSC (el paquete «opensc»): mete la tarjeta y pulsa «Actualizar» en la ventana del certificado. Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad (.p12)."
+msgstr "On Linux, the DNIe and other cards are read with OpenSC (the “opensc” package): put the card in and press “Update” in the certificate window. If your certificate is in Firefox or Chrome, export it from there as a backup (.p12)."
 
 #: app/ui/help_topics.py
 msgid "En Linux, el programa se cambia solo si puedes cambiar su archivo .AppImage (por ejemplo, si está en tu carpeta personal)."
@@ -4472,6 +4488,10 @@ msgstr "Write at least one option, one per line."
 #: app/ui/main_window.py
 msgid "Escribe cómo debe decir. Se escribe con la misma letra del documento y el resto de la línea se ajusta solo."
 msgstr "Type what it should say. It is written with the same font as the document and the rest of the line adjusts by itself."
+
+#: app/ui/main_window.py
+msgid "Escribe el PIN de la tarjeta para firmar con «{0}»."
+msgstr "Type the card's PIN to sign with “{0}”."
 
 #: app/ui/note_panel.py
 msgid "Escribe el texto que irá sobre la página…"
@@ -5113,6 +5133,7 @@ msgstr "Signing…"
 #: app/ui/batch_sign_dialog.py
 #: app/ui/features.py
 #: app/ui/help_topics.py
+#: app/ui/main_window.py
 msgid "Firmar"
 msgstr "Sign"
 
@@ -6093,10 +6114,6 @@ msgstr "The “With the annotations” box decides whether your underlines and n
 #: app/ui/signatures_dialog.py
 msgid "La comprobación se hace en este ordenador, sin internet, y no mira si el certificado se ha anulado. Para la comprobación oficial, sube el documento a VALIDe (valide.redsara.es)."
 msgstr "The check is done on this computer, without internet, and does not look at whether the certificate has been revoked. For the official check, upload the document to VALIDe (valide.redsara.es)."
-
-#: app/ui/help_topics.py
-msgid "La contraseña del archivo de certificado se pide una sola vez."
-msgstr "The password of the certificate file is asked only once."
 
 #: app/ui/password_dialog.py
 msgid "La contraseña no se guarda: se pedirá cada vez que lo abras."
@@ -7314,6 +7331,10 @@ msgid "No hay ninguna página en blanco."
 msgstr "There is no blank page."
 
 #: app/ui/sign_dialog.py
+msgid "No hay ninguna tarjeta con certificado en el lector. Si usas el DNIe u otra tarjeta, métela en el lector y pulsa «Actualizar». También puedes firmar con un archivo de certificado (.p12 o .pfx)."
+msgstr "There is no card with a certificate in the reader. If you use the DNIe or another card, put it in the reader and press “Update”. You can also sign with a certificate file (.p12 or .pfx)."
+
+#: app/ui/sign_dialog.py
 msgid "No hay ningún certificado con clave en el Llavero del Mac. Para tenerlo ahí, abre con doble clic tu archivo de certificado (.p12 o .pfx) y pulsa «Actualizar». Si usas el DNIe u otra tarjeta, métela en el lector y pulsa «Actualizar». También puedes firmar directamente con el archivo."
 msgstr "There is no certificate with a key in the Mac Keychain. To have it there, double-click your certificate file (.p12 or .pfx) and press “Update”. If you use the DNIe or another card, put it in the reader and press “Update”. You can also sign directly with the file."
 
@@ -8299,6 +8320,10 @@ msgstr "P&revious tab"
 msgid "Pestañas"
 msgstr "Tabs"
 
+#: app/ui/main_window.py
+msgid "PIN de la tarjeta"
+msgstr "Card PIN"
+
 #: app/ui/organize_dialogs.py
 msgid "PNG (nítida, para documentos)"
 msgstr "PNG (sharp, for documents)"
@@ -8306,6 +8331,10 @@ msgstr "PNG (sharp, for documents)"
 #: app/ui/crop_dialog.py
 msgid "Pon cuántos milímetros quitar de algún lado."
 msgstr "Say how many millimetres to remove from some side."
+
+#: app/ui/help_topics.py
+msgid "Pon el PIN de la tarjeta o la contraseña de tu archivo de certificado."
+msgstr "Type the card's PIN or the password of your certificate file."
 
 #: app/ui/help_topics.py
 msgid "Pon el PIN o la contraseña cuando el Mac te lo pida."
@@ -8318,10 +8347,6 @@ msgstr "Type the PIN or the password when Windows asks you."
 #: app/ui/help_topics.py
 msgid "Pon el tamaño máximo que admite la sede (suele decirlo junto al botón de adjuntar) y pulsa «Preparar»."
 msgstr "Type the maximum size the website accepts (it usually says so next to the attach button) and press “Prepare”."
-
-#: app/ui/help_topics.py
-msgid "Pon la contraseña de tu archivo de certificado."
-msgstr "Enter the password of your certificate file."
 
 #: app/ui/help_topics.py
 msgid "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» (en el modo Organizar)."

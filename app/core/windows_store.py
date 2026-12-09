@@ -9,9 +9,10 @@ to sign a digest. If the key is protected, Windows itself shows the password
 or PIN window; this program never sees it.
 
 Everything here works only on Windows. On a Mac the same functions use the
-Keychain instead (``mac_keychain``, task 7.4), so the rest of the program signs
-the same way on both; on other systems ``is_available()`` is False and the
-other functions raise ``StoreError``.
+Keychain instead (``mac_keychain``, task 7.4), and on Linux the cards (DNIe
+and others) through a PKCS#11 module (``linux_card``), so the rest of the
+program signs the same way on the three; elsewhere ``is_available()`` is False
+and the other functions raise ``StoreError``.
 """
 
 import ctypes
@@ -429,3 +430,12 @@ if sys.platform == "darwin":
     is_available = mac_keychain.is_available  # noqa: F811
     store_certificates = mac_keychain.store_certificates  # noqa: F811
     OpenKey = mac_keychain.OpenKey  # type: ignore[misc]  # noqa: F811
+
+# ---- Linux: the cards, with a PKCS#11 module such as OpenSC (task 7.6) ----------
+
+elif sys.platform.startswith("linux"):
+    from app.core import linux_card
+
+    is_available = linux_card.is_available  # noqa: F811
+    store_certificates = linux_card.store_certificates  # noqa: F811
+    OpenKey = linux_card.OpenKey  # type: ignore[misc]  # noqa: F811
