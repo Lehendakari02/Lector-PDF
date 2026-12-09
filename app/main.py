@@ -61,6 +61,8 @@ EXIT_SPELLING_FAILED = 10
 # Hidden option of the automatic builds: --check-scanner PDF_FILE_TO_WRITE
 CHECK_SCANNER_FLAG = "--check-scanner"
 EXIT_SCANNER_FAILED = 11
+# Hidden option of the automatic builds of the Mac: --check-scanner-search
+CHECK_SCANNER_SEARCH_FLAG = "--check-scanner-search"
 UPDATE_CHECK_DELAY_MS = 4000  # after starting: first let the user see their documents
 TIP_DELAY_MS = 2500  # the tip of the day, once the documents are on screen
 
@@ -292,6 +294,40 @@ def check_scanner(output: str) -> int:
         return 0 if len(pages) == 1 and made.page_count == 1 else EXIT_SCANNER_FAILED
 
 
+def check_scanner_search() -> int:
+    """Look for scanners as the «Escanear» window does: from another thread,
+    while the window's event loop runs; 0 if it answers (a list, maybe empty).
+
+    Used by the automatic builds of the Mac (task 7.8): ImageCaptureCore
+    answers on the main thread, through Qt's event loop.
+    """
+    from PySide6.QtCore import QEventLoop, QTimer
+
+    from app.core import scanner
+
+    qt_app = QApplication.instance() or QApplication([])
+    box: dict[str, object] = {}
+
+    def look() -> None:
+        try:
+            box["found"] = scanner.scanners()
+        except Exception as error:  # noqa: BLE001 - said in the exit code
+            box["error"] = error
+
+    worker = threading.Thread(target=look, daemon=True)
+    worker.start()
+    loop = QEventLoop()
+    timer = QTimer()
+    timer.timeout.connect(lambda: None if worker.is_alive() else loop.quit())
+    timer.start(100)
+    QTimer.singleShot(60_000, loop.quit)
+    loop.exec()
+    del qt_app
+    found = box.get("found")
+    print(f"Scanners found: {found!r} {box.get('error', '')}")
+    return 0 if isinstance(found, list) else EXIT_SCANNER_FAILED
+
+
 def main(argv: list[str] | None = None) -> int:
     """Start the program and return its exit code."""
     args = list(sys.argv if argv is None else argv)
@@ -305,6 +341,8 @@ def main(argv: list[str] | None = None) -> int:
         return _run_check(check_symbols, EXIT_SYMBOLS_FAILED)
     if CHECK_SPELLING_FLAG in args:
         return _run_check(check_spelling, EXIT_SPELLING_FAILED)
+    if CHECK_SCANNER_SEARCH_FLAG in args:
+        return _run_check(check_scanner_search, EXIT_SCANNER_FAILED)
     if CHECK_SCANNER_FLAG in args:
         values = args[args.index(CHECK_SCANNER_FLAG) + 1 :]
         if not values:

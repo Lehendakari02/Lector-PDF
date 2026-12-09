@@ -267,6 +267,7 @@ jobs:
           python packaging/run_check.py "$exe" --check-ocr tests/ejemplos/escaneado.pdf Artículo
           python packaging/run_check.py "$exe" --check-symbols
           python packaging/run_check.py "$exe" --check-print tests/ejemplos/boe.pdf "$RUNNER_TEMP/impreso.pdf"
+          python packaging/run_check.py "$exe" --check-scanner-search
           models="$RUNNER_TEMP/modelos"
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/en-es.zip" "https://github.com/Lehendakari02/Papiro-PDF/releases/download/modelos-traduccion-1/traduccion-en-es.zip"
           mkdir -p "$models/en-es"

@@ -1,7 +1,8 @@
 """Scanning from a scanner or a multifunction printer, to a PDF.
 
 The scanner is reached through WIA, the scanning part of Windows
-(``app.core.wia``), and on Linux through SANE (``app.core.sane``, task 7.8).
+(``app.core.wia``), on Linux through SANE (``app.core.sane``) and on the Mac
+through ImageCaptureCore (``app.core.mac_scanner``), task 7.8.
 Sheets come from the glass (one at a time) or from the feeder (all the
 sheets in it, one side or both). Each page the scanner gives is then made
 ready here:
@@ -32,7 +33,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from app.core import photo_scan, sane, wia
+from app.core import mac_scanner, photo_scan, sane, wia
 from app.core.photo_scan import BLACK_WHITE, DOCUMENT, GRAY, LOOKS, PHOTO
 
 # Where the sheets come from.
@@ -44,6 +45,12 @@ _WIA_SOURCE = {GLASS: wia.FLATBED, FEEDER: wia.FEEDER, BOTH_SIDES: wia.FEEDER | 
 _SANE_SOURCE = {GLASS: sane.FLATBED, FEEDER: sane.FEEDER, BOTH_SIDES: sane.FEEDER | sane.DUPLEX}
 # SANE is the way on Linux (and the BSDs); never on Windows or the Mac.
 USES_SANE = sys.platform not in ("win32", "darwin")
+ON_A_MAC = sys.platform == "darwin"
+_MAC_SOURCE = {
+    GLASS: mac_scanner.FLATBED,
+    FEEDER: mac_scanner.FEEDER,
+    BOTH_SIDES: mac_scanner.FEEDER | mac_scanner.DUPLEX,
+}
 
 NORMAL_DPI = 200  # enough to read and to recognise the text, and small
 HIGH_DPI = 300  # for small print
@@ -80,6 +87,8 @@ _REASONS = {
     wia.INVALID_PROGID: NOT_AVAILABLE,
     wia.SERVICE_STOPPED: NOT_AVAILABLE,
 }
+# What the Mac was doing when it failed (its error codes are not documented).
+_MAC_STEPS = {"missing": NO_SCANNER, "open": OFF, "main": OTHER}
 _SANE_REASONS = {
     sane.NO_DOCS: NO_PAPER,
     sane.JAMMED: JAMMED,
@@ -140,6 +149,8 @@ def is_available() -> bool:
     made-up scanner)."""
     if _test_folder() is not None:
         return True
+    if ON_A_MAC:
+        return mac_scanner.is_available()
     return sane.is_available() if USES_SANE else wia.is_available()
 
 
@@ -163,6 +174,8 @@ def _error(error: Exception, pages: int = 0) -> ScanError:
         return error
     if isinstance(error, wia.ComError):
         return ScanError(_REASONS.get(error.code, OTHER), str(error), pages)
+    if isinstance(error, mac_scanner.MacScanError):
+        return ScanError(_MAC_STEPS.get(error.step, OTHER), str(error), pages)
     if isinstance(error, sane.SaneError):
         reason = _SANE_REASONS.get(error.status, OTHER)
         if reason == NO_PAPER and pages:
@@ -178,6 +191,12 @@ def scanners() -> list[Scanner]:
     folder = _test_folder()
     if folder is not None:
         return [Scanner(TEST_SCANNER_ID, "Escáner de prueba", SOURCES)]
+    if ON_A_MAC:
+        try:
+            found = mac_scanner.scanners()
+        except Exception as error:
+            raise _error(error) from error
+        return [Scanner(device, name, _sources_of(kinds)) for device, name, kinds in found]
     if USES_SANE:
         if not sane.is_available():
             raise ScanError(NOT_AVAILABLE, "scanning needs SANE (libsane)")
@@ -228,7 +247,24 @@ def scan(scanner_id: str, source: str, look: str, dpi: int, folder: Path, page_r
         pages += 1
         return page_read(path) is not False
 
+    def save_mac_file(path: Path, read_at: int) -> bool:
+        nonlocal pages
+        if read_at and read_at != dpi:  # as asked, so the paper keeps its size
+            _resize_file(path, read_at, dpi)
+        pages += 1
+        return page_read(path) is not False
+
     try:
+        if ON_A_MAC:
+            mac_scanner.scan(
+                scanner_id,
+                _MAC_SOURCE.get(source, mac_scanner.FLATBED),
+                gray,
+                dpi,
+                folder,
+                save_mac_file,
+            )
+            return pages
         if USES_SANE:
             sane.scan(scanner_id, _SANE_SOURCE.get(source, sane.FLATBED), gray, dpi, save_pixmap)
             return pages
@@ -237,6 +273,17 @@ def scan(scanner_id: str, source: str, look: str, dpi: int, folder: Path, page_r
     except Exception as error:
         raise _error(error, pages) from error
     return pages
+
+
+def _resize_file(path: Path, read_at: int, dpi: int) -> None:
+    import pymupdf
+
+    pix = pymupdf.Pixmap(str(path))
+    width = max(1, round(pix.width * dpi / read_at))
+    height = max(1, round(pix.height * dpi / read_at))
+    resized = pymupdf.Pixmap(pix, width, height, None)
+    resized.set_dpi(dpi, dpi)
+    resized.save(str(path))
 
 
 def _free(folder: Path, number: int, extension: str) -> Path:

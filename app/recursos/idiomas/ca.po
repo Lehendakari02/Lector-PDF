@@ -2444,10 +2444,6 @@ msgid "Con el modo lectura el papel se vuelve sepia, más cómodo para leer hora
 msgstr "Amb el mode lectura el paper es torna sèpia, més còmode per llegir hores."
 
 #: app/ui/help_topics.py
-msgid "Con el PDF abierto, «Reconocer texto» lo deja listo para buscar y subrayar."
-msgstr "Amb el PDF obert, «Reconèixer el text» el deixa a punt per cercar i subratllar."
-
-#: app/ui/help_topics.py
 msgid "Con el rotulador en la mano, doble clic resalta una palabra."
 msgstr "Amb el retolador a la mà, doble clic ressalta una paraula."
 
@@ -4098,7 +4094,6 @@ msgstr "A l'espai nou pots escriure i dibuixar els teus apunts."
 msgid "En el Mac, el programa se cambia solo si está en Aplicaciones. Si lo abres desde Descargas o desde el .dmg, la franja lleva a la página de descarga."
 msgstr "Al Mac, el programa es canvia sol només si és a Aplicacions. Si l'obres des de Baixades o des del .dmg, la franja porta a la pàgina de baixada."
 
-#: app/ui/help_topics.py
 #: app/ui/main_window.py
 msgid "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) o con la cámara del iPhone desde Finder, guárdalo como PDF y ábrelo aquí."
 msgstr "Al Mac, escaneja amb l'app «Captura d'Imatges» (a Aplicacions) o amb la càmera de l'iPhone des del Finder, desa-ho com a PDF i obre-ho aquí."
@@ -4611,10 +4606,6 @@ msgstr "Escàner"
 #: app/ui/help_topics.py
 msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas"
 msgstr "escàner scanner impressora multifunció alimentador doble cara digitalitzar paper fulls"
-
-#: app/ui/help_topics.py
-msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas captura de imagen iphone"
-msgstr "escàner scanner impressora multifunció alimentador doble cara digitalitzar paper fulls captura d'imatge iphone"
 
 #: app/ui/features.py
 #: app/ui/help_topics.py
@@ -7373,6 +7364,10 @@ msgstr "No es troba el fitxer «{0}»."
 #: app/ui/scan_dialog.py
 msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado (algunas marcas piden instalar su controlador para Linux). Después pulsa «Buscar»."
 msgstr "No es troba cap escàner. Comprova que està encès i connectat (algunes marques demanen instal·lar el seu controlador per a Linux). Després prem «Cercar»."
+
+#: app/ui/scan_dialog.py
+msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado, y que el Mac lo ve en Ajustes del Sistema → Impresoras y escáneres. Después pulsa «Buscar»."
+msgstr "No es troba cap escàner. Comprova que està encès i connectat, i que el Mac el veu a Configuració del Sistema → Impressores i escàners. Després prem «Cercar»."
 
 #: app/ui/scan_dialog.py
 msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado, y que tiene instalado su programa para Windows (el controlador del fabricante). Después pulsa «Buscar»."
@@ -10303,6 +10298,10 @@ msgstr "Si tens l'Office o el LibreOffice instal·lats, el Word antic, l'Excel i
 #: app/ui/help_topics.py
 msgid "Si tienes un programa de correo como Outlook o Thunderbird, se abre un correo nuevo con el PDF ya adjunto y el nombre del documento como asunto: escribe a quién y pulsa «Enviar» en tu correo."
 msgstr "Si tens un programa de correu com Outlook o Thunderbird, s'obre un correu nou amb el PDF ja adjunt i el nom del document com a assumpte: escriu a qui va i prem «Envia» al teu correu."
+
+#: app/ui/help_topics.py
+msgid "Si tu escáner no aparece, enciéndelo y pulsa «Buscar». Sirve cualquier escáner que el Mac vea en Ajustes del Sistema → Impresoras y escáneres, como con la app «Captura de Imagen»."
+msgstr "Si el teu escàner no apareix, encén-lo i prem «Cercar». Serveix qualsevol escàner que el Mac vegi a Configuració del Sistema → Impressores i escàners, com amb l'app «Captura d'Imatges»."
 
 #: app/ui/help_topics.py
 msgid "Si tu escáner no aparece, enciéndelo y pulsa «Buscar». Sirve cualquier escáner que funcione en Linux, como con «Escáner de documentos»; algunas marcas piden instalar antes su controlador para Linux."

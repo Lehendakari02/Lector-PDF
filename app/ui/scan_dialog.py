@@ -264,6 +264,14 @@ class ScanDialog(QDialog):
                 self.status.setText(
                     self.tr("Pon las hojas y pulsa «Escanear».") if not self.list.count() else ""
                 )
+            elif scanner.ON_A_MAC:
+                self.status.setText(
+                    self.tr(
+                        "No se encuentra ningún escáner. Comprueba que está encendido y "
+                        "conectado, y que el Mac lo ve en Ajustes del Sistema → Impresoras y "
+                        "escáneres. Después pulsa «Buscar»."
+                    )
+                )
             elif scanner.USES_SANE:
                 self.status.setText(
                     self.tr(

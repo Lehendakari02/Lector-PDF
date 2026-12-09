@@ -65,28 +65,6 @@ _FEATURES = {feature.id: feature for feature in FEATURES}
 # A function not built yet has no steps: the window says it is coming.
 ON_LINUX = sys.platform.startswith("linux")
 
-# On a Mac «Escanear» is not there yet (task 7.8): its help says how to scan.
-_SCAN_ON_A_MAC = (
-    (
-        QT_TRANSLATE_NOOP(
-            "Help",
-            "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) o con la "
-            "cámara del iPhone desde Finder, guárdalo como PDF y ábrelo aquí.",
-        ),
-    ),
-    (
-        QT_TRANSLATE_NOOP(
-            "Help",
-            "Con el PDF abierto, «Reconocer texto» lo deja listo para buscar y subrayar.",
-        ),
-    ),
-    QT_TRANSLATE_NOOP(
-        "Help",
-        "escáner scanner impresora multifunción alimentador doble cara digitalizar papel "
-        "hojas captura de imagen iphone",
-    ),
-)
-
 _SCAN_ON_WINDOWS = (
     (
         "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» "
@@ -110,6 +88,20 @@ _SCAN_ON_WINDOWS = (
         "con «Fax y Escáner de Windows».",
     ),
     "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas",
+)
+# On the Mac the same window, with ImageCaptureCore instead of WIA (task 7.8).
+_SCAN_ON_A_MAC = (
+    _SCAN_ON_WINDOWS[0],
+    (
+        *_SCAN_ON_WINDOWS[1][:-1],
+        QT_TRANSLATE_NOOP(
+            "Help",
+            "Si tu escáner no aparece, enciéndelo y pulsa «Buscar». Sirve cualquier escáner "
+            "que el Mac vea en Ajustes del Sistema → Impresoras y escáneres, como con la app "
+            "«Captura de Imagen».",
+        ),
+    ),
+    _SCAN_ON_WINDOWS[2],
 )
 # On Linux the same window, with SANE instead of WIA (task 7.8).
 _SCAN_ON_LINUX = (
