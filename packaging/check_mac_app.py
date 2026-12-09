@@ -13,7 +13,8 @@ Nobody on the project has a Mac, so the GitHub Mac does the steps of
    while open: the file arrives as a message from the system, not as an argument.
 5. Quits it the way the Dock and the menu do, and starts it again: the tabs of
    the last time come back.
-6. Checks the program wrote no errors in its error log.
+6. Pictures every screen (each mode, light and dark, Ajustes, the help).
+7. Checks the program wrote no errors in its error log.
 
 Screenshots of each step go to SCREENSHOT_FOLDER, for people to look at.
 The program keeps its data in the usual folder of the user that runs this:
@@ -156,8 +157,13 @@ def screenshot(folder: Path, name: str) -> None:
     if result.returncode != 0:
         print(f"No screenshot {name}: {result.stderr.strip()}")
         return
-    # Also in the log, small, for whoever can read the log but not download files.
-    small = folder / f"{name}.jpg"
+    print_picture(picture)
+
+
+def print_picture(picture: Path) -> None:
+    """In the log, small, for whoever can read the log but not download files."""
+    name = picture.stem
+    small = picture.with_suffix(".jpg")
     run(
         "sips",
         "-Z",
@@ -187,6 +193,27 @@ def quit_like_the_dock() -> None:
     except CheckFailed as problem:
         raise CheckFailed(f"{problem} osascript said: {result.stderr.strip()}") from None
     print("It ends with «Salir», as from the Dock.")
+
+
+def check_screens(shots: Path, document: Path) -> None:
+    """Every screen (each mode, Ajustes, the help…), pictured by the program."""
+    stored = json.loads(SETTINGS.read_text(encoding="utf-8")) if SETTINGS.is_file() else {}
+    stored["idioma"] = "es"  # GitHub's Mac speaks English; the pictures, in Spanish
+    SETTINGS.write_text(json.dumps(stored), encoding="utf-8")
+    folder = shots / "pantallas"
+    result = run(
+        str(INSTALLED / "Contents" / "MacOS" / "Papiro-PDF"),
+        "--screen-tour",
+        str(folder),
+        str(document),
+        timeout=WAIT_SECONDS * 3,
+    )
+    print(result.stdout + result.stderr)
+    if result.returncode != 0:
+        raise CheckFailed(f"The screen tour ended with code {result.returncode}.")
+    for picture in sorted(folder.glob("*.png")):
+        print_picture(picture)
+    print("Every screen pictured.")
 
 
 def check_error_log() -> None:
@@ -233,6 +260,7 @@ def main() -> int:
         screenshot(shots, "3-vuelven-las-pestanas")
         print("Started again, the tabs of the last time come back.")
         quit_like_the_dock()
+        check_screens(shots, first)
         check_error_log()
     except CheckFailed as problem:
         print(problem)

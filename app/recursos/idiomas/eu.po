@@ -970,6 +970,14 @@ msgstr "Hurbildu (Ctrl+gurpila)"
 msgid "Activarlo solo si uso un &lector de pantalla (NVDA, JAWS, Narrador)"
 msgstr "Aktibatu soilik &pantaila-irakurgailu bat erabiltzen badut (NVDA, JAWS, Narrador)"
 
+#: app/ui/settings_dialog.py
+msgid "Activarlo solo si uso un &lector de pantalla (Orca)"
+msgstr "Aktibatu soilik &pantaila-irakurgailu bat erabiltzen badut (Orca)"
+
+#: app/ui/settings_dialog.py
+msgid "Activarlo solo si uso un &lector de pantalla (VoiceOver)"
+msgstr "Aktibatu soilik &pantaila-irakurgailu bat erabiltzen badut (VoiceOver)"
+
 #: app/ui/help_topics.py
 msgid "Actualiza el programa con un clic."
 msgstr "Programa klik batez eguneratzen du."
@@ -2266,8 +2274,8 @@ msgid "Certificados instalados en Windows"
 msgstr "Windows-en instalatutako ziurtagiriak"
 
 #: app/ui/help_topics.py
-msgid "ciego accesibilidad nvda jaws narrador leer en voz cursor"
-msgstr "itsu irisgarritasun nvda jaws narrador ozen irakurri kurtsore"
+msgid "ciego accesibilidad nvda jaws narrador voiceover orca leer en voz cursor"
+msgstr "itsu irisgarritasun nvda jaws narrador voiceover orca ozen irakurri kurtsore"
 
 #: app/ui/settings_dialog.py
 msgid "Cierra sin preguntar y sin tocar el PDF. Los cambios se conservan {0} en Archivo → Recuperar cambios descartados."
@@ -2343,6 +2351,14 @@ msgstr "Sistema bezala ({0})"
 #: app/ui/main_window.py
 msgid "Como en Edge y Chrome (F7): moverse por el texto de la página con las flechas y seleccionar con Mayús. Lo usan NVDA y los demás lectores de pantalla para leer el documento."
 msgstr "Edge eta Chrome-n bezala (F7): orrialdeko testuan geziekin mugitu eta Maius-ekin hautatu. NVDAk eta beste pantaila-irakurgailuek erabiltzen dute dokumentua irakurtzeko."
+
+#: app/ui/main_window.py
+msgid "Como en Edge y Chrome (F7): moverse por el texto de la página con las flechas y seleccionar con Mayús. Lo usan Orca y los demás lectores de pantalla para leer el documento."
+msgstr "Edge eta Chrome-n bezala (F7): orrialdeko testuan geziekin mugitu eta Maius-ekin hautatu. Orcak eta beste pantaila-irakurgailuek erabiltzen dute dokumentua irakurtzeko."
+
+#: app/ui/main_window.py
+msgid "Como en Edge y Chrome (F7): moverse por el texto de la página con las flechas y seleccionar con Mayús. Lo usan VoiceOver y los demás lectores de pantalla para leer el documento."
+msgstr "Edge eta Chrome-n bezala (F7): orrialdeko testuan geziekin mugitu eta Maius-ekin hautatu. VoiceOverrek eta beste pantaila-irakurgailuek erabiltzen dute dokumentua irakurtzeko."
 
 #: app/ui/settings_dialog.py
 msgid "Como en Edge y Chrome: con las flechas te mueves por el texto de la página, con Mayús seleccionas (y con R lo resaltas). Pasar de la última línea lleva a la página siguiente."
@@ -3733,6 +3749,14 @@ msgstr "Programak PDFa nola zegoen gordetzen du ireki eta Gorde lehen aldiz saka
 #: app/ui/help_topics.py
 msgid "El programa lee el texto de las páginas a NVDA, JAWS o Narrador."
 msgstr "Programak orrialdeen testua irakurtzen die NVDA, JAWS edo Narradorri."
+
+#: app/ui/help_topics.py
+msgid "El programa lee el texto de las páginas a Orca."
+msgstr "Programak orrialdeen testua irakurtzen dio Orcari."
+
+#: app/ui/help_topics.py
+msgid "El programa lee el texto de las páginas a VoiceOver."
+msgstr "Programak orrialdeen testua irakurtzen dio VoiceOverri."
 
 #: app/ui/help_topics.py
 msgid "El programa lo recuerda para los documentos que abras después. Solo cambia lo que ves: el PDF no cambia."
@@ -6440,6 +6464,14 @@ msgstr "Koadro txikietan aukeratutako {0} orrialdeak"
 #: app/ui/help_topics.py
 msgid "Lector de pantalla (NVDA)"
 msgstr "Pantaila-irakurgailua (NVDA)"
+
+#: app/ui/help_topics.py
+msgid "Lector de pantalla (Orca)"
+msgstr "Pantaila-irakurgailua (Orca)"
+
+#: app/ui/help_topics.py
+msgid "Lector de pantalla (VoiceOver)"
+msgstr "Pantaila-irakurgailua (VoiceOver)"
 
 #: app/ui/help_topics.py
 msgid "Lee español e inglés: cada página en el idioma en que está escrita."
