@@ -1,9 +1,11 @@
 """Scanning from a scanner or a multifunction printer, to a PDF.
 
 The scanner is reached through WIA, the scanning part of Windows
-(``app.core.wia``). Sheets come from the glass (one at a time) or from the
-feeder (all the sheets in it, one side or both). Each page the scanner gives
-is then made ready here:
+(``app.core.wia``), on Linux through SANE (``app.core.sane``) and on the Mac
+through ImageCaptureCore (``app.core.mac_scanner``), task 7.8.
+Sheets come from the glass (one at a time) or from the feeder (all the
+sheets in it, one side or both). Each page the scanner gives is then made
+ready here:
 
 1. **Straightened**: a sheet put on slightly crooked gives slanted lines.
    The slant is measured in a small copy (the angle at which the dark dots
@@ -27,10 +29,11 @@ Everything here works on PyMuPDF pixmaps, never Qt (``app.core`` rule).
 
 import math
 import os
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from app.core import photo_scan, wia
+from app.core import mac_scanner, photo_scan, sane, wia
 from app.core.photo_scan import BLACK_WHITE, DOCUMENT, GRAY, LOOKS, PHOTO
 
 # Where the sheets come from.
@@ -39,6 +42,15 @@ FEEDER = "alimentador"
 BOTH_SIDES = "doble_cara"
 SOURCES = (GLASS, FEEDER, BOTH_SIDES)
 _WIA_SOURCE = {GLASS: wia.FLATBED, FEEDER: wia.FEEDER, BOTH_SIDES: wia.FEEDER | wia.DUPLEX}
+_SANE_SOURCE = {GLASS: sane.FLATBED, FEEDER: sane.FEEDER, BOTH_SIDES: sane.FEEDER | sane.DUPLEX}
+# SANE is the way on Linux (and the BSDs); never on Windows or the Mac.
+USES_SANE = sys.platform not in ("win32", "darwin")
+ON_A_MAC = sys.platform == "darwin"
+_MAC_SOURCE = {
+    GLASS: mac_scanner.FLATBED,
+    FEEDER: mac_scanner.FEEDER,
+    BOTH_SIDES: mac_scanner.FEEDER | mac_scanner.DUPLEX,
+}
 
 NORMAL_DPI = 200  # enough to read and to recognise the text, and small
 HIGH_DPI = 300  # for small print
@@ -48,7 +60,7 @@ TEST_SCANNER = "PAPIRO_PDF_TEST_SCANNER"  # a folder of pictures (see above)
 TEST_SCANNER_ID = "prueba"
 
 # Why a scan failed, for the window to say it in words.
-NOT_AVAILABLE = "no_disponible"  # no WIA in this Windows (or not Windows)
+NOT_AVAILABLE = "no_disponible"  # no WIA in this Windows, no SANE in this Linux
 NO_SCANNER = "no_esta"  # the scanner chosen is not connected now
 NO_PAPER = "sin_papel"
 JAMMED = "atasco"
@@ -74,6 +86,20 @@ _REASONS = {
     wia.NOT_REGISTERED: NOT_AVAILABLE,
     wia.INVALID_PROGID: NOT_AVAILABLE,
     wia.SERVICE_STOPPED: NOT_AVAILABLE,
+}
+# What the Mac was doing when it failed (its error codes are not documented).
+_MAC_STEPS = {"missing": NO_SCANNER, "open": OFF, "main": OTHER}
+_SANE_REASONS = {
+    sane.NO_DOCS: NO_PAPER,
+    sane.JAMMED: JAMMED,
+    sane.COVER_OPEN: NEEDS_HAND,
+    sane.DEVICE_BUSY: BUSY,
+    sane.HW_LOCKED: BUSY,
+    sane.WARMING_UP: WARMING_UP,
+    sane.IO_ERROR: OFF,
+    sane.NOT_FOUND: NO_SCANNER,
+    sane.INVAL: NO_SCANNER,  # what sane_open says of a scanner no longer there
+    sane.UNSUPPORTED: NOT_AVAILABLE,
 }
 
 MOST_SLANT = 5.0  # degrees: a sheet more crooked than this is not guessed at
@@ -119,11 +145,18 @@ def _test_folder() -> Path | None:
 
 
 def is_available() -> bool:
-    """Scanning can be tried here (Windows, or the made-up scanner)."""
-    return _test_folder() is not None or wia.is_available()
+    """Scanning can be tried here (Windows, a Linux with SANE, or the
+    made-up scanner)."""
+    if _test_folder() is not None:
+        return True
+    if ON_A_MAC:
+        return mac_scanner.is_available()
+    return sane.is_available() if USES_SANE else wia.is_available()
 
 
 def _sources_of(capabilities: int) -> tuple[str, ...]:
+    """The sources from what the scanner has (``wia`` and ``sane`` give it
+    with the same values)."""
     if not capabilities:
         return SOURCES  # not known: all of them are offered
     sources = []
@@ -141,16 +174,39 @@ def _error(error: Exception, pages: int = 0) -> ScanError:
         return error
     if isinstance(error, wia.ComError):
         return ScanError(_REASONS.get(error.code, OTHER), str(error), pages)
+    if isinstance(error, mac_scanner.MacScanError):
+        return ScanError(_MAC_STEPS.get(error.step, OTHER), str(error), pages)
+    if isinstance(error, sane.SaneError):
+        reason = _SANE_REASONS.get(error.status, OTHER)
+        if reason == NO_PAPER and pages:
+            reason = OTHER  # the feeder emptied is the normal end, so this is something else
+        return ScanError(reason, str(error), pages)
     return ScanError(OTHER, f"{type(error).__name__}: {error}", pages)
 
 
 def scanners() -> list[Scanner]:
     """The scanners connected now. May take some seconds (a scanner on the
     network is asked too): call it away from the window's thread. Raises
-    ScanError (NOT_AVAILABLE when this Windows cannot scan)."""
+    ScanError (NOT_AVAILABLE when this system cannot scan)."""
     folder = _test_folder()
     if folder is not None:
         return [Scanner(TEST_SCANNER_ID, "Escáner de prueba", SOURCES)]
+    if ON_A_MAC:
+        if not mac_scanner.is_available():
+            raise ScanError(NOT_AVAILABLE, "scanning needs ImageCaptureCore")
+        try:
+            found = mac_scanner.scanners()
+        except Exception as error:
+            raise _error(error) from error
+        return [Scanner(device, name, _sources_of(kinds)) for device, name, kinds in found]
+    if USES_SANE:
+        if not sane.is_available():
+            raise ScanError(NOT_AVAILABLE, "scanning needs SANE (libsane)")
+        try:
+            found = sane.scanners()
+        except Exception as error:
+            raise _error(error) from error
+        return [Scanner(device, name, _sources_of(kinds)) for device, name, kinds in found]
     if not wia.is_available():
         raise ScanError(NOT_AVAILABLE, "scanning needs Windows")
     try:
@@ -186,12 +242,50 @@ def scan(scanner_id: str, source: str, look: str, dpi: int, folder: Path, page_r
         pages += 1
         return page_read(path) is not False
 
+    def save_pixmap(pix) -> bool:
+        nonlocal pages
+        path = _free(folder, next(numbers), "png")
+        pix.save(str(path))
+        pages += 1
+        return page_read(path) is not False
+
+    def save_mac_file(path: Path, read_at: int) -> bool:
+        nonlocal pages
+        if read_at and read_at != dpi:  # as asked, so the paper keeps its size
+            _resize_file(path, read_at, dpi)
+        pages += 1
+        return page_read(path) is not False
+
     try:
+        if ON_A_MAC:
+            mac_scanner.scan(
+                scanner_id,
+                _MAC_SOURCE.get(source, mac_scanner.FLATBED),
+                gray,
+                dpi,
+                folder,
+                save_mac_file,
+            )
+            return pages
+        if USES_SANE:
+            sane.scan(scanner_id, _SANE_SOURCE.get(source, sane.FLATBED), gray, dpi, save_pixmap)
+            return pages
         with wia.com_thread():
             wia.scan(scanner_id, _WIA_SOURCE.get(source, wia.FLATBED), gray, dpi, save)
     except Exception as error:
         raise _error(error, pages) from error
     return pages
+
+
+def _resize_file(path: Path, read_at: int, dpi: int) -> None:
+    import pymupdf
+
+    pix = pymupdf.Pixmap(str(path))
+    width = max(1, round(pix.width * dpi / read_at))
+    height = max(1, round(pix.height * dpi / read_at))
+    resized = pymupdf.Pixmap(pix, width, height, None)
+    resized.set_dpi(dpi, dpi)
+    resized.save(str(path))
 
 
 def _free(folder: Path, number: int, extension: str) -> Path:

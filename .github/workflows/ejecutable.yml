@@ -267,6 +267,7 @@ jobs:
           python packaging/run_check.py "$exe" --check-ocr tests/ejemplos/escaneado.pdf Artículo
           python packaging/run_check.py "$exe" --check-symbols
           python packaging/run_check.py "$exe" --check-print tests/ejemplos/boe.pdf "$RUNNER_TEMP/impreso.pdf"
+          python packaging/run_check.py "$exe" --check-scanner-search
           models="$RUNNER_TEMP/modelos"
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/en-es.zip" "https://github.com/Lehendakari02/Papiro-PDF/releases/download/modelos-traduccion-1/traduccion-en-es.zip"
           mkdir -p "$models/en-es"
@@ -351,14 +352,21 @@ jobs:
             packaging/versiones-fijadas.txt
       # What Qt needs from the system to draw windows, plus a screen without a
       # monitor (Xvfb), a small window manager (Openbox) and the tools the
-      # checks use to close the window (wmctrl) and take screenshots (ImageMagick).
+      # checks use to close the window (wmctrl), press keys (xdotool) and take
+      # screenshots (ImageMagick). SANE brings a made-up scanner, "test", set
+      # here to give a grid from the whole glass (task 7.8).
       - name: Install what the system needs
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 \
             libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
             libxcb-xinerama0 libxcb-xkb1 libfontconfig1 libdbus-1-3 \
-            xvfb openbox wmctrl imagemagick libenchant-2-2 hunspell-es
+            xvfb openbox wmctrl xdotool imagemagick libenchant-2-2 hunspell-es libsane1
+          sane="$RUNNER_TEMP/sane"
+          mkdir -p "$sane"
+          echo test > "$sane/dll.conf"
+          printf '%s\n' 'number_of_devices 1' 'test-picture "Grid"' 'br_x 210.0' 'br_y 200.0' > "$sane/test.conf"
+          echo "SANE_CONFIG_DIR=$sane" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: python -m pip install -e ".[build]" -c packaging/versiones-fijadas.txt
 
@@ -421,6 +429,7 @@ jobs:
           python packaging/run_check.py "$exe" --check-ocr tests/ejemplos/escaneado.pdf Artículo
           python packaging/run_check.py "$exe" --check-symbols
           python packaging/run_check.py "$exe" --check-spelling
+          python packaging/run_check.py "$exe" --check-scanner "$RUNNER_TEMP/escaneado.pdf"
           python packaging/run_check.py "$exe" --check-print tests/ejemplos/boe.pdf "$RUNNER_TEMP/impreso.pdf"
           models="$RUNNER_TEMP/modelos"
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/en-es.zip" "https://github.com/Lehendakari02/Papiro-PDF/releases/download/modelos-traduccion-1/traduccion-en-es.zip"

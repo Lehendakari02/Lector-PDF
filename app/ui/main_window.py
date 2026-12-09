@@ -2202,16 +2202,16 @@ class MainWindow(QMainWindow):
         the pages of a new PDF, which is opened and, if wanted, has its text
         recognised so it can be searched."""
         if not scanner.is_available():
-            if sys.platform == "darwin":  # task 7.8: until the Mac has its own way
+            if sys.platform == "darwin":  # ImageCaptureCore missing (task 7.8)
                 why = self.tr(
                     "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) "
                     "o con la cámara del iPhone desde Finder, guárdalo como PDF y ábrelo "
                     "aquí."
                 )
-            else:  # Linux (task 7.6)
+            else:  # a Linux without SANE (task 7.8)
                 why = self.tr(
-                    "En Linux, escanea con «Escáner de documentos» (o el programa de escanear "
-                    "de tu sistema), guárdalo como PDF y ábrelo aquí."
+                    "Falta SANE, la pieza de Linux para los escáneres. Instala el paquete "
+                    "«libsane1» (o «sane-backends», según tu Linux) y vuelve a probar."
                 )
             self._show_problem(self.tr("No se puede escanear"), why)
             return False
@@ -2224,14 +2224,15 @@ class MainWindow(QMainWindow):
             pages, recognize = dialog.pages, dialog.recognize
             if not go_on or not pages:
                 return False
-            folder = Path(self.settings.get(SCAN_FOLDER_SETTING, "") or "")
-            if not str(folder) or not folder.is_dir():
-                folder = Path(
-                    QStandardPaths.writableLocation(
-                        QStandardPaths.StandardLocation.DocumentsLocation
-                    )
-                    or Path.home()
+            # (Path("") would be the folder the program was started from.)
+            stored = self.settings.get(SCAN_FOLDER_SETTING, "") or ""
+            folder = Path(stored) if stored else None
+            if folder is None or not folder.is_dir():
+                documents = QStandardPaths.writableLocation(
+                    QStandardPaths.StandardLocation.DocumentsLocation
                 )
+                # A Linux may have no «Documentos» folder: then the home one.
+                folder = Path(documents) if documents and Path(documents).is_dir() else Path.home()
             target = self._organize_target(
                 combine.free_name(folder / f"{self.tr('Escaneado')}.pdf"),
                 self.tr("Guardar el PDF escaneado como"),

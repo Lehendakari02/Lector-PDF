@@ -65,40 +65,6 @@ _FEATURES = {feature.id: feature for feature in FEATURES}
 # A function not built yet has no steps: the window says it is coming.
 ON_LINUX = sys.platform.startswith("linux")
 
-# On a Mac «Escanear» is not there yet (task 7.8): its help says how to scan.
-_SCAN_ON_A_MAC = (
-    (
-        QT_TRANSLATE_NOOP(
-            "Help",
-            "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) o con la "
-            "cámara del iPhone desde Finder, guárdalo como PDF y ábrelo aquí.",
-        ),
-    ),
-    (
-        QT_TRANSLATE_NOOP(
-            "Help",
-            "Con el PDF abierto, «Reconocer texto» lo deja listo para buscar y subrayar.",
-        ),
-    ),
-    QT_TRANSLATE_NOOP(
-        "Help",
-        "escáner scanner impresora multifunción alimentador doble cara digitalizar papel "
-        "hojas captura de imagen iphone",
-    ),
-)
-
-# On Linux too (task 7.6): the scanners of Linux (SANE) are reached another way.
-_SCAN_ON_LINUX = (
-    (
-        QT_TRANSLATE_NOOP(
-            "Help",
-            "En Linux, escanea con «Escáner de documentos» (o el programa de escanear de tu "
-            "sistema), guárdalo como PDF y ábrelo aquí.",
-        ),
-    ),
-    _SCAN_ON_A_MAC[1],
-    _SCAN_ON_A_MAC[2],
-)
 _SCAN_ON_WINDOWS = (
     (
         "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» "
@@ -122,6 +88,34 @@ _SCAN_ON_WINDOWS = (
         "con «Fax y Escáner de Windows».",
     ),
     "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas",
+)
+# On the Mac the same window, with ImageCaptureCore instead of WIA (task 7.8).
+_SCAN_ON_A_MAC = (
+    _SCAN_ON_WINDOWS[0],
+    (
+        *_SCAN_ON_WINDOWS[1][:-1],
+        QT_TRANSLATE_NOOP(
+            "Help",
+            "Si tu escáner no aparece, enciéndelo y pulsa «Buscar». Sirve cualquier escáner "
+            "que el Mac vea en Ajustes del Sistema → Impresoras y escáneres, como con la app "
+            "«Captura de Imagen».",
+        ),
+    ),
+    _SCAN_ON_WINDOWS[2],
+)
+# On Linux the same window, with SANE instead of WIA (task 7.8).
+_SCAN_ON_LINUX = (
+    _SCAN_ON_WINDOWS[0],
+    (
+        *_SCAN_ON_WINDOWS[1][:-1],
+        QT_TRANSLATE_NOOP(
+            "Help",
+            "Si tu escáner no aparece, enciéndelo y pulsa «Buscar». Sirve cualquier escáner "
+            "que funcione en Linux, como con «Escáner de documentos»; algunas marcas piden "
+            "instalar antes su controlador para Linux.",
+        ),
+    ),
+    _SCAN_ON_WINDOWS[2],
 )
 # Both kept for the catalogs (tools/idiomas.py), whatever system makes them.
 SCAN_TEXTS = tuple(

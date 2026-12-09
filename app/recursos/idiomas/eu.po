@@ -2444,10 +2444,6 @@ msgid "Con el modo lectura el papel se vuelve sepia, más cómodo para leer hora
 msgstr "Irakurketa moduarekin papera sepia bihurtzen da, ordu askoz irakurtzeko erosoagoa."
 
 #: app/ui/help_topics.py
-msgid "Con el PDF abierto, «Reconocer texto» lo deja listo para buscar y subrayar."
-msgstr "PDFa irekita, «Ezagutu testua» aukerak bilatzeko eta azpimarratzeko prest uzten du."
-
-#: app/ui/help_topics.py
 msgid "Con el rotulador en la mano, doble clic resalta una palabra."
 msgstr "Errotuladorea eskuan, klik bikoitzak hitz bat nabarmentzen du."
 
@@ -4098,7 +4094,6 @@ msgstr "Leku berrian zure apunteak idatzi eta marraztu ditzakezu."
 msgid "En el Mac, el programa se cambia solo si está en Aplicaciones. Si lo abres desde Descargas o desde el .dmg, la franja lleva a la página de descarga."
 msgstr "Mac-ean, programa berez aldatzen da Aplikazioak karpetan badago bakarrik. Deskargak karpetatik edo .dmg-tik irekitzen baduzu, marrak deskargaren orrira eramaten zaitu."
 
-#: app/ui/help_topics.py
 #: app/ui/main_window.py
 msgid "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) o con la cámara del iPhone desde Finder, guárdalo como PDF y ábrelo aquí."
 msgstr "Mac-ean, eskaneatu «Irudi-kaptura» aplikazioarekin (Aplikazioak karpetan) edo iPhone-aren kamerarekin Finder-etik, gorde PDF gisa eta ireki hemen."
@@ -4170,11 +4165,6 @@ msgstr "Linuxen ziurtagiri-fitxategi batekin sinatzen da. Zure ziurtagiria Firef
 #: app/ui/help_topics.py
 msgid "En Linux, el programa se cambia solo si puedes cambiar su archivo .AppImage (por ejemplo, si está en tu carpeta personal)."
 msgstr "Linuxen, programa berez aldatzen da bere .AppImage fitxategia alda dezakezun bakarrik (adibidez, zure karpeta pertsonalean badago)."
-
-#: app/ui/help_topics.py
-#: app/ui/main_window.py
-msgid "En Linux, escanea con «Escáner de documentos» (o el programa de escanear de tu sistema), guárdalo como PDF y ábrelo aquí."
-msgstr "Linuxen, eskaneatu «Dokumentu-eskanerra» aplikazioarekin (edo zure sistemako eskaneatzeko programarekin), gorde PDF gisa eta ireki hemen."
 
 #: app/ui/main_window.py
 msgid "En lo seleccionado no hay texto que copiar."
@@ -4617,10 +4607,6 @@ msgstr "Eskanerra"
 msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas"
 msgstr "eskaner scanner inprimagailu funtzio anitzeko elikagailu bi alde digitalizatu paper orri"
 
-#: app/ui/help_topics.py
-msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas captura de imagen iphone"
-msgstr "eskaner scanner inprimagailu funtzio anitzeko elikagailu bi alde digitalizatu paper orri irudi-kaptura iphone"
-
 #: app/ui/features.py
 #: app/ui/help_topics.py
 msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar wia papel"
@@ -4956,6 +4942,11 @@ msgstr "Ingelesaren hizkuntza-fitxategia falta da. Instalatu berriro programa."
 #: app/ui/settings_dialog.py
 msgid "Falta el diccionario de español. Se añade instalando el paquete «hunspell-es» (en Ubuntu, también con el idioma español)."
 msgstr "Gaztelaniazko hiztegia falta da. «hunspell-es» paketea instalatuta gehitzen da (Ubuntun, gaztelania hizkuntzarekin ere bai)."
+
+#: app/ui/main_window.py
+#: app/ui/scan_dialog.py
+msgid "Falta SANE, la pieza de Linux para los escáneres. Instala el paquete «libsane1» (o «sane-backends», según tu Linux) y vuelve a probar."
+msgstr "SANE falta da, Linuxen eskanerretarako pieza. Instalatu «libsane1» paketea (edo «sane-backends», zure Linuxen arabera) eta saiatu berriro."
 
 #: app/ui/help_topics.py
 msgid "Faltas de ortografía"
@@ -7369,6 +7360,14 @@ msgstr "Ez da ezer ezabatzen: hor jarraitzen dute eta berdin gordetzen dira."
 #: app/ui/main_window.py
 msgid "No se encuentra el archivo «{0}»."
 msgstr "Ez da aurkitzen «{0}» fitxategia."
+
+#: app/ui/scan_dialog.py
+msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado (algunas marcas piden instalar su controlador para Linux). Después pulsa «Buscar»."
+msgstr "Ez da eskanerrik aurkitu. Egiaztatu piztuta eta konektatuta dagoela (marka batzuek Linuxerako beren kontrolatzailea instalatzeko eskatzen dute). Gero sakatu «Bilatu»."
+
+#: app/ui/scan_dialog.py
+msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado, y que el Mac lo ve en Ajustes del Sistema → Impresoras y escáneres. Después pulsa «Buscar»."
+msgstr "Ez da eskanerrik aurkitu. Egiaztatu piztuta eta konektatuta dagoela, eta Mac-ak Sistemaren ezarpenak → Inprimagailuak eta eskanerrak atalean ikusten duela. Gero sakatu «Bilatu»."
 
 #: app/ui/scan_dialog.py
 msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado, y que tiene instalado su programa para Windows (el controlador del fabricante). Después pulsa «Buscar»."
@@ -10299,6 +10298,14 @@ msgstr "Office edo LibreOffice instalatuta badituzu, Word zaharra, Excel eta Pow
 #: app/ui/help_topics.py
 msgid "Si tienes un programa de correo como Outlook o Thunderbird, se abre un correo nuevo con el PDF ya adjunto y el nombre del documento como asunto: escribe a quién y pulsa «Enviar» en tu correo."
 msgstr "Outlook edo Thunderbird bezalako posta-programa bat baduzu, mezu berri bat irekitzen da PDFa erantsita eta dokumentuaren izena gai gisa: idatzi norentzat den eta sakatu «Bidali» zure postan."
+
+#: app/ui/help_topics.py
+msgid "Si tu escáner no aparece, enciéndelo y pulsa «Buscar». Sirve cualquier escáner que el Mac vea en Ajustes del Sistema → Impresoras y escáneres, como con la app «Captura de Imagen»."
+msgstr "Zure eskanerra agertzen ez bada, piztu eta sakatu «Bilatu». Mac-ak Sistemaren ezarpenak → Inprimagailuak eta eskanerrak atalean ikusten duen edozein eskanerrek balio du, «Irudi-kaptura» aplikazioarekin bezala."
+
+#: app/ui/help_topics.py
+msgid "Si tu escáner no aparece, enciéndelo y pulsa «Buscar». Sirve cualquier escáner que funcione en Linux, como con «Escáner de documentos»; algunas marcas piden instalar antes su controlador para Linux."
+msgstr "Zure eskanerra agertzen ez bada, piztu eta sakatu «Bilatu». Linuxen dabilen edozein eskanerrek balio du, «Dokumentu-eskanerra»rekin bezala; marka batzuek lehenago Linuxerako beren kontrolatzailea instalatzeko eskatzen dute."
 
 #: app/ui/help_topics.py
 msgid "Si tu escáner no aparece, instala su programa para Windows (el controlador del fabricante), enciéndelo y pulsa «Buscar». Sirve cualquier escáner que funcione con «Fax y Escáner de Windows»."

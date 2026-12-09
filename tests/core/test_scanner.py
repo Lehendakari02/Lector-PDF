@@ -197,8 +197,11 @@ def test_the_sources_offered_are_the_ones_the_scanner_has():
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="checks the answer outside Windows")
-def test_outside_windows_it_says_so_instead_of_failing_badly(monkeypatch):
+def test_without_a_way_to_scan_it_says_so_instead_of_failing_badly(monkeypatch):
+    # A Mac, or a Linux without SANE.
     monkeypatch.delenv(scanner.TEST_SCANNER, raising=False)
+    monkeypatch.setattr(scanner.sane, "is_available", lambda: False)
+    monkeypatch.setattr(scanner.mac_scanner, "is_available", lambda: False)
     assert not scanner.is_available()
     with pytest.raises(ScanError) as caught:
         scanner.scanners()

@@ -14,6 +14,9 @@ steps that need no hands:
 4. Checks the program wrote no errors in its error log.
 5. «Actualizar ahora»: this AppImage, run as the new version, takes the
    place of an old one, keeps the old one aside and the result starts.
+6. «Escanear» (task 7.8), when SANE has a scanner (on GitHub, the made-up
+   "test" scanner of SANE): opens the window with keys (``xdotool``), scans
+   a sheet from the glass and makes the PDF, which opens in a tab.
 
 The program keeps its data under a home folder made for the check.
 Screenshots of each step go to SCREENSHOT_FOLDER, for people to look at.
@@ -44,6 +47,7 @@ class Program:
     def __init__(self, appimage: Path) -> None:
         self.appimage = appimage
         home = Path(tempfile.mkdtemp(prefix="papiro-home-"))
+        self.home = home
         # As on a Linux in Spanish: the screenshots are for people who read it.
         self.environment = {
             **os.environ,
@@ -127,6 +131,55 @@ def screenshot(folder: Path, name: str) -> None:
         print(f"=== end {name} ===")
 
 
+def keys(*steps: str) -> None:
+    """Keys to the window that has the focus (``xdotool``)."""
+    for step in steps:
+        if step.startswith("type:"):
+            run("xdotool", "type", "--delay", "60", step[5:])
+        else:
+            run("xdotool", "key", step)
+        time.sleep(0.8)
+
+
+def window_open(title: str) -> bool:
+    return bool(run("xdotool", "search", "--name", f"^{title}$").stdout.strip())
+
+
+def check_scan(program: Program, shots: Path) -> None:
+    """«Escanear» from the feature search, one sheet from the glass, «Crear
+    PDF», and the name offered in the save window: the PDF opens."""
+    found = run("xdotool", "search", "--name", WINDOW_TITLE).stdout.split()
+    if not found:
+        raise CheckFailed("No window to scan from.")
+    run("xdotool", "windowactivate", "--sync", found[-1])
+    keys("ctrl+k", "type:Escanear", "Return")
+    wait_until(lambda: window_open("Escanear"), "the window «Escanear»", 30)
+    time.sleep(5)  # it looks for the scanners
+    screenshot(shots, "4-escanear")
+    keys("Return")  # «Escanear», the button ready
+    time.sleep(8)
+    screenshot(shots, "5-hoja-escaneada")
+    keys("Return")  # «Crear PDF»
+    time.sleep(3)
+    screenshot(shots, "6-guardar-como")
+    keys("Return")  # the name offered in the save window
+    made: list[Path] = []
+
+    def pdf_made() -> bool:
+        made[:] = sorted(program.home.rglob("Escaneado*.pdf"))
+        return bool(made)
+
+    wait_until(pdf_made, "the scanned PDF", 60)
+    time.sleep(6)  # it opens and its text is looked for
+    screenshot(shots, "7-pdf-escaneado")
+    keys("ctrl+s")  # its recognised text, saved: closing asks nothing
+    time.sleep(2)
+    if window_open("El documento está en una carpeta temporal"):  # the home of the check
+        keys("Tab", "Return")  # «Guardar aquí de todos modos»
+        time.sleep(3)
+    print(f"It scans a sheet into {made[0].name}.")
+
+
 def check_update(appimage: Path) -> None:
     home = Path(tempfile.mkdtemp(prefix="papiro-home-"))
     environment = {**os.environ, "HOME": str(home)}
@@ -188,6 +241,8 @@ def main() -> int:
             raise CheckFailed(f"The tabs of the last time did not come back: {program.open_tabs()}")
         screenshot(shots, "3-vuelven-las-pestanas")
         print("Started again, the tabs of the last time come back.")
+        if os.environ.get("SANE_CONFIG_DIR"):
+            check_scan(program, shots)
         program.close_window()
 
         if program.error_log.is_file() and program.error_log.read_text(encoding="utf-8").strip():

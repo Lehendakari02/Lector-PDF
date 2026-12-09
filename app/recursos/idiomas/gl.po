@@ -2444,10 +2444,6 @@ msgid "Con el modo lectura el papel se vuelve sepia, más cómodo para leer hora
 msgstr "Co modo lectura o papel vólvese sepia, máis cómodo para ler horas."
 
 #: app/ui/help_topics.py
-msgid "Con el PDF abierto, «Reconocer texto» lo deja listo para buscar y subrayar."
-msgstr "Co PDF aberto, «Recoñecer texto» déixao listo para buscar e subliñar."
-
-#: app/ui/help_topics.py
 msgid "Con el rotulador en la mano, doble clic resalta una palabra."
 msgstr "Co rotulador na man, dobre clic resalta unha palabra."
 
@@ -4098,7 +4094,6 @@ msgstr "No espazo novo podes escribir e debuxar os teus apuntamentos."
 msgid "En el Mac, el programa se cambia solo si está en Aplicaciones. Si lo abres desde Descargas o desde el .dmg, la franja lleva a la página de descarga."
 msgstr "No Mac, o programa cámbiase só se está en Aplicacións. Se o abres desde Descargas ou desde o .dmg, a franxa leva á páxina de descarga."
 
-#: app/ui/help_topics.py
 #: app/ui/main_window.py
 msgid "En el Mac, escanea con la app «Captura de Imagen» (en Aplicaciones) o con la cámara del iPhone desde Finder, guárdalo como PDF y ábrelo aquí."
 msgstr "No Mac, escanea coa app «Captura de imaxes» (en Aplicacións) ou coa cámara do iPhone desde o Finder, gárdao como PDF e ábreo aquí."
@@ -4170,11 +4165,6 @@ msgstr "En Linux asínase cun ficheiro de certificado. Se o teu certificado est�
 #: app/ui/help_topics.py
 msgid "En Linux, el programa se cambia solo si puedes cambiar su archivo .AppImage (por ejemplo, si está en tu carpeta personal)."
 msgstr "En Linux, o programa cámbiase só se podes cambiar o seu ficheiro .AppImage (por exemplo, se está no teu cartafol persoal)."
-
-#: app/ui/help_topics.py
-#: app/ui/main_window.py
-msgid "En Linux, escanea con «Escáner de documentos» (o el programa de escanear de tu sistema), guárdalo como PDF y ábrelo aquí."
-msgstr "En Linux, escanea con «Escáner de documentos» (ou o programa de escanear do teu sistema), gárdao como PDF e ábreo aquí."
 
 #: app/ui/main_window.py
 msgid "En lo seleccionado no hay texto que copiar."
@@ -4617,10 +4607,6 @@ msgstr "Escáner"
 msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas"
 msgstr "escáner scanner impresora multifunción alimentador dobre cara dixitalizar papel follas"
 
-#: app/ui/help_topics.py
-msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar papel hojas captura de imagen iphone"
-msgstr "escáner scanner impresora multifunción alimentador dobre cara dixitalizar papel follas captura de imaxe iphone"
-
 #: app/ui/features.py
 #: app/ui/help_topics.py
 msgid "escáner scanner impresora multifunción alimentador doble cara digitalizar wia papel"
@@ -4956,6 +4942,11 @@ msgstr "Falta o ficheiro do idioma inglés. Volve instalar o programa."
 #: app/ui/settings_dialog.py
 msgid "Falta el diccionario de español. Se añade instalando el paquete «hunspell-es» (en Ubuntu, también con el idioma español)."
 msgstr "Falta o dicionario de español. Engádese instalando o paquete «hunspell-es» (en Ubuntu, tamén co idioma español)."
+
+#: app/ui/main_window.py
+#: app/ui/scan_dialog.py
+msgid "Falta SANE, la pieza de Linux para los escáneres. Instala el paquete «libsane1» (o «sane-backends», según tu Linux) y vuelve a probar."
+msgstr "Falta SANE, a peza de Linux para os escáneres. Instala o paquete «libsane1» (ou «sane-backends», segundo o teu Linux) e volve probar."
 
 #: app/ui/help_topics.py
 msgid "Faltas de ortografía"
@@ -7369,6 +7360,14 @@ msgstr "Non se borra nada: seguen aí e gárdanse igual."
 #: app/ui/main_window.py
 msgid "No se encuentra el archivo «{0}»."
 msgstr "Non se atopa o arquivo «{0}»."
+
+#: app/ui/scan_dialog.py
+msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado (algunas marcas piden instalar su controlador para Linux). Después pulsa «Buscar»."
+msgstr "Non se atopa ningún escáner. Comproba que está aceso e conectado (algunhas marcas piden instalar o seu controlador para Linux). Despois preme «Buscar»."
+
+#: app/ui/scan_dialog.py
+msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado, y que el Mac lo ve en Ajustes del Sistema → Impresoras y escáneres. Después pulsa «Buscar»."
+msgstr "Non se atopa ningún escáner. Comproba que está aceso e conectado, e que o Mac o ve en Axustes do Sistema → Impresoras e escáneres. Despois preme «Buscar»."
 
 #: app/ui/scan_dialog.py
 msgid "No se encuentra ningún escáner. Comprueba que está encendido y conectado, y que tiene instalado su programa para Windows (el controlador del fabricante). Después pulsa «Buscar»."
@@ -10299,6 +10298,14 @@ msgstr "Se tes Office ou LibreOffice instalados, o Word antigo, o Excel e o Powe
 #: app/ui/help_topics.py
 msgid "Si tienes un programa de correo como Outlook o Thunderbird, se abre un correo nuevo con el PDF ya adjunto y el nombre del documento como asunto: escribe a quién y pulsa «Enviar» en tu correo."
 msgstr "Se tes un programa de correo como Outlook ou Thunderbird, ábrese un correo novo co PDF xa anexo e o nome do documento como asunto: escribe a quen vai e preme «Enviar» no teu correo."
+
+#: app/ui/help_topics.py
+msgid "Si tu escáner no aparece, enciéndelo y pulsa «Buscar». Sirve cualquier escáner que el Mac vea en Ajustes del Sistema → Impresoras y escáneres, como con la app «Captura de Imagen»."
+msgstr "Se o teu escáner non aparece, acéndeo e preme «Buscar». Serve calquera escáner que o Mac vexa en Axustes do Sistema → Impresoras e escáneres, como coa app «Captura de imaxes»."
+
+#: app/ui/help_topics.py
+msgid "Si tu escáner no aparece, enciéndelo y pulsa «Buscar». Sirve cualquier escáner que funcione en Linux, como con «Escáner de documentos»; algunas marcas piden instalar antes su controlador para Linux."
+msgstr "Se o teu escáner non aparece, acéndeo e preme «Buscar». Serve calquera escáner que funcione en Linux, como co «Escáner de documentos»; algunhas marcas piden instalar antes o seu controlador para Linux."
 
 #: app/ui/help_topics.py
 msgid "Si tu escáner no aparece, instala su programa para Windows (el controlador del fabricante), enciéndelo y pulsa «Buscar». Sirve cualquier escáner que funcione con «Fax y Escáner de Windows»."
