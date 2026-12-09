@@ -474,34 +474,26 @@ def test_unknown_authorities_and_broken_signatures_are_told_apart(qt_app):
 
 
 @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux asks the PIN itself")
-def test_on_linux_the_window_asks_the_pin_of_the_card(window, qt_app):
-    from PySide6.QtCore import QTimer
+def test_on_linux_the_window_asks_the_pin_of_the_card(window, monkeypatch):
     from PySide6.QtWidgets import QInputDialog, QLineEdit
 
     from app.core import linux_card
 
     assert linux_card.ask_pin == window._ask_card_pin
     seen = {}
+    typed = {"pin": "1234", "ok": True}
 
-    def type_pin(pin, press_ok=True):
-        # The window open now (not an old one), once it shows.
-        shown = [
-            w
-            for w in qt_app.topLevelWidgets()
-            if isinstance(w, QInputDialog) and w.isVisible() and "JUAN" in w.labelText()
-        ]
-        if not shown:
-            QTimer.singleShot(20, lambda: type_pin(pin, press_ok))
-            return
-        dialog = shown[0]
-        seen["hidden"] = dialog.findChild(QLineEdit).echoMode() == QLineEdit.EchoMode.Password
+    def answer(dialog):  # instead of waiting for a person
+        seen["hidden"] = dialog.textEchoMode() == QLineEdit.EchoMode.Password
         seen["text"] = dialog.labelText()
-        dialog.setTextValue(pin)
-        dialog.accept() if press_ok else dialog.reject()
+        dialog.setTextValue(typed["pin"])
+        return int(typed["ok"])
 
-    QTimer.singleShot(0, lambda: type_pin("1234"))
+    monkeypatch.setattr(QInputDialog, "exec", answer)
     assert window._ask_card_pin("JUAN ESPAÑOL (FIRMA)", False) == "1234"
     assert seen["hidden"] and "JUAN ESPAÑOL (FIRMA)" in seen["text"]
-    QTimer.singleShot(0, lambda: type_pin("1234", press_ok=False))
+    typed["ok"] = False
     assert window._ask_card_pin("JUAN ESPAÑOL (FIRMA)", True) is None
-    assert "último intento" in seen["text"]
+    assert seen["text"].count("\n\n") == 1  # the warning of the last try
+    typed.update(ok=True, pin="")
+    assert window._ask_card_pin("JUAN ESPAÑOL (FIRMA)", False) is None
