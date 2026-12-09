@@ -1,7 +1,7 @@
 """Hidden option of the automatic builds: ``--screen-tour FOLDER PDF``.
 
 The program takes a picture of each of its screens (every mode, every tab of
-Ajustes, the help, «Acerca de»), light and dark, and quits. It is how the
+Ajustes, the help, «Acerca de», the start screen), light and dark, and quits. It is how the
 versions nobody can try by hand (Mac, Linux) are looked at screen by screen on
 GitHub. The pictures are taken by the program itself: on GitHub's Mac no other
 program may press keys or capture the screen.
@@ -58,6 +58,13 @@ def _screens(window, folder: Path) -> Iterator[int]:
         yield PAUSE_MS
         save(about, folder, "acerca-de")
         about.close()
+    # Last, the start screen (no document open), with its keys.
+    window.set_theme(Theme.LIGHT, remember=False)
+    window.set_mode(MODES[0])
+    while window.document_tabs.count():
+        window.close_document(0, ask=False)
+    yield PAUSE_MS
+    save(window, folder, "inicio")
     window.set_theme(Theme.SYSTEM, remember=False)
 
 

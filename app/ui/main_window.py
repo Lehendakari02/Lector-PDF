@@ -4179,7 +4179,7 @@ class MainWindow(QMainWindow):
                 ("F1", self.tr("Ayuda: qué sabe hacer el programa y cómo")),
             )
         ):
-            key = QLabel(keys)
+            key = QLabel(i18n.mac_keys(keys) if i18n.MAC_KEYS else keys)
             key.setObjectName("keyCap")
             key.setAlignment(Qt.AlignmentFlag.AlignCenter)
             text = QLabel(what)

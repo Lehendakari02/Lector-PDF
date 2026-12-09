@@ -92,6 +92,7 @@ _MAC_ORDER = "⌃⌥⇧⌘"  # the order Apple writes them in
 _MODIFIER = "|".join(_MAC_SYMBOLS)
 _COMBINATION = re.compile(rf"(?<![\w+])((?:(?:{_MODIFIER})\+)+)(\+|[^\s+),.;:»”]+)")
 _LONE_MODIFIER = re.compile(rf"\b({_MODIFIER})\b")
+_HELP_KEY = re.compile(r"(?<![\w+])F1\b")
 
 
 def _mac_combination(match: re.Match) -> str:
@@ -108,7 +109,9 @@ def _mac_combination(match: re.Match) -> str:
 
 def mac_keys(text: str) -> str:
     """``text`` with its keys written as a Mac writes them: «Ctrl+Mayús+S» is
-    «⇧⌘S», «Ctrl+Tab» is «⌃Tab» and a lone «Ctrl» is «⌘»."""
+    «⇧⌘S», «Ctrl+Tab» is «⌃Tab», a lone «Ctrl» is «⌘» and the help, «F1», is
+    «⌘?» (F1 works too, but a Mac keyboard needs fn for it)."""
+    text = _HELP_KEY.sub("⌘?", text)
     if "+" not in text and not _LONE_MODIFIER.search(text):
         return text
     text = _COMBINATION.sub(_mac_combination, text)
