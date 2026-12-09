@@ -920,6 +920,13 @@ _HOW: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
             if ON_LINUX
             else QT_TRANSLATE_NOOP(
                 "Help",
+                "Con DNIe en un Mac: instala OpenSC (de opensc-project.org) la primera vez; "
+                "después mete la tarjeta en el lector y pulsa «Actualizar» en la ventana del "
+                "certificado. El PIN lo pide el Mac.",
+            )
+            if sys.platform == "darwin"
+            else QT_TRANSLATE_NOOP(
+                "Help",
                 "Con DNIe: mete la tarjeta en el lector y pulsa «Actualizar» en la ventana "
                 "del certificado.",
             ),

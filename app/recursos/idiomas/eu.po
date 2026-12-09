@@ -2408,6 +2408,10 @@ msgid "Con contraseña"
 msgstr "Pasahitzarekin"
 
 #: app/ui/help_topics.py
+msgid "Con DNIe en un Mac: instala OpenSC (de opensc-project.org) la primera vez; después mete la tarjeta en el lector y pulsa «Actualizar» en la ventana del certificado. El PIN lo pide el Mac."
+msgstr "NANearekin Mac batean: instalatu OpenSC (opensc-project.org gunetik) lehen aldian; gero sartu txartela irakurgailuan eta sakatu «Eguneratu» ziurtagiriaren leihoan. PINa Mac-ak eskatzen du."
+
+#: app/ui/help_topics.py
 msgid "Con DNIe: mete la tarjeta en el lector y pulsa «Actualizar» en la ventana del certificado."
 msgstr "NANerekin: sartu txartela irakurgailuan eta sakatu «Eguneratu» ziurtagiriaren leihoan."
 

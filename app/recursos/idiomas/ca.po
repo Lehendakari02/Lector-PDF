@@ -2408,6 +2408,10 @@ msgid "Con contraseña"
 msgstr "Amb contrasenya"
 
 #: app/ui/help_topics.py
+msgid "Con DNIe en un Mac: instala OpenSC (de opensc-project.org) la primera vez; después mete la tarjeta en el lector y pulsa «Actualizar» en la ventana del certificado. El PIN lo pide el Mac."
+msgstr "Amb el DNIe en un Mac: instal·la OpenSC (d'opensc-project.org) la primera vegada; després posa la targeta al lector i prem «Actualitzar» a la finestra del certificat. El PIN el demana el Mac."
+
+#: app/ui/help_topics.py
 msgid "Con DNIe: mete la tarjeta en el lector y pulsa «Actualizar» en la ventana del certificado."
 msgstr "Amb el DNIe: posa la targeta al lector i prem «Actualitzar» a la finestra del certificat."
 
