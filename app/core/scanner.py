@@ -192,6 +192,8 @@ def scanners() -> list[Scanner]:
     if folder is not None:
         return [Scanner(TEST_SCANNER_ID, "Escáner de prueba", SOURCES)]
     if ON_A_MAC:
+        if not mac_scanner.is_available():
+            raise ScanError(NOT_AVAILABLE, "scanning needs ImageCaptureCore")
         try:
             found = mac_scanner.scanners()
         except Exception as error:
