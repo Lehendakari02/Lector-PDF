@@ -48,6 +48,7 @@ def describe_certificate(certificate: StoreCertificate, tr=str) -> str:
 
 
 ON_A_MAC = sys.platform == "darwin"  # the Keychain instead of the store of Windows
+ON_LINUX = sys.platform.startswith("linux")  # the cards, with OpenSC (task 7.6)
 
 
 class CertificateDialog(QDialog):
@@ -159,6 +160,11 @@ class CertificateDialog(QDialog):
                 )
                 if ON_A_MAC
                 else self.tr(
+                    "Elige el certificado con el que quieres firmar. Al firmar, el programa "
+                    "te pedirá el PIN de la tarjeta: solo va a la tarjeta y no se guarda."
+                )
+                if ON_LINUX
+                else self.tr(
                     "Elige el certificado con el que quieres firmar. Si está protegido, "
                     "Windows te pedirá su contraseña o PIN; el programa nunca la ve."
                 )
@@ -170,6 +176,11 @@ class CertificateDialog(QDialog):
                         "que termine; el PIN lo pide el Mac."
                     )
                     if ON_A_MAC
+                    else self.tr(
+                        "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta "
+                        "que termine."
+                    )
+                    if ON_LINUX
                     else self.tr(
                         "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta "
                         "que termine; el PIN lo pide Windows."
@@ -185,6 +196,12 @@ class CertificateDialog(QDialog):
                 )
                 if ON_A_MAC
                 else self.tr(
+                    "No hay ninguna tarjeta con certificado en el lector. Si usas el DNIe u "
+                    "otra tarjeta, métela en el lector y pulsa «Actualizar». También puedes "
+                    "firmar con un archivo de certificado (.p12 o .pfx)."
+                )
+                if ON_LINUX
+                else self.tr(
                     "No hay ningún certificado con clave instalado en Windows. Si usas el DNIe "
                     "u otra tarjeta, métela en el lector y pulsa «Actualizar». También puedes "
                     "firmar con un archivo de certificado (.p12 o .pfx)."
@@ -194,7 +211,8 @@ class CertificateDialog(QDialog):
             text = self.tr(
                 "Aquí se firma con un archivo de certificado (.p12 o .pfx). Si tu "
                 "certificado está en Firefox o en Chrome, expórtalo desde allí como copia "
-                "de seguridad."
+                "de seguridad. Para firmar con el DNIe u otra tarjeta, instala OpenSC (el "
+                "paquete «opensc») y vuelve a abrir esta ventana."
             )
         self.explanation.setText(text)
         usable = [row for row, certificate in enumerate(certificates) if certificate.usable]

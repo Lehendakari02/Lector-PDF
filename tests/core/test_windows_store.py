@@ -53,7 +53,13 @@ def test_describe_tells_expired_and_not_for_signing():
 @pytest.mark.skipif(
     sys.platform in ("win32", "darwin"), reason="checks the answer where there is no store"
 )
-def test_outside_windows_it_says_so_instead_of_failing_badly():
+def test_outside_windows_it_says_so_instead_of_failing_badly(monkeypatch, tmp_path):
+    if sys.platform.startswith("linux"):  # a Linux without OpenSC (no card module)
+        from app.core import linux_card
+
+        monkeypatch.setenv(linux_card.MODULE_SETTING, str(tmp_path / "no-esta.so"))
+        monkeypatch.setattr(linux_card, "_tried", False)
+        monkeypatch.setattr(linux_card, "_library", None)
     assert not windows_store.is_available()
     with pytest.raises(StoreError):
         windows_store.list_certificates()

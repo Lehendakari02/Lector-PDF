@@ -1298,8 +1298,8 @@ msgid "Apúntala en un sitio seguro: si se olvida, nadie puede abrir la copia, t
 msgstr "Idatzi leku seguru batean: ahazten bada, inork ezin du kopia ireki, ezta programa honek ere."
 
 #: app/ui/sign_dialog.py
-msgid "Aquí se firma con un archivo de certificado (.p12 o .pfx). Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad."
-msgstr "Hemen ziurtagiri-fitxategi batekin sinatzen da (.p12 edo .pfx). Zure ziurtagiria Firefoxen edo Chromen badago, esportatu handik babeskopia gisa."
+msgid "Aquí se firma con un archivo de certificado (.p12 o .pfx). Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad. Para firmar con el DNIe u otra tarjeta, instala OpenSC (el paquete «opensc») y vuelve a abrir esta ventana."
+msgstr "Hemen ziurtagiri-fitxategi batekin sinatzen da (.p12 edo .pfx). Zure ziurtagiria Firefoxen edo Chromen badago, esportatu hortik babeskopia gisa. NANearekin edo beste txartel batekin sinatzeko, instalatu OpenSC («opensc» paketea) eta ireki berriro leiho hau."
 
 #: app/ui/attachments_dialog.py
 #: app/ui/main_window.py
@@ -2408,6 +2408,10 @@ msgid "Con contraseña"
 msgstr "Pasahitzarekin"
 
 #: app/ui/help_topics.py
+msgid "Con DNIe en un Mac: instala OpenSC (de opensc-project.org) la primera vez; después mete la tarjeta en el lector y pulsa «Actualizar» en la ventana del certificado. El PIN lo pide el Mac."
+msgstr "NANearekin Mac batean: instalatu OpenSC (opensc-project.org gunetik) lehen aldian; gero sartu txartela irakurgailuan eta sakatu «Eguneratu» ziurtagiriaren leihoan. PINa Mac-ak eskatzen du."
+
+#: app/ui/help_topics.py
 msgid "Con DNIe: mete la tarjeta en el lector y pulsa «Actualizar» en la ventana del certificado."
 msgstr "NANerekin: sartu txartela irakurgailuan eta sakatu «Eguneratu» ziurtagiriaren leihoan."
 
@@ -2426,6 +2430,10 @@ msgstr "Laster-marka baten gainean eskuineko botoiarekin izena aldatzen diozu ed
 #: app/ui/help_topics.py
 msgid "Con el botón derecho: girar, mover al principio o al final, eliminar, extraer, insertar."
 msgstr "Eskuineko botoiarekin: biratu, eraman hasierara edo amaierara, ezabatu, atera, txertatu."
+
+#: app/ui/sign_dialog.py
+msgid "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta que termine."
+msgstr "NANearekin, aukeratu SINADURAKOA eta utzi txartela irakurgailuan amaitu arte."
 
 #: app/ui/sign_dialog.py
 msgid "Con el DNIe, elige el de FIRMA y deja la tarjeta en el lector hasta que termine; el PIN lo pide el Mac."
@@ -2826,6 +2834,10 @@ msgstr "Bertsio berri bat dagoenean, goian marra bat ateratzen da «Eguneratu or
 #: app/ui/settings_dialog.py
 msgid "Cuando se pasa de ahí, se borran las más antiguas la próxima vez que guardes."
 msgstr "Hortik pasatzen denean, zaharrenak ezabatzen dira gordetzen duzun hurrengo aldian."
+
+#: app/ui/main_window.py
+msgid "Cuidado: es el último intento. Si el PIN no es correcto, la tarjeta se bloquea."
+msgstr "Kontuz: azken saiakera da. PINa zuzena ez bada, txartela blokeatu egiten da."
 
 #: app/ui/attachments_dialog.py
 msgid "Cuidado: hay un programa. Ábrelo solo si confías en quien te envió el PDF."
@@ -3694,6 +3706,10 @@ msgstr "PDFa ez da aldatzen. Amaitzean laburpena irekitzen da."
 msgid "El PDF solo cambia cuando guardas. Abajo a la derecha siempre ves si está «Guardado» o con «Cambios sin guardar»; la pestaña lleva un punto."
 msgstr "PDFa gordetzen duzunean bakarrik aldatzen da. Behean eskuinean beti ikusten duzu «Gordeta» edo «Gorde gabeko aldaketak» dagoen; fitxak puntu bat darama."
 
+#: app/ui/help_topics.py
+msgid "El PIN de la tarjeta o la contraseña del archivo de certificado se pide una sola vez."
+msgstr "Txartelaren PINa edo ziurtagiri-fitxategiaren pasahitza behin bakarrik eskatzen da."
+
 #: app/ui/main_window.py
 msgid "El PIN o la contraseña no es correcto. Cuidado: el DNIe y otras tarjetas se bloquean después de varios intentos fallidos."
 msgstr "PINa edo pasahitza ez da zuzena. Kontuz: NANe eta beste txartel batzuk blokeatu egiten dira hainbat saiakera oker egin ondoren."
@@ -3874,6 +3890,10 @@ msgstr "Aukeratu non doazen: irakurtzen duzun orrialdearen ondoren, hasieran, am
 #: app/ui/help_topics.py
 msgid "Elige el aspecto (Documento, Gris, Blanco y negro o Foto sin retocar) y se crea un PDF, una página por foto."
 msgstr "Aukeratu itxura (Dokumentua, Grisa, Zuri-beltza edo Ukitu gabeko argazkia) eta PDF bat sortzen da, orrialde bat argazki bakoitzeko."
+
+#: app/ui/sign_dialog.py
+msgid "Elige el certificado con el que quieres firmar. Al firmar, el programa te pedirá el PIN de la tarjeta: solo va a la tarjeta y no se guarda."
+msgstr "Aukeratu zein ziurtagirirekin sinatu nahi duzun. Sinatzean, programak txartelaren PINa eskatuko dizu: txartelera bakarrik doa eta ez da gordetzen."
 
 #: app/ui/sign_dialog.py
 msgid "Elige el certificado con el que quieres firmar. El Mac te pedirá permiso o su contraseña; el programa nunca la ve. Si pulsas «Permitir siempre», no vuelve a preguntar."
@@ -4159,8 +4179,8 @@ msgid "En las miniaturas también está con el clic derecho. Deshacer quita la c
 msgstr "Koadro txikietan ere badago, eskuineko klikarekin. Desegin aukerak kopia kentzen du."
 
 #: app/ui/help_topics.py
-msgid "En Linux se firma con un archivo de certificado. Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad (.p12)."
-msgstr "Linuxen ziurtagiri-fitxategi batekin sinatzen da. Zure ziurtagiria Firefoxen edo Chromen badago, esportatu handik babeskopia gisa (.p12)."
+msgid "En Linux, el DNIe y otras tarjetas se leen con OpenSC (el paquete «opensc»): mete la tarjeta y pulsa «Actualizar» en la ventana del certificado. Si tu certificado está en Firefox o en Chrome, expórtalo desde allí como copia de seguridad (.p12)."
+msgstr "Linuxen, NANea eta beste txartelak OpenSCrekin irakurtzen dira («opensc» paketea): sartu txartela eta sakatu «Eguneratu» ziurtagiriaren leihoan. Zure ziurtagiria Firefoxen edo Chromen badago, esportatu hortik babeskopia gisa (.p12)."
 
 #: app/ui/help_topics.py
 msgid "En Linux, el programa se cambia solo si puedes cambiar su archivo .AppImage (por ejemplo, si está en tu carpeta personal)."
@@ -4472,6 +4492,10 @@ msgstr "Idatzi aukera bat gutxienez, bat lerro bakoitzeko."
 #: app/ui/main_window.py
 msgid "Escribe cómo debe decir. Se escribe con la misma letra del documento y el resto de la línea se ajusta solo."
 msgstr "Idatzi nola esan behar duen. Dokumentuaren letra berarekin idazten da eta lerroaren gainerakoa berez doitzen da."
+
+#: app/ui/main_window.py
+msgid "Escribe el PIN de la tarjeta para firmar con «{0}»."
+msgstr "Idatzi txartelaren PINa «{0}» ziurtagiriarekin sinatzeko."
 
 #: app/ui/note_panel.py
 msgid "Escribe el texto que irá sobre la página…"
@@ -5113,6 +5137,7 @@ msgstr "Sinatzen…"
 #: app/ui/batch_sign_dialog.py
 #: app/ui/features.py
 #: app/ui/help_topics.py
+#: app/ui/main_window.py
 msgid "Firmar"
 msgstr "Sinatu"
 
@@ -6093,10 +6118,6 @@ msgstr "«Oharrekin» laukiak erabakitzen du zure azpimarrak eta oharrak ateratz
 #: app/ui/signatures_dialog.py
 msgid "La comprobación se hace en este ordenador, sin internet, y no mira si el certificado se ha anulado. Para la comprobación oficial, sube el documento a VALIDe (valide.redsara.es)."
 msgstr "Egiaztapena ordenagailu honetan egiten da, internetik gabe, eta ez du begiratzen ziurtagiria baliogabetu den. Egiaztapen ofizialerako, igo dokumentua VALIDe-ra (valide.redsara.es)."
-
-#: app/ui/help_topics.py
-msgid "La contraseña del archivo de certificado se pide una sola vez."
-msgstr "Ziurtagiri-fitxategiaren pasahitza behin bakarrik eskatzen da."
 
 #: app/ui/password_dialog.py
 msgid "La contraseña no se guarda: se pedirá cada vez que lo abras."
@@ -7314,6 +7335,10 @@ msgid "No hay ninguna página en blanco."
 msgstr "Ez dago orrialde zuririk."
 
 #: app/ui/sign_dialog.py
+msgid "No hay ninguna tarjeta con certificado en el lector. Si usas el DNIe u otra tarjeta, métela en el lector y pulsa «Actualizar». También puedes firmar con un archivo de certificado (.p12 o .pfx)."
+msgstr "Ez dago ziurtagiria duen txartelik irakurgailuan. NANea edo beste txartel bat erabiltzen baduzu, sartu irakurgailuan eta sakatu «Eguneratu». Ziurtagiri-fitxategi batekin ere sina dezakezu (.p12 edo .pfx)."
+
+#: app/ui/sign_dialog.py
 msgid "No hay ningún certificado con clave en el Llavero del Mac. Para tenerlo ahí, abre con doble clic tu archivo de certificado (.p12 o .pfx) y pulsa «Actualizar». Si usas el DNIe u otra tarjeta, métela en el lector y pulsa «Actualizar». También puedes firmar directamente con el archivo."
 msgstr "Ez dago gakodun ziurtagiririk Mac-eko gako-sortan. Bertan izateko, ireki klik bikoitzarekin zure ziurtagiri-fitxategia (.p12 edo .pfx) eta sakatu «Eguneratu». DNIe-a edo beste txartel bat erabiltzen baduzu, sartu irakurgailuan eta sakatu «Eguneratu». Fitxategiarekin zuzenean ere sina dezakezu."
 
@@ -8299,6 +8324,10 @@ msgstr "&Aurreko fitxa"
 msgid "Pestañas"
 msgstr "Fitxak"
 
+#: app/ui/main_window.py
+msgid "PIN de la tarjeta"
+msgstr "Txartelaren PINa"
+
 #: app/ui/organize_dialogs.py
 msgid "PNG (nítida, para documentos)"
 msgstr "PNG (garbia, dokumentuetarako)"
@@ -8306,6 +8335,10 @@ msgstr "PNG (garbia, dokumentuetarako)"
 #: app/ui/crop_dialog.py
 msgid "Pon cuántos milímetros quitar de algún lado."
 msgstr "Jarri alderen batetik zenbat milimetro kendu."
+
+#: app/ui/help_topics.py
+msgid "Pon el PIN de la tarjeta o la contraseña de tu archivo de certificado."
+msgstr "Jarri txartelaren PINa edo zure ziurtagiri-fitxategiaren pasahitza."
 
 #: app/ui/help_topics.py
 msgid "Pon el PIN o la contraseña cuando el Mac te lo pida."
@@ -8318,10 +8351,6 @@ msgstr "Jarri PINa edo pasahitza Windows-ek eskatzen dizunean."
 #: app/ui/help_topics.py
 msgid "Pon el tamaño máximo que admite la sede (suele decirlo junto al botón de adjuntar) y pulsa «Preparar»."
 msgstr "Jarri egoitzak onartzen duen gehieneko tamaina (eransteko botoiaren ondoan esan ohi du) eta sakatu «Prestatu»."
-
-#: app/ui/help_topics.py
-msgid "Pon la contraseña de tu archivo de certificado."
-msgstr "Idatzi zure ziurtagiri-fitxategiaren pasahitza."
 
 #: app/ui/help_topics.py
 msgid "Pon las hojas en el escáner o en la impresora multifunción y pulsa «Escanear» (en el modo Organizar)."

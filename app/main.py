@@ -63,6 +63,9 @@ CHECK_SCANNER_FLAG = "--check-scanner"
 EXIT_SCANNER_FAILED = 11
 # Hidden option of the automatic builds of the Mac: --check-scanner-search
 CHECK_SCANNER_SEARCH_FLAG = "--check-scanner-search"
+# Hidden option of the automatic builds: --check-card-signing PDF PIN
+CHECK_CARD_FLAG = "--check-card-signing"
+EXIT_CARD_FAILED = 12
 UPDATE_CHECK_DELAY_MS = 4000  # after starting: first let the user see their documents
 TIP_DELAY_MS = 2500  # the tip of the day, once the documents are on screen
 
@@ -82,6 +85,28 @@ def check_signing(source: str, certificate_file: str, password: str) -> int:
         signer = load_p12_signer(certificate_file, password)
         signed = sign_pdf(source, Path(folder) / "firmado.pdf", signer)
         return 0 if signed.stat().st_size > Path(source).stat().st_size else EXIT_SIGNING_FAILED
+
+
+def check_card_signing(source: str, pin: str) -> int:
+    """Sign a copy of ``source`` with the first certificate of a card; 0 if
+    it worked.
+
+    Used by the automatic builds of Linux, with a made-up card (SoftHSM), to
+    check that the packaged program reaches the cards (task 7.6).
+    """
+    import tempfile
+    from pathlib import Path
+
+    from app.core import linux_card, windows_store
+    from app.core.signing import WindowsStoreSigner, sign_pdf
+
+    usable = [one for one in windows_store.list_certificates() if one.usable]
+    if not usable:
+        return EXIT_CARD_FAILED
+    linux_card.ask_pin = lambda _name, _last_try: pin
+    with tempfile.TemporaryDirectory() as folder:
+        signed = sign_pdf(source, Path(folder) / "firmado.pdf", WindowsStoreSigner(usable[0]))
+        return 0 if signed.stat().st_size > Path(source).stat().st_size else EXIT_CARD_FAILED
 
 
 def check_symbols() -> int:
@@ -343,6 +368,11 @@ def main(argv: list[str] | None = None) -> int:
         return _run_check(check_spelling, EXIT_SPELLING_FAILED)
     if CHECK_SCANNER_SEARCH_FLAG in args:
         return _run_check(check_scanner_search, EXIT_SCANNER_FAILED)
+    if CHECK_CARD_FLAG in args:
+        values = args[args.index(CHECK_CARD_FLAG) + 1 :]
+        if len(values) < 2:
+            return EXIT_CARD_FAILED
+        return _run_check(lambda: check_card_signing(*values[:2]), EXIT_CARD_FAILED)
     if CHECK_SCANNER_FLAG in args:
         values = args[args.index(CHECK_SCANNER_FLAG) + 1 :]
         if not values:

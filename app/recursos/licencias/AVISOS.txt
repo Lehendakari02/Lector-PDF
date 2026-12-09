@@ -48,6 +48,11 @@ asn1crypto y oscrypto (Will Bond)
   Para qué: leer certificados.
   Licencia: MIT.
 
+python-pkcs11 (Danielle Madeley y sus colaboradores; solo en Linux)
+  Para qué: firmar con el DNIe y otras tarjetas a través de OpenSC.
+  Licencia: MIT.
+  https://github.com/pyauth/python-pkcs11
+
 openpyxl y et-xmlfile (Eric Gazoni, Charlie Clark)
   Para qué: leer tablas de Excel en «Rellenar en serie».
   Licencia: MIT.

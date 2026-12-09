@@ -103,8 +103,9 @@ Un solo archivo que funciona sin instalar en casi cualquier Linux de 64 bits
 3. Doble clic para abrirlo.
 
 Las versiones nuevas se instalan desde el propio programa («Actualizar ahora»).
-Para firmar con certificado digital se usa el archivo del certificado (`.p12`
-o `.pfx`).
+Para firmar con certificado digital sirve el archivo del certificado (`.p12`
+o `.pfx`) o el DNIe y otras tarjetas, con OpenSC instalado (el paquete
+`opensc`); el PIN de la tarjeta lo pide el programa al firmar.
 
 ## Privacidad
 

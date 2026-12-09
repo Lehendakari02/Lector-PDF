@@ -361,7 +361,8 @@ jobs:
           sudo apt-get install -y -q libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 \
             libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
             libxcb-xinerama0 libxcb-xkb1 libfontconfig1 libdbus-1-3 \
-            xvfb openbox wmctrl xdotool imagemagick libenchant-2-2 hunspell-es libsane1
+            xvfb openbox wmctrl xdotool imagemagick libenchant-2-2 hunspell-es libsane1 \
+            softhsm2
           sane="$RUNNER_TEMP/sane"
           mkdir -p "$sane"
           echo test > "$sane/dll.conf"
@@ -430,6 +431,9 @@ jobs:
           python packaging/run_check.py "$exe" --check-symbols
           python packaging/run_check.py "$exe" --check-spelling
           python packaging/run_check.py "$exe" --check-scanner "$RUNNER_TEMP/escaneado.pdf"
+          # A made-up card (SoftHSM) with the certificate of the tests, as the DNIe.
+          python packaging/card_for_tests.py "$RUNNER_TEMP/tarjeta" tests/ejemplos/certificado-prueba.p12 prueba 1234 > "$RUNNER_TEMP/tarjeta.env"
+          env $(cat "$RUNNER_TEMP/tarjeta.env") python packaging/run_check.py "$exe" --check-card-signing tests/ejemplos/formulario.pdf 1234
           python packaging/run_check.py "$exe" --check-print tests/ejemplos/boe.pdf "$RUNNER_TEMP/impreso.pdf"
           models="$RUNNER_TEMP/modelos"
           curl -fsSL --retry 3 -o "$RUNNER_TEMP/en-es.zip" "https://github.com/Lehendakari02/Papiro-PDF/releases/download/modelos-traduccion-1/traduccion-en-es.zip"

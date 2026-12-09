@@ -1,5 +1,7 @@
 """Tests for the "sign with certificate" proof of concept in the window."""
 
+import sys
+
 import pytest
 from pyhanko.pdf_utils.reader import PdfFileReader
 from PySide6.QtWidgets import QLabel, QPushButton
@@ -469,3 +471,29 @@ def test_unknown_authorities_and_broken_signatures_are_told_apart(qt_app):
     assert any("VALIDe" in line for line in details(unknown))
     dialog = SignaturesDialog(None, "a.pdf", [], unsaved=True)
     assert "no tiene firmas" in dialog.findChildren(QLabel)[0].text()
+
+
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux asks the PIN itself")
+def test_on_linux_the_window_asks_the_pin_of_the_card(window, monkeypatch):
+    from PySide6.QtWidgets import QInputDialog, QLineEdit
+
+    from app.core import linux_card
+
+    assert linux_card.ask_pin == window._ask_card_pin
+    seen = {}
+    typed = {"pin": "1234", "ok": True}
+
+    def answer(dialog):  # instead of waiting for a person
+        seen["hidden"] = dialog.textEchoMode() == QLineEdit.EchoMode.Password
+        seen["text"] = dialog.labelText()
+        dialog.setTextValue(typed["pin"])
+        return int(typed["ok"])
+
+    monkeypatch.setattr(QInputDialog, "exec", answer)
+    assert window._ask_card_pin("JUAN ESPAÑOL (FIRMA)", False) == "1234"
+    assert seen["hidden"] and "JUAN ESPAÑOL (FIRMA)" in seen["text"]
+    typed["ok"] = False
+    assert window._ask_card_pin("JUAN ESPAÑOL (FIRMA)", True) is None
+    assert seen["text"].count("\n\n") == 1  # the warning of the last try
+    typed.update(ok=True, pin="")
+    assert window._ask_card_pin("JUAN ESPAÑOL (FIRMA)", False) is None

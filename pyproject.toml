@@ -31,6 +31,10 @@ dependencies = [
     # The models are not here: each language is downloaded when asked for.
     "ctranslate2==4.9.2",
     "sentencepiece==0.2.3",
+    # Linux only (task 7.6, approved by Julen on 08/12/2026): signing with the
+    # DNIe and other cards through a PKCS#11 module such as OpenSC, MIT. Small
+    # (one compiled piece); Windows and the Mac reach cards through the system.
+    "python-pkcs11==0.10.1; sys_platform == 'linux'",
 ]
 
 [project.optional-dependencies]
