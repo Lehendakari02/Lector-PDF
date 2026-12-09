@@ -195,6 +195,23 @@ def _declare(lib: ctypes.CDLL) -> None:
     lib.sane_strstatus.restype = ctypes.c_char_p
 
 
+_SIGPIPE, _SIG_IGN = 13, 1
+
+
+def _keep_ignoring_broken_pipes() -> None:
+    """Python ignores SIGPIPE (a write to a closed pipe is an error, not the
+    end of the program); some SANE drivers set it back to "end the program"
+    when they start reading (``sanei_thread``, as the "test" one does). Put it
+    back, from C, since this may run away from the main thread."""
+    try:
+        libc = ctypes.CDLL(None)
+        libc.signal.argtypes = [ctypes.c_int, ctypes.c_void_p]
+        libc.signal.restype = ctypes.c_void_p
+        libc.signal(_SIGPIPE, _SIG_IGN)
+    except (OSError, AttributeError):
+        pass
+
+
 def is_available() -> bool:
     """SANE is installed here."""
     return _load() is not None
@@ -230,6 +247,7 @@ class _Session:
         try:
             self.lib.sane_exit()
         finally:
+            _keep_ignoring_broken_pipes()
             _lock.release()
 
 
@@ -572,6 +590,7 @@ def scan(
             last = 1 if not wanted & FEEDER else MOST_SHEETS
             while sheets < last:
                 status = lib.sane_start(scanner.handle)
+                _keep_ignoring_broken_pipes()
                 if not _status_of_start(status, sheets):
                     break
                 frames = []

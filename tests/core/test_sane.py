@@ -7,6 +7,7 @@ its feeder, set up with a ``test.conf`` of our own.
 """
 
 import sys
+from pathlib import Path
 
 import pymupdf
 import pytest
@@ -151,3 +152,18 @@ def test_a_jammed_feeder_is_said_in_words(test_scanner, tmp_path):
     with pytest.raises(ScanError) as caught:
         scanner.scan("test:0", scanner.FEEDER, scanner.GRAY, 100, tmp_path, lambda path: True)
     assert caught.value.reason == scanner.JAMMED
+
+
+def _ignores_broken_pipes() -> bool:
+    status = Path("/proc/self/status").read_text(encoding="ascii")
+    ignored = next(line for line in status.splitlines() if line.startswith("SigIgn"))
+    return bool(int(ignored.split()[1], 16) >> 12 & 1)  # SIGPIPE is 13
+
+
+@needs_sane
+def test_after_scanning_a_closed_pipe_does_not_end_the_program(test_scanner, tmp_path):
+    # The "test" driver of SANE sets SIGPIPE back to "end the program" (it
+    # ended the tests on GitHub, 9-dic-2026): it is ignored again after.
+    assert _ignores_broken_pipes()
+    scanner.scan("test:0", scanner.GLASS, scanner.GRAY, 50, tmp_path, lambda path: True)
+    assert _ignores_broken_pipes()
