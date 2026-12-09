@@ -18,11 +18,13 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QFormLayout,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QListWidget,
     QPushButton,
+    QScrollArea,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -73,15 +75,16 @@ class SettingsDialog(QDialog):
         outer.setSpacing(10)
         self.tabs = QTabWidget()
         outer.addWidget(self.tabs, 1)
+        self.pages: list[QWidget] = []
         general = QWidget()
-        self.tabs.addTab(general, self.tr("General"))
-        self.tabs.addTab(self._build_saving(), self.tr("Guardado"))
-        self.tabs.addTab(self._build_pen(), self.tr("Lápiz y dedo"))
-        self.tabs.addTab(self._build_signing(), self.tr("Firma"))
-        self.tabs.addTab(self._build_forms(), self.tr("Formularios"))
+        self._add_page(general, self.tr("General"))
+        self._add_page(self._build_saving(), self.tr("Guardado"))
+        self._add_page(self._build_pen(), self.tr("Lápiz y dedo"))
+        self._add_page(self._build_signing(), self.tr("Firma"))
+        self._add_page(self._build_forms(), self.tr("Formularios"))
         self.keys_tab = KeysTab(window)
-        self.tabs.addTab(self.keys_tab, self.tr("Teclado"))
-        self.tabs.addTab(self._build_spelling(), self.tr("Ortografía"))
+        self._add_page(self.keys_tab, self.tr("Teclado"))
+        self._add_page(self._build_spelling(), self.tr("Ortografía"))
         # The two boxes about the keyboard live in that tab.
         self.tool_keys_box = self.keys_tab.tool_keys_box
         self.typed_arrows_box = self.keys_tab.typed_arrows_box
@@ -356,7 +359,11 @@ class SettingsDialog(QDialog):
         self.reading_cursor_box.toggled.connect(self._reading_cursor_chosen)
         layout.addWidget(self.reading_cursor_box)
         self.screen_reader_box = QCheckBox(
-            self.tr("Activarlo solo si uso un &lector de pantalla (NVDA, JAWS, Narrador)")
+            self.tr("Activarlo solo si uso un &lector de pantalla (VoiceOver)")
+            if sys.platform == "darwin"
+            else self.tr("Activarlo solo si uso un &lector de pantalla (Orca)")
+            if sys.platform.startswith("linux")
+            else self.tr("Activarlo solo si uso un &lector de pantalla (NVDA, JAWS, Narrador)")
         )
         self.screen_reader_box.setToolTip(
             self.tr(
@@ -405,15 +412,44 @@ class SettingsDialog(QDialog):
         self._refresh_restart_row()
         # Notes that take several lines make a page taller than it says: give
         # the tabs the height the tallest one really needs.
+        # Wide enough to show every tab's name, and only as tall as the screen
+        # lets it (a laptop's 768 pixels): a taller page scrolls, and «Cerrar»
+        # is always in sight.
+        screen = window.screen() if window is not None else None
+        names = self.tabs.tabBar()
+        names.ensurePolished()  # the theme's letter, as when it is shown
+        every_tab = sum(names.tabSizeHint(i).width() for i in range(names.count())) + 2 * 14 + 8
+        if screen is not None:
+            every_tab = min(every_tab, screen.availableGeometry().width() - 40)
+        self.setMinimumWidth(max(self.minimumWidth(), every_tab))
         inside = self.minimumWidth() - 40
-        self.tabs.setMinimumHeight(
-            max(
-                self.tabs.widget(index).layout().minimumHeightForWidth(inside)
-                for index in range(self.tabs.count())
-            )
+        wanted = (
+            max(page.layout().minimumHeightForWidth(inside) for page in self.pages)
             + self.tabs.tabBar().sizeHint().height()
             + 8
         )
+        if screen is not None:
+            room = screen.availableGeometry().height() - self.ROOM_AROUND_TABS
+            wanted = max(min(wanted, room), 240)
+        self.tabs.setMinimumHeight(wanted)
+        bar = self.style().pixelMetric(self.style().PixelMetric.PM_ScrollBarExtent)
+        for index, page in enumerate(self.pages):
+            self.tabs.widget(index).setMinimumWidth(page.minimumSizeHint().width() + bar)
+
+    # The title bar, the margins and the «Cerrar» row, around the tabs.
+    ROOM_AROUND_TABS = 130
+
+    def _add_page(self, page: QWidget, name: str) -> None:
+        """A tab whose page scrolls when the screen is shorter than the page."""
+        area = QScrollArea()
+        area.setWidgetResizable(True)
+        area.setFrameShape(QFrame.Shape.NoFrame)
+        area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        area.viewport().setAutoFillBackground(False)
+        page.setAutoFillBackground(False)
+        area.setWidget(page)
+        self.pages.append(page)
+        self.tabs.addTab(area, name)
 
     def _build_spelling(self) -> QWidget:
         """Ortografía: on or off, the language, and the person's own words."""

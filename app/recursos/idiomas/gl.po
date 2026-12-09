@@ -970,6 +970,14 @@ msgstr "Achegar (Ctrl+roda)"
 msgid "Activarlo solo si uso un &lector de pantalla (NVDA, JAWS, Narrador)"
 msgstr "Activalo só se uso un &lector de pantalla (NVDA, JAWS, Narrador)"
 
+#: app/ui/settings_dialog.py
+msgid "Activarlo solo si uso un &lector de pantalla (Orca)"
+msgstr "Activalo só se uso un &lector de pantalla (Orca)"
+
+#: app/ui/settings_dialog.py
+msgid "Activarlo solo si uso un &lector de pantalla (VoiceOver)"
+msgstr "Activalo só se uso un &lector de pantalla (VoiceOver)"
+
 #: app/ui/help_topics.py
 msgid "Actualiza el programa con un clic."
 msgstr "Actualiza o programa cun clic."
@@ -2266,8 +2274,8 @@ msgid "Certificados instalados en Windows"
 msgstr "Certificados instalados en Windows"
 
 #: app/ui/help_topics.py
-msgid "ciego accesibilidad nvda jaws narrador leer en voz cursor"
-msgstr "cego accesibilidade nvda jaws narrador ler en voz cursor"
+msgid "ciego accesibilidad nvda jaws narrador voiceover orca leer en voz cursor"
+msgstr "cego accesibilidade nvda jaws narrador voiceover orca ler en voz cursor"
 
 #: app/ui/settings_dialog.py
 msgid "Cierra sin preguntar y sin tocar el PDF. Los cambios se conservan {0} en Archivo → Recuperar cambios descartados."
@@ -2343,6 +2351,14 @@ msgstr "Como o sistema ({0})"
 #: app/ui/main_window.py
 msgid "Como en Edge y Chrome (F7): moverse por el texto de la página con las flechas y seleccionar con Mayús. Lo usan NVDA y los demás lectores de pantalla para leer el documento."
 msgstr "Como en Edge e Chrome (F7): moverse polo texto da páxina coas frechas e seleccionar con Maiús. Úsano NVDA e os demais lectores de pantalla para ler o documento."
+
+#: app/ui/main_window.py
+msgid "Como en Edge y Chrome (F7): moverse por el texto de la página con las flechas y seleccionar con Mayús. Lo usan Orca y los demás lectores de pantalla para leer el documento."
+msgstr "Como en Edge e Chrome (F7): moverse polo texto da páxina coas frechas e seleccionar con Maiús. Úsano Orca e os demais lectores de pantalla para ler o documento."
+
+#: app/ui/main_window.py
+msgid "Como en Edge y Chrome (F7): moverse por el texto de la página con las flechas y seleccionar con Mayús. Lo usan VoiceOver y los demás lectores de pantalla para leer el documento."
+msgstr "Como en Edge e Chrome (F7): moverse polo texto da páxina coas frechas e seleccionar con Maiús. Úsano VoiceOver e os demais lectores de pantalla para ler o documento."
 
 #: app/ui/settings_dialog.py
 msgid "Como en Edge y Chrome: con las flechas te mueves por el texto de la página, con Mayús seleccionas (y con R lo resaltas). Pasar de la última línea lleva a la página siguiente."
@@ -3733,6 +3749,14 @@ msgstr "O programa garda unha copia de como estaba o PDF a primeira vez que prem
 #: app/ui/help_topics.py
 msgid "El programa lee el texto de las páginas a NVDA, JAWS o Narrador."
 msgstr "O programa le o texto das páxinas a NVDA, JAWS ou Narrador."
+
+#: app/ui/help_topics.py
+msgid "El programa lee el texto de las páginas a Orca."
+msgstr "O programa le o texto das páxinas a Orca."
+
+#: app/ui/help_topics.py
+msgid "El programa lee el texto de las páginas a VoiceOver."
+msgstr "O programa le o texto das páxinas a VoiceOver."
 
 #: app/ui/help_topics.py
 msgid "El programa lo recuerda para los documentos que abras después. Solo cambia lo que ves: el PDF no cambia."
@@ -6440,6 +6464,14 @@ msgstr "As {0} páxinas escollidas nas miniaturas"
 #: app/ui/help_topics.py
 msgid "Lector de pantalla (NVDA)"
 msgstr "Lector de pantalla (NVDA)"
+
+#: app/ui/help_topics.py
+msgid "Lector de pantalla (Orca)"
+msgstr "Lector de pantalla (Orca)"
+
+#: app/ui/help_topics.py
+msgid "Lector de pantalla (VoiceOver)"
+msgstr "Lector de pantalla (VoiceOver)"
 
 #: app/ui/help_topics.py
 msgid "Lee español e inglés: cada página en el idioma en que está escrita."

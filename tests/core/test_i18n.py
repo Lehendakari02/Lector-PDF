@@ -80,6 +80,8 @@ def test_every_published_language_has_its_catalog():
         ("Ctrl+C, Ctrl+V y Ctrl+D", "⌘C, ⌘V y ⌘D"),
         ("Mayúsculas y minúsculas", "Mayúsculas y minúsculas"),
         ("Sin teclas", "Sin teclas"),
+        ("Con F1 sobre una función", "Con ⌘? sobre una función"),
+        ("Pantalla completa (F11)", "Pantalla completa (F11)"),
     ],
 )
 def test_a_mac_shows_the_keys_its_way(text, on_a_mac):

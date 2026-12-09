@@ -28,6 +28,7 @@ from app.core.updates import (
     mac_bundle,
     running_appimage,
 )
+from app.ui import screen_tour
 from app.ui.icons import logo_icon
 from app.ui.language import wanted_language
 from app.ui.main_window import MainWindow
@@ -415,6 +416,14 @@ def main(argv: list[str] | None = None) -> int:
     autoclose = AUTOCLOSE_FLAG in args
     if autoclose:
         args.remove(AUTOCLOSE_FLAG)
+    tour_folder = None
+    if screen_tour.FLAG in args:  # pictures of every screen, then quit
+        at = args.index(screen_tour.FLAG)
+        if at + 1 >= len(args):
+            return screen_tour.EXIT_FAILED
+        tour_folder = Path(args[at + 1])
+        del args[at : at + 2]
+        autoclose = True  # like it: nothing of the last time, nothing asked
 
     # The program was called Lector-PDF: its data folder takes the new name now,
     # before anything reads it.
@@ -480,7 +489,12 @@ def main(argv: list[str] | None = None) -> int:
         QTimer.singleShot(UPDATE_CHECK_DELAY_MS, window.updater.check)
         QTimer.singleShot(TIP_DELAY_MS, window.offer_tip)  # "¿Sabías que…?"
 
-    if autoclose and opened:
+    if tour_folder is not None and opened:
+        window.pdf_view.first_page_shown.connect(
+            lambda: screen_tour.take(window, tour_folder, qt_app.exit)
+        )
+        QTimer.singleShot(AUTOCLOSE_TIMEOUT_MS * 3, lambda: qt_app.exit(screen_tour.EXIT_FAILED))
+    elif autoclose and opened:
         window.pdf_view.first_page_shown.connect(qt_app.quit)
         QTimer.singleShot(AUTOCLOSE_TIMEOUT_MS, lambda: qt_app.exit(EXIT_PAGE_NOT_SHOWN))
     elif autoclose:

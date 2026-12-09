@@ -122,8 +122,13 @@ def screenshot(folder: Path, name: str) -> None:
     if result.returncode != 0:
         print(f"No screenshot {name}: {result.stderr.strip()}")
         return
-    # Also in the log, small, for whoever can read the log but not download files.
-    small = folder / f"{name}.jpg"
+    print_picture(picture)
+
+
+def print_picture(picture: Path) -> None:
+    """In the log, small, for whoever can read the log but not download files."""
+    name = picture.stem
+    small = picture.with_suffix(".jpg")
     run("convert", str(picture), "-resize", "1400x1400>", "-quality", "60", str(small))
     if small.is_file():
         print(f"=== screenshot {name} ===")
@@ -178,6 +183,25 @@ def check_scan(program: Program, shots: Path) -> None:
         keys("Tab", "Return")  # «Guardar aquí de todos modos»
         time.sleep(3)
     print(f"It scans a sheet into {made[0].name}.")
+
+
+def check_screens(program: Program, shots: Path, document: Path) -> None:
+    """Every screen (each mode, Ajustes, the help…), pictured by the program."""
+    folder = shots / "pantallas"
+    result = subprocess.run(
+        [str(program.appimage), "--screen-tour", str(folder), str(document)],
+        env=program.environment,
+        capture_output=True,
+        text=True,
+        timeout=WAIT_SECONDS * 3,
+        check=False,
+    )
+    print(result.stdout + result.stderr)
+    if result.returncode != 0:
+        raise CheckFailed(f"The screen tour ended with code {result.returncode}.")
+    for picture in sorted(folder.glob("*.png")):
+        print_picture(picture)
+    print("Every screen pictured.")
 
 
 def check_update(appimage: Path) -> None:
@@ -244,6 +268,7 @@ def main() -> int:
         if os.environ.get("SANE_CONFIG_DIR"):
             check_scan(program, shots)
         program.close_window()
+        check_screens(program, shots, first)
 
         if program.error_log.is_file() and program.error_log.read_text(encoding="utf-8").strip():
             raise CheckFailed(f"The program wrote errors:\n{program.error_log.read_text()}")

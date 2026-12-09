@@ -253,3 +253,17 @@ def test_strange_stored_signing_preferences_mean_the_defaults():
     assert wanted.visible_wanted(Stored()) and wanted.handwritten_wanted(Stored())
     assert not wanted.timestamp_wanted(Stored())
     assert wanted.timestamp_server(Stored()) == DEFAULT_TIMESTAMP_SERVER
+
+
+# ---- a short screen (a laptop) ----
+
+
+def test_settings_fit_the_screen_and_show_every_tab(window, qt_app):
+    dialog = window.open_settings()
+    qt_app.processEvents()
+    room = window.screen().availableGeometry()
+    assert dialog.height() <= room.height()  # «Cerrar» is always in sight
+    names = dialog.tabs.tabBar()
+    every_tab = sum(names.tabSizeHint(i).width() for i in range(names.count()))
+    assert names.width() >= every_tab  # no arrows, no tab cut
+    dialog.close()

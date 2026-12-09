@@ -1779,8 +1779,18 @@ _EXTRA: list[Topic] = [
     Topic(
         "screen_reader",
         COMFORT,
-        "Lector de pantalla (NVDA)",
-        "El programa lee el texto de las páginas a NVDA, JAWS o Narrador.",
+        QT_TRANSLATE_NOOP("Help", "Lector de pantalla (VoiceOver)")
+        if sys.platform == "darwin"
+        else QT_TRANSLATE_NOOP("Help", "Lector de pantalla (Orca)")
+        if ON_LINUX
+        else QT_TRANSLATE_NOOP("Help", "Lector de pantalla (NVDA)"),
+        QT_TRANSLATE_NOOP("Help", "El programa lee el texto de las páginas a VoiceOver.")
+        if sys.platform == "darwin"
+        else QT_TRANSLATE_NOOP("Help", "El programa lee el texto de las páginas a Orca.")
+        if ON_LINUX
+        else QT_TRANSLATE_NOOP(
+            "Help", "El programa lee el texto de las páginas a NVDA, JAWS o Narrador."
+        ),
         (
             "Con el lector de pantalla en marcha, entra en el documento: te lee la página.",
             "Muévete por líneas con las flechas; al cambiar de página te dice cuál es.",
@@ -1789,7 +1799,7 @@ _EXTRA: list[Topic] = [
             "Se activa solo con un lector de pantalla; F7 lo activa a mano.",
             "Ajustes → General → Accesibilidad tiene sus casillas.",
         ),
-        "ciego accesibilidad nvda jaws narrador leer en voz cursor",
+        "ciego accesibilidad nvda jaws narrador voiceover orca leer en voz cursor",
     ),
     Topic(
         "updates",

@@ -4013,6 +4013,18 @@ class MainWindow(QMainWindow):
         self.reading_cursor_action.setToolTip(
             self.tr(
                 "Como en Edge y Chrome (F7): moverse por el texto de la página con las "
+                "flechas y seleccionar con Mayús. Lo usan VoiceOver y los demás lectores "
+                "de pantalla para leer el documento."
+            )
+            if sys.platform == "darwin"
+            else self.tr(
+                "Como en Edge y Chrome (F7): moverse por el texto de la página con las "
+                "flechas y seleccionar con Mayús. Lo usan Orca y los demás lectores "
+                "de pantalla para leer el documento."
+            )
+            if sys.platform.startswith("linux")
+            else self.tr(
+                "Como en Edge y Chrome (F7): moverse por el texto de la página con las "
                 "flechas y seleccionar con Mayús. Lo usan NVDA y los demás lectores "
                 "de pantalla para leer el documento."
             )
@@ -4167,7 +4179,7 @@ class MainWindow(QMainWindow):
                 ("F1", self.tr("Ayuda: qué sabe hacer el programa y cómo")),
             )
         ):
-            key = QLabel(keys)
+            key = QLabel(i18n.mac_keys(keys) if i18n.MAC_KEYS else keys)
             key.setObjectName("keyCap")
             key.setAlignment(Qt.AlignmentFlag.AlignCenter)
             text = QLabel(what)
